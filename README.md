@@ -21,3 +21,9 @@ npm run verify
 ```
 
 See [CLAUDE.md](./CLAUDE.md) for architecture and conventions.
+
+Found a bug or have an idea? [Open an issue](https://github.com/autioch/pdf-tools/issues).
+
+## License
+
+[MIT](./LICENSE)

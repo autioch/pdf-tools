@@ -51,10 +51,6 @@ All text follows the `english-copy` skill. Claims about PDF history or law need 
 
 ## Trust and transparency
 
-- **P1 Open the source.** Make the repo public (or a public mirror) and link it from the footer.
-  For a privacy tool this is the strongest trust signal. Needs a licence (MIT?) and a README
-  pass first.
-- **P1 Contact / feedback.** A way to reach the maintainer: email address or GitHub issues.
 - **P2 Site name and identity.** "PDF Tools" is generic; consider a short, memorable name and a
   simple logo. Consistent favicon, header and social image.
 - **P3 Status of browser support** stated on the FAQ, with feature detection and a friendly
@@ -85,6 +81,8 @@ All text follows the `english-copy` skill. Claims about PDF history or law need 
 - **P2 Reduce file size** (compression/optimisation): recompress images, strip unused objects and
   metadata. Research what's achievable fully client-side (WASM builds of qpdf/Ghostscript vs.
   JS-only), plus licensing (Ghostscript is AGPL).
+- **P2 Keep bookmarks and form fields when merging.** pdf-lib's `copyPages` drops outlines and
+  breaks AcroForm fields; rebuild the outline tree and merge field trees.
 - **P3 Page ranges per file** (e.g. pages 1–3 of A, all of B).
 - **P3 More tools**: split, rotate, reorder/delete pages, images to PDF, OCR.
 
