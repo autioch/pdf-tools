@@ -13,6 +13,26 @@ describe('mergePdfs', () => {
     expect(await pageWidths(merged)).toEqual([100, 101, 102, 100, 101]);
   });
 
+  it('copies only the chosen pages, in the order given', async () => {
+    const a = await makePdf(4); // widths 100–103
+    const b = await makePdf(2);
+    const merged = await mergePdfs([
+      { name: 'a.pdf', bytes: a, pages: [3, 0, 2] },
+      { name: 'b.pdf', bytes: b },
+    ]);
+    expect(await pageWidths(merged)).toEqual([103, 100, 102, 100, 101]);
+  });
+
+  it('rejects empty or out-of-range page lists', async () => {
+    const a = await makePdf(2);
+    for (const pages of [[], [2], [-1], [0.5]]) {
+      await expect(mergePdfs([{ name: 'a.pdf', bytes: a.slice(), pages }])).rejects.toMatchObject({
+        code: 'invalid-pages',
+        source: 'a.pdf',
+      });
+    }
+  });
+
   it('rejects empty input', async () => {
     await expect(mergePdfs([])).rejects.toMatchObject({ code: 'empty-input' });
   });
