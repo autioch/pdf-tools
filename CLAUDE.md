@@ -26,12 +26,13 @@ Hosted on Netlify (`netlify.toml`), domain `pdf.jakub.page`.
 
 ```bash
 npm run dev          # local dev server
-npm run verify       # format:check + lint + astro check + tests + build — run before every commit
+npm run verify       # format:check + lint + astro check + tests + build + size — run before every commit
 npm test             # vitest (unit tests)
 npm run test:e2e     # playwright against the production build (run `npm run build` first)
 npm run lint         # eslint (includes module-boundary rules)
 npm run check        # astro check (types for .ts and .astro)
 npm run format       # prettier --write
+npm run size         # gzip bundle budgets (after build)
 ```
 
 CI (`.github/workflows/ci.yml`) runs `npm run verify` and the E2E suite on every PR. Netlify
@@ -109,6 +110,19 @@ Allowed dependencies: `pages → layouts/components → features → lib → sha
 
 ## Conventions
 
+- **Naming:** files `kebab-case.ts`; Astro components `PascalCase.astro`; functions and
+  variables `camelCase`; types and classes `PascalCase`; constants that are true config
+  `UPPER_SNAKE_CASE`. Named exports only — no default exports (Astro pages/components and config
+  files excepted, where the tool requires them).
+- **Comments:** JSDoc on every export of a module's public `index.ts` API. Inside code, comment
+  _why_ (a constraint, a browser quirk, a non-obvious decision), never _what_ the next line does.
+  No commented-out code; no TODOs without a matching `BACKLOG.md` entry.
+- **Visitor-facing text** (page copy, buttons, labels, status/error messages, `aria-label`s, meta
+  tags): use the `english-copy` skill (`.claude/skills/english-copy/SKILL.md`) when writing or
+  changing any of it. It must not read as AI-written or as marketing.
+- **Bundle budgets** (gzip, enforced by `npm run size` in `verify`/CI): main-thread JS ≤ 20 KB
+  total, CSS ≤ 10 KB total, each worker ≤ 200 KB. Keep heavy code in workers and lazy-loaded.
+  Raise a budget only with a reason in the PR description.
 - **Small files, one responsibility each.** Prefer pure functions; isolate side effects at the
   edges (controller, `lib/files`, `lib/dom`).
 - TypeScript `strictest`; `import type` for types (`verbatimModuleSyntax`); no `any`, no

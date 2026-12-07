@@ -30,7 +30,7 @@ export function mountMerge(root: HTMLElement, pdf: PdfWorkerClient = createPdfWo
     try {
       if (!(await isPdfFile(item.file))) {
         store.update((s) =>
-          setItemStatus(s, item.id, { status: 'error', error: 'Not a PDF file.' }),
+          setItemStatus(s, item.id, { status: 'error', error: 'This doesn’t look like a PDF.' }),
         );
         return;
       }
@@ -38,7 +38,7 @@ export function mountMerge(root: HTMLElement, pdf: PdfWorkerClient = createPdfWo
       const { pageCount } = await pdf.run('inspect', { name: item.file.name, bytes });
       store.update((s) => setItemStatus(s, item.id, { status: 'ready', pageCount }));
     } catch (error) {
-      const message = errorMessage(error, 'Could not read this file.');
+      const message = errorMessage(error, 'Couldn’t read this file.');
       store.update((s) => setItemStatus(s, item.id, { status: 'error', error: message }));
     }
   };
@@ -60,7 +60,10 @@ export function mountMerge(root: HTMLElement, pdf: PdfWorkerClient = createPdfWo
       saveBytes(output as Uint8Array<ArrayBuffer>, filename, 'application/pdf');
       store.update((s) => setPhase(s, { kind: 'done', filename }));
     } catch (error) {
-      const message = errorMessage(error, 'Merging failed.');
+      const message = errorMessage(
+        error,
+        'Merging didn’t work. Try again, or remove files one by one to find the troublemaker.',
+      );
       store.update((s) => setPhase(s, { kind: 'failed', message }));
     }
   };
