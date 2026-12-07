@@ -28,7 +28,7 @@ test('merges files in the chosen order and downloads the result', async ({ page 
   const result = await readPdf(await readFile(await download.path()));
   expect(result.widths).toEqual([100, 101, 102, 100, 101]); // b (3 pages) then a (2 pages)
   expect(result.title).toBe('combined');
-  await expect(page.getByRole('status')).toContainText('combined.pdf has been saved');
+  await expect(page.getByRole('status')).toContainText('combined.pdf has been downloaded');
 });
 
 test('flags non-PDF files and skips them', async ({ page }) => {
@@ -36,7 +36,7 @@ test('flags non-PDF files and skips them', async ({ page }) => {
     await pdfFile('a.pdf', 1),
     { name: 'notes.pdf', mimeType: 'application/pdf', buffer: Buffer.from('not really a pdf') },
   ]);
-  await expect(rows(page).nth(1)).toContainText('Not a PDF file.');
+  await expect(rows(page).nth(1)).toContainText('This isn’t a PDF file.');
   await expect(page.getByRole('button', { name: 'Merge PDFs' })).toBeDisabled();
   await expect(page.getByRole('status')).toContainText('Add at least 2 PDF files');
 });

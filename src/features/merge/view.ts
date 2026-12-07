@@ -158,9 +158,9 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
   const statusText = (state: MergeState): string => {
     switch (state.phase.kind) {
       case 'merging':
-        return 'Merging… This happens on your device and may take a moment for large files.';
+        return `Merging ${pluralize(readyItems(state).length, 'file')}…`;
       case 'done':
-        return `Done! ${state.phase.filename} has been saved to your downloads.`;
+        return `${state.phase.filename} has been downloaded.`;
       case 'failed':
         return state.phase.message;
       case 'idle':
@@ -168,7 +168,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
         if (state.items.length > 0 && readyItems(state).length < MIN_FILES_TO_MERGE) {
           return `Add at least ${MIN_FILES_TO_MERGE} PDF files to merge.`;
         }
-        if (hasErrors(state)) return 'Files with errors will be skipped.';
+        if (hasErrors(state)) return 'Files marked with an error will be left out.';
         return '';
     }
   };

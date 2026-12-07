@@ -7,8 +7,18 @@ export async function loadDocument(bytes: Uint8Array, source: string): Promise<P
     return await PDFDocument.load(bytes, { updateMetadata: false });
   } catch (cause) {
     if (cause instanceof EncryptedPDFError) {
-      throw new PdfError('encrypted', `"${source}" is password-protected.`, source, { cause });
+      throw new PdfError(
+        'encrypted',
+        `“${source}” is password-protected. Remove the password and add it again.`,
+        source,
+        { cause },
+      );
     }
-    throw new PdfError('invalid', `"${source}" is not a valid PDF file.`, source, { cause });
+    throw new PdfError(
+      'invalid',
+      `“${source}” can’t be read as a PDF. It may be damaged.`,
+      source,
+      { cause },
+    );
   }
 }

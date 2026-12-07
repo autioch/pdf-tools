@@ -1,0 +1,49 @@
+// Fail the build when shipped assets exceed their gzip budgets.
+// Usage: node scripts/check-bundle-size.mjs  (after `astro build`)
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { gzipSync } from 'node:zlib';
+
+const ASSETS = new URL('../dist/_astro/', import.meta.url).pathname;
+const KB = 1024;
+
+/** Budgets in gzip bytes. Workers are lazy-loaded, so they get a separate, larger budget each. */
+const BUDGETS = {
+  'main-thread JS (total)': {
+    match: (f) => f.endsWith('.js') && !f.startsWith('worker'),
+    total: true,
+    max: 20 * KB,
+  },
+  'CSS (total)': { match: (f) => f.endsWith('.css'), total: true, max: 10 * KB },
+  'each worker': {
+    match: (f) => f.startsWith('worker') && f.endsWith('.js'),
+    total: false,
+    max: 200 * KB,
+  },
+};
+
+const files = readdirSync(ASSETS).map((name) => ({
+  name,
+  gzip: gzipSync(readFileSync(join(ASSETS, name)), { level: 9 }).length,
+}));
+const fmt = (bytes) => `${(bytes / KB).toFixed(1)} KB`;
+
+let failed = false;
+for (const [label, { match, total, max }] of Object.entries(BUDGETS)) {
+  const matched = files.filter((f) => match(f.name));
+  const checks = total
+    ? [{ name: label, gzip: matched.reduce((sum, f) => sum + f.gzip, 0) }]
+    : matched.map((f) => ({ name: `${label}: ${f.name}`, gzip: f.gzip }));
+  for (const { name, gzip } of checks) {
+    const ok = gzip <= max;
+    failed ||= !ok;
+    console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}: ${fmt(gzip)} / ${fmt(max)} gzip`);
+  }
+}
+
+if (failed) {
+  console.error(
+    '\nBundle budget exceeded. Shrink the code or, if justified, raise the budget in this file.',
+  );
+  process.exit(1);
+}
