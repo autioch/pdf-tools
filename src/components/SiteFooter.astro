@@ -1,11 +1,23 @@
 ---
+const REPO_URL = 'https://github.com/autioch/pdf-tools';
 ---
 
 <footer class="border-t border-neutral-200 text-sm text-neutral-500 dark:border-neutral-800">
-  <div class="mx-auto max-w-3xl px-4 py-6">
+  <div class="mx-auto max-w-3xl space-y-2 px-4 py-6">
     <p>
       Your files never leave your device. No uploads, no tracking, no ads. Everything happens right
       here in your browser.
+    </p>
+    <p>
+      The code is open source, so you can{' '}
+      <a class="footer-link" href={REPO_URL}>
+        check it on GitHub
+      </a>
+      . Found a bug or have an idea?{' '}
+      <a class="footer-link" href={`${REPO_URL}/issues`}>
+        Open an issue
+      </a>
+      .
     </p>
   </div>
 </footer>
