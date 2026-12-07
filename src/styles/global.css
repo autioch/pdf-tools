@@ -1,0 +1,24 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-accent-50: oklch(0.97 0.02 25);
+  --color-accent-100: oklch(0.93 0.05 25);
+  --color-accent-500: oklch(0.62 0.2 25);
+  --color-accent-600: oklch(0.55 0.2 25);
+  --color-accent-700: oklch(0.48 0.18 25);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@utility icon-btn {
+  @apply rounded-md p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-30 dark:hover:bg-neutral-800 dark:hover:text-neutral-100;
+}

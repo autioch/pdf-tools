@@ -1,0 +1,114 @@
+# PDF Tools — pdf.jakub.page
+
+Privacy-first PDF utilities that run **entirely in the browser**. No uploads, no server-side
+processing, no analytics, no ads. Currently: merging PDFs. Planned: more tools (split, reorder
+pages, compress, OCR…), offline/PWA support.
+
+UI language: **English**. Conversation with the maintainer may be in Polish.
+
+## Non-negotiables
+
+- **File contents never leave the device.** No `fetch`/XHR/beacon with user data, no third-party
+  scripts, fonts, CDNs or analytics. The CSP in `netlify.toml` (`connect-src 'self'`) enforces
+  this — never loosen it to make something work.
+- **No inline scripts or styles** (CSP has no `'unsafe-inline'`). Astro bundles `<script>` tags to
+  files; keep `inlineStylesheets: 'never'` and don't use `style=""` / `set:html` with scripts.
+- **Static output only** (`output: 'static'`). No SSR, no Netlify Functions.
+- Heavy PDF work runs in a **Web Worker** so the UI never freezes.
+
+## Stack
+
+Astro (static) · TypeScript (strictest) · Tailwind CSS v4 (via `@tailwindcss/vite`) · pdf-lib ·
+Vitest · ESLint (typescript-eslint, eslint-plugin-astro) · Prettier. Node ≥ 22.12 (`.nvmrc`).
+Hosted on Netlify (`netlify.toml`), domain `pdf.jakub.page`.
+
+## Commands
+
+```bash
+npm run dev          # local dev server
+npm run verify       # format:check + lint + astro check + tests + build — run before every commit
+npm test             # vitest (unit tests)
+npm run lint         # eslint (includes module-boundary rules)
+npm run check        # astro check (types for .ts and .astro)
+npm run format       # prettier --write
+```
+
+CI (`.github/workflows/ci.yml`) runs `npm run verify` on every PR.
+
+## Architecture
+
+Code is split into layers that behave like small internal npm packages. Each module has a public
+`index.ts`; **import only through it** (`@lib/pdf`, never `@lib/pdf/merge`). Dependencies point
+downward only. ESLint (`eslint.config.js`) enforces these rules — don't disable them; if a rule
+blocks you, the design probably needs a new module or a change to a public API.
+
+```
+src/
+  shared/            @shared        Pure, environment-agnostic utils (format, store, ids, errors).
+                                    Depends on nothing.
+  lib/               @lib/<name>    Reusable, feature-agnostic building blocks.
+    pdf/                            Pure PDF operations (merge, inspect). The ONLY place that
+                                    imports pdf-lib. No DOM — runs in Node, Worker or browser.
+    pdf-worker/                     Runs @lib/pdf in a Web Worker. Typed request/response protocol
+                                    + client. Main-thread code must use this, not @lib/pdf
+                                    (only `import type` from @lib/pdf is allowed outside it).
+    files/                          Browser file I/O: read bytes, detect PDF by signature, safe
+                                    file names, save/download.
+    dom/                            Generic DOM helpers: typed `data-ref` lookup, templates,
+                                    event delegation, drop zone.
+  features/          @features/<name>  One folder per tool. Wires lib + shared into behaviour.
+    merge/
+      state.ts                      Pure state + transitions + selectors (unit-tested).
+      view.ts                       DOM rendering & events only; no business logic.
+      controller.ts                 Glue: store ↔ view ↔ services. Exposes mountX(root).
+      index.ts                      Public API (mountX).
+  components/        @components    Astro markup. Tool components render static HTML with
+                                    `data-ref` / `data-slot` / `data-action` hooks and a <script>
+                                    that calls the feature's mount function.
+  layouts/           @layouts       Page shells.
+  pages/                            Routes (one page per tool as they're added).
+  styles/global.css                 Tailwind entry + theme tokens (@theme) + small @utility classes.
+```
+
+Allowed dependencies: `pages → layouts/components → features → lib → shared`.
+`shared` imports nothing internal; `lib` never imports `features`/UI; only `lib/pdf` imports
+`pdf-lib`.
+
+### Adding a new tool (e.g. split)
+
+1. Add the pure operation to `src/lib/pdf/` (+ tests), export it from its `index.ts`.
+2. Register it in `src/lib/pdf-worker/protocol.ts` (`Operations`) and the `handlers` map in
+   `worker.ts`.
+3. Create `src/features/<tool>/` with `state.ts` (+ tests), `view.ts`, `controller.ts`, `index.ts`.
+4. Add `src/components/<Tool>Tool.astro` (markup + mount script) and `src/pages/<tool>.astro`.
+5. If something is reusable across tools, move it down to `lib/` or `shared/`.
+
+## Conventions
+
+- **Small files, one responsibility each.** Prefer pure functions; isolate side effects at the
+  edges (controller, `lib/files`, `lib/dom`).
+- TypeScript `strictest`; `import type` for types (`verbatimModuleSyntax`); no `any`, no
+  non-null assertions — narrow instead.
+- State is immutable; transitions are pure `(state, …) => state` functions returning the same
+  reference when nothing changes.
+- Never put user-controlled strings into `innerHTML`; use `textContent` + `<template>` clones.
+- Detect file types by content (magic bytes), not by extension/MIME.
+- Accessibility: real `<button>`s and `<label>`s, `aria-label`s that include the file name,
+  `role="status"` for progress messages, visible focus styles, focus preserved across re-renders,
+  keyboard-only flow must work.
+- Styling: Tailwind utility classes in markup; theme tokens in `@theme`; dark mode via
+  `prefers-color-scheme` (Tailwind default `dark:`).
+- Tests live next to code as `*.test.ts`. Test pure modules (`shared`, `lib/pdf`, `lib/files`,
+  `features/*/state.ts`). Generate PDF fixtures in code (`lib/pdf/test-utils.ts`), don't commit
+  binary fixtures.
+- Dependencies: add only when clearly worth it; prefer small, maintained, dependency-light
+  packages. Anything that phones home is forbidden.
+- Commits: small, focused, imperative mood. Run `npm run verify` first.
+
+## Gotchas
+
+- Encrypted PDFs are rejected (`PdfError` code `encrypted`); pdf-lib can't decrypt them.
+- Byte buffers sent to the worker are **transferred** (detached) — re-read from the `File` if you
+  need the bytes again. The merge flow keeps `File` references, not bytes, to save memory.
+- `astro preview` does not apply `netlify.toml` headers; to test the CSP locally, serve `dist/`
+  with the header (or use `netlify dev`).

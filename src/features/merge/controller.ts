@@ -1,0 +1,94 @@
+import { isPdfFile, readBytes, saveBytes, toFilename } from '@lib/files';
+import { createPdfWorker, type PdfWorkerClient } from '@lib/pdf-worker';
+import { createId, createStore, errorMessage } from '@shared';
+import {
+  addItems,
+  canMerge,
+  clearItems,
+  initialState,
+  moveItem,
+  readyItems,
+  removeItem,
+  setItemStatus,
+  setPhase,
+  type MergeItem,
+} from './state';
+import { createMergeView } from './view';
+
+const DEFAULT_NAME = 'merged';
+
+export interface MergeTool {
+  destroy(): void;
+}
+
+/** Wire state, view and PDF services together on a `[data-merge]` root element. */
+export function mountMerge(root: HTMLElement, pdf: PdfWorkerClient = createPdfWorker()): MergeTool {
+  const store = createStore(initialState);
+  let queue = Promise.resolve();
+
+  const check = async (item: MergeItem) => {
+    try {
+      if (!(await isPdfFile(item.file))) {
+        store.update((s) =>
+          setItemStatus(s, item.id, { status: 'error', error: 'Not a PDF file.' }),
+        );
+        return;
+      }
+      const bytes = await readBytes(item.file);
+      const { pageCount } = await pdf.run('inspect', { name: item.file.name, bytes });
+      store.update((s) => setItemStatus(s, item.id, { status: 'ready', pageCount }));
+    } catch (error) {
+      const message = errorMessage(error, 'Could not read this file.');
+      store.update((s) => setItemStatus(s, item.id, { status: 'error', error: message }));
+    }
+  };
+
+  const merge = async (rawName: string) => {
+    const state = store.get();
+    if (!canMerge(state)) return;
+    const filename = toFilename(rawName, 'pdf', DEFAULT_NAME);
+    store.update((s) => setPhase(s, { kind: 'merging' }));
+    try {
+      const sources = await Promise.all(
+        readyItems(state).map(async ({ file }) => ({
+          name: file.name,
+          bytes: await readBytes(file),
+        })),
+      );
+      const title = filename.replace(/\.pdf$/i, '');
+      const output = await pdf.run('merge', { sources, options: { title } });
+      saveBytes(output as Uint8Array<ArrayBuffer>, filename, 'application/pdf');
+      store.update((s) => setPhase(s, { kind: 'done', filename }));
+    } catch (error) {
+      const message = errorMessage(error, 'Merging failed.');
+      store.update((s) => setPhase(s, { kind: 'failed', message }));
+    }
+  };
+
+  const view = createMergeView(root, {
+    onAdd(files) {
+      const items: MergeItem[] = files.map((file) => ({
+        id: createId(),
+        file,
+        status: 'checking',
+      }));
+      store.update((s) => addItems(s, items));
+      for (const item of items) queue = queue.then(() => check(item));
+    },
+    onRemove: (id) => store.update((s) => removeItem(s, id)),
+    onMove: (id, delta) => store.update((s) => moveItem(s, id, delta)),
+    onClear: () => store.update(clearItems),
+    onMerge: (name) => void merge(name),
+  });
+
+  const unsubscribe = store.subscribe((state) => view.render(state));
+  view.render(store.get());
+
+  return {
+    destroy() {
+      unsubscribe();
+      view.destroy();
+      pdf.terminate();
+    },
+  };
+}
