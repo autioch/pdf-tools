@@ -83,8 +83,21 @@ All text follows the `english-copy` skill. Claims about PDF history or law need 
   JS-only), plus licensing (Ghostscript is AGPL).
 - **P2 Keep bookmarks and form fields when merging.** pdf-lib's `copyPages` drops outlines and
   breaks AcroForm fields; rebuild the outline tree and merge field trees.
-- **P3 Page ranges per file** (e.g. pages 1–3 of A, all of B).
-- **P3 More tools**: split, rotate, reorder/delete pages, images to PDF, OCR.
+- **P1 Choose pages per file when merging.** When a file is added, all pages are selected by
+  default; the user can deselect pages or type ranges ("1–3, 7"). Merge uses only the selected
+  pages, in file order. Works with keyboard; page thumbnails later (see research).
+- **P2 Split a PDF.** One file in, several out: every page, every N pages, or custom ranges.
+  Output as separate downloads or a ZIP (zip built in the browser).
+- **P2 Extract pages.** Pick pages from one file and save them as a new PDF (shares the page
+  picker with merge and split).
+- **P2 OCR (make scans searchable).** Recognise text on scanned pages and add an invisible text
+  layer, so the PDF can be searched and copied from. Fully in the browser (e.g. tesseract.js,
+  WASM); language data must be self-hosted (CSP) and cached for offline use; heavy, so lazy-load
+  and run in a worker with progress. Note: OCR by itself makes the file slightly _bigger_; the
+  big size win for scans comes from recompressing the page images (black-and-white/JBIG2 or
+  well-tuned JPEG), which pairs naturally with OCR (as ocrmypdf does). Plan them as one
+  "Optimise scans" option on top of "Reduce file size".
+- **P3 More tools**: rotate, reorder/delete pages, images to PDF.
 
 ## Quality
 
