@@ -24,8 +24,12 @@ the user needs to know, then write; check the signs last.
   "instant", "unlimited", no feature that doesn't exist yet. Never invent numbers, users or
   reviews.
 - **Who reads it?** Someone with files in hand, not a buyer. Describe the tool; don't sell it.
-- **Voice:** plain, calm, a little dry. US English spelling. Second person ("your files"), active
-  voice, present tense.
+- **Voice: warm and alive, like a helpful person talking, not a machine reporting.** Contractions
+  ("you’re", "didn’t"), second person ("your files"), active voice, everyday phrasing ("Done!",
+  "Add one more and you’re ready"). US English spelling. See § 6.
+- **The other failure mode is robotic.** Over-correcting into clipped, impersonal status-speak
+  ("File has been downloaded.", "Operation failed.") is as bad as marketing fluff. If a string
+  sounds like a log line, rewrite it the way you’d say it to a friend at the next desk.
 
 ## 2. Words that give a model away
 
@@ -48,8 +52,9 @@ is the tell.
 
 ## 3. Shapes that give a model away
 
-- **Negative parallelism**: "It's not just a PDF merger, it's…", "No uploads. No tracking. No
-  limits." Say the thing once.
+- **Negative parallelism**: "It's not just a PDF merger, it's…". Say the thing once. Staccato
+  slogan fragments ("No uploads. No tracking. No limits.") are the same tell; a plain list of
+  true facts in one sentence is fine ("No uploads, no tracking, no ads.").
 - **Rule of three**: three adjectives ("fast, free and secure"), three parallel fragments. Use a
   list of three only when there are exactly three things.
 - **Trailing -ing clauses**: "Merge files locally, ensuring your privacy." Make it a separate
@@ -77,8 +82,9 @@ is the tell.
 - **Quotes and apostrophes**: typographic in visible text: ’ “ ” (“doesn’t”, not "doesn't"). This
   includes strings set from TypeScript.
 - **Sentence case** for headings, buttons and labels: "Merge PDF files", not "Merge PDF Files".
-- **No exclamation marks**, no emoji, no bold for emphasis in running text, no bold run-in labels
-  on list items.
+- **Exclamation marks**: at most one, and only for a real moment of success ("Done! …"). Never in
+  errors, headings or running text.
+- No emoji, no bold for emphasis in running text, no bold run-in labels on list items.
 - **Ellipsis** (…) only for an ongoing action: "Merging…", "Checking files…".
 - **Numbers**: digits ("3 files"), units with a space ("1.5 MB"), pluralize correctly ("1 page").
   Use the helpers in `@shared` (`formatBytes`, `pluralize`).
@@ -90,11 +96,12 @@ is the tell.
 - **Labels** name the thing: "Output file name". Placeholders show an example value, never an
   instruction that disappears on typing.
 - **Status messages** (`role="status"`) say what is happening or what happened, with the specific
-  object: "Merging 3 files…", "combined.pdf has been saved to your downloads."
+  object, in a friendly voice: "Merging 3 files…", "Done! combined.pdf is in your downloads."
 - **Error messages**: what went wrong, for which file, and what to do, in that order and without
   blame: "“report.pdf” is password-protected. Remove the password and add it again." Never only
   "Error" or "Invalid file".
-- **Empty states and hints** tell the next action: "Add at least 2 PDF files to merge."
+- **Empty states and hints** tell the next action, encouragingly: "Add one more PDF and you’re
+  ready to merge."
 - **Accessible names** (`aria-label`) follow the same rules and include the object:
   "Remove: report.pdf".
 - **Meta descriptions**: one or two plain sentences about what the page does. No keyword lists.
@@ -105,6 +112,10 @@ is the tell.
 - Concrete nouns and numbers: "2 files · 5 pages", "1.5 MB".
 - Ordinary connectives: "and", "but", "so", "then".
 - Short strings. A button is 1–3 words, a status line one sentence, an explanation two or three.
+- Warmth from specifics and tone, not adjectives: "This happens on your device, so big files may
+  take a moment." reads human; "Your secure, private processing is underway" doesn’t.
+- A light touch of personality is welcome where it costs nothing: "right here in your browser",
+  "find the troublemaker". One per screen, never in a way that hides the information.
 
 ## 7. Check before committing
 
@@ -115,10 +126,12 @@ hand:
 2. Every claim (privacy, speed, limits) is guaranteed by the code today.
 3. Search the draft for the table in § 2 and the shapes in § 3; more than one hit in a block →
    rewrite the block, don't swap words.
-4. Em dashes: zero. Exclamation marks: zero. Quotes and apostrophes: typographic.
-5. Same word for the same thing everywhere (§ 3, elegant variation).
-6. Errors name the file and the next step.
-7. Read the last sentence of each block: does it restate the block? → delete it.
+4. Em dashes: zero. Exclamation marks: at most one, on success. Quotes and apostrophes:
+   typographic.
+5. Read it aloud: does it sound like a person (good) or a log line or a brochure (rewrite)?
+6. Same word for the same thing everywhere (§ 3, elegant variation).
+7. Errors name the file and the next step.
+8. Read the last sentence of each block: does it restate the block? → delete it.
 
 No check makes a text human by itself. If after the checks it still reads like a brochure, the
 problem is in step 1: there was nothing the user needed to know.

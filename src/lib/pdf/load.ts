@@ -9,16 +9,13 @@ export async function loadDocument(bytes: Uint8Array, source: string): Promise<P
     if (cause instanceof EncryptedPDFError) {
       throw new PdfError(
         'encrypted',
-        `“${source}” is password-protected. Remove the password and add it again.`,
+        `“${source}” is password-protected. Remove the password first, then add it again.`,
         source,
         { cause },
       );
     }
-    throw new PdfError(
-      'invalid',
-      `“${source}” can’t be read as a PDF. It may be damaged.`,
-      source,
-      { cause },
-    );
+    throw new PdfError('invalid', `“${source}” looks damaged, or isn’t really a PDF.`, source, {
+      cause,
+    });
   }
 }
