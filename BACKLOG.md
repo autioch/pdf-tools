@@ -22,6 +22,8 @@ embedded files, forms that submit to remote URLs, links, or be crafted to exhaus
 - **P2 Headers review.** Add `Strict-Transport-Security` (with preload once stable),
   `Cross-Origin-Resource-Policy: same-origin`, consider COEP; check with securityheaders.com and
   Mozilla Observatory, aim for A+.
+- **P2 Protect the contact email from scrapers** if an email address is ever shown (build-time
+  obfuscation, revealed on click; no third-party services). Today contact is via GitHub issues.
 - **P2 `/.well-known/security.txt`** with a contact for reporting vulnerabilities.
 - **P2 Supply chain.** Dependabot/Renovate for npm and GitHub Actions, `npm audit` in CI, pin
   Actions to commit SHAs, keep dependencies minimal.
@@ -56,6 +58,12 @@ All text follows the `english-copy` skill. Claims about PDF history or law need 
 - **P3 Status of browser support** stated on the FAQ, with feature detection and a friendly
   message for unsupported browsers.
 
+## Design
+
+- **P2 Redesign.** A deliberate visual identity once the tool set and content pages exist:
+  name/logo (see Trust), typography, colour, layout for several tools, empty states, motion.
+  Start with a short brief (mood, references, what to keep) before any code.
+
 ## Site basics
 
 - **P1 Navigation**: header/footer links to tools, About, Privacy, Tips.
@@ -81,15 +89,20 @@ All text follows the `english-copy` skill. Claims about PDF history or law need 
 - **P2 Reduce file size** (compression/optimisation): recompress images, strip unused objects and
   metadata. Research what's achievable fully client-side (WASM builds of qpdf/Ghostscript vs.
   JS-only), plus licensing (Ghostscript is AGPL).
+- **P2 Remove embedded fonts.** Option to drop or subset embedded fonts to shrink the file; show
+  per-font sizes first (the size breakdown already counts fonts). Warn that text may look
+  different where the font isn't installed; never drop fonts from PDF/A files without saying so.
 - **P2 Keep bookmarks and form fields when merging.** pdf-lib's `copyPages` drops outlines and
   breaks AcroForm fields; rebuild the outline tree and merge field trees.
-- **P1 Choose pages per file when merging.** When a file is added, all pages are selected by
-  default; the user can deselect pages or type ranges ("1–3, 7"). Merge uses only the selected
-  pages, in file order. Works with keyboard; page thumbnails later (see research).
+- **P1 Choose pages per file when merging.** Each file has a choice: "All pages" (default) or
+  "Selected pages", where the user types ranges ("1–3, 7") or toggles pages. Merge uses only
+  the selected pages, in file order. Works with keyboard; page thumbnails later (see research).
 - **P2 Split a PDF.** One file in, several out: every page, every N pages, or custom ranges.
   Output as separate downloads or a ZIP (zip built in the browser).
 - **P2 Extract pages.** Pick pages from one file and save them as a new PDF (shares the page
   picker with merge and split).
+- **P2 Delete pages.** Remove chosen pages from one file and save the rest (the inverse of
+  extract; same page picker).
 - **P2 OCR (make scans searchable).** Recognise text on scanned pages and add an invisible text
   layer, so the PDF can be searched and copied from. Fully in the browser (e.g. tesseract.js,
   WASM); language data must be self-hosted (CSP) and cached for offline use; heavy, so lazy-load
