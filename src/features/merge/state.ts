@@ -1,12 +1,17 @@
 /** Pure state and transitions for the merge tool. No DOM, no I/O — fully unit-testable. */
 import type { PdfInfo } from '@lib/pdf';
+import { resolvePages, type PageSelection, type ResolvedPages } from './pages';
 
 export type ItemStatus =
   | { readonly status: 'checking' }
   | { readonly status: 'ready'; readonly info: PdfInfo }
   | { readonly status: 'error'; readonly error: string };
 
-export type MergeItem = { readonly id: string; readonly file: File } & ItemStatus;
+export type MergeItem = {
+  readonly id: string;
+  readonly file: File;
+  readonly pages: PageSelection;
+} & ItemStatus;
 
 export type Phase =
   | { readonly kind: 'idle' }
@@ -38,7 +43,7 @@ export function setItemStatus(state: MergeState, id: string, next: ItemStatus): 
   const current = state.items[index];
   if (!current) return state;
   const items = state.items.slice();
-  items[index] = { id: current.id, file: current.file, ...next };
+  items[index] = { id: current.id, file: current.file, pages: current.pages, ...next };
   return { ...state, items };
 }
 
@@ -56,6 +61,17 @@ export function moveItem(state: MergeState, id: string, delta: number): MergeSta
   const items = state.items.slice();
   items.splice(from, 1);
   items.splice(to, 0, item);
+  return edited(state, items);
+}
+
+export function setPages(state: MergeState, id: string, pages: PageSelection): MergeState {
+  const index = state.items.findIndex((item) => item.id === id);
+  const current = state.items[index];
+  if (!current || (current.pages.mode === pages.mode && current.pages.text === pages.text)) {
+    return state;
+  }
+  const items = state.items.slice();
+  items[index] = { ...current, pages };
   return edited(state, items);
 }
 
@@ -80,12 +96,30 @@ export const isChecking = (state: MergeState): boolean =>
 export const hasErrors = (state: MergeState): boolean =>
   state.items.some((item) => item.status === 'error');
 
+export const itemPages = (item: ReadyItem): ResolvedPages =>
+  resolvePages(item.pages, item.info.pageCount);
+
+/** Pages that will end up in the result. Files with a page selection that isn't valid count 0. */
 export const totalPages = (state: MergeState): number =>
-  readyItems(state).reduce((sum, item) => sum + item.info.pageCount, 0);
+  readyItems(state).reduce((sum, item) => {
+    const pages = itemPages(item);
+    return sum + (pages.ok ? pages.pages.length : 0);
+  }, 0);
 
-export const MIN_FILES_TO_MERGE = 2;
+/** The first file whose page selection can't be used yet, if any. */
+export const firstInvalidPages = (state: MergeState): ReadyItem | undefined =>
+  readyItems(state).find((item) => !itemPages(item).ok);
 
+/** One file is enough: then the tool saves the chosen pages as a new PDF. */
 export const canMerge = (state: MergeState): boolean =>
   state.phase.kind !== 'merging' &&
   !isChecking(state) &&
-  readyItems(state).length >= MIN_FILES_TO_MERGE;
+  readyItems(state).length > 0 &&
+  firstInvalidPages(state) === undefined;
+
+/** Output name (without extension) used when the user leaves the field empty. */
+export function defaultName(state: MergeState): string {
+  const ready = readyItems(state);
+  const only = ready.length === 1 ? ready[0] : undefined;
+  return only ? `${only.file.name.replace(/\.pdf$/i, '')}-edited` : 'merged';
+}

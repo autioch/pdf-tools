@@ -5,17 +5,19 @@ import {
   addItems,
   canMerge,
   clearItems,
+  defaultName,
   initialState,
+  itemPages,
   moveItem,
   readyItems,
   removeItem,
   setItemStatus,
+  setPages,
   setPhase,
   type MergeItem,
 } from './state';
+import { ALL_PAGES } from './pages';
 import { createMergeView } from './view';
-
-const DEFAULT_NAME = 'merged';
 
 export interface MergeTool {
   destroy(): void;
@@ -46,14 +48,23 @@ export function mountMerge(root: HTMLElement, pdf: PdfWorkerClient = createPdfWo
   const merge = async (rawName: string) => {
     const state = store.get();
     if (!canMerge(state)) return;
-    const filename = toFilename(rawName, 'pdf', DEFAULT_NAME);
+    const ready = readyItems(state);
+    const filename = toFilename(rawName.trim() || defaultName(state), 'pdf', 'merged');
     store.update((s) => setPhase(s, { kind: 'merging' }));
     try {
       const sources = await Promise.all(
-        readyItems(state).map(async ({ file }) => ({
-          name: file.name,
-          bytes: await readBytes(file),
-        })),
+        ready.map(async (item) => {
+          const pages = itemPages(item);
+          return {
+            name: item.file.name,
+            bytes: await readBytes(item.file),
+            // canMerge guarantees a valid selection; the worker uses zero-based indices.
+            pages:
+              item.pages.mode === 'all' || !pages.ok
+                ? undefined
+                : pages.pages.map((page) => page - 1),
+          };
+        }),
       );
       const title = filename.replace(/\.pdf$/i, '');
       const output = await pdf.run('merge', { sources, options: { title } });
@@ -62,7 +73,9 @@ export function mountMerge(root: HTMLElement, pdf: PdfWorkerClient = createPdfWo
     } catch (error) {
       const message = errorMessage(
         error,
-        'Merging didn’t work. Try again, or remove files one by one to find the troublemaker.',
+        ready.length === 1
+          ? 'Couldn’t make the new PDF. Try again, or try a different page selection.'
+          : 'Merging didn’t work. Try again, or remove files one by one to find the troublemaker.',
       );
       store.update((s) => setPhase(s, { kind: 'failed', message }));
     }
@@ -73,6 +86,7 @@ export function mountMerge(root: HTMLElement, pdf: PdfWorkerClient = createPdfWo
       const items: MergeItem[] = files.map((file) => ({
         id: createId(),
         file,
+        pages: ALL_PAGES,
         status: 'checking',
       }));
       store.update((s) => addItems(s, items));
@@ -83,6 +97,7 @@ export function mountMerge(root: HTMLElement, pdf: PdfWorkerClient = createPdfWo
     },
     onRemove: (id) => store.update((s) => removeItem(s, id)),
     onMove: (id, delta) => store.update((s) => moveItem(s, id, delta)),
+    onPages: (id, pages) => store.update((s) => setPages(s, id, pages)),
     onClear: () => store.update(clearItems),
     onMerge: (name) => void merge(name),
   });

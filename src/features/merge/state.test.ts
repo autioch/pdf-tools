@@ -4,22 +4,27 @@ import {
   addItems,
   canMerge,
   clearItems,
+  defaultName,
+  firstInvalidPages,
   initialState,
   moveItem,
   readyItems,
   removeItem,
   setItemStatus,
+  setPages,
   setPhase,
   totalPages,
   type MergeItem,
   type MergeState,
 } from './state';
+import { ALL_PAGES } from './pages';
 
 const file = (name: string) => new File(['%PDF-1.7'], name);
 const info = (pageCount: number) => ({ pageCount }) as PdfInfo;
 const item = (id: string, pageCount = 1): MergeItem => ({
   id,
   file: file(`${id}.pdf`),
+  pages: ALL_PAGES,
   status: 'ready',
   info: info(pageCount),
 });
@@ -57,7 +62,9 @@ describe('list editing', () => {
 
 describe('setItemStatus', () => {
   it('replaces status fields without leaking old ones', () => {
-    const state = addItems(initialState, [{ id: 'a', file: file('a.pdf'), status: 'checking' }]);
+    const state = addItems(initialState, [
+      { id: 'a', file: file('a.pdf'), pages: ALL_PAGES, status: 'checking' },
+    ]);
     const ready = setItemStatus(state, 'a', { status: 'ready', info: info(3) });
     expect(ready.items[0]).toMatchObject({ status: 'ready', info: { pageCount: 3 } });
     const failed = setItemStatus(ready, 'a', { status: 'error', error: 'bad' });
@@ -73,19 +80,50 @@ describe('setItemStatus', () => {
 describe('selectors', () => {
   it('counts only ready items', () => {
     const state = addItems(withItems(item('a', 2), item('b', 3)), [
-      { id: 'c', file: file('c.pdf'), status: 'error', error: 'bad' },
+      { id: 'c', file: file('c.pdf'), pages: ALL_PAGES, status: 'error', error: 'bad' },
     ]);
     expect(readyItems(state)).toHaveLength(2);
     expect(totalPages(state)).toBe(5);
   });
 
-  it('allows merging with 2+ ready items, nothing checking and not already merging', () => {
-    expect(canMerge(withItems(item('a')))).toBe(false);
-    expect(canMerge(withItems(item('a'), item('b')))).toBe(true);
+  it('allows merging with 1+ ready items, nothing checking and not already merging', () => {
+    expect(canMerge(initialState)).toBe(false);
+    expect(canMerge(withItems(item('a')))).toBe(true);
     const checking = addItems(withItems(item('a'), item('b')), [
-      { id: 'c', file: file('c.pdf'), status: 'checking' },
+      { id: 'c', file: file('c.pdf'), pages: ALL_PAGES, status: 'checking' },
     ]);
     expect(canMerge(checking)).toBe(false);
     expect(canMerge(setPhase(withItems(item('a'), item('b')), { kind: 'merging' }))).toBe(false);
+  });
+
+  it('names the output after the file when there is only one', () => {
+    expect(defaultName(withItems(item('report')))).toBe('report-edited');
+    expect(defaultName(withItems(item('a'), item('b')))).toBe('merged');
+  });
+});
+
+describe('page selection', () => {
+  const state = withItems(item('a', 10), item('b', 2));
+
+  it('counts only the chosen pages', () => {
+    const next = setPages(state, 'a', { mode: 'only', text: '1-3' });
+    expect(totalPages(next)).toBe(5);
+    expect(setPages(state, 'a', { mode: 'except', text: '1-3' }).items[0]?.pages.mode).toBe(
+      'except',
+    );
+  });
+
+  it('blocks merging until every selection is valid', () => {
+    const broken = setPages(state, 'b', { mode: 'only', text: '5' });
+    expect(firstInvalidPages(broken)?.id).toBe('b');
+    expect(canMerge(broken)).toBe(false);
+    expect(totalPages(broken)).toBe(10);
+  });
+
+  it('keeps the selection when the status changes and skips no-op edits', () => {
+    const chosen = setPages(state, 'a', { mode: 'only', text: '2' });
+    expect(setPages(chosen, 'a', { mode: 'only', text: '2' })).toBe(chosen);
+    const failed = setItemStatus(chosen, 'a', { status: 'error', error: 'x' });
+    expect(failed.items[0]?.pages).toEqual({ mode: 'only', text: '2' });
   });
 });

@@ -2,11 +2,14 @@ import { cloneTemplate, delegate, bindDropzone, ref, slot } from '@lib/dom';
 import { formatBytes, pluralize } from '@shared';
 import { createDateFormatter, describeFile } from './describe';
 import { renderDetails } from './file-card';
+import { isPageMode, type PageSelection } from './pages';
 import {
   canMerge,
+  defaultName,
+  firstInvalidPages,
   hasErrors,
   isChecking,
-  MIN_FILES_TO_MERGE,
+  itemPages,
   readyItems,
   totalPages,
   type MergeItem,
@@ -17,6 +20,7 @@ export interface MergeViewHandlers {
   onAdd(files: File[]): void;
   onRemove(id: string): void;
   onMove(id: string, delta: number): void;
+  onPages(id: string, pages: PageSelection): void;
   onClear(): void;
   onMerge(filename: string): void;
 }
@@ -30,6 +34,11 @@ type Action = 'up' | 'down' | 'remove';
 const MOVES: Record<Action, number> = { up: -1, down: 1, remove: 0 };
 const isAction = (value: string | undefined): value is Action =>
   value !== undefined && value in MOVES;
+
+const pageFields = (row: HTMLElement) => ({
+  mode: ref(row, 'mode', HTMLSelectElement),
+  ranges: ref(row, 'ranges', HTMLInputElement),
+});
 
 /** DOM rendering and event wiring for the merge tool. Holds no business state. */
 export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers): MergeView {
@@ -47,8 +56,8 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     template: ref(root, 'item-template', HTMLTemplateElement),
   };
   const rows = new Map<string, HTMLLIElement>();
-  /** Items are immutable, so an unchanged reference means the details are already up to date. */
-  const rendered = new WeakMap<HTMLLIElement, MergeItem>();
+  /** Statuses are immutable, so an unchanged value means the details are already up to date. */
+  const rendered = new WeakMap<HTMLLIElement, unknown>();
   const formatDate = createDateFormatter();
 
   // --- Events --------------------------------------------------------------
@@ -63,6 +72,13 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     handlers.onMerge(el.filename.value);
   };
   const onClear = () => handlers.onClear();
+  const onPagesEdit = (_event: Event, field: HTMLElement) => {
+    const row = field.closest<HTMLElement>('[data-id]');
+    const id = row?.dataset['id'];
+    if (!row || !id) return;
+    const { mode, ranges } = pageFields(row);
+    if (isPageMode(mode.value)) handlers.onPages(id, { mode: mode.value, text: ranges.value });
+  };
 
   el.input.addEventListener('change', onInputChange);
   el.form.addEventListener('submit', onSubmit);
@@ -76,6 +92,8 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
       if (action === 'remove') handlers.onRemove(id);
       else handlers.onMove(id, MOVES[action]);
     }),
+    delegate(el.list, 'change', 'select[data-ref="mode"]', onPagesEdit),
+    delegate(el.list, 'input', 'input[data-ref="ranges"]', onPagesEdit),
   ];
 
   // --- Rendering -----------------------------------------------------------
@@ -83,10 +101,40 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
   const createRow = (id: string): HTMLLIElement => {
     const row = cloneTemplate(el.template, HTMLLIElement);
     row.dataset['id'] = id;
+    const hint = slot(row, 'pages-hint');
+    hint.id = `pages-hint-${id}`;
+    const { mode, ranges } = pageFields(row);
+    mode.setAttribute('aria-describedby', hint.id);
+    ranges.setAttribute('aria-describedby', hint.id);
     return row;
   };
 
-  const updateRow = (row: HTMLLIElement, item: MergeItem, index: number, count: number) => {
+  const updatePages = (row: HTMLLIElement, item: MergeItem, disabled: boolean) => {
+    if (item.status !== 'ready') return;
+    const { mode, ranges } = pageFields(row);
+    // Only write values that differ, so the caret doesn't jump while the user types.
+    if (mode.value !== item.pages.mode) mode.value = item.pages.mode;
+    if (ranges.value !== item.pages.text) ranges.value = item.pages.text;
+    ranges.hidden = item.pages.mode === 'all';
+    mode.disabled = disabled;
+    ranges.disabled = disabled;
+    mode.setAttribute('aria-label', `Pages to use: ${item.file.name}`);
+    ranges.setAttribute('aria-label', `Page numbers: ${item.file.name}`);
+
+    const pages = itemPages(item);
+    const hint = slot(row, 'pages-hint');
+    hint.textContent = pages.ok ? pages.hint : pages.message;
+    hint.dataset['tone'] = pages.ok ? 'info' : pages.tone;
+    ranges.setAttribute('aria-invalid', String(!pages.ok && pages.tone === 'error'));
+  };
+
+  const updateRow = (
+    row: HTMLLIElement,
+    item: MergeItem,
+    index: number,
+    count: number,
+    disabled: boolean,
+  ) => {
     const name = item.file.name;
     slot(row, 'index').textContent = String(index + 1);
     slot(row, 'name').textContent = name;
@@ -94,14 +142,17 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     const meta = slot(row, 'meta');
     const size = formatBytes(item.file.size);
     row.dataset['status'] = item.status;
-    if (rendered.get(row) !== item) {
-      rendered.set(row, item);
+    const status =
+      item.status === 'ready' ? item.info : item.status === 'error' ? item.error : null;
+    if (!rendered.has(row) || rendered.get(row) !== status) {
+      rendered.set(row, status);
       const details =
         item.status === 'ready' ? describeFile(item.info, item.file, formatDate) : null;
       meta.textContent =
         item.status === 'error' ? item.error : (details?.summary ?? `Checking… · ${size}`);
       renderDetails(row, details);
     }
+    updatePages(row, item, disabled);
 
     for (const button of row.querySelectorAll<HTMLButtonElement>('button[data-action]')) {
       const action = button.dataset['action'];
@@ -140,7 +191,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     (target ?? el.input).focus();
   };
 
-  const renderList = (items: readonly MergeItem[]) => {
+  const renderList = (items: readonly MergeItem[], disabled: boolean) => {
     const focus = captureFocus();
     const seen = new Set<string>();
     items.forEach((item, index) => {
@@ -150,7 +201,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
         row = createRow(item.id);
         rows.set(item.id, row);
       }
-      updateRow(row, item, index, items.length);
+      updateRow(row, item, index, items.length, disabled);
       if (el.list.children[index] !== row)
         el.list.insertBefore(row, el.list.children[index] ?? null);
     });
@@ -163,23 +214,24 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
   };
 
   const statusText = (state: MergeState): string => {
+    const ready = readyItems(state).length;
     switch (state.phase.kind) {
       case 'merging':
-        return `Merging ${pluralize(readyItems(state).length, 'file')}… This happens on your device, so big files may take a moment.`;
+        return ready === 1
+          ? 'Making your PDF… This happens on your device, so big files may take a moment.'
+          : `Merging ${pluralize(ready, 'file')}… This happens on your device, so big files may take a moment.`;
       case 'done':
         return `Done! ${state.phase.filename} is in your downloads.`;
       case 'failed':
         return state.phase.message;
-      case 'idle':
+      case 'idle': {
         if (isChecking(state)) return 'Checking files…';
-        if (state.items.length > 0 && readyItems(state).length < MIN_FILES_TO_MERGE) {
-          const missing = MIN_FILES_TO_MERGE - readyItems(state).length;
-          return missing === 1
-            ? 'Add one more PDF and you’re ready to merge.'
-            : `Add at least ${MIN_FILES_TO_MERGE} PDFs to merge.`;
-        }
+        const invalid = firstInvalidPages(state);
+        if (invalid) return `Check the pages for “${invalid.file.name}”.`;
         if (hasErrors(state)) return 'Files with errors will be skipped.';
+        if (ready === 1) return 'Pick the pages you want to keep, or add more PDFs to merge.';
         return '';
+      }
     }
   };
 
@@ -187,10 +239,12 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     render(state) {
       const merging = state.phase.kind === 'merging';
       el.panel.hidden = state.items.length === 0;
-      renderList(state.items);
+      renderList(state.items, merging);
 
       const ready = readyItems(state).length;
       el.summary.textContent = `${pluralize(ready, 'file')} · ${pluralize(totalPages(state), 'page')}`;
+      el.merge.textContent = ready === 1 ? 'Save PDF' : 'Merge PDFs';
+      el.filename.placeholder = `${defaultName(state)}.pdf`;
       el.merge.disabled = !canMerge(state);
       el.merge.setAttribute('aria-busy', String(merging));
       el.clear.disabled = merging;

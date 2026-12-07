@@ -37,10 +37,54 @@ test('flags non-PDF files and skips them', async ({ page }) => {
     { name: 'notes.pdf', mimeType: 'application/pdf', buffer: Buffer.from('not really a pdf') },
   ]);
   await expect(rows(page).nth(1)).toContainText('This doesn’t look like a PDF.');
-  await expect(page.getByRole('button', { name: 'Merge PDFs' })).toBeDisabled();
-  await expect(page.getByRole('status')).toContainText(
-    'Add one more PDF and you’re ready to merge.',
+  await expect(page.getByRole('status')).toContainText('Files with errors will be skipped.');
+  // One good file is left, so the tool saves it on its own.
+  await expect(page.getByRole('button', { name: 'Save PDF' })).toBeEnabled();
+});
+
+test('merges only the chosen pages of each file', async ({ page }) => {
+  await input(page).setInputFiles([await pdfFile('a.pdf', 4), await pdfFile('b.pdf', 3)]);
+  await expect(page.getByText('2 files · 7 pages')).toBeVisible();
+
+  await page.getByLabel('Pages to use: a.pdf').selectOption({ label: 'Only these pages' });
+  await page.getByLabel('Page numbers: a.pdf').fill('3, 2');
+  await expect(rows(page).first()).toContainText('Keeping 2 of 4 pages: 2–3');
+
+  await page.getByLabel('Pages to use: b.pdf').selectOption({ label: 'All except these pages' });
+  await page.getByLabel('Page numbers: b.pdf').fill('1');
+  await expect(page.getByText('2 files · 4 pages')).toBeVisible();
+
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Merge PDFs' }).click(),
+  ]);
+  const result = await readPdf(await readFile(await download.path()));
+  expect(result.widths).toEqual([101, 102, 101, 102]);
+});
+
+test('saves chosen pages from a single file and explains mistakes', async ({ page }) => {
+  await input(page).setInputFiles([await pdfFile('report.pdf', 5)]);
+  const save = page.getByRole('button', { name: 'Save PDF' });
+  await expect(save).toBeEnabled();
+  await expect(page.getByLabel('Output file name')).toHaveAttribute(
+    'placeholder',
+    'report-edited.pdf',
   );
+
+  await page.getByLabel('Pages to use: report.pdf').selectOption('only');
+  const numbers = page.getByLabel('Page numbers: report.pdf');
+  await numbers.fill('2, 9');
+  await expect(rows(page).first()).toContainText('There’s no page 9: this file has 5 pages.');
+  await expect(numbers).toHaveAttribute('aria-invalid', 'true');
+  await expect(save).toBeDisabled();
+  await expect(page.getByRole('status')).toContainText('Check the pages for “report.pdf”.');
+
+  await numbers.fill('2, 4-');
+  await expect(save).toBeEnabled();
+  const [download] = await Promise.all([page.waitForEvent('download'), save.click()]);
+  expect(download.suggestedFilename()).toBe('report-edited.pdf');
+  const result = await readPdf(await readFile(await download.path()));
+  expect(result.widths).toEqual([101, 103, 104]);
 });
 
 test('keeps keyboard focus on the moved row', async ({ page }) => {
