@@ -160,3 +160,7 @@ vite.config.ts.timestamp-*
 dist/
 .astro/
 .netlify/
+
+# Playwright
+test-results/
+playwright-report/

@@ -28,12 +28,25 @@ Hosted on Netlify (`netlify.toml`), domain `pdf.jakub.page`.
 npm run dev          # local dev server
 npm run verify       # format:check + lint + astro check + tests + build — run before every commit
 npm test             # vitest (unit tests)
+npm run test:e2e     # playwright against the production build (run `npm run build` first)
 npm run lint         # eslint (includes module-boundary rules)
 npm run check        # astro check (types for .ts and .astro)
 npm run format       # prettier --write
 ```
 
-CI (`.github/workflows/ci.yml`) runs `npm run verify` on every PR.
+CI (`.github/workflows/ci.yml`) runs `npm run verify` and the E2E suite on every PR. Netlify
+builds a deploy preview for each PR.
+
+E2E tests (`e2e/`) serve `dist/` via `scripts/serve-dist.mjs` with the **production headers parsed
+from `netlify.toml`**, and fail on any console error (CSP violations included) or request leaving
+the origin. Without `npx playwright install`, point at an existing Chromium with
+`PLAYWRIGHT_CHROMIUM_PATH=/path/to/chrome`.
+
+## Workflow
+
+- Plans and ideas live in `BACKLOG.md`. One small PR per feature/fix, from a feature branch.
+- CI must be green and the Netlify deploy preview working before merge.
+- After merging, verify the production deploy at https://pdf.jakub.page.
 
 ## Architecture
 
@@ -98,7 +111,8 @@ Allowed dependencies: `pages → layouts/components → features → lib → sha
   keyboard-only flow must work.
 - Styling: Tailwind utility classes in markup; theme tokens in `@theme`; dark mode via
   `prefers-color-scheme` (Tailwind default `dark:`).
-- Tests live next to code as `*.test.ts`. Test pure modules (`shared`, `lib/pdf`, `lib/files`,
+- Unit tests live next to code as `*.test.ts`; user flows go in `e2e/*.spec.ts` (query by role
+  and accessible name, like a user would). Test pure modules (`shared`, `lib/pdf`, `lib/files`,
   `features/*/state.ts`). Generate PDF fixtures in code (`lib/pdf/test-utils.ts`), don't commit
   binary fixtures.
 - Dependencies: add only when clearly worth it; prefer small, maintained, dependency-light
@@ -110,5 +124,5 @@ Allowed dependencies: `pages → layouts/components → features → lib → sha
 - Encrypted PDFs are rejected (`PdfError` code `encrypted`); pdf-lib can't decrypt them.
 - Byte buffers sent to the worker are **transferred** (detached) — re-read from the `File` if you
   need the bytes again. The merge flow keeps `File` references, not bytes, to save memory.
-- `astro preview` does not apply `netlify.toml` headers; to test the CSP locally, serve `dist/`
-  with the header (or use `netlify dev`).
+- `astro preview` does not apply `netlify.toml` headers; use `node scripts/serve-dist.mjs` to
+  test with the real CSP.

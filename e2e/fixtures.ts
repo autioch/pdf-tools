@@ -1,0 +1,51 @@
+import { test as base, expect } from '@playwright/test';
+import { PDFDocument } from 'pdf-lib';
+
+/** Build a PDF with `pageCount` pages; page N has width 100 + N so order is verifiable. */
+export async function makePdf(pageCount: number): Promise<Buffer> {
+  const doc = await PDFDocument.create();
+  for (let i = 0; i < pageCount; i++) doc.addPage([100 + i, 200]);
+  return Buffer.from(await doc.save());
+}
+
+export async function readPdf(bytes: Buffer) {
+  const doc = await PDFDocument.load(bytes);
+  return { widths: doc.getPages().map((p) => p.getWidth()), title: doc.getTitle() };
+}
+
+export const pdfFile = async (name: string, pages: number) => ({
+  name,
+  mimeType: 'application/pdf',
+  buffer: await makePdf(pages),
+});
+
+/**
+ * Fails the test on any console error (incl. CSP violations) or request
+ * leaving the origin — the app must never talk to anything but itself.
+ */
+export const test = base.extend<{ guard: undefined }>({
+  guard: [
+    async ({ page, baseURL }, use) => {
+      const problems: string[] = [];
+      page.on('console', (msg) => {
+        if (msg.type() === 'error') problems.push(`console: ${msg.text()}`);
+      });
+      page.on('pageerror', (error) => problems.push(`pageerror: ${error.message}`));
+      page.on('request', (request) => {
+        const url = request.url();
+        if (
+          !url.startsWith(baseURL ?? '') &&
+          !url.startsWith('blob:') &&
+          !url.startsWith('data:')
+        ) {
+          problems.push(`external request: ${url}`);
+        }
+      });
+      await use(undefined);
+      expect(problems).toEqual([]);
+    },
+    { auto: true },
+  ],
+});
+
+export { expect };

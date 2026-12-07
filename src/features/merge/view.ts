@@ -117,7 +117,11 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
   };
 
   const restoreFocus = (focus: ReturnType<typeof captureFocus>) => {
-    if (!focus || el.list.contains(document.activeElement)) return;
+    const active = document.activeElement;
+    // A focused button that just became disabled loses focus (sometimes lazily), so re-target it.
+    const stillFocused =
+      active instanceof HTMLButtonElement && !active.disabled && el.list.contains(active);
+    if (!focus || stillFocused) return;
     const row = rows.get(focus.id);
     const target =
       row?.querySelector<HTMLButtonElement>(`button[data-action="${focus.action}"]:enabled`) ??

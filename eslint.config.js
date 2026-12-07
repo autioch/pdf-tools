@@ -68,5 +68,10 @@ export default defineConfig(
     files: ['src/lib/pdf-worker/worker.ts'],
     rules: restrict('deepImport', 'pdfLib', 'notFeatures'),
   },
-  { files: ['*.config.{js,mjs,ts}'], languageOptions: { globals: { ...globals.node } } },
+  {
+    files: ['*.config.{js,mjs,ts}', 'scripts/**', 'e2e/**'],
+    languageOptions: { globals: { ...globals.node } },
+  },
+  // E2E tests run in Node and may use pdf-lib to build fixtures and inspect output.
+  { files: ['e2e/**'], rules: restrict() },
 );
