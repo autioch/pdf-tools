@@ -44,9 +44,20 @@ the origin. Without `npx playwright install`, point at an existing Chromium with
 
 ## Workflow
 
-- Plans and ideas live in `BACKLOG.md`. One small PR per feature/fix, from a feature branch.
-- CI must be green and the Netlify deploy preview working before merge.
-- After merging, verify the production deploy at https://pdf.jakub.page.
+The maintainer gives direction and feedback **in chat** (not via PR reviews). Plans and ideas live
+in `BACKLOG.md`. One small PR per change, from a feature branch; CI green + Netlify deploy preview
+working before any merge; after merging, verify production at https://pdf.jakub.page.
+
+- **Features / UI or UX changes / new dependencies / architecture changes:**
+  1. Post a short plan in chat (what, how, files touched, open questions) and wait for approval.
+  2. Then work autonomously until the PR is green; verify the flow on the deploy preview.
+  3. Report in chat with the preview link and what to check; merge only after the maintainer
+     says so.
+- **Small, low-risk changes** (bug fixes, tests, docs, tooling, patch/minor dependency updates):
+  no plan needed — open the PR, merge it yourself once CI is green and the preview works, then
+  report briefly in chat what was merged.
+- When unsure which category a change falls into, treat it as a feature.
+- Keep questions batched and few; prefer a sensible default plus a note over blocking.
 
 ## Architecture
 
