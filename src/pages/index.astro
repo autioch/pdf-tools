@@ -1,0 +1,18 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import MergeTool from '@components/MergeTool.astro';
+---
+
+<BaseLayout
+  title="Merge PDF files — privately, in your browser"
+  description="Combine multiple PDF files into one. Free, no ads, no uploads: everything runs locally in your browser."
+>
+  <div class="mb-10 space-y-3">
+    <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Merge PDF files</h1>
+    <p class="text-neutral-600 dark:text-neutral-400">
+      Combine several PDFs into a single document. Reorder the files, then merge — your files are
+      processed on your device and never uploaded anywhere.
+    </p>
+  </div>
+  <MergeTool />
+</BaseLayout>
