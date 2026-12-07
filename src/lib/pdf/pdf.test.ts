@@ -31,6 +31,8 @@ describe('mergePdfs', () => {
 
 describe('inspectPdf', () => {
   it('returns the page count', async () => {
-    expect(await inspectPdf({ name: 'x.pdf', bytes: await makePdf(4) })).toEqual({ pageCount: 4 });
+    expect(await inspectPdf({ name: 'x.pdf', bytes: await makePdf(4) })).toMatchObject({
+      pageCount: 4,
+    });
   });
 });

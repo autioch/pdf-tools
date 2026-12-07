@@ -1,0 +1,130 @@
+---
+/**
+ * <template> for one file in the merge list. Filled in by `@features/merge` (file-card.ts)
+ * through `data-slot` / `data-part` / `data-action` hooks. Facts keep a fixed order and
+ * position so cards can be compared at a glance.
+ */
+const FACTS = [
+  { key: 'pages', label: 'Pages' },
+  { key: 'pageSize', label: 'Page size' },
+  { key: 'fileSize', label: 'File size' },
+  { key: 'fileSaved', label: 'File saved' },
+  { key: 'title', label: 'Title', wide: true },
+  { key: 'author', label: 'Author', wide: true },
+  { key: 'madeWith', label: 'Made with' },
+  { key: 'version', label: 'Format' },
+  { key: 'created', label: 'Created' },
+  { key: 'modified', label: 'Modified' },
+] as const;
+
+const SIZE_PARTS = [
+  { key: 'images', label: 'Images', color: 'bg-amber-400' },
+  { key: 'fonts', label: 'Fonts', color: 'bg-sky-500' },
+  { key: 'content', label: 'Text & drawings', color: 'bg-emerald-500' },
+  { key: 'other', label: 'Other', color: 'bg-neutral-300 dark:bg-neutral-600' },
+] as const;
+---
+
+<template data-ref="item-template">
+  <li class="group rounded-xl border border-neutral-200 p-4 data-[status=error]:border-red-200 dark:border-neutral-800 dark:data-[status=error]:border-red-900">
+    <div class="flex items-start gap-3">
+      <span
+        data-slot="index"
+        class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-xs font-semibold text-neutral-600 tabular-nums dark:bg-neutral-800 dark:text-neutral-300"
+        aria-hidden="true"
+      ></span>
+      <div class="min-w-0 flex-1">
+        <p data-slot="name" class="truncate font-medium"></p>
+        <p
+          data-slot="meta"
+          class="text-sm text-neutral-500 group-data-[status=error]:text-red-600 dark:group-data-[status=error]:text-red-400"
+        ></p>
+      </div>
+      <div class="flex shrink-0 gap-1">
+        <button data-action="up" type="button" class="icon-btn">
+          <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" class="size-5">
+            <path
+              fill-rule="evenodd"
+              d="M14.77 12.79a.75.75 0 0 1-1.06-.02L10 8.832 6.29 12.77a.75.75 0 1 1-1.08-1.04l4.25-4.5a.75.75 0 0 1 1.08 0l4.25 4.5a.75.75 0 0 1-.02 1.06Z"
+              clip-rule="evenodd"
+            ></path>
+          </svg>
+        </button>
+        <button data-action="down" type="button" class="icon-btn">
+          <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" class="size-5">
+            <path
+              fill-rule="evenodd"
+              d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z"
+              clip-rule="evenodd"
+            ></path>
+          </svg>
+        </button>
+        <button data-action="remove" type="button" class="icon-btn hover:text-red-600">
+          <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" class="size-5">
+            <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div data-slot="details" class="mt-4 space-y-4 sm:pl-9" hidden>
+      <blockquote
+        data-slot="excerpt"
+        class="line-clamp-2 border-l-2 border-neutral-200 pl-3 text-sm text-neutral-600 italic dark:border-neutral-700 dark:text-neutral-400"
+      ></blockquote>
+
+      <ul data-slot="notices" class="space-y-1 text-sm"></ul>
+
+      <dl class="grid grid-cols-2 gap-x-4 gap-y-3 text-sm sm:grid-cols-4">
+        {FACTS.map((fact) => (
+          <div class:list={['min-w-0', { 'col-span-2': 'wide' in fact }]}>
+            <dt class="text-xs text-neutral-500">{fact.label}</dt>
+            <dd
+              data-slot={`fact-${fact.key}`}
+              class="truncate data-unknown:text-neutral-400 dark:data-unknown:text-neutral-600"
+            />
+          </div>
+        ))}
+      </dl>
+
+      <div>
+        <p class="mb-1.5 text-xs text-neutral-500">What takes up space</p>
+        <div
+          data-slot="size-bar"
+          class="flex h-2 overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800"
+          aria-hidden="true"
+        >
+          {SIZE_PARTS.map((part) => (
+            <span data-part={part.key} class={part.color} />
+          ))}
+        </div>
+        <ul class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-neutral-600 dark:text-neutral-400">
+          {SIZE_PARTS.map((part) => (
+            <li class="flex items-center gap-1.5 data-empty:opacity-40">
+              <span class:list={['size-2 rounded-full', part.color]} aria-hidden="true" />
+              {part.label} <span data-slot={`size-${part.key}`} class="tabular-nums" />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <template data-slot="notice-template">
+      <li class="flex items-start gap-2 text-neutral-600 data-[tone=warning]:text-amber-700 dark:text-neutral-400 dark:data-[tone=warning]:text-amber-400">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 20 20"
+          fill="currentColor"
+          class="mt-0.5 size-4 shrink-0"
+        >
+          <path
+            fill-rule="evenodd"
+            d="M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-7-4a1 1 0 1 1-2 0 1 1 0 0 1 2 0ZM9 9a.75.75 0 0 0 0 1.5h.253a.25.25 0 0 1 .244.304l-.459 2.066A1.75 1.75 0 0 0 10.747 15H11a.75.75 0 0 0 0-1.5h-.253a.25.25 0 0 1-.244-.304l.459-2.066A1.75 1.75 0 0 0 9.253 9H9Z"
+            clip-rule="evenodd"
+          ></path>
+        </svg>
+        <span data-slot="notice-text"></span>
+      </li>
+    </template>
+  </li>
+</template>

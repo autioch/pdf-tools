@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
+import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { expect, pdfFile, readPdf, test } from './fixtures';
 
 test.beforeEach(async ({ page }) => {
@@ -7,8 +8,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 const input = (page: Page) => page.locator('[data-ref="input"]');
-const rows = (page: Page) =>
-  page.getByRole('list', { name: /files to merge/i }).getByRole('listitem');
+const rows = (page: Page) => page.locator('[data-ref="list"] > li');
 
 test('merges files in the chosen order and downloads the result', async ({ page }) => {
   await input(page).setInputFiles([await pdfFile('a.pdf', 2), await pdfFile('b.pdf', 3)]);
@@ -66,4 +66,26 @@ test('removes files and clears the list', async ({ page }) => {
   await expect(rows(page)).toHaveCount(1);
   await page.getByRole('button', { name: 'Clear all' }).click();
   await expect(rows(page)).toHaveCount(0);
+});
+
+test('shows details for each file: text excerpt, facts, size and warnings', async ({ page }) => {
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const first = doc.addPage([595.28, 841.89]);
+  first.drawText('Application form 2026', { x: 50, y: 800, font });
+  doc.getForm().createTextField('name').addToPage(first, { x: 50, y: 700 });
+  doc.setTitle('Application');
+  await input(page).setInputFiles([
+    { name: 'form.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await doc.save()) },
+  ]);
+
+  const card = rows(page).first();
+  await expect(card.getByText('“Application form 2026”')).toBeVisible();
+  await expect(card.getByText('1 page · A4 ·')).toBeVisible();
+  await expect(card.getByText('Has form fields')).toBeVisible();
+  const fact = (label: string) => card.locator('dt', { hasText: label }).locator('+ dd');
+  await expect(fact('Title')).toHaveText('Application');
+  await expect(fact('Author')).toHaveText('—');
+  await expect(fact('Format')).toHaveText('PDF 1.7');
+  await expect(card.getByText('What takes up space')).toBeVisible();
 });

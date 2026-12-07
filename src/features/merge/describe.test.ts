@@ -1,0 +1,100 @@
+import type { PdfInfo } from '@lib/pdf';
+import { describe, expect, it } from 'vitest';
+import { createDateFormatter, describeFile, describePageSizes } from './describe';
+
+const info = (overrides: Partial<PdfInfo> = {}): PdfInfo => ({
+  pageCount: 3,
+  version: '1.7',
+  pageSizes: [{ name: 'A4', orientation: 'portrait', widthMm: 210, heightMm: 297, count: 3 }],
+  metadata: {
+    title: 'Report',
+    author: null,
+    subject: null,
+    creator: null,
+    producer: 'Skia/PDF',
+    created: '2024-03-01T10:00:00.000Z',
+    modified: null,
+  },
+  size: { total: 1000, images: 600, fonts: 200, content: 100, other: 100 },
+  imageCount: 2,
+  features: { forms: false, bookmarks: false, javascript: false, attachments: false },
+  excerpt: 'Hello world',
+  ...overrides,
+});
+const file = { size: 2048, lastModified: 0 };
+const iso = (date: Date) => date.toISOString().slice(0, 10);
+
+describe('describeFile', () => {
+  it('builds a summary and a full set of facts', () => {
+    const details = describeFile(info(), file, iso);
+    expect(details.summary).toBe('3 pages · A4 · 2 KB');
+    expect(details.facts).toEqual({
+      pages: '3',
+      pageSize: 'A4',
+      fileSize: '2 KB',
+      fileSaved: null,
+      title: 'Report',
+      author: null,
+      madeWith: 'Skia/PDF',
+      version: 'PDF 1.7',
+      created: '2024-03-01',
+      modified: null,
+    });
+  });
+
+  it('splits size into shares that add up to 1', () => {
+    const parts = describeFile(info(), file, iso).sizeParts;
+    expect(parts.map((p) => p.key)).toEqual(['images', 'fonts', 'content', 'other']);
+    expect(parts.reduce((sum, p) => sum + p.share, 0)).toBeCloseTo(1);
+  });
+
+  it('warns about features lost or risky in a merge', () => {
+    const details = describeFile(
+      info({ features: { forms: true, bookmarks: true, javascript: true, attachments: true } }),
+      file,
+      iso,
+    );
+    expect(details.notices.map((n) => n.text)).toEqual([
+      expect.stringContaining('form fields'),
+      expect.stringContaining('bookmarks'),
+      expect.stringContaining('scripts'),
+      expect.stringContaining('attached files'),
+    ]);
+  });
+
+  it('spots scans: image-heavy, no text', () => {
+    const scan = info({
+      excerpt: null,
+      imageCount: 3,
+      size: { total: 1000, images: 900, fonts: 0, content: 20, other: 80 },
+    });
+    expect(describeFile(scan, file, iso).notices).toEqual([
+      { tone: 'info', text: expect.stringContaining('Looks like a scan') },
+    ]);
+    expect(describeFile(info({ excerpt: null }), file, iso).notices).toEqual([]);
+    expect(describeFile({ ...scan, excerpt: 'Hello' }, file, iso).notices).toEqual([]);
+  });
+});
+
+describe('describePageSizes', () => {
+  it('names mixed and non-standard sizes', () => {
+    expect(
+      describePageSizes([
+        { name: 'A4', orientation: 'portrait', widthMm: 210, heightMm: 297, count: 2 },
+        { name: 'Letter', orientation: 'landscape', widthMm: 279, heightMm: 216, count: 1 },
+      ]),
+    ).toBe('Mixed: 2× A4, 1× Letter landscape');
+    expect(
+      describePageSizes([
+        { name: null, orientation: 'portrait', widthMm: 100, heightMm: 200, count: 1 },
+      ]),
+    ).toBe('100 × 200 mm');
+    expect(describePageSizes([])).toBeNull();
+  });
+});
+
+describe('createDateFormatter', () => {
+  it('formats in the given locale', () => {
+    expect(createDateFormatter('en-GB')(new Date(2024, 2, 1, 10, 0))).toBe('1 Mar 2024, 10:00');
+  });
+});

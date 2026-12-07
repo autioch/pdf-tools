@@ -4,6 +4,62 @@ export interface PdfSource {
   readonly bytes: Uint8Array;
 }
 
+/** Document metadata from the PDF's info dictionary. Dates are ISO 8601 strings. */
+export interface PdfMetadata {
+  readonly title: string | null;
+  readonly author: string | null;
+  readonly subject: string | null;
+  /** The application that created the original document (e.g. "Microsoft Word"). */
+  readonly creator: string | null;
+  /** The library or tool that wrote the PDF. */
+  readonly producer: string | null;
+  readonly created: string | null;
+  readonly modified: string | null;
+}
+
+/** A group of pages sharing one size. */
+export interface PdfPageSize {
+  /** Standard paper name when it matches one ("A4", "Letter"), otherwise null. */
+  readonly name: string | null;
+  readonly orientation: 'portrait' | 'landscape' | 'square';
+  readonly widthMm: number;
+  readonly heightMm: number;
+  readonly count: number;
+}
+
+/** Where the file's bytes go. Parts add up to `total`. */
+export interface PdfSizeBreakdown {
+  readonly total: number;
+  readonly images: number;
+  readonly fonts: number;
+  /** Page content streams and form XObjects: text and vector drawings. */
+  readonly content: number;
+  /** Everything else: structure, metadata, colour profiles, cross-reference tables. */
+  readonly other: number;
+}
+
+/** Features worth knowing about before merging. */
+export interface PdfFeatures {
+  /** Interactive form fields (AcroForm). */
+  readonly forms: boolean;
+  /** A bookmark outline. */
+  readonly bookmarks: boolean;
+  /** JavaScript actions anywhere in the document. */
+  readonly javascript: boolean;
+  /** Embedded files or file attachment annotations. */
+  readonly attachments: boolean;
+}
+
 export interface PdfInfo {
   readonly pageCount: number;
+  /** PDF version from the header or catalog, e.g. "1.7". */
+  readonly version: string | null;
+  readonly pageSizes: readonly PdfPageSize[];
+  readonly metadata: PdfMetadata;
+  readonly size: PdfSizeBreakdown;
+  /** Number of images, not counting transparency masks. */
+  readonly imageCount: number;
+  readonly features: PdfFeatures;
+  /** The first words of text on the first pages, unformatted; null if none could be read. */
+  readonly excerpt: string | null;
 }

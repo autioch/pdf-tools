@@ -1,3 +1,4 @@
+import type { PdfInfo } from '@lib/pdf';
 import { describe, expect, it } from 'vitest';
 import {
   addItems,
@@ -15,11 +16,12 @@ import {
 } from './state';
 
 const file = (name: string) => new File(['%PDF-1.7'], name);
+const info = (pageCount: number) => ({ pageCount }) as PdfInfo;
 const item = (id: string, pageCount = 1): MergeItem => ({
   id,
   file: file(`${id}.pdf`),
   status: 'ready',
-  pageCount,
+  info: info(pageCount),
 });
 const ids = (state: MergeState) => state.items.map((i) => i.id);
 const withItems = (...list: MergeItem[]) => addItems(initialState, list);
@@ -56,10 +58,10 @@ describe('list editing', () => {
 describe('setItemStatus', () => {
   it('replaces status fields without leaking old ones', () => {
     const state = addItems(initialState, [{ id: 'a', file: file('a.pdf'), status: 'checking' }]);
-    const ready = setItemStatus(state, 'a', { status: 'ready', pageCount: 3 });
-    expect(ready.items[0]).toMatchObject({ status: 'ready', pageCount: 3 });
+    const ready = setItemStatus(state, 'a', { status: 'ready', info: info(3) });
+    expect(ready.items[0]).toMatchObject({ status: 'ready', info: { pageCount: 3 } });
     const failed = setItemStatus(ready, 'a', { status: 'error', error: 'bad' });
-    expect(failed.items[0]).not.toHaveProperty('pageCount');
+    expect(failed.items[0]).not.toHaveProperty('info');
   });
 
   it('ignores unknown ids (e.g. item removed while checking)', () => {

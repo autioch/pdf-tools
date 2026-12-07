@@ -1,8 +1,9 @@
 /** Pure state and transitions for the merge tool. No DOM, no I/O — fully unit-testable. */
+import type { PdfInfo } from '@lib/pdf';
 
 export type ItemStatus =
   | { readonly status: 'checking' }
-  | { readonly status: 'ready'; readonly pageCount: number }
+  | { readonly status: 'ready'; readonly info: PdfInfo }
   | { readonly status: 'error'; readonly error: string };
 
 export type MergeItem = { readonly id: string; readonly file: File } & ItemStatus;
@@ -80,7 +81,7 @@ export const hasErrors = (state: MergeState): boolean =>
   state.items.some((item) => item.status === 'error');
 
 export const totalPages = (state: MergeState): number =>
-  readyItems(state).reduce((sum, item) => sum + item.pageCount, 0);
+  readyItems(state).reduce((sum, item) => sum + item.info.pageCount, 0);
 
 export const MIN_FILES_TO_MERGE = 2;
 

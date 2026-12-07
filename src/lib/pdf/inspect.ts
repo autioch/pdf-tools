@@ -1,8 +1,37 @@
+import { PDFName } from 'pdf-lib';
+import { detectFeatures } from './features';
 import { loadDocument } from './load';
+import { readMetadata, readVersion } from './metadata';
+import { summarizePageSizes } from './page-sizes';
+import { measureSize } from './size-breakdown';
+import { extractExcerpt } from './text/excerpt';
 import type { PdfInfo, PdfSource } from './types';
 
-/** Read basic information about a PDF. Throws {@link PdfError} for unreadable files. */
+/** Read what's worth showing about a PDF. Throws {@link PdfError} for unreadable files. */
 export async function inspectPdf(source: PdfSource): Promise<PdfInfo> {
+  const head = source.bytes.slice(0, 1024);
+  const totalBytes = source.bytes.length;
   const doc = await loadDocument(source.bytes, source.name);
-  return { pageCount: doc.getPageCount() };
+
+  const catalogVersion = doc.catalog.get(PDFName.of('Version'));
+  const pages = doc.getPages().map((page) => {
+    const { width, height } = page.getSize();
+    const quarterTurn = page.getRotation().angle % 180 !== 0;
+    return quarterTurn ? { width: height, height: width } : { width, height };
+  });
+  const { size, imageCount } = measureSize(doc, totalBytes);
+
+  return {
+    pageCount: pages.length,
+    version: readVersion(
+      head,
+      catalogVersion instanceof PDFName ? catalogVersion.decodeText() : null,
+    ),
+    pageSizes: summarizePageSizes(pages),
+    metadata: readMetadata(doc),
+    size,
+    imageCount,
+    features: detectFeatures(doc),
+    excerpt: extractExcerpt(doc),
+  };
 }

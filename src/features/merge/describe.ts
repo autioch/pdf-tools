@@ -1,0 +1,152 @@
+/** Turns raw PDF info into display-ready text for one file. Pure; no DOM. */
+import type { PdfInfo, PdfPageSize, PdfSizeBreakdown } from '@lib/pdf';
+import { formatBytes, pluralize } from '@shared';
+
+export type FactKey =
+  | 'pages'
+  | 'pageSize'
+  | 'fileSize'
+  | 'fileSaved'
+  | 'title'
+  | 'author'
+  | 'madeWith'
+  | 'version'
+  | 'created'
+  | 'modified';
+
+export type SizePartKey = 'images' | 'fonts' | 'content' | 'other';
+
+export interface SizePart {
+  readonly key: SizePartKey;
+  readonly label: string;
+  readonly bytes: number;
+  /** Share of the total, 0–1. */
+  readonly share: number;
+}
+
+export interface Notice {
+  readonly tone: 'warning' | 'info';
+  readonly text: string;
+}
+
+export interface FileDetails {
+  readonly summary: string;
+  readonly excerpt: string | null;
+  /** Every key is always present so files line up when compared; null means unknown. */
+  readonly facts: Readonly<Record<FactKey, string | null>>;
+  readonly sizeParts: readonly SizePart[];
+  readonly notices: readonly Notice[];
+}
+
+export interface FileInput {
+  readonly size: number;
+  readonly lastModified: number;
+}
+
+const SIZE_LABELS: Record<SizePartKey, string> = {
+  images: 'Images',
+  fonts: 'Fonts',
+  content: 'Text & drawings',
+  other: 'Other',
+};
+
+/** A file this image-heavy with no readable text is almost certainly a scan (or a photo set). */
+const SCAN_IMAGE_SHARE = 0.7;
+
+function pageSizeLabel(size: PdfPageSize): string {
+  const base = size.name ?? `${size.widthMm} × ${size.heightMm} mm`;
+  return size.name && size.orientation === 'landscape' ? `${base} landscape` : base;
+}
+
+export function describePageSizes(sizes: readonly PdfPageSize[]): string | null {
+  if (sizes.length === 0) return null;
+  if (sizes.length === 1 && sizes[0]) return pageSizeLabel(sizes[0]);
+  return `Mixed: ${sizes.map((s) => `${s.count}× ${pageSizeLabel(s)}`).join(', ')}`;
+}
+
+function sizeParts(size: PdfSizeBreakdown): SizePart[] {
+  const keys: SizePartKey[] = ['images', 'fonts', 'content', 'other'];
+  return keys.map((key) => ({
+    key,
+    label: SIZE_LABELS[key],
+    bytes: size[key],
+    share: size.total > 0 ? size[key] / size.total : 0,
+  }));
+}
+
+function notices(info: PdfInfo): Notice[] {
+  const list: Notice[] = [];
+  const { features, size, imageCount, excerpt } = info;
+  if (features.forms) {
+    list.push({
+      tone: 'warning',
+      text: 'Has form fields. They won’t be fillable in the merged file.',
+    });
+  }
+  if (features.bookmarks) {
+    list.push({
+      tone: 'warning',
+      text: 'Has bookmarks. They won’t carry over to the merged file.',
+    });
+  }
+  if (features.javascript) {
+    list.push({
+      tone: 'warning',
+      text: 'Contains scripts. Be careful with it if you don’t know where it came from.',
+    });
+  }
+  if (features.attachments) {
+    list.push({
+      tone: 'info',
+      text: 'Has attached files. They may not make it into the merged file.',
+    });
+  }
+  const looksScanned =
+    excerpt === null &&
+    imageCount > 0 &&
+    size.total > 0 &&
+    size.images / size.total >= SCAN_IMAGE_SHARE;
+  if (looksScanned) {
+    list.push({
+      tone: 'info',
+      text: 'Looks like a scan: the pages are images, with no text to select.',
+    });
+  }
+  return list;
+}
+
+export function describeFile(
+  info: PdfInfo,
+  file: FileInput,
+  formatDate: (date: Date) => string,
+): FileDetails {
+  const date = (iso: string | null) => (iso ? formatDate(new Date(iso)) : null);
+  const pageSize = describePageSizes(info.pageSizes);
+  const fileSize = formatBytes(file.size);
+  const { metadata } = info;
+
+  return {
+    summary: [pluralize(info.pageCount, 'page'), pageSize, fileSize].filter(Boolean).join(' · '),
+    excerpt: info.excerpt,
+    facts: {
+      pages: String(info.pageCount),
+      pageSize,
+      fileSize,
+      fileSaved: file.lastModified > 0 ? formatDate(new Date(file.lastModified)) : null,
+      title: metadata.title,
+      author: metadata.author,
+      madeWith: metadata.creator ?? metadata.producer,
+      version: info.version ? `PDF ${info.version}` : null,
+      created: date(metadata.created),
+      modified: date(metadata.modified),
+    },
+    sizeParts: sizeParts(info.size),
+    notices: notices(info),
+  };
+}
+
+/** Default date format: the visitor's locale, e.g. "3 Mar 2024, 10:00". */
+export function createDateFormatter(locale?: string): (date: Date) => string {
+  const format = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
+  return (date) => format.format(date);
+}

@@ -1,5 +1,7 @@
 import { cloneTemplate, delegate, bindDropzone, ref, slot } from '@lib/dom';
 import { formatBytes, pluralize } from '@shared';
+import { createDateFormatter, describeFile } from './describe';
+import { renderDetails } from './file-card';
 import {
   canMerge,
   hasErrors,
@@ -45,6 +47,9 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     template: ref(root, 'item-template', HTMLTemplateElement),
   };
   const rows = new Map<string, HTMLLIElement>();
+  /** Items are immutable, so an unchanged reference means the details are already up to date. */
+  const rendered = new WeakMap<HTMLLIElement, MergeItem>();
+  const formatDate = createDateFormatter();
 
   // --- Events --------------------------------------------------------------
 
@@ -88,13 +93,15 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     slot(row, 'name').title = name;
     const meta = slot(row, 'meta');
     const size = formatBytes(item.file.size);
-    meta.textContent =
-      item.status === 'ready'
-        ? `${pluralize(item.pageCount, 'page')} · ${size}`
-        : item.status === 'checking'
-          ? `Checking… · ${size}`
-          : item.error;
     row.dataset['status'] = item.status;
+    if (rendered.get(row) !== item) {
+      rendered.set(row, item);
+      const details =
+        item.status === 'ready' ? describeFile(item.info, item.file, formatDate) : null;
+      meta.textContent =
+        item.status === 'error' ? item.error : (details?.summary ?? `Checking… · ${size}`);
+      renderDetails(row, details);
+    }
 
     for (const button of row.querySelectorAll<HTMLButtonElement>('button[data-action]')) {
       const action = button.dataset['action'];
