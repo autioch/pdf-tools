@@ -1,0 +1,128 @@
+import { PDFDocument, PDFName, PDFString, StandardFonts } from 'pdf-lib';
+import { describe, expect, it } from 'vitest';
+import { inspectPdf } from './index';
+import { describePageSize } from './page-sizes';
+
+const A4: [number, number] = [595.28, 841.89];
+const LETTER: [number, number] = [612, 792];
+// 1×1 red PNG
+const PNG = Uint8Array.from(
+  atob(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+  ),
+  (c) => c.charCodeAt(0),
+);
+
+async function inspect(build: (doc: PDFDocument) => Promise<void> | void) {
+  const doc = await PDFDocument.create();
+  await build(doc);
+  if (doc.getPageCount() === 0) doc.addPage(A4);
+  return inspectPdf({ name: 'test.pdf', bytes: await doc.save() });
+}
+
+describe('inspectPdf', () => {
+  it('reads metadata and version', async () => {
+    const created = new Date('2024-03-01T10:00:00Z');
+    const info = await inspect((doc) => {
+      doc.setTitle('Quarterly report');
+      doc.setAuthor('Ann Smith');
+      doc.setCreator('Word');
+      doc.setCreationDate(created);
+    });
+    expect(info.metadata).toMatchObject({
+      title: 'Quarterly report',
+      author: 'Ann Smith',
+      creator: 'Word',
+      created: created.toISOString(),
+      subject: null,
+    });
+    expect(info.version).toBe('1.7');
+  });
+
+  it('groups page sizes, most common first', async () => {
+    const info = await inspect((doc) => {
+      doc.addPage(A4);
+      doc.addPage(A4);
+      doc.addPage([LETTER[1], LETTER[0]]);
+    });
+    expect(info.pageCount).toBe(3);
+    expect(info.pageSizes).toEqual([
+      { name: 'A4', orientation: 'portrait', widthMm: 210, heightMm: 297, count: 2 },
+      { name: 'Letter', orientation: 'landscape', widthMm: 279, heightMm: 216, count: 1 },
+    ]);
+  });
+
+  it('extracts the first words of text', async () => {
+    const info = await inspect(async (doc) => {
+      const font = await doc.embedFont(StandardFonts.Helvetica);
+      const page = doc.addPage(A4);
+      page.drawText('Invoice 2024/03', { x: 50, y: 800, font });
+      page.drawText('Café “Mozart”, Vienna', { x: 50, y: 780, font });
+    });
+    expect(info.excerpt).toBe('Invoice 2024/03 Café “Mozart”, Vienna');
+  });
+
+  it('returns no excerpt for pages without text', async () => {
+    const info = await inspect((doc) => {
+      doc.addPage(A4).drawRectangle({ x: 10, y: 10, width: 100, height: 100 });
+    });
+    expect(info.excerpt).toBeNull();
+  });
+
+  it('attributes size to images and counts them', async () => {
+    const info = await inspect(async (doc) => {
+      const image = await doc.embedPng(PNG);
+      doc.addPage(A4).drawImage(image, { x: 0, y: 0, width: 50, height: 50 });
+    });
+    expect(info.imageCount).toBe(1);
+    expect(info.size.images).toBeGreaterThan(0);
+    const { images, fonts, content, other, total } = info.size;
+    expect(images + fonts + content + other).toBe(total);
+  });
+
+  it('detects form fields, bookmarks, JavaScript and attachments', async () => {
+    const plain = await inspect(() => undefined);
+    expect(plain.features).toEqual({
+      forms: false,
+      bookmarks: false,
+      javascript: false,
+      attachments: false,
+    });
+
+    const rich = await inspect(async (doc) => {
+      const page = doc.addPage(A4);
+      doc.getForm().createTextField('name').addToPage(page, { x: 10, y: 10 });
+      const ctx = doc.context;
+      const outlines = ctx.obj({ Type: 'Outlines' });
+      const item = ctx.register(
+        ctx.obj({ Title: PDFString.of('Intro'), Parent: ctx.register(outlines) }),
+      );
+      outlines.set(PDFName.of('First'), item);
+      outlines.set(PDFName.of('Last'), item);
+      doc.catalog.set(PDFName.of('Outlines'), ctx.register(outlines));
+      doc.catalog.set(
+        PDFName.of('OpenAction'),
+        ctx.obj({ S: 'JavaScript', JS: PDFString.of('app.alert(1)') }),
+      );
+      await doc.attach(new TextEncoder().encode('hello'), 'notes.txt');
+    });
+    expect(rich.features).toEqual({
+      forms: true,
+      bookmarks: true,
+      javascript: true,
+      attachments: true,
+    });
+  });
+});
+
+describe('describePageSize', () => {
+  it.each([
+    [595.28, 841.89, 'A4', 'portrait'],
+    [841.89, 595.28, 'A4', 'landscape'],
+    [612, 1008, 'Legal', 'portrait'],
+    [500, 500, null, 'square'],
+    [300, 700, null, 'portrait'],
+  ] as const)('%d×%d pt → %s %s', (w, h, expectedName, orientation) => {
+    expect(describePageSize(w, h)).toMatchObject({ name: expectedName, orientation });
+  });
+});

@@ -35,8 +35,8 @@ export function mountMerge(root: HTMLElement, pdf: PdfWorkerClient = createPdfWo
         return;
       }
       const bytes = await readBytes(item.file);
-      const { pageCount } = await pdf.run('inspect', { name: item.file.name, bytes });
-      store.update((s) => setItemStatus(s, item.id, { status: 'ready', pageCount }));
+      const info = await pdf.run('inspect', { name: item.file.name, bytes });
+      store.update((s) => setItemStatus(s, item.id, { status: 'ready', info }));
     } catch (error) {
       const message = errorMessage(error, 'Couldn’t read this file.');
       store.update((s) => setItemStatus(s, item.id, { status: 'error', error: message }));
@@ -76,7 +76,10 @@ export function mountMerge(root: HTMLElement, pdf: PdfWorkerClient = createPdfWo
         status: 'checking',
       }));
       store.update((s) => addItems(s, items));
-      for (const item of items) queue = queue.then(() => check(item));
+      for (const item of items) {
+        // Keep the queue alive even if one check fails unexpectedly.
+        queue = queue.then(() => check(item)).catch((error: unknown) => console.error(error));
+      }
     },
     onRemove: (id) => store.update((s) => removeItem(s, id)),
     onMove: (id, delta) => store.update((s) => moveItem(s, id, delta)),

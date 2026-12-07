@@ -5,4 +5,11 @@
 export { mergePdfs, type MergeOptions } from './merge';
 export { inspectPdf } from './inspect';
 export { PdfError, type PdfErrorCode } from './errors';
-export type { PdfSource, PdfInfo } from './types';
+export type {
+  PdfSource,
+  PdfInfo,
+  PdfMetadata,
+  PdfPageSize,
+  PdfSizeBreakdown,
+  PdfFeatures,
+} from './types';
