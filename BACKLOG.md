@@ -22,8 +22,6 @@ embedded files, forms that submit to remote URLs, links, or be crafted to exhaus
 - **P2 Headers review.** Add `Strict-Transport-Security` (with preload once stable),
   `Cross-Origin-Resource-Policy: same-origin`, consider COEP; check with securityheaders.com and
   Mozilla Observatory, aim for A+.
-- **P2 Protect the contact email from scrapers** if an email address is ever shown (build-time
-  obfuscation, revealed on click; no third-party services). Today contact is via GitHub issues.
 - **P2 `/.well-known/security.txt`** with a contact for reporting vulnerabilities.
 - **P2 Supply chain.** Dependabot/Renovate for npm and GitHub Actions, `npm audit` in CI, pin
   Actions to commit SHAs, keep dependencies minimal.
@@ -94,15 +92,13 @@ All text follows the `english-copy` skill. Claims about PDF history or law need 
   different where the font isn't installed; never drop fonts from PDF/A files without saying so.
 - **P2 Keep bookmarks and form fields when merging.** pdf-lib's `copyPages` drops outlines and
   breaks AcroForm fields; rebuild the outline tree and merge field trees.
-- **P1 Choose pages per file when merging.** Each file has a choice: "All pages" (default) or
-  "Selected pages", where the user types ranges ("1–3, 7") or toggles pages. Merge uses only
-  the selected pages, in file order. Works with keyboard; page thumbnails later (see research).
 - **P2 Split a PDF.** One file in, several out: every page, every N pages, or custom ranges.
-  Output as separate downloads or a ZIP (zip built in the browser).
-- **P2 Extract pages.** Pick pages from one file and save them as a new PDF (shares the page
-  picker with merge and split).
-- **P2 Delete pages.** Remove chosen pages from one file and save the rest (the inverse of
-  extract; same page picker).
+  Output as separate downloads or a ZIP (zip built in the browser). Fits into the file card next
+  to the page selection.
+- **P2 Visual page picker.** Click page numbers (later thumbnails) instead of typing ranges;
+  collapsible for long files. The typed ranges stay for keyboard users.
+- **P3 Reorder pages within a file.** Today pages keep document order (`5, 1–3` gives 1, 2, 3,
+  5); a reorder mode would respect the typed order or allow dragging thumbnails.
 - **P2 OCR (make scans searchable).** Recognise text on scanned pages and add an invisible text
   layer, so the PDF can be searched and copied from. Fully in the browser (e.g. tesseract.js,
   WASM); language data must be self-hosted (CSP) and cached for offline use; heavy, so lazy-load
