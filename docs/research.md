@@ -11,7 +11,10 @@ separate content pages wait until the features are complete and the UI/UX cleanu
 
 Answered on 2026-12-08 (later): D7 at the very end; one light theme only (X2); finished items
 are deleted from `BACKLOG.md` in the PR that finishes them; research moves to this file; the
-security header scanners may be run against the production domain (Q6).
+security header scanners may be run against the production domain (Q6). Later the same day:
+no HSTS preload (it would cover all of `jakub.page`, takes months to undo, and `.page` is already
+HTTPS-only in browsers); F19 shows an estimate only; the table view (F16) has the controls
+too; R3's results go to an unlisted `/research` page.
 
 - **D1 Autonomous loop** (accepted). Treat `Ready` items as approved plans: implement, open the PR, get CI
   green, verify the preview, merge, verify production, report briefly in chat, take the next

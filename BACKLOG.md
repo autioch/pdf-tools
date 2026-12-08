@@ -90,15 +90,18 @@ Fixes first, then features, then research that feeds later work.
   Add a short hint under the bar that says what that covers.
 - Tests: unit for the new parts (sums still equal the file size).
 
-### F19 Size of the result · P2 · Ready · Default chosen, confirm
+### F19 Size of the result, and what "Make it smaller" can do · P2 · Ready
 
-- After merging or splitting: the done message says the size, e.g. "merged.pdf (2.4 MB) is in
-  your downloads." Exact and cheap.
-- Before merging: an estimate next to the summary, "About 12 MB", from the chosen pages' share
-  of each file's size (pages × file size / page count, summed). Hidden when "Make it smaller" is
-  on (we can't predict the result). _Default chosen; the maintainer may prefer only the exact
-  size after._
-- Tests: unit for the estimate (state selector), E2E for the done message.
+- Decided 2026-12-08: an estimate only, no exact size after saving (the done message with
+  "Make it smaller" already says "(186 KB, down from 192 KB)").
+- Next to the summary: "About 12 MB", from the chosen pages' share of each file's size
+  (pages × file size / page count, summed).
+- A hint at "Make it smaller", from the size bars we already have: how much of the chosen
+  files is images, and so how much the option can act on, e.g. "Images are 9 MB of the 12 MB,
+  so this can help a lot." or "Mostly text and fonts: this won’t change much." Name what the
+  option does (re-encodes large images; keeps one copy of repeated fonts and images). No
+  promised percentage: the result depends on the images.
+- Tests: unit for the estimate and the hint (state selectors), E2E for both texts.
 
 ## CI
 
@@ -136,8 +139,9 @@ Fixes first, then features, then research that feeds later work.
 - A switch above the list: "Cards" / "Table". The table has one row per file; the name and the
   text excerpt stay together in the first column, every other fact (pages, page size, file
   size, file saved, title, author, made with, format, created, modified, size parts,
-  interactive) gets its own column. The row keeps the order controls and remove button; pages,
-  split and OCR options stay on the cards view (the table links "Edit" back to the card).
+  interactive) gets its own column. The controls get columns too: order (drag handle and
+  arrows), pages to use, how to split (in split mode), OCR and its language (for scans), and
+  remove. Notices (password, removed scripts) show under the name.
 - On narrow screens the table scrolls sideways inside its own box (the page itself doesn't).
 - The choice isn't saved between visits (no storage).
 - Tests: state (view mode), E2E (switch, columns present, reorder from the table, keyboard).
@@ -169,8 +173,10 @@ Fixes first, then features, then research that feeds later work.
   Sejda, Stirling-PDF), desktop editors (Acrobat, PDF-XChange, macOS Preview), and what browsers
   do on their own today (built-in viewers, print to PDF, form filling).
 - Columns: features, where files are processed, limits, price, privacy terms, offline.
-- Output: a comparison table as a private page for the maintainer (not on the site), and a
-  shortlist of features worth adding, each as a proposed item for the maintainer to pick.
+- Output: the comparison table on `pdf.jakub.page/research`: `noindex, nofollow`, no link from
+  anywhere, left out of any sitemap; only the maintainer knows it. A static Astro page with no
+  scripts. Plus a shortlist of features worth adding, each as a proposed item for the
+  maintainer to pick.
 
 ### R4 Check what our dependencies put into files · P2 · Later (end of the process)
 
@@ -191,7 +197,7 @@ Fixes first, then features, then research that feeds later work.
 
 - Run Mozilla Observatory and securityheaders.com against https://pdf.jakub.page (approved by
   the maintainer on 2026-12-08), fix what they flag where it doesn't conflict with the design
-  (e.g. HSTS preload needs its own decision), record the grades in `docs/research.md`.
+  (HSTS preload: decided no), record the grades in `docs/research.md`.
 
 ---
 
@@ -242,7 +248,11 @@ and description, and is linked from B1. Facts need sources linked inline.
 - **C7 Licences · P2** — generated at build from the runtime dependencies' `package.json` and
   licence files by `scripts/licenses.mjs`; plus the site's own MIT licence and R1's findings.
 - **C8 Changelog · P3** — a hand-kept `CHANGELOG.md` rendered on `/changelog`.
-- **C9 How each feature works · P2** — one section per feature (merge, split, pages, rotate,
+- **C9 How each feature works · P2** — collects every question the maintainer asks about how
+  PDF and our features work, answered in plain words. So far: what "Other" in the size bar is
+  (structure, metadata, annotations and forms, bookmarks, colour profiles, attachments, space
+  left by edits; see F20); why some files have a password that only limits editing (bank
+  statements; we open them without one). One section per feature (merge, split, pages, rotate,
   passwords, make smaller, OCR, offline): what happens to the file, step by step, in plain words,
   and its limits. E.g. "Make it smaller" re-encodes large images as JPEG at a chosen quality and
   resolution and keeps one copy of repeated fonts and images; text and vector drawings stay as
