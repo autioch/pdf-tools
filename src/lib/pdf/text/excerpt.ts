@@ -5,7 +5,7 @@ import {
   PDFRawStream,
   type PDFDocument,
   type PDFPage,
-} from 'pdf-lib';
+} from '@cantoo/pdf-lib';
 import { name } from '../objects';
 import { createDecoder, type Decoder } from './font-decoder';
 import { tokenize, type Token } from './tokenize';

@@ -18,7 +18,7 @@ UI language: **English**. Conversation with the maintainer may be in Polish.
 
 ## Stack
 
-Astro (static) · TypeScript (strictest) · Tailwind CSS v4 (via `@tailwindcss/vite`) · pdf-lib ·
+Astro (static) · TypeScript (strictest) · Tailwind CSS v4 (via `@tailwindcss/vite`) · `@cantoo/pdf-lib` (maintained pdf-lib fork) ·
 Vitest · ESLint (typescript-eslint, eslint-plugin-astro) · Prettier. Node ≥ 22.12 (`.nvmrc`).
 Hosted on Netlify (`netlify.toml`), domain `pdf.jakub.page`.
 
@@ -86,7 +86,7 @@ src/
                                     Depends on nothing.
   lib/               @lib/<name>    Reusable, feature-agnostic building blocks.
     pdf/                            Pure PDF operations (merge, inspect). The ONLY place that
-                                    imports pdf-lib. No DOM — runs in Node, Worker or browser.
+                                    imports `@cantoo/pdf-lib`. No DOM — runs in Node, Worker or browser.
     pdf-worker/                     Runs @lib/pdf in a Web Worker. Typed request/response protocol
                                     + client. Main-thread code must use this, not @lib/pdf
                                     (only `import type` from @lib/pdf is allowed outside it).
@@ -110,7 +110,7 @@ src/
 
 Allowed dependencies: `pages → layouts/components → features → lib → shared`.
 `shared` imports nothing internal; `lib` never imports `features`/UI; only `lib/pdf` imports
-`pdf-lib`.
+`@cantoo/pdf-lib`.
 
 ### Adding a new tool (e.g. split)
 
@@ -134,7 +134,7 @@ Allowed dependencies: `pages → layouts/components → features → lib → sha
   tags): use the `english-copy` skill (`.claude/skills/english-copy/SKILL.md`) when writing or
   changing any of it. It must not read as AI-written or as marketing.
 - **Bundle budgets** (gzip, enforced by `npm run size` in `verify`/CI): main-thread JS ≤ 20 KB
-  total, CSS ≤ 10 KB total, each worker ≤ 200 KB. Keep heavy code in workers and lazy-loaded.
+  total, CSS ≤ 10 KB total, each worker ≤ 260 KB. Keep heavy code in workers and lazy-loaded.
   Raise a budget only with a reason in the PR description.
 - **Small files, one responsibility each.** Prefer pure functions; isolate side effects at the
   edges (controller, `lib/files`, `lib/dom`).
@@ -159,7 +159,8 @@ Allowed dependencies: `pages → layouts/components → features → lib → sha
 
 ## Gotchas
 
-- Encrypted PDFs are rejected (`PdfError` code `encrypted`); pdf-lib can't decrypt them.
+- Encrypted PDFs are rejected (`PdfError` code `encrypted`) unless the password is given
+  (`PDFDocument.load(bytes, { password })`).
 - Byte buffers sent to the worker are **transferred** (detached) — re-read from the `File` if you
   need the bytes again. The merge flow keeps `File` references, not bytes, to save memory.
 - `astro preview` does not apply `netlify.toml` headers; use `node scripts/serve-dist.mjs` to

@@ -1,4 +1,4 @@
-import { EncryptedPDFError, PDFDocument } from 'pdf-lib';
+import { EncryptedPDFError, PDFDocument } from '@cantoo/pdf-lib';
 import { isOutOfMemory, PdfError } from './errors';
 
 /** Load a PDF, translating library errors into {@link PdfError}. Internal to this module. */

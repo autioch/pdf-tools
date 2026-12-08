@@ -1,4 +1,4 @@
-import { PDFStream, type PDFDocument } from 'pdf-lib';
+import { PDFStream, type PDFDocument } from '@cantoo/pdf-lib';
 import { dictOf, indirectObjects, name, refsIn } from './objects';
 import type { PdfSizeBreakdown } from './types';
 

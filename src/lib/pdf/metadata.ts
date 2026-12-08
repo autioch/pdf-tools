@@ -1,4 +1,4 @@
-import type { PDFDocument } from 'pdf-lib';
+import type { PDFDocument } from '@cantoo/pdf-lib';
 import type { PdfMetadata } from './types';
 
 /** pdf-lib getters throw on malformed values; a broken field must not hide the others. */

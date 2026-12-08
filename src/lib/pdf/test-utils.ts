@@ -1,4 +1,4 @@
-import { PDFDocument, PDFName, PDFString } from 'pdf-lib';
+import { PDFDocument, PDFName, PDFString } from '@cantoo/pdf-lib';
 
 /** Build a PDF with `pageCount` pages; page N has width 100 + N so order is verifiable. */
 export async function makePdf(pageCount: number): Promise<Uint8Array> {
@@ -45,4 +45,12 @@ export async function makeHostilePdf(): Promise<Uint8Array> {
 export async function pdfText(bytes: Uint8Array): Promise<string> {
   const doc = await PDFDocument.load(bytes);
   return new TextDecoder('latin1').decode(await doc.save({ useObjectStreams: false }));
+}
+
+/** A one-page PDF that needs `password` to open (AES-256). */
+export async function makeEncryptedPdf(password: string): Promise<Uint8Array> {
+  const doc = await PDFDocument.create();
+  doc.addPage([150, 200]);
+  doc.encrypt({ userPassword: password, ownerPassword: `${password}-owner` });
+  return doc.save();
 }

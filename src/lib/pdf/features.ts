@@ -1,4 +1,4 @@
-import { PDFArray, PDFDict, type PDFDocument } from 'pdf-lib';
+import { PDFArray, PDFDict, type PDFDocument } from '@cantoo/pdf-lib';
 import { indirectObjects, name, walkDicts } from './objects';
 import { knownRiskyActionKind, riskyAnnotationKind } from './sanitize';
 import type { PdfFeatures } from './types';

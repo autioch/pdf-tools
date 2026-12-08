@@ -6,7 +6,7 @@ import {
   PDFStream,
   type PDFContext,
   type PDFObject,
-} from 'pdf-lib';
+} from '@cantoo/pdf-lib';
 
 export const name = (value: string): PDFName => PDFName.of(value);
 

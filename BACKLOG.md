@@ -104,7 +104,7 @@ Features first, except where something is broken or another item depends on it.
 
 1. **Make the current tool safe**: done (S1–S3).
 2. **Cheap guardrails**: done (Q1, S7).
-3. **Library foundation**: L1 (D2) → F7.
+3. **Library foundation**: F7 (L1 done: `@cantoo/pdf-lib`, worker budget 260 KB).
 4. **Merge list UX**: F1, F2.
 5. **Seeing pages**: F3 (D3) → F4 → F5, F13.
 6. **More outputs**: F6, F14.
@@ -135,18 +135,6 @@ require-corp`. Check that COEP doesn't break the workers or the downloads; drop 
 - `public/.well-known/security.txt` with `Contact:` pointing at the GitHub security advisories
   page of the repo (no email; contact stays on GitHub), `Expires:` one year ahead,
   `Preferred-Languages: en, pl`, `Canonical:`. Add a backlog item to renew `Expires`.
-
-## Library
-
-### L1 Switch to `@cantoo/pdf-lib` · P2 · Ready
-
-- **How**: `npm i @cantoo/pdf-lib && npm rm pdf-lib`; replace the specifier in `src/lib/pdf/**`,
-  `e2e/**` and `eslint.config.js` (the `pdfLib` rule). Raise the worker budget to 260 KB in
-  `scripts/check-bundle-size.mjs`.
-  - Check for tree-shaking wins: import the specific classes we use from the package's `es/`
-    entry if that drops `culori` and `node-html-better-parser` (SVG drawing, unused).
-  - Update the mentions of pdf-lib in `CLAUDE.md`.
-- **Done when**: all tests pass and the worker is ≤ 260 KB (record the size in the PR).
 
 ## Features
 
@@ -234,7 +222,7 @@ require-corp`. Check that COEP doesn't break the workers or the downloads; drop 
 - **Tests**: unit tests for the zip writer (round trip through a tiny reader written in the
   test) and for splitting parts; E2E downloads the ZIP and checks its entries and page counts.
 
-### F7 Open password-protected files · P2 · Ready · Depends L1
+### F7 Open password-protected files · P2 · Ready
 
 - **How**:
   - An `encrypted` error card gets a password field and an "Unlock" button. The password goes

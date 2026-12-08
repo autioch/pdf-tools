@@ -1,4 +1,4 @@
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument } from '@cantoo/pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { mergePdfs } from './index';
 import { makeHostilePdf, makePdf, pdfText } from './test-utils';

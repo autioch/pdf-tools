@@ -1,4 +1,4 @@
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument } from '@cantoo/pdf-lib';
 import { PdfError } from './errors';
 import { loadDocument } from './load';
 import { pruneUnreachable } from './objects';

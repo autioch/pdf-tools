@@ -1,4 +1,4 @@
-import { PDFName } from 'pdf-lib';
+import { PDFName } from '@cantoo/pdf-lib';
 import { detectFeatures } from './features';
 import { loadDocument } from './load';
 import { readMetadata, readVersion } from './metadata';
