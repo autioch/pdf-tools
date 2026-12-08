@@ -12,7 +12,8 @@ export type FactKey =
   | 'madeWith'
   | 'version'
   | 'created'
-  | 'modified';
+  | 'modified'
+  | 'interactive';
 
 export type SizePartKey = 'images' | 'fonts' | 'content' | 'other';
 
@@ -136,6 +137,16 @@ function notices(info: PdfInfo, unlocked: boolean): Notice[] {
   return list;
 }
 
+/** What a person can click or fill in that the merge keeps, e.g. "12 form fields, 3 links". */
+function describeInteractive({ formFields, links, bookmarks }: PdfInfo['features']): string {
+  const parts = [
+    formFields > 0 ? pluralize(formFields, 'form field') : null,
+    links > 0 ? pluralize(links, 'link') : null,
+    bookmarks ? 'bookmarks' : null,
+  ].filter(Boolean);
+  return parts.length > 0 ? parts.join(', ') : 'None';
+}
+
 export function describeFile(
   info: PdfInfo,
   file: FileInput,
@@ -161,6 +172,7 @@ export function describeFile(
       version: info.version ? `PDF ${info.version}` : null,
       created: date(metadata.created),
       modified: date(metadata.modified),
+      interactive: describeInteractive(info.features),
     },
     sizeParts: sizeParts(info.size),
     fonts: describeFonts(info.fonts),

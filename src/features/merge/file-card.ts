@@ -13,6 +13,7 @@ const FACT_KEYS: readonly FactKey[] = [
   'version',
   'created',
   'modified',
+  'interactive',
 ];
 
 function renderNotices(card: HTMLElement, details: FileDetails): void {

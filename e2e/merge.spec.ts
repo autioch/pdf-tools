@@ -139,6 +139,7 @@ test('shows details for each file: text excerpt, facts and size', async ({ page 
   await expect(fact('Title')).toHaveText('Application');
   await expect(fact('Author')).toHaveText('—');
   await expect(fact('Format')).toHaveText('PDF 1.7');
+  await expect(fact('Interactive')).toHaveText('1 form field');
   await expect(card.getByText('What takes up space')).toBeVisible();
 });
 

@@ -26,7 +26,8 @@ const info = (overrides: Partial<PdfInfo> = {}): PdfInfo => ({
   firstPage: { width: 595, height: 842 },
   limitsOnly: false,
   features: {
-    forms: false,
+    formFields: 0,
+    links: 0,
     bookmarks: false,
     javascript: false,
     attachments: false,
@@ -54,7 +55,19 @@ describe('describeFile', () => {
       version: 'PDF 1.7',
       created: '2024-03-01',
       modified: null,
+      interactive: 'None',
     });
+  });
+
+  it('says what can be clicked or filled in', () => {
+    const features = (extra: Partial<PdfInfo['features']>) =>
+      describeFile(info({ features: { ...info().features, ...extra } }), file, iso).facts
+        .interactive;
+    expect(features({})).toBe('None');
+    expect(features({ formFields: 12, links: 1, bookmarks: true })).toBe(
+      '12 form fields, 1 link, bookmarks',
+    );
+    expect(features({ links: 3 })).toBe('3 links');
   });
 
   it('splits size into shares that add up to 1', () => {
@@ -67,7 +80,8 @@ describe('describeFile', () => {
     const details = describeFile(
       info({
         features: {
-          forms: true,
+          formFields: 1,
+          links: 0,
           bookmarks: true,
           javascript: true,
           attachments: true,

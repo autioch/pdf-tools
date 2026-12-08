@@ -43,8 +43,10 @@ export interface PdfSizeBreakdown {
 
 /** Features worth knowing about before merging. */
 export interface PdfFeatures {
-  /** Interactive form fields (AcroForm). */
-  readonly forms: boolean;
+  /** Fillable form fields (AcroForm), counting each field once however many widgets it has. */
+  readonly formFields: number;
+  /** Links to web addresses (link annotations with a URI action). Kept in a merge. */
+  readonly links: number;
   /** A bookmark outline. */
   readonly bookmarks: boolean;
   /** JavaScript actions anywhere in the document. */

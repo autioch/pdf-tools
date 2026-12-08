@@ -1,4 +1,5 @@
 import { degrees, PDFDocument, PDFName, PDFString, StandardFonts } from '@cantoo/pdf-lib';
+import type { PDFDict } from '@cantoo/pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { inspectPdf, isOutOfMemory, PdfError } from './index';
 import { describePageSize } from './page-sizes';
@@ -124,7 +125,8 @@ describe('inspectPdf', () => {
   it('detects form fields, bookmarks, JavaScript and attachments', async () => {
     const plain = await inspect(() => undefined);
     expect(plain.features).toEqual({
-      forms: false,
+      formFields: 0,
+      links: 0,
       bookmarks: false,
       javascript: false,
       attachments: false,
@@ -149,12 +151,33 @@ describe('inspectPdf', () => {
       await doc.attach(new TextEncoder().encode('hello'), 'notes.txt');
     });
     expect(rich.features).toEqual({
-      forms: true,
+      formFields: 1,
+      links: 0,
       bookmarks: true,
       javascript: true,
       attachments: true,
       riskyActions: false,
     });
+  });
+
+  it('counts form fields once each, and only links to web addresses', async () => {
+    const info = await inspect((doc) => {
+      const page = doc.addPage(A4);
+      const form = doc.getForm();
+      form.createTextField('person.name').addToPage(page, { x: 10, y: 10 });
+      form.createTextField('person.email').addToPage(page, { x: 10, y: 40 });
+      const choice = form.createRadioGroup('choice');
+      choice.addOptionToPage('yes', page, { x: 10, y: 70 });
+      choice.addOptionToPage('no', page, { x: 40, y: 70 });
+      const ctx = doc.context;
+      const link = (action: PDFDict) =>
+        ctx.register(ctx.obj({ Type: 'Annot', Subtype: 'Link', Rect: [0, 0, 9, 9], A: action }));
+      const annots = page.node.Annots();
+      annots?.push(link(ctx.obj({ S: 'URI', URI: PDFString.of('https://example.com') })));
+      annots?.push(link(ctx.obj({ S: 'URI', URI: PDFString.of('https://example.org') })));
+      annots?.push(link(ctx.obj({ S: 'GoTo', D: [page.ref, 'Fit'] })));
+    });
+    expect(info.features).toMatchObject({ formFields: 3, links: 2, riskyActions: false });
   });
 
   it('flags launch and submit actions but not other uses of /S', async () => {
