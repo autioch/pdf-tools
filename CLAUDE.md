@@ -160,8 +160,8 @@ Allowed dependencies: `pages → layouts/components → features → lib → sha
 - Accessibility: real `<button>`s and `<label>`s, `aria-label`s that include the file name,
   `role="status"` for progress messages, visible focus styles, focus preserved across re-renders,
   keyboard-only flow must work.
-- Styling: Tailwind utility classes in markup; theme tokens in `@theme`; dark mode via
-  `prefers-color-scheme` (Tailwind default `dark:`).
+- Styling: Tailwind utility classes in markup; theme tokens in `@theme`. Light theme only
+  (decided 2026-12-08): no `dark:` classes.
 - Unit tests live next to code as `*.test.ts`; user flows go in `e2e/*.spec.ts` (query by role
   and accessible name, like a user would). Test pure modules (`shared`, `lib/pdf`, `lib/files`,
   `features/*/state.ts`). Generate PDF fixtures in code (`lib/pdf/test-utils.ts`), don't commit

@@ -12,7 +12,7 @@
 
 @layer base {
   :root {
-    color-scheme: light dark;
+    color-scheme: light;
     /* Room for the scrollbar from the start, so adding files doesn't shift the page sideways. */
     scrollbar-gutter: stable;
   }
@@ -37,14 +37,14 @@
 }
 
 @utility icon-btn {
-  @apply rounded-md p-1.5 text-neutral-500 pointer-coarse:p-3 hover:bg-neutral-100 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-30 dark:hover:bg-neutral-800 dark:hover:text-neutral-100;
+  @apply rounded-md p-1.5 text-neutral-500 pointer-coarse:p-3 hover:bg-neutral-100 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-30;
 }
 
 @utility footer-link {
-  @apply rounded-sm underline decoration-neutral-300 underline-offset-2 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:outline-none dark:decoration-neutral-600 dark:hover:text-neutral-100;
+  @apply rounded-sm underline decoration-neutral-300 underline-offset-2 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:outline-none;
 }
 
 /* Text inputs and selects. */
 @utility field {
-  @apply rounded-lg border border-neutral-300 bg-white px-3 py-2 focus-visible:border-accent-500 focus-visible:ring-2 focus-visible:ring-accent-500/40 focus-visible:outline-none disabled:opacity-50 aria-invalid:border-red-500 dark:border-neutral-700 dark:bg-neutral-950 dark:aria-invalid:border-red-400;
+  @apply rounded-lg border border-neutral-300 bg-white px-3 py-2 focus-visible:border-accent-500 focus-visible:ring-2 focus-visible:ring-accent-500/40 focus-visible:outline-none disabled:opacity-50 aria-invalid:border-red-500;
 }

@@ -33,7 +33,7 @@ text in any item follows the `english-copy` skill.
 
 Fixes first, then features, then research that feeds later work.
 
-1. **Fixes**: X2, X4.
+1. **Fixes**: X4.
 2. **Information on the card**: F18, F20, F19.
 3. **CI**: Q7.
 4. **Features**: F17, F16.
@@ -45,13 +45,6 @@ Fixes first, then features, then research that feeds later work.
 ---
 
 ## Fixes
-
-### X2 Light theme only · P2 · Ready
-
-- Decided 2026-12-08: one light theme. Remove every `dark:` class, `color-scheme: light dark`
-  → `light`, and the dark-mode notes in `CLAUDE.md` (Conventions, Styling).
-- Check: the page looks the same with `prefers-color-scheme: dark` emulated as with light.
-  CSS budget should drop.
 
 ### X4 Thumbnails don't move the card · P2 · Ready
 
