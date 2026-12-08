@@ -29,6 +29,7 @@ export async function inspectPdf(source: PdfSource): Promise<PdfInfo> {
       catalogVersion instanceof PDFName ? catalogVersion.decodeText() : null,
     ),
     pageSizes: summarizePageSizes(pages),
+    firstPage: pages[0] ?? null,
     metadata: readMetadata(doc),
     size,
     imageCount,

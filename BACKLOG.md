@@ -31,28 +31,17 @@ text in any item follows the `english-copy` skill.
 
 ## Execution order
 
-Fixes first, then features, then research that feeds later work.
+Card information first, then features, then research that feeds later work.
 
-1. **Fixes**: X4.
-2. **Information on the card**: F18, F20, F19.
-3. **CI**: Q7.
-4. **Features**: F17, F16.
-5. **Research**: R1, R2, R3 (the competitor table may add features; they go here first).
-6. **Checks**: Q6.
-7. **Later** (after the features, with the UI/UX cleanup): F15, C9, B1, C1–C8, B2, B4, S6; then
+1. **Information on the card**: F18, F20, F19.
+2. **CI**: Q7.
+3. **Features**: F17, F16.
+4. **Research**: R1, R2, R3 (the competitor table may add features; they go here first).
+5. **Checks**: Q6.
+6. **Later** (after the features, with the UI/UX cleanup): F15, C9, B1, C1–C8, B2, B4, S6; then
    R4 (end of the process), T1, T3, X1 (D7), Q5, B6, T2.
 
 ---
-
-## Fixes
-
-### X4 Thumbnails don't move the card · P2 · Ready
-
-- The card thumbnail is drawn at a default 3:4 box and then takes the page's shape, which moves
-  the card text by a few pixels. Set the canvas's aspect ratio from the first page's size
-  (known from inspect, before drawing), so drawing doesn't change the layout.
-- E2E: the card's height and the name's position don't change between "checked" and
-  "thumbnail drawn" for a landscape and a portrait file.
 
 ## Information on the card
 

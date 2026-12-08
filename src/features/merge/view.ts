@@ -305,6 +305,16 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
         disabled,
       );
     const thumb = row.querySelector('canvas[data-slot="thumb"]');
+    const first = item.info.firstPage;
+    // Give the placeholder the page's shape now, so drawing the thumbnail doesn't move the card.
+    if (
+      thumb instanceof HTMLCanvasElement &&
+      thumb.dataset['thumb'] === undefined &&
+      first &&
+      first.width > 0
+    ) {
+      thumb.height = Math.max(1, Math.round((thumb.width * first.height) / first.width));
+    }
     const turn = rotations[1] ?? 0;
     if (thumb instanceof HTMLCanvasElement && thumb.dataset['turn'] !== String(turn)) {
       turnImage(thumb, turn, true);

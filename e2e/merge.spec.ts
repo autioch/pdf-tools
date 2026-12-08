@@ -495,3 +495,32 @@ test('looks the same with a dark system theme', async ({ page }) => {
   expect(await colors()).toEqual(light);
   expect(light[2]).toBe('light');
 });
+
+test('drawing a thumbnail doesn’t move the card', async ({ page }) => {
+  // Hold the page renderer back so the card can be measured before its thumbnail is drawn.
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route('**/render-worker-*.js', async (route) => {
+    await held;
+    await route.continue();
+  });
+  const doc = await PDFDocument.create();
+  doc.addPage([842, 595]);
+  const landscape = Buffer.from(await doc.save());
+  await input(page).setInputFiles([
+    { name: 'wide.pdf', mimeType: 'application/pdf', buffer: landscape },
+    await pdfFile('tall.pdf', 1),
+  ]);
+  await expect(rows(page).filter({ hasText: '1 page' })).toHaveCount(2);
+  const boxes = () =>
+    rows(page).evaluateAll((items) =>
+      items.map((row) => {
+        const name = row.querySelector('[data-slot="name"]')?.getBoundingClientRect();
+        return [Math.round(row.getBoundingClientRect().height), Math.round(name?.left ?? 0)];
+      }),
+    );
+  const before = await boxes();
+  release();
+  await expect(page.locator('canvas[data-slot="thumb"][data-thumb="done"]')).toHaveCount(2);
+  expect(await boxes()).toEqual(before);
+});
