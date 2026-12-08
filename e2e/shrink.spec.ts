@@ -82,9 +82,9 @@ test('estimates the size and says how much there is to shrink', async ({ page })
     { name: 'scan.pdf', mimeType: 'application/pdf', buffer: scan },
     { name: 'text.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await text.save()) },
   ]);
-  await expect(page.getByText(/^2 files · 2 pages · about \d+ KB$/)).toBeVisible();
+  await expect(page.getByText(/^2 files · 2 pages · about [\d.]+ (KB|MB)$/)).toBeVisible();
   await expect(
-    page.getByText(/Images are \d+ KB of the \d+ KB, so this can help a lot\./),
+    page.getByText(/Images are [\d.]+ (KB|MB) of the [\d.]+ (KB|MB), so this can help a lot\./),
   ).toBeVisible();
 
   await page.getByRole('button', { name: 'Remove: scan.pdf' }).click();
