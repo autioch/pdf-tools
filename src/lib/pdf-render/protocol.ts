@@ -5,8 +5,14 @@ export interface RenderOperations {
     input: { id: string; bytes: Uint8Array; password?: string | undefined };
     output: { pageCount: number };
   };
-  /** Draw one page (1-based) of an open document, `width` device pixels wide. */
-  render: { input: { id: string; page: number; width: number }; output: ImageBitmap };
+  /**
+   * Draw one page (1-based) of an open document, `width` device pixels wide, or at `scale`
+   * device pixels per PDF point when `width` is 0.
+   */
+  render: {
+    input: { id: string; page: number; width: number; scale?: number | undefined };
+    output: ImageBitmap;
+  };
   release: { input: { id: string }; output: undefined };
 }
 

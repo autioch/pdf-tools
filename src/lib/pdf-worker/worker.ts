@@ -1,5 +1,13 @@
 /// <reference lib="webworker" />
-import { imageToPdf, inspectPdf, isOutOfMemory, mergePdfs, PdfError, splitPdf } from '@lib/pdf';
+import {
+  addTextLayers,
+  imageToPdf,
+  inspectPdf,
+  isOutOfMemory,
+  mergePdfs,
+  PdfError,
+  splitPdf,
+} from '@lib/pdf';
 import { encodeImage } from './image-encoder';
 import { OUT_OF_MEMORY } from './messages';
 import type {
@@ -23,6 +31,7 @@ const handlers: {
   merge: ({ sources, options }, progress) => mergePdfs(sources, options, progress, { encodeImage }),
   split: (input) => splitPdf(input, { encodeImage }),
   image: (input) => imageToPdf(input),
+  textLayer: (input) => addTextLayers(input),
 };
 
 function serialize(error: unknown): SerializedError {

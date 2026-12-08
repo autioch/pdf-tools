@@ -9,6 +9,7 @@ import type {
   PdfSource,
   SplitInput,
   SplitResult,
+  TextLayerInput,
 } from '@lib/pdf';
 
 /** Requests the worker understands, keyed by operation, with the progress each one reports. */
@@ -21,6 +22,7 @@ export interface Operations {
   };
   split: { input: SplitInput; output: SplitResult; progress: never };
   image: { input: ImageSource; output: Uint8Array; progress: never };
+  textLayer: { input: TextLayerInput; output: Uint8Array; progress: never };
 }
 
 export type OperationName = keyof Operations;

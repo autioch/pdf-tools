@@ -158,6 +158,7 @@ vite.config.ts.timestamp-*
 
 # Astro / Netlify
 public/pdfjs/
+public/ocr/
 dist/
 .astro/
 .netlify/

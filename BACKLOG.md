@@ -110,7 +110,7 @@ Features first, except where something is broken or another item depends on it.
 6. **More outputs**: done (F6, F14).
 7. **Smaller files**: done (F8, F9).
 8. **Keep structure**: done (F10).
-9. **Offline and OCR**: F12 done → F11 (D4, D5).
+9. **Offline and OCR**: done (F12, F11).
 10. **Site basics that fit one page**: B3, S5, B5.
 11. **Quality**: Q2, Q4, Q3, Q5.
 12. **Later** (after the features, with the UI/UX cleanup): F15, B1, C1–C8, B2, B4, S6; then T1,
@@ -137,23 +137,6 @@ require-corp`. Check that COEP doesn't break the workers or the downloads; drop 
   `Preferred-Languages: en, pl`, `Canonical:`. Add a backlog item to renew `Expires`.
 
 ## Features
-
-### F11 OCR: make scans searchable · P2 · Ready · Depends F3
-
-- **How**:
-  - Self-host the tesseract.js worker, core (simd-lstm and lstm builds) and `eng`/`pol`
-    `best_int` data under `public/ocr/`, copied at build time like pdf.js.
-  - A "Make scans searchable" option appears on cards flagged as scans (existing detection). For
-    each page:
-    - render it at 300 dpi with `lib/pdf-render`;
-    - run tesseract with `textonly_pdf: '1'` to get a text-only PDF page;
-    - overlay it on the original page with `embedPage` (invisible text, original image untouched;
-      the ocrmypdf approach).
-  - The language select defaults to Polish when the browser language is `pl`, otherwise English.
-  - Progress per page (F2), cancelable.
-  - A new `src/lib/ocr/` module is the only importer of tesseract.js.
-- **Tests**: E2E draws text to an image, wraps it in a PDF in code, runs OCR, then checks that our
-  own excerpt extraction reads the words.
 
 ### F15 Drag page tiles into order · P3 · Later · UI/UX cleanup
 

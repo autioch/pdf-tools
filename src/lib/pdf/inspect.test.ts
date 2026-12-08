@@ -63,6 +63,38 @@ describe('inspectPdf', () => {
     expect(info.excerpt).toBe('Invoice 2024/03 Café “Mozart”, Vienna');
   });
 
+  it('reads text drawn inside forms, as OCR layers are', async () => {
+    const layer = await PDFDocument.create();
+    const font = await layer.embedFont(StandardFonts.Helvetica);
+    layer.addPage(A4).drawText('Scanned receipt 42', { x: 50, y: 800, font });
+    const bytes = await layer.save();
+    const info = await inspect(async (doc) => {
+      const [form] = await doc.embedPdf(bytes, [0]);
+      if (form) doc.addPage(A4).drawPage(form);
+    });
+    expect(info.excerpt).toBe('Scanned receipt 42');
+  });
+
+  it('stops following forms that draw themselves', async () => {
+    const info = await inspect(async (doc) => {
+      const page = doc.addPage(A4);
+      const ctx = doc.context;
+      const ref = ctx.nextRef();
+      const resources = ctx.obj({ XObject: { Me: ref } });
+      const loop = ctx.flateStream('/Me Do /Me Do /Me Do /Me Do', {
+        Type: 'XObject',
+        Subtype: 'Form',
+        BBox: [0, 0, 10, 10],
+        Resources: resources,
+      });
+      ctx.assign(ref, loop);
+      page.node.setXObject(PDFName.of('Me'), ref);
+      const content = ctx.flateStream('/Me Do');
+      page.node.addContentStream(ctx.register(content));
+    });
+    expect(info.excerpt).toBeNull();
+  });
+
   it('returns no excerpt for pages without text', async () => {
     const info = await inspect((doc) => {
       doc.addPage(A4).drawRectangle({ x: 10, y: 10, width: 100, height: 100 });

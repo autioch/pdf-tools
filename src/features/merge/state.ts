@@ -7,6 +7,7 @@ import type {
   Rotation,
   SanitizeReport,
 } from '@lib/pdf';
+import type { OcrLanguage } from '@lib/ocr';
 import { resolvePages, type PageSelection, type ResolvedPages } from './pages';
 import { EVERY_PAGE, resolveParts, type ResolvedParts, type SplitSelection } from './split';
 
@@ -34,6 +35,8 @@ export type MergeItem = {
   readonly split?: SplitSelection | undefined;
   /** For an image: how it sits on its page; A4 with margins when unset. */
   readonly fit?: ImageFit | undefined;
+  /** Read the text of its pages (OCR) in this language before saving; off when unset. */
+  readonly ocr?: OcrLanguage | undefined;
 } & ItemStatus;
 
 /** One PDF from all files, or separate PDFs packed in a ZIP. */
@@ -50,9 +53,17 @@ export const SHRINK: Readonly<Record<ShrinkLevel, ImageCompression>> = {
 export const isShrinkLevel = (value: string): value is ShrinkLevel =>
   value === 'screen' || value === 'smallest';
 
+/** Reading the text of page `done + 1` of the `total` pages to read in file `name`. */
+export interface OcrProgress {
+  readonly stage: 'ocr';
+  readonly name: string;
+  readonly done: number;
+  readonly total: number;
+}
+
 export type Phase =
   | { readonly kind: 'idle' }
-  | { readonly kind: 'merging'; readonly progress?: MergeProgress }
+  | { readonly kind: 'merging'; readonly progress?: MergeProgress | OcrProgress }
   | {
       readonly kind: 'done';
       readonly filename: string;
@@ -91,8 +102,8 @@ export function setItemStatus(state: MergeState, id: string, next: ItemStatus): 
   const current = state.items[index];
   if (!current) return state;
   const items = state.items.slice();
-  const { id: itemId, file, pages, password, rotations, split, fit } = current;
-  items[index] = { id: itemId, file, pages, password, rotations, split, fit, ...next };
+  const { id: itemId, file, pages, password, rotations, split, fit, ocr } = current;
+  items[index] = { id: itemId, file, pages, password, rotations, split, fit, ocr, ...next };
   return { ...state, items };
 }
 
@@ -170,8 +181,29 @@ export function setImageFit(state: MergeState, id: string, fit: ImageFit): Merge
     return state;
   }
   const items = state.items.slice();
-  const { id: itemId, file, pages, password, rotations, split } = current;
-  items[index] = { id: itemId, file, pages, password, rotations, split, fit, status: 'checking' };
+  const { id: itemId, file, pages, password, rotations, split, ocr } = current;
+  items[index] = {
+    id: itemId,
+    file,
+    pages,
+    password,
+    rotations,
+    split,
+    fit,
+    ocr,
+    status: 'checking',
+  };
+  return edited(state, items);
+}
+
+/** Turn text recognition on (in `language`) or off (null) for an item. */
+export function setOcr(state: MergeState, id: string, language: OcrLanguage | null): MergeState {
+  const index = state.items.findIndex((item) => item.id === id);
+  const current = state.items[index];
+  const next = language ?? undefined;
+  if (!current || current.ocr === next) return state;
+  const items = state.items.slice();
+  items[index] = { ...current, ocr: next };
   return edited(state, items);
 }
 
@@ -209,7 +241,7 @@ export function setPhase(state: MergeState, phase: Phase): MergeState {
 }
 
 /** Progress that arrives after the merge ended (canceled, failed) is ignored. */
-export function setProgress(state: MergeState, progress: MergeProgress): MergeState {
+export function setProgress(state: MergeState, progress: MergeProgress | OcrProgress): MergeState {
   return state.phase.kind === 'merging' ? setPhase(state, { kind: 'merging', progress }) : state;
 }
 
@@ -270,6 +302,14 @@ export const totalParts = (state: MergeState): number =>
     const parts = itemPages(item).ok ? itemParts(item) : undefined;
     return sum + (parts?.ok ? parts.parts.length : 0);
   }, 0);
+
+/** The pages (1-based, each once, in order) whose text to read for an item's result. */
+export function ocrPages(item: ReadyItem, output: OutputMode): number[] {
+  const parts = output === 'split' ? itemParts(item) : undefined;
+  const pages = itemPages(item);
+  const used = parts ? (parts.ok ? parts.parts.flat() : []) : pages.ok ? pages.pages : [];
+  return [...new Set(used)].sort((a, b) => a - b);
+}
 
 /** One file is enough: then the tool saves the chosen pages as a new PDF. */
 export const canMerge = (state: MergeState): boolean =>

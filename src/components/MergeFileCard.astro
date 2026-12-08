@@ -127,6 +127,21 @@ const SIZE_PARTS = [
         ></p>
       </div>
 
+      <div data-slot="ocr" class="flex flex-wrap items-center gap-2 text-sm" hidden>
+        <label class="flex items-center gap-1.5">
+          <input data-ref="ocr" type="checkbox" class="size-4 accent-accent-600" />
+          Make the text searchable
+        </label>
+        <select data-ref="ocr-language" class="field py-1.5" hidden>
+          <option value="eng">English</option>
+          <option value="pol">Polish</option>
+        </select>
+        <p data-slot="ocr-hint" class="basis-full text-xs text-neutral-500 dark:text-neutral-400">
+          Your browser reads the text on each page, so you can search and copy it. It takes a few
+          seconds a page, and the first time it downloads about 4 MB.
+        </p>
+      </div>
+
       <div data-slot="split" class="flex flex-wrap items-center gap-2 text-sm" hidden>
         <span class="font-medium">Split:</span>
         <select data-ref="split-mode" class="field py-1.5">

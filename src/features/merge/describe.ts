@@ -90,12 +90,19 @@ function sizeParts(size: PdfSizeBreakdown): SizePart[] {
   }));
 }
 
+/** Image-heavy with no readable text: the pages are pictures of text, if any. */
+export const looksScanned = ({ excerpt, imageCount, size }: PdfInfo): boolean =>
+  excerpt === null &&
+  imageCount > 0 &&
+  size.total > 0 &&
+  size.images / size.total >= SCAN_IMAGE_SHARE;
+
 function notices(info: PdfInfo, unlocked: boolean): Notice[] {
   const list: Notice[] = [];
   if (unlocked) {
     list.push({ tone: 'info', text: 'Opened with your password. The merged file won’t have one.' });
   }
-  const { features, size, imageCount, excerpt } = info;
+  const { features } = info;
   if (features.javascript) {
     list.push({
       tone: 'warning',
@@ -114,12 +121,7 @@ function notices(info: PdfInfo, unlocked: boolean): Notice[] {
       text: 'Has attached files. They won’t be in the merged file.',
     });
   }
-  const looksScanned =
-    excerpt === null &&
-    imageCount > 0 &&
-    size.total > 0 &&
-    size.images / size.total >= SCAN_IMAGE_SHARE;
-  if (looksScanned) {
+  if (looksScanned(info)) {
     list.push({
       tone: 'info',
       text: 'Looks like a scan: the pages are images, with no text to select.',

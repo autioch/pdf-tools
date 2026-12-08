@@ -17,12 +17,15 @@ const MAX_CONTENT_BYTES = 512 * 1024;
 const WORD_GAP = -200;
 const LINE_OPERATORS = new Set(['Td', 'TD', 'T*', 'Tm', "'", '"', 'ET']);
 
-function pageContent(page: PDFPage): Uint8Array {
-  const contents = page.node.Contents();
-  const streams =
-    contents instanceof PDFArray
-      ? contents.asArray().map((ref) => page.doc.context.lookup(ref))
-      : [contents];
+/**
+ * Forms inside forms are rare; a crafted file could nest them without end, in a loop, or draw
+ * one form thousands of times. Bound both how deep and how many forms are read per page.
+ */
+const MAX_FORM_DEPTH = 4;
+const MAX_FORMS_PER_PAGE = 64;
+
+/** The decoded bytes of `streams`, joined by newlines, stopping early on huge content. */
+function joinStreams(streams: readonly unknown[]): Uint8Array {
   const chunks: Uint8Array[] = [];
   let length = 0;
   for (const stream of streams) {
@@ -40,8 +43,28 @@ function pageContent(page: PDFPage): Uint8Array {
   return out;
 }
 
-function pageText(page: PDFPage, limit: number): string {
-  const fonts = page.node.Resources()?.lookupMaybe(name('Font'), PDFDict);
+function pageContent(page: PDFPage): Uint8Array {
+  const contents = page.node.Contents();
+  return joinStreams(
+    contents instanceof PDFArray
+      ? contents.asArray().map((ref) => page.doc.context.lookup(ref))
+      : [contents],
+  );
+}
+
+/**
+ * The text drawn by `content`, read with the fonts in `resources`. Form XObjects it draws
+ * (`Do`) are read too, with their own resources: text laid over a scan by OCR lives in one.
+ */
+function contentText(
+  doc: PDFDocument,
+  content: Uint8Array,
+  resources: PDFDict | undefined,
+  limit: number,
+  budget = { forms: MAX_FORMS_PER_PAGE },
+  depth = 0,
+): string {
+  const fonts = resources?.lookupMaybe(name('Font'), PDFDict);
   const decoders = new Map<string, Decoder>();
   const decoderFor = (fontName: string): Decoder => {
     let decoder = decoders.get(fontName);
@@ -51,13 +74,23 @@ function pageText(page: PDFPage, limit: number): string {
     }
     return decoder;
   };
+  const formText = (xobjectName: string): string => {
+    if (depth >= MAX_FORM_DEPTH || budget.forms <= 0) return '';
+    budget.forms -= 1;
+    const xobjects = resources?.lookupMaybe(name('XObject'), PDFDict);
+    const form = xobjects?.lookup(name(xobjectName));
+    if (!(form instanceof PDFRawStream)) return '';
+    if (form.dict.get(name('Subtype')) !== name('Form')) return '';
+    const own = form.dict.lookupMaybe(name('Resources'), PDFDict) ?? resources;
+    return contentText(doc, joinStreams([form]), own, limit, budget, depth + 1);
+  };
 
   let decode: Decoder = decoderFor('');
   let text = '';
   const operands: Token[] = [];
   let array: Token[] | null = null;
 
-  for (const token of tokenize(pageContent(page))) {
+  for (const token of tokenize(content)) {
     if (text.length > limit) break;
     if (token.type === 'arrayStart') {
       array = [];
@@ -78,6 +111,9 @@ function pageText(page: PDFPage, limit: number): string {
           else if (op === 'TJ' && operand.type === 'number' && operand.value < WORD_GAP)
             text += ' ';
         }
+      } else if (op === 'Do') {
+        const xobject = operands.find((t) => t.type === 'name');
+        if (xobject?.type === 'name') text += `\n${formText(xobject.value)}\n`;
       } else if (LINE_OPERATORS.has(op)) {
         text += '\n';
       }
@@ -88,6 +124,9 @@ function pageText(page: PDFPage, limit: number): string {
   }
   return text;
 }
+
+const pageText = (page: PDFPage, limit: number): string =>
+  contentText(page.doc, pageContent(page), page.node.Resources(), limit);
 
 /** Collapse whitespace and drop control characters. */
 const normalize = (text: string) =>

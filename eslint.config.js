@@ -30,6 +30,10 @@ const rules = {
     group: ['pdfjs-dist', 'pdfjs-dist/*'],
     message: 'pdf.js may only be used inside src/lib/pdf-render.',
   },
+  tesseract: {
+    group: ['tesseract.js', 'tesseract.js/*'],
+    message: 'tesseract.js may only be used inside src/lib/ocr.',
+  },
   heavyPdf: {
     group: ['@lib/pdf'],
     allowTypeImports: true,
@@ -54,7 +58,7 @@ const restrict = (...names) => ({
 });
 
 export default defineConfig(
-  { ignores: ['dist/', '.astro/', 'node_modules/', 'public/pdfjs/'] },
+  { ignores: ['dist/', '.astro/', 'node_modules/', 'public/pdfjs/', 'public/ocr/'] },
   js.configs.recommended,
   ...tseslint.configs.strict,
   ...astro.configs.recommended,
@@ -62,25 +66,29 @@ export default defineConfig(
     languageOptions: { globals: { ...globals.browser } },
     rules: {
       '@typescript-eslint/consistent-type-imports': 'error',
-      ...restrict('deepImport', 'pdfLib', 'pdfJs', 'heavyPdf'),
+      ...restrict('deepImport', 'tesseract', 'pdfLib', 'pdfJs', 'heavyPdf'),
     },
   },
   {
     files: ['src/shared/**'],
-    rules: restrict('deepImport', 'pdfLib', 'pdfJs', 'notLib', 'notFeatures'),
+    rules: restrict('deepImport', 'tesseract', 'pdfLib', 'pdfJs', 'notLib', 'notFeatures'),
   },
   {
     files: ['src/lib/**'],
-    rules: restrict('deepImport', 'pdfLib', 'pdfJs', 'heavyPdf', 'notFeatures'),
+    rules: restrict('deepImport', 'tesseract', 'pdfLib', 'pdfJs', 'heavyPdf', 'notFeatures'),
   },
-  { files: ['src/lib/pdf/**'], rules: restrict('deepImport', 'pdfJs', 'notFeatures') },
+  { files: ['src/lib/pdf/**'], rules: restrict('deepImport', 'tesseract', 'pdfJs', 'notFeatures') },
   {
     files: ['src/lib/pdf-render/**'],
-    rules: restrict('deepImport', 'pdfLib', 'heavyPdf', 'notFeatures'),
+    rules: restrict('deepImport', 'tesseract', 'pdfLib', 'heavyPdf', 'notFeatures'),
+  },
+  {
+    files: ['src/lib/ocr/**'],
+    rules: restrict('deepImport', 'pdfLib', 'pdfJs', 'heavyPdf', 'notFeatures'),
   },
   {
     files: ['src/lib/pdf-worker/worker.ts'],
-    rules: restrict('deepImport', 'pdfLib', 'pdfJs', 'notFeatures'),
+    rules: restrict('deepImport', 'tesseract', 'pdfLib', 'pdfJs', 'notFeatures'),
   },
   {
     files: ['*.config.{js,mjs,ts}', 'scripts/**', 'e2e/**'],

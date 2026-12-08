@@ -11,6 +11,8 @@ import {
   setOutput,
   setShrink,
   setImageFit,
+  setOcr,
+  ocrPages,
   pdfBlob,
   setSplit,
   totalParts,
@@ -325,5 +327,28 @@ describe('make it smaller', () => {
     expect(next).toMatchObject({ shrink: 'screen', phase: { kind: 'idle' } });
     expect(setShrink(next, 'screen')).toBe(next);
     expect(setShrink(setPhase(next, { kind: 'merging' }), null).shrink).toBe('screen');
+  });
+});
+
+describe('text recognition', () => {
+  it('turns on per file, keeps the language, and survives a re-check', () => {
+    const state = withItems(item('a'), item('b'));
+    const on = setOcr(state, 'a', 'pol');
+    expect(on.items.map((i) => i.ocr)).toEqual(['pol', undefined]);
+    expect(setOcr(on, 'a', 'pol')).toBe(on);
+    expect(setOcr(on, 'a', null).items[0]?.ocr).toBeUndefined();
+    expect(setOcr(on, 'missing', 'eng')).toBe(on);
+    const rechecked = setItemStatus(on, 'a', { status: 'checking' });
+    expect(rechecked.items[0]?.ocr).toBe('pol');
+  });
+
+  it('reads only the pages that end up in the result, each once', () => {
+    const [scan] = readyItems(withItems(item('scan', 6)));
+    if (!scan) throw new Error('no item');
+    expect(ocrPages(scan, 'merge')).toEqual([1, 2, 3, 4, 5, 6]);
+    const picked = { ...scan, pages: { mode: 'only' as const, text: '5, 2, 2', keepOrder: true } };
+    expect(ocrPages(picked, 'merge')).toEqual([2, 5]);
+    const cut = { ...picked, split: { mode: 'ranges' as const, every: '1', ranges: '2' } };
+    expect(ocrPages(cut, 'split')).toEqual([2]);
   });
 });

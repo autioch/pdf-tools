@@ -22,6 +22,9 @@ declare const self: DedicatedWorkerGlobalScope;
 // `onmessage`.
 GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
+/** About an A3 page at 300 dpi; well inside every browser's canvas limit. */
+const MAX_PIXELS = 20_000_000;
+
 const documents = new Map<string, PDFDocumentLoadingTask>();
 
 const openDocument = (id: string): Promise<PDFDocumentProxy> => {
@@ -50,11 +53,14 @@ const handlers: {
       throw error;
     }
   },
-  async render({ id, page: pageNumber, width }) {
+  async render({ id, page: pageNumber, width, scale }) {
     const page = await (await openDocument(id)).getPage(pageNumber);
     try {
       const unscaled = page.getViewport({ scale: 1 });
-      const viewport = page.getViewport({ scale: width / unscaled.width });
+      const wanted = width ? width / unscaled.width : (scale ?? 1);
+      // A poster or plan at 300 dpi would need a canvas larger than browsers allow.
+      const fits = Math.sqrt(MAX_PIXELS / (unscaled.width * unscaled.height));
+      const viewport = page.getViewport({ scale: Math.min(wanted, fits) });
       const canvas = new OffscreenCanvas(Math.ceil(viewport.width), Math.ceil(viewport.height));
       // pdf.js types only mention <canvas>, but it draws on an OffscreenCanvas just the same.
       await page.render({ canvas: canvas as unknown as HTMLCanvasElement, viewport }).promise;
