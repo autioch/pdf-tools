@@ -18,7 +18,7 @@ UI language: **English**. Conversation with the maintainer may be in Polish.
 
 ## Stack
 
-Astro (static) · TypeScript (strictest) · Tailwind CSS v4 (via `@tailwindcss/vite`) · `@cantoo/pdf-lib` (maintained pdf-lib fork) ·
+Astro (static) · TypeScript (strictest) · Tailwind CSS v4 (via `@tailwindcss/vite`) · `@cantoo/pdf-lib` (maintained pdf-lib fork) · `pdfjs-dist` (page rendering) ·
 Vitest · ESLint (typescript-eslint, eslint-plugin-astro) · Prettier. Node ≥ 22.12 (`.nvmrc`).
 Hosted on Netlify (`netlify.toml`), domain `pdf.jakub.page`.
 
@@ -90,6 +90,9 @@ src/
     pdf-worker/                     Runs @lib/pdf in a Web Worker. Typed request/response protocol
                                     + client. Main-thread code must use this, not @lib/pdf
                                     (only `import type` from @lib/pdf is allowed outside it).
+    pdf-render/                     Draws pages (thumbnails) with pdf.js in its own lazy Web
+                                    Worker, with scripting and system fonts off. The ONLY place
+                                    that imports `pdfjs-dist`.
     files/                          Browser file I/O: read bytes, detect PDF by signature, safe
                                     file names, save/download.
     dom/                            Generic DOM helpers: typed `data-ref` lookup, templates,
@@ -134,7 +137,7 @@ Allowed dependencies: `pages → layouts/components → features → lib → sha
   tags): use the `english-copy` skill (`.claude/skills/english-copy/SKILL.md`) when writing or
   changing any of it. It must not read as AI-written or as marketing.
 - **Bundle budgets** (gzip, enforced by `npm run size` in `verify`/CI): main-thread JS ≤ 20 KB
-  total, CSS ≤ 10 KB total, each worker ≤ 260 KB. Keep heavy code in workers and lazy-loaded.
+  total, CSS ≤ 10 KB total, each worker ≤ 260 KB, the page renderer (our worker + pdf.js's) ≤ 550 KB. Keep heavy code in workers and lazy-loaded.
   Raise a budget only with a reason in the PR description.
 - **Small files, one responsibility each.** Prefer pure functions; isolate side effects at the
   edges (controller, `lib/files`, `lib/dom`).
@@ -163,5 +166,8 @@ Allowed dependencies: `pages → layouts/components → features → lib → sha
   (`PDFDocument.load(bytes, { password })`).
 - Byte buffers sent to the worker are **transferred** (detached) — re-read from the `File` if you
   need the bytes again. The merge flow keeps `File` references, not bytes, to save memory.
+- pdf.js fetches its standard fonts and image decoders at run time from `/pdfjs/`.
+  `scripts/copy-pdfjs-assets.mjs` copies them into `public/pdfjs/` (git-ignored) before
+  `dev` and `build`.
 - `astro preview` does not apply `netlify.toml` headers; use `node scripts/serve-dist.mjs` to
   test with the real CSP.

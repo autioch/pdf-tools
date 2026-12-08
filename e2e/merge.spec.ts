@@ -135,6 +135,32 @@ test('shows details for each file: text excerpt, facts, size and warnings', asyn
   await expect(card.getByText('What takes up space')).toBeVisible();
 });
 
+test('draws a first-page thumbnail for each file', async ({ page }) => {
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  // Big text in a standard font: drawing it needs pdf.js's self-hosted font data.
+  doc.addPage([200, 260]).drawText('Hi', { x: 20, y: 120, size: 120, font });
+  await input(page).setInputFiles([
+    { name: 'text.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await doc.save()) },
+    { name: 'broken.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.7 nope') },
+  ]);
+
+  const thumb = rows(page).first().locator('canvas[data-slot="thumb"]');
+  await expect(thumb).toHaveAttribute('data-thumb', 'done', { timeout: 15_000 });
+  const inked = await thumb.evaluate((canvas: HTMLCanvasElement) => {
+    const copy = new OffscreenCanvas(canvas.width, canvas.height);
+    const context = copy.getContext('2d');
+    if (!context) return 0;
+    context.drawImage(canvas, 0, 0);
+    const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+    let dark = 0;
+    for (let i = 0; i < data.length; i += 4) if ((data[i] ?? 255) < 128) dark++;
+    return dark / (canvas.width * canvas.height);
+  });
+  expect(inked).toBeGreaterThan(0.05);
+  await expect(rows(page).nth(1).locator('canvas[data-slot="thumb"]')).toBeHidden();
+});
+
 test('leaves scripts, launch actions and attachments out of the merged file', async ({ page }) => {
   await input(page).setInputFiles([
     {

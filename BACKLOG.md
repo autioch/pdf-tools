@@ -106,7 +106,7 @@ Features first, except where something is broken or another item depends on it.
 2. **Cheap guardrails**: done (Q1, S7).
 3. **Library foundation**: done (L1 `@cantoo/pdf-lib`, F7 password-protected files).
 4. **Merge list UX**: done (F1, F2).
-5. **Seeing pages**: F3 (D3) → F4 → F5, F13.
+5. **Seeing pages**: F3 done → F4 → F5, F13.
 6. **More outputs**: F6, F14.
 7. **Smaller files**: F8 → F9.
 8. **Keep structure**: F10.
@@ -137,29 +137,6 @@ require-corp`. Check that COEP doesn't break the workers or the downloads; drop 
   `Preferred-Languages: en, pl`, `Canonical:`. Add a backlog item to renew `Expires`.
 
 ## Features
-
-### F3 Page renderer and first-page thumbnails · P2 · Ready
-
-- **How**:
-  - Add a new module `src/lib/pdf-render/`, the only place that imports `pdfjs-dist` (add an
-    ESLint rule like `pdfLib`). It is a worker built from the spike recipe in
-    [Research results](#research-results), with a client mirroring `lib/pdf-worker`.
-    - API: `renderPage({ bytes, page, width }) → ImageBitmap` (transferable), and
-      `renderPages(…)` for several pages from one loaded document, which stays cached per
-      file id until `release(id)`.
-  - Copy `standard_fonts/` and `wasm/` from `pdfjs-dist` to `public/pdfjs/` at build time with a
-    small script run from `prebuild`. Don't commit them.
-  - The card shows a 64 px wide first-page thumbnail at the left. Render it with
-    `<canvas>.getContext('bitmaprenderer')` (no image blobs needed; CSP-neutral). Show a
-    placeholder while rendering and nothing on failure.
-  - Budget: add a "renderer worker ≤ 550 KB" entry to `check-bundle-size.mjs`. pdf.js's own
-    worker file counts toward it.
-  - Rendering safety lives in `lib/pdf-render` options and is tested: scripting off, eval off,
-    font face off, no network except our own `/pdfjs/`.
-- **Tests**: unit-test the option object; E2E checks that the thumbnail canvas has non-white
-  pixels and that no CSP errors appear.
-- **Done when**: thumbnails show for all fixtures, the budget passes, and the main thread stays
-  under 20 KB.
 
 ### F4 Visual page picker · P2 · Ready · Depends F3
 

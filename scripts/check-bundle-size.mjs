@@ -7,10 +7,12 @@ import { gzipSync } from 'node:zlib';
 const ASSETS = new URL('../dist/_astro/', import.meta.url).pathname;
 const KB = 1024;
 
+const isWorker = (f) => /^(worker|render-worker|pdf\.worker)/.test(f);
+
 /** Budgets in gzip bytes. Workers are lazy-loaded, so they get a separate, larger budget each. */
 const BUDGETS = {
   'main-thread JS (total)': {
-    match: (f) => f.endsWith('.js') && !f.startsWith('worker'),
+    match: (f) => f.endsWith('.js') && !isWorker(f),
     total: true,
     max: 20 * KB,
   },
@@ -20,6 +22,12 @@ const BUDGETS = {
     total: false,
     // 260 KB: @cantoo/pdf-lib (maintained fork) bundles SVG/XFA helpers we can't tree-shake.
     max: 260 * KB,
+  },
+  // pdf.js: our worker plus pdf.js's own worker, which it starts (or runs in-thread) from it.
+  'page renderer (total)': {
+    match: (f) => f.startsWith('render-worker') || f.startsWith('pdf.worker'),
+    total: true,
+    max: 550 * KB,
   },
 };
 

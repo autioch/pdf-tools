@@ -1,4 +1,5 @@
 import { isPdfFile, readBytes, saveBytes, toFilename } from '@lib/files';
+import { createPageRenderer, type PageRenderer } from '@lib/pdf-render';
 import { createPdfWorker, PdfWorkerError, type PdfWorkerClient } from '@lib/pdf-worker';
 import { createId, createStore, errorMessage } from '@shared';
 import {
@@ -27,17 +28,28 @@ export interface MergeTool {
   destroy(): void;
 }
 
-/**
- * Wire state, view and PDF services together on a `[data-merge]` root element. Merging runs on
- * its own worker, so canceling it (which kills that worker) leaves file checks running.
- */
-export function mountMerge(
-  root: HTMLElement,
-  pdf: PdfWorkerClient = createPdfWorker(),
-  merger: PdfWorkerClient = createPdfWorker(),
-): MergeTool {
+export interface MergeServices {
+  /** Reads files as they are added. */
+  readonly inspector: PdfWorkerClient;
+  /** Merges. Separate from `inspector`, because canceling a merge kills its worker. */
+  readonly merger: PdfWorkerClient;
+  /** Draws thumbnails. */
+  readonly renderer: PageRenderer;
+}
+
+/** Device pixels: the thumbnail is shown 64 CSS pixels wide, sharp on 2× screens. */
+const THUMBNAIL_WIDTH = 128;
+
+/** Wire state, view and PDF services together on a `[data-merge]` root element. */
+export function mountMerge(root: HTMLElement, services: Partial<MergeServices> = {}): MergeTool {
+  const {
+    inspector: pdf = createPdfWorker(),
+    merger = createPdfWorker(),
+    renderer = createPageRenderer(),
+  } = services;
   const store = createStore(initialState);
   let queue = Promise.resolve();
+  let thumbnails = Promise.resolve();
   let mergeRun: AbortController | undefined;
 
   const check = async (item: MergeItem) => {
@@ -57,6 +69,8 @@ export function mountMerge(
       const { password } = item;
       const info = await pdf.run('inspect', { name: item.file.name, bytes, password });
       store.update((s) => setItemStatus(s, item.id, { status: 'ready', info }));
+      // Thumbnails queue separately, so drawing them never holds up checking the next file.
+      thumbnails = thumbnails.then(() => thumbnail(item));
     } catch (error) {
       if (error instanceof PdfWorkerError && error.code === 'encrypted') {
         store.update((s) => setItemStatus(s, item.id, { status: 'locked', error: null }));
@@ -68,6 +82,18 @@ export function mountMerge(
       }
       const message = errorMessage(error, 'Couldn’t read this file.');
       store.update((s) => setItemStatus(s, item.id, { status: 'error', error: message }));
+    }
+  };
+
+  const thumbnail = async (item: MergeItem) => {
+    if (!store.get().items.some((candidate) => candidate.id === item.id)) return;
+    try {
+      await renderer.open(item.id, await readBytes(item.file), item.password);
+      view.showThumbnail(item.id, await renderer.render(item.id, 1, THUMBNAIL_WIDTH));
+    } catch {
+      view.showThumbnail(item.id, null);
+    } finally {
+      renderer.release(item.id);
     }
   };
 
@@ -163,6 +189,7 @@ export function mountMerge(
       view.destroy();
       pdf.terminate();
       merger.terminate();
+      renderer.terminate();
     },
   };
 }

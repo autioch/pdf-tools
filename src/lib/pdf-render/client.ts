@@ -1,0 +1,83 @@
+import type {
+  RenderOperationName,
+  RenderOperations,
+  RenderRequest,
+  RenderResponse,
+} from './protocol';
+
+export interface PageRenderer {
+  /** Load a document under `id`. Its bytes are transferred (detached). */
+  open(id: string, bytes: Uint8Array, password?: string): Promise<{ pageCount: number }>;
+  /** Draw page `page` (1-based) of an open document, `width` device pixels wide. */
+  render(id: string, page: number, width: number): Promise<ImageBitmap>;
+  /** Forget a document and free its memory. */
+  release(id: string): void;
+  terminate(): void;
+}
+
+interface Pending {
+  resolve: (value: unknown) => void;
+  reject: (reason: unknown) => void;
+}
+
+/** Spawn the page renderer. Its worker (pdf.js) loads lazily on first use. */
+export function createPageRenderer(
+  spawn: () => Worker = () =>
+    new Worker(new URL('./render-worker.ts', import.meta.url), { type: 'module' }),
+): PageRenderer {
+  let worker: Worker | undefined;
+  let nextId = 1;
+  const pending = new Map<number, Pending>();
+
+  const stop = (reason: unknown) => {
+    for (const { reject } of pending.values()) reject(reason);
+    pending.clear();
+    worker?.terminate();
+    worker = undefined;
+  };
+
+  const ensureWorker = (): Worker => {
+    if (worker) return worker;
+    worker = spawn();
+    worker.addEventListener('message', (event: MessageEvent<RenderResponse>) => {
+      const response = event.data;
+      const entry = pending.get(response.id);
+      if (!entry) return;
+      pending.delete(response.id);
+      if (response.ok) entry.resolve(response.output);
+      else entry.reject(new Error(response.message));
+    });
+    // A crashed worker loses every open document, so start over with a fresh one.
+    const crash = () => stop(new Error('The page renderer stopped.'));
+    worker.addEventListener('error', crash);
+    worker.addEventListener('messageerror', crash);
+    return worker;
+  };
+
+  const call = <K extends RenderOperationName>(
+    op: K,
+    input: RenderOperations[K]['input'],
+    transfer: Transferable[] = [],
+  ): Promise<RenderOperations[K]['output']> => {
+    const id = nextId++;
+    const request: RenderRequest<K> = { id, op, input };
+    return new Promise((resolve, reject) => {
+      pending.set(id, { resolve: resolve as (value: unknown) => void, reject });
+      ensureWorker().postMessage(request, transfer);
+    });
+  };
+
+  return {
+    open: (id, bytes, password) =>
+      call(
+        'open',
+        { id, bytes, password },
+        bytes.buffer instanceof ArrayBuffer ? [bytes.buffer] : [],
+      ),
+    render: (id, page, width) => call('render', { id, page, width }),
+    release(id) {
+      if (worker) void call('release', { id }).catch(() => undefined);
+    },
+    terminate: () => stop(new Error('Page renderer terminated.')),
+  };
+}
