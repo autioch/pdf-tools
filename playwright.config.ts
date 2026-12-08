@@ -1,6 +1,10 @@
-import { defineConfig, devices } from '@playwright/test';
+import { existsSync } from 'node:fs';
+import { defineConfig, devices, firefox, webkit } from '@playwright/test';
 
 const PORT = 4321;
+
+// CI installs all three engines; a sandbox may have only Chromium, so skip what isn't there.
+const installed = (browser: typeof firefox): boolean => existsSync(browser.executablePath());
 
 export default defineConfig({
   testDir: 'e2e',
@@ -11,12 +15,21 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     trace: 'off',
-    // Optional: point at a preinstalled Chromium (e.g. in sandboxes without `playwright install`).
-    ...(process.env['PLAYWRIGHT_CHROMIUM_PATH'] && {
-      launchOptions: { executablePath: process.env['PLAYWRIGHT_CHROMIUM_PATH'] },
-    }),
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    {
+      name: 'chromium',
+      use: {
+        ...devices['Desktop Chrome'],
+        // Optional: a preinstalled Chromium (e.g. in sandboxes without `playwright install`).
+        ...(process.env['PLAYWRIGHT_CHROMIUM_PATH'] && {
+          launchOptions: { executablePath: process.env['PLAYWRIGHT_CHROMIUM_PATH'] },
+        }),
+      },
+    },
+    ...(installed(firefox) ? [{ name: 'firefox', use: { ...devices['Desktop Firefox'] } }] : []),
+    ...(installed(webkit) ? [{ name: 'webkit', use: { ...devices['Desktop Safari'] } }] : []),
+  ],
   webServer: {
     // Tests the production build, served with production headers (CSP).
     command: `node scripts/serve-dist.mjs ${PORT}`,
