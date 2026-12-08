@@ -1,8 +1,9 @@
 # PDF Tools — pdf.jakub.page
 
 Privacy-first PDF utilities that run **entirely in the browser**. No uploads, no server-side
-processing, no analytics, no ads. Currently: merging PDFs, choosing pages, opening password-protected files. Planned: more tools (split, reorder
-pages, compress, OCR…), offline/PWA support.
+processing, no analytics, no ads. Currently: merging PDFs, splitting them into separate files (ZIP), choosing and rotating
+pages, opening password-protected files. Planned: more tools (images to PDF, compress, OCR…),
+offline/PWA support.
 
 UI language: **English**. Conversation with the maintainer may be in Polish.
 

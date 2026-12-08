@@ -1,7 +1,7 @@
 import { degrees, PDFDocument } from '@cantoo/pdf-lib';
 import { describe, expect, it } from 'vitest';
-import { inspectPdf, mergePdfs, PdfError } from './index';
-import { makeEncryptedPdf, makePdf, pageWidths } from './test-utils';
+import { inspectPdf, mergePdfs, PdfError, splitPdf } from './index';
+import { makeEncryptedPdf, makeHostilePdf, makePdf, pageWidths } from './test-utils';
 
 describe('mergePdfs', () => {
   it('concatenates pages in source order', async () => {
@@ -96,6 +96,49 @@ describe('mergePdfs', () => {
     ]);
     await expect(result).rejects.toBeInstanceOf(PdfError);
     await expect(result).rejects.toMatchObject({ code: 'invalid', source: 'bad.pdf' });
+  });
+});
+
+describe('splitPdf', () => {
+  it('saves each part as its own PDF, pages in the order given', async () => {
+    const bytes = await makePdf(5); // widths 100–104
+    const { files } = await splitPdf({
+      source: { name: 'a.pdf', bytes },
+      parts: [[0, 1, 2], [4, 3], [2]],
+    });
+    expect(await Promise.all(files.map(pageWidths))).toEqual([[100, 101, 102], [104, 103], [102]]);
+  });
+
+  it('turns pages in every part they appear in', async () => {
+    const { files } = await splitPdf({
+      source: { name: 'a.pdf', bytes: await makePdf(2), rotations: { 1: 90 } },
+      parts: [[0, 1], [1]],
+    });
+    const angles = await Promise.all(
+      files.map(async (file) =>
+        (await PDFDocument.load(file)).getPages().map((page) => page.getRotation().angle),
+      ),
+    );
+    expect(angles).toEqual([[0, 90], [90]]);
+  });
+
+  it('strips active content from every part and adds up what it removed', async () => {
+    const { report } = await splitPdf({
+      source: { name: 'evil.pdf', bytes: await makeHostilePdf() },
+      parts: [[0], [0]],
+    });
+    const single = (await mergePdfs([{ name: 'evil.pdf', bytes: await makeHostilePdf() }])).report;
+    expect(report.launches).toBe(single.launches * 2);
+    expect(report.scripts).toBeGreaterThan(0);
+  });
+
+  it('rejects empty or out-of-range parts', async () => {
+    const source = { name: 'a.pdf', bytes: await makePdf(2) };
+    await expect(splitPdf({ source, parts: [] })).rejects.toMatchObject({ code: 'empty-input' });
+    await expect(splitPdf({ source, parts: [[0], []] })).rejects.toMatchObject({
+      code: 'invalid-pages',
+    });
+    await expect(splitPdf({ source, parts: [[2]] })).rejects.toBeInstanceOf(PdfError);
   });
 });
 

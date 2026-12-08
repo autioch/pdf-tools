@@ -1,0 +1,53 @@
+import { PDFDocument } from '@cantoo/pdf-lib';
+import { appendPages, checkPages, finishDocument } from './build';
+import { PdfError } from './errors';
+import { loadDocument } from './load';
+import type { MergeSource } from './merge';
+import type { SanitizeReport } from './sanitize';
+
+/** One file cut into several new PDFs. */
+export interface SplitInput {
+  /** The file; its `pages` list is ignored, `parts` says which pages go where. */
+  readonly source: MergeSource;
+  /** Zero-based page indices for each output file, in order. */
+  readonly parts: readonly (readonly number[])[];
+}
+
+export interface SplitResult {
+  /** One PDF per part, in the order of `parts`. */
+  readonly files: Uint8Array[];
+  /** Active content left out, added up over all parts. */
+  readonly report: SanitizeReport;
+}
+
+/**
+ * Save each part of `source` as its own PDF without active content.
+ * Throws {@link PdfError} if there are no parts, the file can't be read, or a part is empty or
+ * points outside the document.
+ */
+export async function splitPdf({ source, parts }: SplitInput): Promise<SplitResult> {
+  if (parts.length === 0) throw new PdfError('empty-input', 'No pages to save.');
+  const doc = await loadDocument(source.bytes, source.name, source.password);
+  for (const part of parts) checkPages(part, doc.getPageCount(), source.name);
+
+  const files: Uint8Array[] = [];
+  let report: SanitizeReport = { scripts: 0, launches: 0, submits: 0, attachments: 0, other: 0 };
+  for (const part of parts) {
+    const output = await PDFDocument.create();
+    await appendPages(output, doc, part, source.rotations);
+    const result = await finishDocument(output);
+    files.push(result.bytes);
+    report = addReports(report, result.report);
+  }
+  return { files, report };
+}
+
+function addReports(a: SanitizeReport, b: SanitizeReport): SanitizeReport {
+  return {
+    scripts: a.scripts + b.scripts,
+    launches: a.launches + b.launches,
+    submits: a.submits + b.submits,
+    attachments: a.attachments + b.attachments,
+    other: a.other + b.other,
+  };
+}

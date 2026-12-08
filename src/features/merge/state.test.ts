@@ -6,6 +6,11 @@ import {
   clearItems,
   defaultName,
   firstInvalidPages,
+  firstInvalidParts,
+  itemParts,
+  setOutput,
+  setSplit,
+  totalParts,
   isHeavy,
   isTooBig,
   MAX_FILE_BYTES,
@@ -226,5 +231,48 @@ describe('rotatePage', () => {
     const state = rotatePage(withItems(item('a')), 'a', 1);
     const errored = setItemStatus(state, 'a', { status: 'error', error: 'x' });
     expect(errored.items[0]?.rotations).toEqual({ 1: 90 });
+  });
+});
+
+describe('separate PDFs', () => {
+  it('switches output mode, keeping items and clearing an old result', () => {
+    const done = setPhase(withItems(item('a')), { kind: 'done', filename: 'x.pdf' });
+    const next = setOutput(done, 'split');
+    expect(next.output).toBe('split');
+    expect(next.phase.kind).toBe('idle');
+    expect(ids(next)).toEqual(['a']);
+    expect(setOutput(next, 'split')).toBe(next);
+    expect(setOutput(setPhase(next, { kind: 'merging' }), 'merge').output).toBe('split');
+  });
+
+  it('cuts each file into one PDF per kept page by default', () => {
+    const state = setOutput(withItems(item('a', 3), item('b', 2)), 'split');
+    expect(totalParts(state)).toBe(5);
+    const [a] = readyItems(state);
+    expect(a && itemParts(a)).toMatchObject({ ok: true, parts: [[1], [2], [3]] });
+  });
+
+  it('stores split settings per file and keeps them through status changes', () => {
+    let state = setOutput(withItems(item('a', 4)), 'split');
+    const split = { mode: 'every', every: '3', ranges: '' } as const;
+    state = setSplit(state, 'a', split);
+    expect(setSplit(state, 'a', { ...split })).toBe(state);
+    state = setItemStatus(state, 'a', { status: 'ready', info: info(4) });
+    expect(state.items[0]?.split).toEqual(split);
+    expect(totalParts(state)).toBe(2);
+  });
+
+  it('blocks saving while a file’s split settings are unusable, only in split mode', () => {
+    const merge = setSplit(withItems(item('a', 2)), 'a', { mode: 'ranges', every: '', ranges: '' });
+    expect(firstInvalidParts(merge)).toBeUndefined();
+    expect(canMerge(merge)).toBe(true);
+    const split = setOutput(merge, 'split');
+    expect(firstInvalidParts(split)?.id).toBe('a');
+    expect(canMerge(split)).toBe(false);
+  });
+
+  it('names the ZIP after the file, or "split"', () => {
+    expect(defaultName(setOutput(withItems(item('a')), 'split'))).toBe('a-split');
+    expect(defaultName(setOutput(withItems(item('a'), item('b')), 'split'))).toBe('split');
   });
 });

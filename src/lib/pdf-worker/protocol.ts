@@ -6,6 +6,8 @@ import type {
   PdfErrorCode,
   PdfInfo,
   PdfSource,
+  SplitInput,
+  SplitResult,
 } from '@lib/pdf';
 
 /** Requests the worker understands, keyed by operation, with the progress each one reports. */
@@ -16,6 +18,7 @@ export interface Operations {
     output: MergeResult;
     progress: MergeProgress;
   };
+  split: { input: SplitInput; output: SplitResult; progress: never };
 }
 
 export type OperationName = keyof Operations;

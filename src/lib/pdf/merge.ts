@@ -1,9 +1,11 @@
-import { degrees, PDFDocument } from '@cantoo/pdf-lib';
+import { PDFDocument } from '@cantoo/pdf-lib';
+import { appendPages, checkPages, finishDocument, type Rotation } from './build';
 import { PdfError } from './errors';
 import { loadDocument } from './load';
-import { pruneUnreachable } from './objects';
-import { sanitizePages, type SanitizeReport } from './sanitize';
+import type { SanitizeReport } from './sanitize';
 import type { PdfSource } from './types';
+
+export type { Rotation } from './build';
 
 /** A merge input. Without `pages`, every page is used. */
 export interface MergeSource extends PdfSource {
@@ -12,8 +14,6 @@ export interface MergeSource extends PdfSource {
   /** Extra clockwise turn per zero-based page index, added to the page's own rotation. */
   readonly rotations?: Readonly<Record<number, Rotation>> | undefined;
 }
-
-export type Rotation = 0 | 90 | 180 | 270;
 
 export interface MergeOptions {
   /** Title stored in the output document's metadata. */
@@ -53,36 +53,14 @@ export async function mergePdfs(
   for (const [done, source] of sources.entries()) {
     onProgress({ stage: 'reading', done, total });
     const doc = await loadDocument(source.bytes, source.name, source.password);
-    const indices = pickPages(source, doc.getPageCount());
-    const pages = await output.copyPages(doc, indices);
-    pages.forEach((page, position) => {
-      const turn = source.rotations?.[indices[position] ?? -1] ?? 0;
-      if (turn) page.setRotation(degrees((page.getRotation().angle + turn) % 360));
-      output.addPage(page);
-    });
+    await appendPages(output, doc, pickPages(source, doc.getPageCount()), source.rotations);
   }
   onProgress({ stage: 'saving', done: total, total });
-
-  const report = sanitizePages(output);
-  output.setProducer('pdf.jakub.page');
-  output.setCreator('pdf.jakub.page');
-  if (options.title) output.setTitle(options.title);
-  pruneUnreachable(output.context);
-
-  return { bytes: await output.save(), report };
+  return finishDocument(output, options.title);
 }
 
 function pickPages(source: MergeSource, pageCount: number): number[] {
   if (!source.pages) return Array.from({ length: pageCount }, (_, index) => index);
-  const valid = source.pages.every(
-    (index) => Number.isInteger(index) && index >= 0 && index < pageCount,
-  );
-  if (source.pages.length === 0 || !valid) {
-    throw new PdfError(
-      'invalid-pages',
-      `Some of the chosen pages aren’t in “${source.name}”.`,
-      source.name,
-    );
-  }
+  checkPages(source.pages, pageCount, source.name);
   return [...source.pages];
 }

@@ -107,7 +107,7 @@ Features first, except where something is broken or another item depends on it.
 3. **Library foundation**: done (L1 `@cantoo/pdf-lib`, F7 password-protected files).
 4. **Merge list UX**: done (F1, F2).
 5. **Seeing pages**: done (F3, F4, F5, F13).
-6. **More outputs**: F6, F14.
+6. **More outputs**: F14 (F6 done).
 7. **Smaller files**: F8 → F9.
 8. **Keep structure**: F10.
 9. **Offline and OCR**: F12 → F11 (D4, D5).
@@ -137,20 +137,6 @@ require-corp`. Check that COEP doesn't break the workers or the downloads; drop 
   `Preferred-Languages: en, pl`, `Canonical:`. Add a backlog item to renew `Expires`.
 
 ## Features
-
-### F6 Split a PDF · P2 · Ready
-
-- **How**:
-  - Add an output mode switch above the file name: "One merged PDF" (default) or "Separate
-    files". In separate mode:
-    - each file card's selection is cut into parts: "Every page", "Every N pages", or "By
-      ranges" (`1–3; 4–6; 7`, where semicolons separate output files);
-    - the result is a ZIP named after the output name, holding `<file>-p1-3.pdf` and so on.
-  - Add `src/lib/files/zip.ts`, a store-only ZIP writer with a CRC-32 table and UTF-8 file names
-    (flag bit 11).
-  - The worker operation `split({ source, parts: number[][] }) → Uint8Array[]`.
-- **Tests**: unit tests for the zip writer (round trip through a tiny reader written in the
-  test) and for splitting parts; E2E downloads the ZIP and checks its entries and page counts.
 
 ### F8 Reduce file size · P2 · Ready
 
