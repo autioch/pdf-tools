@@ -18,10 +18,24 @@
   button:not(:disabled) {
     cursor: pointer;
   }
+
+  /* Fingers need bigger targets than a mouse (44 px). Desktop keeps the compact layout. */
+  @media (pointer: coarse) {
+    button,
+    select,
+    input:not([type='checkbox'], [type='radio']),
+    label:has(> input[type='checkbox'], > input[type='radio']) {
+      min-height: 2.75rem;
+    }
+
+    button {
+      min-width: 2.75rem;
+    }
+  }
 }
 
 @utility icon-btn {
-  @apply rounded-md p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-30 dark:hover:bg-neutral-800 dark:hover:text-neutral-100;
+  @apply rounded-md p-1.5 text-neutral-500 pointer-coarse:p-3 hover:bg-neutral-100 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-30 dark:hover:bg-neutral-800 dark:hover:text-neutral-100;
 }
 
 @utility footer-link {
