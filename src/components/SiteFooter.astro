@@ -22,11 +22,24 @@ const REPO_URL = 'https://github.com/autioch/pdf-tools';
     <p data-ref="offline" hidden>
       Works offline: once this page has loaded, you can use it without an internet connection.
     </p>
+    <p data-ref="install-row" class="flex flex-wrap items-center gap-x-3 gap-y-1" hidden>
+      <button
+        data-ref="install"
+        type="button"
+        class="rounded-md border border-neutral-300 px-3 py-1 font-medium text-neutral-700 hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:outline-none"
+      >
+        Install app
+      </button>
+      <span>It opens in its own window and works without internet.</span>
+    </p>
+    <p data-ref="install-ios" hidden>
+      To keep it on your home screen, tap Share, then “Add to Home Screen”.
+    </p>
   </div>
 </footer>
 
 <script>
-  import { registerOffline } from '@lib/offline';
+  import { registerOffline, watchInstall } from '@lib/offline';
 
   // No service worker in dev: it would serve stale files while editing.
   if (import.meta.env.PROD) {
@@ -34,4 +47,13 @@ const REPO_URL = 'https://github.com/autioch/pdf-tools';
       document.querySelector<HTMLElement>('[data-ref="offline"]')?.removeAttribute('hidden');
     });
   }
+
+  const installRow = document.querySelector<HTMLElement>('[data-ref="install-row"]');
+  const installHint = document.querySelector<HTMLElement>('[data-ref="install-ios"]');
+  const installButton = document.querySelector<HTMLButtonElement>('[data-ref="install"]');
+  const install = watchInstall((offer) => {
+    if (installRow) installRow.hidden = offer !== 'button';
+    if (installHint) installHint.hidden = offer !== 'ios-hint';
+  });
+  installButton?.addEventListener('click', () => void install.install());
 </script>
