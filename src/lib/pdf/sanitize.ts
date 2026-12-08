@@ -47,6 +47,19 @@ export function riskyActionKind(action: PDFDict): Kind | undefined {
   return ACTION_KINDS[type] ?? 'other';
 }
 
+const MEDIA_ACTIONS = new Set(['Rendition', 'Movie', 'Sound', 'RichMediaExecute', 'GoTo3DView']);
+
+/**
+ * Like {@link riskyActionKind}, for scanning arbitrary dictionaries: `/S` also appears outside
+ * actions (structure elements, soft masks, page labels), so only known action types count.
+ */
+export function knownRiskyActionKind(dict: PDFDict): Kind | undefined {
+  const type = nameValue(dict.get(name('S')));
+  if (type === undefined) return dict.has(name('JS')) ? 'scripts' : undefined;
+  if (MEDIA_ACTIONS.has(type)) return 'other';
+  return ACTION_KINDS[type];
+}
+
 /** The kind of an annotation that must go entirely, or undefined. */
 export function riskyAnnotationKind(annotation: PDFDict): Kind | undefined {
   const subtype = nameValue(annotation.get(name('Subtype')));

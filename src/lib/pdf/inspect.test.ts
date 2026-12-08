@@ -2,6 +2,7 @@ import { PDFDocument, PDFName, PDFString, StandardFonts } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { inspectPdf } from './index';
 import { describePageSize } from './page-sizes';
+import { makeHostilePdf } from './test-utils';
 
 const A4: [number, number] = [595.28, 841.89];
 const LETTER: [number, number] = [612, 792];
@@ -87,6 +88,7 @@ describe('inspectPdf', () => {
       bookmarks: false,
       javascript: false,
       attachments: false,
+      riskyActions: false,
     });
 
     const rich = await inspect(async (doc) => {
@@ -111,7 +113,18 @@ describe('inspectPdf', () => {
       bookmarks: true,
       javascript: true,
       attachments: true,
+      riskyActions: false,
     });
+  });
+
+  it('flags launch and submit actions but not other uses of /S', async () => {
+    const hostile = await inspectPdf({ name: 'h.pdf', bytes: await makeHostilePdf() });
+    expect(hostile.features.riskyActions).toBe(true);
+    const masked = await inspect((doc) => {
+      const page = doc.addPage(A4);
+      page.node.set(PDFName.of('Group'), doc.context.obj({ S: 'Transparency' }));
+    });
+    expect(masked.features.riskyActions).toBe(false);
   });
 });
 

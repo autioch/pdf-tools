@@ -1,6 +1,6 @@
 import type { PdfInfo } from '@lib/pdf';
 import { describe, expect, it } from 'vitest';
-import { createDateFormatter, describeFile, describePageSizes } from './describe';
+import { createDateFormatter, describeFile, describePageSizes, describeRemoved } from './describe';
 
 const info = (overrides: Partial<PdfInfo> = {}): PdfInfo => ({
   pageCount: 3,
@@ -17,7 +17,13 @@ const info = (overrides: Partial<PdfInfo> = {}): PdfInfo => ({
   },
   size: { total: 1000, images: 600, fonts: 200, content: 100, other: 100 },
   imageCount: 2,
-  features: { forms: false, bookmarks: false, javascript: false, attachments: false },
+  features: {
+    forms: false,
+    bookmarks: false,
+    javascript: false,
+    attachments: false,
+    riskyActions: false,
+  },
   excerpt: 'Hello world',
   ...overrides,
 });
@@ -50,7 +56,15 @@ describe('describeFile', () => {
 
   it('warns about features lost or risky in a merge', () => {
     const details = describeFile(
-      info({ features: { forms: true, bookmarks: true, javascript: true, attachments: true } }),
+      info({
+        features: {
+          forms: true,
+          bookmarks: true,
+          javascript: true,
+          attachments: true,
+          riskyActions: true,
+        },
+      }),
       file,
       iso,
     );
@@ -58,8 +72,18 @@ describe('describeFile', () => {
       expect.stringContaining('form fields'),
       expect.stringContaining('bookmarks'),
       expect.stringContaining('scripts'),
+      expect.stringContaining('open programs'),
       expect.stringContaining('attached files'),
     ]);
+  });
+
+  it('lists what the merge left out', () => {
+    const none = { scripts: 0, launches: 0, submits: 0, attachments: 0, other: 0 };
+    expect(describeRemoved(none)).toBeNull();
+    expect(describeRemoved({ ...none, scripts: 1 })).toBe('Left out for safety: 1 script.');
+    expect(describeRemoved({ ...none, scripts: 3, attachments: 1, launches: 1, submits: 1 })).toBe(
+      'Left out for safety: 3 scripts, 1 attached file and 2 risky links or buttons.',
+    );
   });
 
   it('spots scans: image-heavy, no text', () => {

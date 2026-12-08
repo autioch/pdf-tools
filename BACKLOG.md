@@ -102,7 +102,8 @@ numbers and conclusions below are what matters.
 
 Features first, except where something is broken or another item depends on it.
 
-1. **Make the current tool safe**: S2 → S3 (S1 done: active content is stripped on merge).
+1. **Make the current tool safe**: S3 (S1 and S2 done: active content is stripped on merge and
+   reported).
 2. **Cheap guardrails**: Q1, S7.
 3. **Library foundation**: L1 (D2) → F7.
 4. **Merge list UX**: F1, F2.
@@ -119,19 +120,6 @@ Features first, except where something is broken or another item depends on it.
 ---
 
 ## Security
-
-### S2 Tell the user what was removed · P1 · Ready
-
-- **How**:
-  - Today, detection only flags `javascript` and `attachments` at inspection time. Make
-    `inspectPdf` count the same categories S1 removes, using the same predicate functions shared
-    from `sanitize.ts`.
-  - Card notices change to "Has scripts. They’ll be removed from the merged file." and "Has
-    attached files. They won’t be in the merged file."
-  - After merging, the status line adds the report when anything was removed: "Done!
-    merged.pdf is in your downloads. Scripts and attachments were left out."
-- **Files**: `src/lib/pdf/features.ts`, `src/features/merge/describe.ts` (+ tests), `view.ts`.
-- **Done when**: unit tests cover the notices, and E2E checks the status text for a hostile file.
 
 ### S3 Resource limits and worker crashes · P1 · Ready (default D8)
 

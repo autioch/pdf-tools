@@ -1,5 +1,5 @@
 /** Turns raw PDF info into display-ready text for one file. Pure; no DOM. */
-import type { PdfInfo, PdfPageSize, PdfSizeBreakdown } from '@lib/pdf';
+import type { PdfInfo, PdfPageSize, PdfSizeBreakdown, SanitizeReport } from '@lib/pdf';
 import { formatBytes, pluralize } from '@shared';
 
 export type FactKey =
@@ -92,13 +92,19 @@ function notices(info: PdfInfo): Notice[] {
   if (features.javascript) {
     list.push({
       tone: 'warning',
-      text: 'Contains scripts. Be careful with it if you don’t know where it came from.',
+      text: 'Has scripts. They’ll be removed from the merged file.',
+    });
+  }
+  if (features.riskyActions) {
+    list.push({
+      tone: 'warning',
+      text: 'Has links or buttons that open programs or send data. They’ll be removed from the merged file.',
     });
   }
   if (features.attachments) {
     list.push({
       tone: 'info',
-      text: 'Has attached files. They may not make it into the merged file.',
+      text: 'Has attached files. They won’t be in the merged file.',
     });
   }
   const looksScanned =
@@ -149,4 +155,23 @@ export function describeFile(
 export function createDateFormatter(locale?: string): (date: Date) => string {
   const format = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
   return (date) => format.format(date);
+}
+
+/** What the merge left out, as a sentence for the done message; null when nothing was. */
+export function describeRemoved(report: SanitizeReport): string | null {
+  const parts = [
+    report.scripts > 0 ? pluralize(report.scripts, 'script') : null,
+    report.attachments > 0 ? pluralize(report.attachments, 'attached file') : null,
+    report.launches + report.submits + report.other > 0
+      ? pluralize(
+          report.launches + report.submits + report.other,
+          'risky link or button',
+          'risky links or buttons',
+        )
+      : null,
+  ].filter((part): part is string => part !== null);
+  if (parts.length === 0) return null;
+  const last = parts.pop();
+  const list = parts.length > 0 ? `${parts.join(', ')} and ${last}` : last;
+  return `Left out for safety: ${list}.`;
 }

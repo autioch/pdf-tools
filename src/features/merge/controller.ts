@@ -67,9 +67,9 @@ export function mountMerge(root: HTMLElement, pdf: PdfWorkerClient = createPdfWo
         }),
       );
       const title = filename.replace(/\.pdf$/i, '');
-      const { bytes } = await pdf.run('merge', { sources, options: { title } });
+      const { bytes, report } = await pdf.run('merge', { sources, options: { title } });
       saveBytes(bytes as Uint8Array<ArrayBuffer>, filename, 'application/pdf');
-      store.update((s) => setPhase(s, { kind: 'done', filename }));
+      store.update((s) => setPhase(s, { kind: 'done', filename, removed: report }));
     } catch (error) {
       const message = errorMessage(
         error,
