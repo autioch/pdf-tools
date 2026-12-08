@@ -376,13 +376,20 @@ test.describe('drag and drop', () => {
 
   test('reorders files with the mouse', async ({ page }) => {
     const handle = page.getByRole('button', { name: 'Drag to reorder: c.pdf' });
-    await handle.scrollIntoViewIfNeeded();
+    // Both ends of the drag must be on screen and clear of the edges, where dragging scrolls
+    // the page and moves the target. Browsers scroll an element into view differently
+    // (Chromium centers it), so place the page explicitly.
+    await rows(page)
+      .nth(1)
+      .evaluate((row) => window.scrollBy(0, row.getBoundingClientRect().top - 100));
     const target = await rows(page).nth(1).boundingBox();
     const box = await handle.boundingBox();
     if (!box || !target) throw new Error('no layout');
+    const viewport = page.viewportSize();
+    if (viewport && box.y + box.height > viewport.height - 48) throw new Error('handle off screen');
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.down();
-    await page.mouse.move(box.x + box.width / 2, target.y + 5, { steps: 10 });
+    await page.mouse.move(box.x + box.width / 2, target.y + target.height / 4, { steps: 10 });
     await page.mouse.up();
     await expect.poll(() => names(page)).toBe('a.pdf,c.pdf,b.pdf');
     await expect(page.locator('[data-ref="announce"]')).toHaveText(
