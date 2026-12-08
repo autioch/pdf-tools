@@ -141,6 +141,9 @@ test('shows details for each file: text excerpt, facts and size', async ({ page 
   await expect(fact('Format')).toHaveText('PDF 1.7');
   await expect(fact('Interactive')).toHaveText('1 form field');
   await expect(card.getByText('What takes up space')).toBeVisible();
+  await expect(card.getByText(/^Structure & other [\d.]+ (B|KB)$/)).toBeVisible();
+  // Parts a file doesn't have stay out of the list.
+  await expect(card.getByText(/^Attachments/)).toBeHidden();
 });
 
 test('draws thumbnails and tiles of pages that hold images, like scans', async ({ page }) => {

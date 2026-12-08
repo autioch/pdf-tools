@@ -22,7 +22,9 @@ const SIZE_PARTS = [
   { key: 'images', label: 'Images', color: 'bg-amber-400' },
   { key: 'fonts', label: 'Fonts', color: 'bg-sky-500' },
   { key: 'content', label: 'Text & drawings', color: 'bg-emerald-500' },
-  { key: 'other', label: 'Other', color: 'bg-neutral-300' },
+  { key: 'attachments', label: 'Attachments', color: 'bg-violet-400', optional: true },
+  { key: 'metadata', label: 'Metadata', color: 'bg-rose-300', optional: true },
+  { key: 'other', label: 'Structure & other', color: 'bg-neutral-300' },
 ] as const;
 ---
 
@@ -246,7 +248,12 @@ const SIZE_PARTS = [
         </div>
         <ul class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-neutral-600">
           {SIZE_PARTS.map((part) => (
-            <li class="group/part flex items-center gap-1.5">
+            <li
+              class:list={[
+                'group/part flex items-center gap-1.5',
+                { 'data-empty:hidden': 'optional' in part },
+              ]}
+            >
               <span
                 class:list={['size-2 rounded-full group-data-empty/part:opacity-30', part.color]}
                 aria-hidden="true"
@@ -255,6 +262,10 @@ const SIZE_PARTS = [
             </li>
           ))}
         </ul>
+        <p class="mt-1 text-xs text-neutral-500">
+          Structure &amp; other: how the file is put together, plus form fields, notes, bookmarks,
+          color profiles and space left over from earlier edits.
+        </p>
         <p data-slot="fonts" class="mt-2 text-xs text-neutral-600" hidden>
           Fonts: <span data-slot="fonts-list"></span>
         </p>

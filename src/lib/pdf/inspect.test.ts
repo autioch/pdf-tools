@@ -118,8 +118,24 @@ describe('inspectPdf', () => {
     });
     expect(info.imageCount).toBe(1);
     expect(info.size.images).toBeGreaterThan(0);
-    const { images, fonts, content, other, total } = info.size;
-    expect(images + fonts + content + other).toBe(total);
+    const { images, fonts, content, attachments, metadata, other, total } = info.size;
+    expect(images + fonts + content + attachments + metadata + other).toBe(total);
+  });
+
+  it('splits attachments and XMP metadata out of the rest', async () => {
+    const info = await inspect(async (doc) => {
+      doc.addPage(A4);
+      await doc.attach(new Uint8Array(3000).fill(65), 'notes.txt');
+      const xmp = doc.context.stream(`<x:xmpmeta>${' '.repeat(2000)}</x:xmpmeta>`, {
+        Type: 'Metadata',
+        Subtype: 'XML',
+      });
+      doc.catalog.set(PDFName.of('Metadata'), doc.context.register(xmp));
+    });
+    const { images, fonts, content, attachments, metadata, other, total } = info.size;
+    expect(attachments).toBeGreaterThan(0);
+    expect(metadata).toBeGreaterThan(2000);
+    expect(images + fonts + content + attachments + metadata + other).toBe(total);
   });
 
   it('detects form fields, bookmarks, JavaScript and attachments', async () => {

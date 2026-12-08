@@ -15,7 +15,7 @@ export type FactKey =
   | 'modified'
   | 'interactive';
 
-export type SizePartKey = 'images' | 'fonts' | 'content' | 'other';
+export type SizePartKey = 'images' | 'fonts' | 'content' | 'attachments' | 'metadata' | 'other';
 
 export interface SizePart {
   readonly key: SizePartKey;
@@ -50,7 +50,9 @@ const SIZE_LABELS: Record<SizePartKey, string> = {
   images: 'Images',
   fonts: 'Fonts',
   content: 'Text & drawings',
-  other: 'Other',
+  attachments: 'Attachments',
+  metadata: 'Metadata',
+  other: 'Structure & other',
 };
 
 /** A file this image-heavy with no readable text is almost certainly a scan (or a photo set). */
@@ -82,7 +84,7 @@ export function describeFonts(fonts: readonly PdfFont[]): string | null {
 }
 
 function sizeParts(size: PdfSizeBreakdown): SizePart[] {
-  const keys: SizePartKey[] = ['images', 'fonts', 'content', 'other'];
+  const keys: SizePartKey[] = ['images', 'fonts', 'content', 'attachments', 'metadata', 'other'];
   return keys.map((key) => ({
     key,
     label: SIZE_LABELS[key],

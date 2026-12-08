@@ -21,7 +21,15 @@ const info = (overrides: Partial<PdfInfo> = {}): PdfInfo => ({
     created: '2024-03-01T10:00:00.000Z',
     modified: null,
   },
-  size: { total: 1000, images: 600, fonts: 200, content: 100, other: 100 },
+  size: {
+    total: 1000,
+    images: 600,
+    fonts: 200,
+    content: 100,
+    attachments: 0,
+    metadata: 0,
+    other: 100,
+  },
   imageCount: 2,
   firstPage: { width: 595, height: 842 },
   limitsOnly: false,
@@ -72,7 +80,14 @@ describe('describeFile', () => {
 
   it('splits size into shares that add up to 1', () => {
     const parts = describeFile(info(), file, iso).sizeParts;
-    expect(parts.map((p) => p.key)).toEqual(['images', 'fonts', 'content', 'other']);
+    expect(parts.map((p) => p.key)).toEqual([
+      'images',
+      'fonts',
+      'content',
+      'attachments',
+      'metadata',
+      'other',
+    ]);
     expect(parts.reduce((sum, p) => sum + p.share, 0)).toBeCloseTo(1);
   });
 
@@ -126,7 +141,15 @@ describe('describeFile', () => {
     const scan = info({
       excerpt: null,
       imageCount: 3,
-      size: { total: 1000, images: 900, fonts: 0, content: 20, other: 80 },
+      size: {
+        total: 1000,
+        images: 900,
+        fonts: 0,
+        content: 20,
+        attachments: 0,
+        metadata: 0,
+        other: 80,
+      },
     });
     expect(describeFile(scan, file, iso).notices).toEqual([
       { tone: 'info', text: expect.stringContaining('Looks like a scan') },
