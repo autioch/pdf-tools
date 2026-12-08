@@ -103,7 +103,7 @@ numbers and conclusions below are what matters.
 Features first, except where something is broken or another item depends on it.
 
 1. **Make the current tool safe**: done (S1–S3).
-2. **Cheap guardrails**: Q1, S7.
+2. **Cheap guardrails**: S7 (Q1 done: axe runs in E2E).
 3. **Library foundation**: L1 (D2) → F7.
 4. **Merge list UX**: F1, F2.
 5. **Seeing pages**: F3 (D3) → F4 → F5, F13.
@@ -434,9 +434,6 @@ and description, and is linked from B1. Facts need sources linked inline.
 
 ## Quality
 
-- **Q1 Accessibility checks in E2E · P1 · Ready** — `@axe-core/playwright` (dev dependency):
-  scan the empty page, a list with details, an error state and the done state; fail on serious
-  or critical issues. Content pages get added to the same test as they land.
 - **Q2 Cross-browser E2E · P2 · Ready** — Firefox and WebKit projects in
   `playwright.config.ts`. CI installs them; locally only Chromium exists, so the config skips
   projects whose browser is missing. Fix or document real differences.
