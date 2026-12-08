@@ -341,7 +341,8 @@ test('shows progress and can cancel a merge, then merges again', async ({ page }
   let downloaded = false;
   page.on('download', () => (downloaded = true));
   await merge.click();
-  await expect(page.getByText('Merging file 2 of 4…')).toBeVisible();
+  // Any file before the last: WebKit on CI can take over 5 s on the first 2000-page file.
+  await expect(page.getByText(/Merging file [1-3] of 4…/)).toBeVisible({ timeout: 20_000 });
   await expect(page.getByRole('progressbar', { name: 'Progress' })).toBeVisible();
   await page.getByRole('button', { name: 'Cancel' }).click();
   await expect(page.getByText('Merging stopped. Nothing was saved.')).toBeVisible();

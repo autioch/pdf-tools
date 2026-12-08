@@ -92,8 +92,12 @@ test('splits by typed ranges, within the chosen pages', async ({ page }) => {
 
 test('goes back to one merged PDF', async ({ page }) => {
   await input(page).setInputFiles([await pdfFile('a.pdf', 2), await pdfFile('b.pdf', 1)]);
+  // The options below the list move while the cards are checked and their thumbnails drawn,
+  // so a click aimed earlier can land beside the radio (seen in Firefox).
+  await expect(page.locator('canvas[data-slot="thumb"][data-thumb]')).toHaveCount(2);
   await page.getByLabel('Separate PDFs in a ZIP').check();
   await expect(page.getByLabel('How to split a.pdf')).toBeVisible();
+  await expect(page.locator('canvas[data-slot="thumb"][data-thumb]')).toHaveCount(2);
   await page.getByLabel('One PDF').check();
   await expect(page.getByLabel('How to split a.pdf')).toBeHidden();
   await expect(page.getByLabel('Output file name')).toHaveAttribute('placeholder', 'merged.pdf');
