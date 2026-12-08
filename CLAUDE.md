@@ -39,7 +39,9 @@ npm run lighthouse   # Lighthouse CI against dist/ (after build; CHROME_PATH=...
 
 CI (`.github/workflows/ci.yml`) runs `npm run verify`, the E2E suite (Chromium, Firefox, WebKit)
 and Lighthouse (`lighthouserc.json`: performance ≥ 0.95, accessibility 1, best practices and SEO
-≥ 0.95) on every PR. Netlify
+≥ 0.95) on every PR; E2E and Lighthouse are skipped when only Markdown or `docs/` changed, and
+a new push cancels the PR's older run. E2E runs in Playwright's Docker image, tagged with the
+version in `package-lock.json`. Netlify
 builds a deploy preview for each PR.
 
 E2E tests (`e2e/`) serve `dist/` via `scripts/serve-dist.mjs` with the **production headers parsed

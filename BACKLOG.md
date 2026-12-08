@@ -31,34 +31,15 @@ text in any item follows the `english-copy` skill.
 
 ## Execution order
 
-CI first, then features, then research that feeds later work.
+Features first, then research that feeds later work.
 
-1. **CI**: Q7.
-2. **Features**: F17, F16.
-3. **Research**: R1, R2, R3 (the competitor table may add features; they go here first).
-4. **Checks**: Q6.
-5. **Later** (after the features, with the UI/UX cleanup): F15, C9, B1, C1–C8, B2, B4, S6; then
+1. **Features**: F17, F16.
+2. **Research**: R1, R2, R3 (the competitor table may add features; they go here first).
+3. **Checks**: Q6.
+4. **Later** (after the features, with the UI/UX cleanup): F15, C9, B1, C1–C8, B2, B4, S6; then
    R4 (end of the process), T1, T3, X1 (D7), Q5, B6, T2.
 
 ---
-
-## CI
-
-### Q7 Faster CI · P2 · Ready
-
-- Now: 5 parallel jobs per push (verify; E2E in Chromium, Firefox, WebKit; Lighthouse), about
-  1.5–2 min wall time. Each job runs `npm ci` and its own build; installing Chromium with system
-  packages takes about 50 s. The repository is public, so GitHub-hosted runner minutes are free;
-  the gain is time to green, not money.
-- Changes:
-  - `concurrency` with `cancel-in-progress` per branch, so a new push stops the old run.
-  - Skip E2E and Lighthouse when only Markdown or `docs/` changed (`paths-ignore` on those jobs
-    via a small "changes" job, because the workflow also runs `verify`).
-  - Build once in `verify` and pass `dist/` to the other jobs as an artifact
-    (`actions/upload-artifact` / `download-artifact`, pinned by SHA like the other actions).
-  - Cache Playwright browsers (`~/.cache/ms-playwright`, key: Playwright version + browser);
-    still run `install-deps` for system packages.
-- Report the before/after times in the PR.
 
 ## Features
 
