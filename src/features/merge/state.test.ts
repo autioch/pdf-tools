@@ -12,6 +12,7 @@ import {
   WARN_TOTAL_BYTES,
   initialState,
   moveItem,
+  moveItemTo,
   readyItems,
   removeItem,
   setItemStatus,
@@ -48,6 +49,14 @@ describe('list editing', () => {
     expect(moveItem(state, 'a', -1)).toBe(state);
     expect(moveItem(state, 'c', 1)).toBe(state);
     expect(moveItem(state, 'missing', 1)).toBe(state);
+  });
+
+  it('moves items to an absolute position, clamped', () => {
+    const state = withItems(item('a'), item('b'), item('c'));
+    expect(ids(moveItemTo(state, 'c', 0))).toEqual(['c', 'a', 'b']);
+    expect(ids(moveItemTo(state, 'a', 9))).toEqual(['b', 'c', 'a']);
+    expect(moveItemTo(state, 'b', 1)).toBe(state);
+    expect(moveItemTo(state, 'missing', 0)).toBe(state);
   });
 
   it('removes and clears items', () => {

@@ -105,7 +105,7 @@ Features first, except where something is broken or another item depends on it.
 1. **Make the current tool safe**: done (S1–S3).
 2. **Cheap guardrails**: done (Q1, S7).
 3. **Library foundation**: done (L1 `@cantoo/pdf-lib`, F7 password-protected files).
-4. **Merge list UX**: F1, F2.
+4. **Merge list UX**: F1 done, F2.
 5. **Seeing pages**: F3 (D3) → F4 → F5, F13.
 6. **More outputs**: F6, F14.
 7. **Smaller files**: F8 → F9.
@@ -137,23 +137,6 @@ require-corp`. Check that COEP doesn't break the workers or the downloads; drop 
   `Preferred-Languages: en, pl`, `Canonical:`. Add a backlog item to renew `Expires`.
 
 ## Features
-
-### F1 Drag and drop to reorder files · P1 · Ready
-
-- **How**:
-  - Add `src/lib/dom/sortable.ts`: `bindSortable(list, { handle, onMove(id, toIndex) })` on
-    Pointer Events.
-    - `pointerdown` on a handle, then `setPointerCapture`.
-    - Move after 4 px; long-press of 250 ms on touch so scrolling still works.
-    - The dragged row gets `data-dragging`; a placeholder keeps the gap.
-    - Auto-scroll near the viewport edges; `Escape` cancels.
-  - Add a visible drag handle (grip icon) per card with `aria-label` "Drag to reorder: x.pdf".
-    The up/down buttons stay for keyboard and screen-reader users.
-  - Add the state transition `moveItemTo(state, id, index)` with tests; announce the result
-    through the status line ("Moved x.pdf to position 2.").
-- **Tests**: unit tests for `moveItemTo`; E2E with `page.mouse` (desktop) and touch emulation
-  (`hasTouch: true`, dispatching pointer events with `pointerType: 'touch'`).
-- **Done when**: reordering works with mouse and touch at 320 px width, and focus is kept.
 
 ### F2 Progress and cancel · P2 · Ready
 

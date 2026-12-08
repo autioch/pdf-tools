@@ -207,3 +207,75 @@ test('opens a password-protected file with its password', async ({ page }) => {
   const result = await readPdf(await readFile(await download.path()));
   expect(result.widths).toEqual([150, 100]);
 });
+
+test.describe('drag and drop', () => {
+  const names = async (page: Page) =>
+    (await rows(page).locator('[data-slot="name"]').allTextContents()).join(',');
+
+  test.beforeEach(async ({ page }) => {
+    await input(page).setInputFiles([
+      await pdfFile('a.pdf', 1),
+      await pdfFile('b.pdf', 1),
+      await pdfFile('c.pdf', 1),
+    ]);
+    await expect(rows(page)).toHaveCount(3);
+    // Card heights change once the checks finish, so measure only after that.
+    await expect(page.getByRole('button', { name: 'Merge PDFs' })).toBeEnabled();
+  });
+
+  test('reorders files with the mouse', async ({ page }) => {
+    const handle = page.getByRole('button', { name: 'Drag to reorder: c.pdf' });
+    await handle.scrollIntoViewIfNeeded();
+    const target = await rows(page).nth(1).boundingBox();
+    const box = await handle.boundingBox();
+    if (!box || !target) throw new Error('no layout');
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2, target.y + 5, { steps: 10 });
+    await page.mouse.up();
+    await expect.poll(() => names(page)).toBe('a.pdf,c.pdf,b.pdf');
+    await expect(page.locator('[data-ref="announce"]')).toHaveText(
+      'Moved c.pdf to position 2 of 3.',
+    );
+  });
+
+  test('reorders files with touch', async ({ page }) => {
+    const handle = page.getByRole('button', { name: 'Drag to reorder: a.pdf' });
+    const box = await handle.boundingBox();
+    const last = await rows(page).last().boundingBox();
+    if (!box || !last) throw new Error('no layout');
+    const x = box.x + box.width / 2;
+    const touch = { pointerType: 'touch', pointerId: 7, isPrimary: true, button: 0 };
+    await handle.dispatchEvent('pointerdown', { ...touch, clientX: x, clientY: box.y + 5 });
+    for (const y of [box.y + 20, last.y + last.height / 2, last.y + last.height - 2]) {
+      await page.evaluate(
+        ([init]) => window.dispatchEvent(new PointerEvent('pointermove', init)),
+        [{ ...touch, clientX: x, clientY: y }],
+      );
+    }
+    await page.evaluate(
+      ([init]) => window.dispatchEvent(new PointerEvent('pointerup', init)),
+      [{ ...touch, clientX: x, clientY: last.y + last.height - 2 }],
+    );
+    await expect.poll(() => names(page)).toBe('b.pdf,c.pdf,a.pdf');
+  });
+
+  test('moves a file with arrow keys on the handle, and Escape cancels a drag', async ({
+    page,
+  }) => {
+    const handle = page.getByRole('button', { name: 'Drag to reorder: a.pdf' });
+    await handle.focus();
+    await page.keyboard.press('ArrowDown');
+    await expect.poll(() => names(page)).toBe('b.pdf,a.pdf,c.pdf');
+    await expect(page.getByRole('button', { name: 'Drag to reorder: a.pdf' })).toBeFocused();
+
+    const box = await handle.boundingBox();
+    if (!box) throw new Error('no layout');
+    await page.mouse.move(box.x + 5, box.y + 5);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 5, box.y + 200, { steps: 5 });
+    await page.keyboard.press('Escape');
+    await page.mouse.up();
+    await expect.poll(() => names(page)).toBe('b.pdf,a.pdf,c.pdf');
+  });
+});

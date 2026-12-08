@@ -1,4 +1,4 @@
-import { cloneTemplate, delegate, bindDropzone, ref, slot } from '@lib/dom';
+import { bindDropzone, bindSortable, cloneTemplate, delegate, ref, slot } from '@lib/dom';
 import { formatBytes, pluralize } from '@shared';
 import { createDateFormatter, describeFile, describeRemoved } from './describe';
 import { renderDetails } from './file-card';
@@ -22,6 +22,7 @@ export interface MergeViewHandlers {
   onAdd(files: File[]): void;
   onRemove(id: string): void;
   onMove(id: string, delta: number): void;
+  onMoveTo(id: string, index: number): void;
   onPages(id: string, pages: PageSelection): void;
   onUnlock(id: string, password: string): void;
   onClear(): void;
@@ -37,6 +38,13 @@ type Action = 'up' | 'down' | 'remove';
 const MOVES: Record<Action, number> = { up: -1, down: 1, remove: 0 };
 const isAction = (value: string | undefined): value is Action =>
   value !== undefined && value in MOVES;
+
+const ACTION_LABELS: Record<string, string> = {
+  drag: 'Drag to reorder',
+  up: 'Move up',
+  down: 'Move down',
+  remove: 'Remove',
+};
 
 /** A value that changes exactly when the card's details or headline need re-rendering. */
 const renderKey = (item: MergeItem): unknown => {
@@ -83,6 +91,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     filename: ref(root, 'filename', HTMLInputElement),
     merge: ref(root, 'merge', HTMLButtonElement),
     status: ref(root, 'status', HTMLElement),
+    announce: ref(root, 'announce', HTMLElement),
     template: ref(root, 'item-template', HTMLTemplateElement),
   };
   const rows = new Map<string, HTMLLIElement>();
@@ -102,6 +111,13 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     handlers.onMerge(el.filename.value);
   };
   const onClear = () => handlers.onClear();
+  const moveTo = (id: string, index: number) => {
+    const count = el.list.children.length;
+    if (index < 0 || index >= count) return;
+    handlers.onMoveTo(id, index);
+    const name = rows.get(id)?.querySelector('[data-slot="name"]')?.textContent ?? 'File';
+    el.announce.textContent = `Moved ${name} to position ${index + 1} of ${count}.`;
+  };
   const onPagesEdit = (_event: Event, field: HTMLElement) => {
     const row = field.closest<HTMLElement>('[data-id]');
     const id = row?.dataset['id'];
@@ -121,6 +137,19 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
       if (!id || !isAction(action)) return;
       if (action === 'remove') handlers.onRemove(id);
       else handlers.onMove(id, MOVES[action]);
+    }),
+    bindSortable(el.list, {
+      handle: 'button[data-action="drag"]',
+      onMove: (id, index) => moveTo(id, index),
+    }),
+    // The drag handle also works from the keyboard: arrow keys move the file one step.
+    delegate(el.list, 'keydown', 'button[data-action="drag"]', (event, button) => {
+      const delta = event.key === 'ArrowUp' ? -1 : event.key === 'ArrowDown' ? 1 : 0;
+      const row = button.closest<HTMLElement>('[data-id]');
+      const id = row?.dataset['id'];
+      if (!delta || !row || !id) return;
+      event.preventDefault();
+      moveTo(id, Array.from(el.list.children).indexOf(row) + delta);
     }),
     delegate(el.list, 'change', 'select[data-ref="mode"]', onPagesEdit),
     delegate(el.list, 'input', 'input[data-ref="ranges"]', onPagesEdit),
@@ -212,8 +241,8 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
       const action = button.dataset['action'];
       if (action === 'up') button.disabled = index === 0;
       if (action === 'down') button.disabled = index === count - 1;
-      const label = action === 'remove' ? 'Remove' : `Move ${action}`;
-      button.setAttribute('aria-label', `${label}: ${name}`);
+      if (action === 'drag') button.hidden = count < 2;
+      button.setAttribute('aria-label', `${ACTION_LABELS[action ?? ''] ?? action}: ${name}`);
     }
   };
 
@@ -237,7 +266,9 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     const row = rows.get(focus.id);
     const target =
       row?.querySelector<HTMLButtonElement>(`button[data-action="${focus.action}"]:enabled`) ??
-      row?.querySelector<HTMLButtonElement>('button[data-action]:enabled') ??
+      row?.querySelector<HTMLButtonElement>(
+        'button[data-action]:not([data-action="drag"]):not([hidden]):enabled',
+      ) ??
       // Row was removed: focus the same action on the row that took its place.
       el.list.children[
         Math.min(focus.index, el.list.children.length - 1)
