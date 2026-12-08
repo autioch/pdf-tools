@@ -5,6 +5,7 @@ import {
   canMerge,
   clearItems,
   defaultName,
+  estimateSize,
   firstInvalidPages,
   firstInvalidParts,
   itemParts,
@@ -110,6 +111,26 @@ describe('selectors', () => {
     ]);
     expect(readyItems(state)).toHaveLength(2);
     expect(totalPages(state)).toBe(5);
+  });
+
+  it('estimates the size from the chosen pages’ share of each file', () => {
+    const sized = (id: string, pageCount: number, total: number, images: number): MergeItem => ({
+      id,
+      file: file(`${id}.pdf`),
+      pages: ALL_PAGES,
+      status: 'ready',
+      info: { pageCount, size: { total, images } } as PdfInfo,
+    });
+    const state = withItems(sized('a', 4, 4000, 3000), sized('b', 1, 1000, 0));
+    expect(estimateSize(state)).toEqual({ total: 5000, images: 3000 });
+    const half = setPages(state, 'a', { mode: 'only', text: '1-2' });
+    expect(estimateSize(half)).toEqual({ total: 3000, images: 1500 });
+    // A page selection that can't be used yet adds nothing.
+    expect(estimateSize(setPages(state, 'a', { mode: 'only', text: '9' }))).toEqual({
+      total: 1000,
+      images: 0,
+    });
+    expect(estimateSize(initialState)).toEqual({ total: 0, images: 0 });
   });
 
   it('allows merging with 1+ ready items, nothing checking and not already merging', () => {
