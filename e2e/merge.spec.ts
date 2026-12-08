@@ -472,3 +472,13 @@ test.describe('drag and drop', () => {
     await expect.poll(() => names(page)).toBe('b.pdf,a.pdf,c.pdf');
   });
 });
+
+test('keeps room for the scrollbar, so adding files doesn’t shift the page', async ({ page }) => {
+  // Headless browsers draw overlay scrollbars, so the shift itself can't be seen here.
+  const gutter = await page.evaluate(() =>
+    CSS.supports('scrollbar-gutter', 'stable')
+      ? getComputedStyle(document.documentElement).scrollbarGutter
+      : 'stable',
+  );
+  expect(gutter).toBe('stable');
+});

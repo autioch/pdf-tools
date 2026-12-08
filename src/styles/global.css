@@ -13,6 +13,8 @@
 @layer base {
   :root {
     color-scheme: light dark;
+    /* Room for the scrollbar from the start, so adding files doesn't shift the page sideways. */
+    scrollbar-gutter: stable;
   }
 
   button:not(:disabled) {
