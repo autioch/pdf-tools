@@ -10,6 +10,8 @@ export interface PageRenderer {
   open(id: string, bytes: Uint8Array, password?: string): Promise<{ pageCount: number }>;
   /** Draw page `page` (1-based) of an open document, `width` device pixels wide. */
   render(id: string, page: number, width: number): Promise<ImageBitmap>;
+  /** Draw page `page` (1-based) of an open document at `scale` device pixels per PDF point. */
+  renderAtScale(id: string, page: number, scale: number): Promise<ImageBitmap>;
   /** Forget a document and free its memory. */
   release(id: string): void;
   terminate(): void;
@@ -75,6 +77,7 @@ export function createPageRenderer(
         bytes.buffer instanceof ArrayBuffer ? [bytes.buffer] : [],
       ),
     render: (id, page, width) => call('render', { id, page, width }),
+    renderAtScale: (id, page, scale) => call('render', { id, page, width: 0, scale }),
     release(id) {
       if (worker) void call('release', { id }).catch(() => undefined);
     },

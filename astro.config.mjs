@@ -13,7 +13,15 @@ export default defineConfig({
   },
   vite: {
     plugins: [tailwindcss()],
-    build: { assetsInlineLimit: 0 },
+    build: {
+      assetsInlineLimit: 0,
+      rollupOptions: {
+        output: {
+          // A name the bundle budget can find: the OCR client loads only when OCR is used.
+          manualChunks: (id) => (id.includes('/node_modules/tesseract.js/') ? 'tesseract' : null),
+        },
+      },
+    },
     worker: { format: 'es' },
   },
 });

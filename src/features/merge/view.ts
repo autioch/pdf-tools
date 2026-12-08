@@ -7,9 +7,10 @@ import {
   ref,
   slot,
 } from '@lib/dom';
+import type { OcrLanguage } from '@lib/ocr';
 import type { ImageFit } from '@lib/pdf';
 import { formatBytes, pluralize } from '@shared';
-import { createDateFormatter, describeFile, describeRemoved } from './describe';
+import { createDateFormatter, describeFile, describeRemoved, looksScanned } from './describe';
 import { renderDetails } from './file-card';
 import { createPageGrid, turnImage, type PageGrid } from './page-grid';
 import { isPageMode, togglePage, type PageSelection } from './pages';
@@ -45,6 +46,10 @@ export interface MergeViewHandlers {
   onSplit(id: string, split: SplitSelection): void;
   /** Change how an image sits on its page. */
   onImageFit(id: string, fit: ImageFit): void;
+  /** Text recognition turned on or off for a file. */
+  onOcr(id: string, enabled: boolean): void;
+  /** The language of a file's text changed. */
+  onOcrLanguage(id: string, language: OcrLanguage): void;
   onOutput(output: OutputMode): void;
   /** "Make it smaller" turned off (null) or set to a level. */
   onShrink(level: ShrinkLevel | null): void;
@@ -244,6 +249,15 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
       const { value } = select as HTMLSelectElement;
       if (id && (value === 'a4' || value === 'image')) handlers.onImageFit(id, value);
     }),
+    delegate(el.list, 'change', 'input[data-ref="ocr"]', (_event, box) => {
+      const id = box.closest<HTMLElement>('[data-id]')?.dataset['id'];
+      if (id && box instanceof HTMLInputElement) handlers.onOcr(id, box.checked);
+    }),
+    delegate(el.list, 'change', 'select[data-ref="ocr-language"]', (_event, select) => {
+      const id = select.closest<HTMLElement>('[data-id]')?.dataset['id'];
+      const { value } = select as HTMLSelectElement;
+      if (id && (value === 'eng' || value === 'pol')) handlers.onOcrLanguage(id, value);
+    }),
     delegate(el.list, 'change', 'select[data-ref="split-mode"]', onSplitEdit),
     delegate(el.list, 'input', 'input[data-ref="split-every"]', onSplitEdit),
     delegate(el.list, 'input', 'input[data-ref="split-ranges"]', onSplitEdit),
@@ -298,6 +312,18 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     fit.value = item.fit ?? 'a4';
     fit.disabled = disabled;
     fit.setAttribute('aria-label', `Page size: ${item.file.name}`);
+
+    const ocrRow = slot(row, 'ocr');
+    ocrRow.hidden = !looksScanned(item.info);
+    const ocr = ref(row, 'ocr', HTMLInputElement);
+    ocr.checked = item.ocr !== undefined;
+    ocr.disabled = disabled;
+    ocr.setAttribute('aria-label', `Make the text searchable: ${item.file.name}`);
+    const language = ref(row, 'ocr-language', HTMLSelectElement);
+    language.hidden = item.ocr === undefined;
+    if (item.ocr) language.value = item.ocr;
+    language.disabled = disabled;
+    language.setAttribute('aria-label', `Language of the text: ${item.file.name}`);
 
     const { mode, ranges, keepOrder } = pageFields(row);
     // Only write values that differ, so the caret doesn't jump while the user types.
@@ -447,6 +473,9 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     switch (state.phase.kind) {
       case 'merging': {
         const { progress } = state.phase;
+        if (progress?.stage === 'ocr') {
+          return `Reading the text of “${progress.name}”, page ${progress.done + 1} of ${progress.total}…`;
+        }
         if (state.output === 'split') {
           if (progress?.stage === 'saving') return 'Packing the ZIP…';
           if (progress && progress.total > 1) {

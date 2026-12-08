@@ -8,6 +8,7 @@ import {
   toFilename,
   type FileKind,
 } from '@lib/files';
+import { createTextRecognizer, type OcrLanguage, type TextRecognizer } from '@lib/ocr';
 import type { SanitizeReport } from '@lib/pdf';
 import { createPageRenderer, type PageRenderer } from '@lib/pdf-render';
 import { createPdfWorker, PdfWorkerError, type PdfWorkerClient } from '@lib/pdf-worker';
@@ -23,6 +24,7 @@ import {
   itemParts,
   moveItem,
   moveItemTo,
+  ocrPages,
   pdfBlob,
   readyItems,
   removeItem,
@@ -33,6 +35,7 @@ import {
   setSplit,
   setImageFit,
   setItemStatus,
+  setOcr,
   setPages,
   setPhase,
   setProgress,
@@ -59,14 +62,18 @@ export interface MergeServices {
   readonly inspector: PdfWorkerClient;
   /** Merges. Separate from `inspector`, because canceling a merge kills its worker. */
   readonly merger: PdfWorkerClient;
-  /** Draws thumbnails. */
+  /** Draws thumbnails, page tiles and the pages to read text from. */
   readonly renderer: PageRenderer;
+  /** Reads text in page images (OCR). */
+  readonly recognizer: TextRecognizer;
 }
 
 /** Device pixels: the thumbnail is shown 64 CSS pixels wide, sharp on 2× screens. */
 const THUMBNAIL_WIDTH = 128;
 /** Device pixels for a page-grid tile (about 80 CSS pixels wide). */
 const TILE_WIDTH = 176;
+/** Text recognition works best on pages drawn at 300 dpi. */
+const OCR_DPI = 300;
 
 /** Wire state, view and PDF services together on a `[data-merge]` root element. */
 export function mountMerge(root: HTMLElement, services: Partial<MergeServices> = {}): MergeTool {
@@ -74,7 +81,10 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
     inspector: pdf = createPdfWorker(),
     merger = createPdfWorker(),
     renderer = createPageRenderer(),
+    recognizer = createTextRecognizer(),
   } = services;
+  /** The language picked last, or the browser's if it is one we can read. */
+  let ocrLanguage: OcrLanguage = navigator.language.toLowerCase().startsWith('pl') ? 'pol' : 'eng';
   const store = createStore(initialState);
   let queue = Promise.resolve();
   let thumbnails = Promise.resolve();
@@ -158,6 +168,40 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
     return level ? SHRINK[level] : undefined;
   };
 
+  /**
+   * An item's PDF bytes for saving. With text recognition on, its pages are drawn at 300 dpi,
+   * read, and their text laid over them first; the result opens without a password.
+   */
+  const sourceBytes = async (item: ReadyItem, signal: AbortSignal) => {
+    const bytes = await readBytes(pdfBlob(item));
+    const language = item.ocr;
+    if (!language) return { bytes, password: item.password };
+    const pages = ocrPages(item, store.get().output);
+    const id = `${item.id}:ocr`;
+    await renderer.open(id, await readBytes(pdfBlob(item)), item.password);
+    try {
+      const layers = [];
+      for (const [done, page] of pages.entries()) {
+        signal.throwIfAborted();
+        store.update((s) =>
+          setProgress(s, { stage: 'ocr', name: item.file.name, done, total: pages.length }),
+        );
+        const image = await renderer.renderAtScale(id, page, OCR_DPI / 72);
+        try {
+          const pdf = await recognizer.textLayer(image, OCR_DPI, language, signal);
+          layers.push({ page: page - 1, pdf });
+        } finally {
+          image.close();
+        }
+      }
+      const source = { name: item.file.name, bytes, password: item.password };
+      const searchable = await merger.run('textLayer', { source, layers }, { signal });
+      return { bytes: searchable, password: undefined };
+    } finally {
+      renderer.release(id);
+    }
+  };
+
   /** The worker counts pages from 0; the UI from 1. */
   const zeroBasedRotations = (item: MergeItem) =>
     Object.fromEntries(
@@ -200,12 +244,13 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
         const parts = itemParts(item);
         // canMerge guarantees valid parts.
         if (!parts.ok) continue;
-        const bytes = await readBytes(pdfBlob(item));
+        const { bytes, password } = await sourceBytes(item, signal);
+        store.update((s) => setProgress(s, { stage: 'reading', done, total: ready.length }));
         signal.throwIfAborted();
         const source = {
           name: item.file.name,
           bytes,
-          password: item.password,
+          password,
           rotations: zeroBasedRotations(item),
         };
         const result = await merger.run(
@@ -252,22 +297,22 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
     const filename = toFilename(rawName.trim() || defaultName(state), 'pdf', 'merged');
     await save(
       async (signal) => {
-        const sources = await Promise.all(
-          ready.map(async (item) => {
-            const pages = itemPages(item);
-            return {
-              name: item.file.name,
-              bytes: await readBytes(pdfBlob(item)),
-              password: item.password,
-              // canMerge guarantees a valid selection; the worker uses zero-based indices.
-              pages:
-                item.pages.mode === 'all' || !pages.ok
-                  ? undefined
-                  : pages.pages.map((page) => page - 1),
-              rotations: zeroBasedRotations(item),
-            };
-          }),
-        );
+        const sources = [];
+        for (const item of ready) {
+          const pages = itemPages(item);
+          const { bytes, password } = await sourceBytes(item, signal);
+          sources.push({
+            name: item.file.name,
+            bytes,
+            password,
+            // canMerge guarantees a valid selection; the worker uses zero-based indices.
+            pages:
+              item.pages.mode === 'all' || !pages.ok
+                ? undefined
+                : pages.pages.map((page) => page - 1),
+            rotations: zeroBasedRotations(item),
+          });
+        }
         const title = filename.replace(/\.pdf$/i, '');
         signal.throwIfAborted();
         const { bytes, report } = await merger.run(
@@ -339,6 +384,11 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
       const item = store.get().items.find((candidate) => candidate.id === id);
       if (item?.status === 'checking') enqueue(item);
     },
+    onOcr: (id, enabled) => store.update((s) => setOcr(s, id, enabled ? ocrLanguage : null)),
+    onOcrLanguage(id, language) {
+      ocrLanguage = language;
+      store.update((s) => setOcr(s, id, language));
+    },
     onRotate: (id, page) => store.update((s) => rotatePage(s, id, page)),
     onPagesHidden(id) {
       if (pageDocuments.delete(id)) renderer.release(gridDocument(id));
@@ -358,6 +408,7 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
       pdf.terminate();
       merger.terminate();
       renderer.terminate();
+      recognizer.terminate();
     },
   };
 }

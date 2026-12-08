@@ -19,6 +19,7 @@ export {
 } from './compress-images';
 export { imageToPdf, type ImageFit, type ImageSource } from './image';
 export { splitPdf, type SplitInput, type SplitResult } from './split';
+export { addTextLayers, type TextLayer, type TextLayerInput } from './text-layer';
 export { removedAnything, type SanitizeReport } from './sanitize';
 export { inspectPdf } from './inspect';
 export type { PdfFont } from './fonts';

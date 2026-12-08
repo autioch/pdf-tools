@@ -8,11 +8,13 @@ const ASSETS = new URL('../dist/_astro/', import.meta.url).pathname;
 const KB = 1024;
 
 const isWorker = (f) => /^(worker|render-worker|pdf\.worker)/.test(f);
+/** tesseract.js's client, imported only when someone turns on text recognition. */
+const isOcr = (f) => f.startsWith('tesseract');
 
 /** Budgets in gzip bytes. Workers are lazy-loaded, so they get a separate, larger budget each. */
 const BUDGETS = {
   'main-thread JS (total)': {
-    match: (f) => f.endsWith('.js') && !isWorker(f),
+    match: (f) => f.endsWith('.js') && !isWorker(f) && !isOcr(f),
     total: true,
     max: 20 * KB,
   },
@@ -23,6 +25,8 @@ const BUDGETS = {
     // 260 KB: @cantoo/pdf-lib (maintained fork) bundles SVG/XFA helpers we can't tree-shake.
     max: 260 * KB,
   },
+  // Its worker and engine are served from /ocr/ and fetched on first use, outside the bundle.
+  'OCR client (lazy)': { match: isOcr, total: true, max: 10 * KB },
   // pdf.js: our worker plus pdf.js's own worker, which it starts (or runs in-thread) from it.
   'page renderer (total)': {
     match: (f) => f.startsWith('render-worker') || f.startsWith('pdf.worker'),

@@ -3,7 +3,7 @@
 Privacy-first PDF utilities that run **entirely in the browser**. No uploads, no server-side
 processing, no analytics, no ads. Currently: merging PDFs and images (JPEG, PNG, WebP, HEIC where the browser reads it),
 splitting them into separate files (ZIP), choosing and rotating pages, opening
-password-protected files, making files smaller, working offline once loaded. Planned: more tools (OCR…).
+password-protected files, making files smaller, making scans searchable (OCR), working offline once loaded.
 
 UI language: **English**. Conversation with the maintainer may be in Polish.
 
@@ -96,6 +96,9 @@ src/
                                     that imports `pdfjs-dist`.
     files/                          Browser file I/O: read bytes, detect PDF by signature, safe
                                     file names, save/download.
+    ocr/                            Text recognition with tesseract.js (lazy). The ONLY place that
+                                    imports `tesseract.js`; its worker, engine and language data
+                                    are self-hosted under /ocr/.
     offline/                        Service worker (built to /sw.js by scripts/service-worker.mjs,
                                     no imports) and its idle-time registration.
     dom/                            Generic DOM helpers: typed `data-ref` lookup, templates,
@@ -175,6 +178,11 @@ Allowed dependencies: `pages → layouts/components → features → lib → sha
 - pdf.js draws in our worker, where there is no `document`: `render-worker.ts` passes
   `OffscreenCanvasFactory` and `NoFilterFactory` (`worker-factories.ts`). Without them pages
   with large images (scans, photos) fail to render. Test rendering with such pages, not blank ones.
+- OCR files (tesseract.js worker, three engine builds, `eng`/`pol` data) are copied into
+  `public/ocr/` (git-ignored) by `scripts/copy-ocr-assets.mjs` before `dev` and `build`. Never let
+  tesseract.js use its defaults: they fetch from a CDN and use a `blob:` worker. The engine is
+  WebAssembly, which is why the CSP has `'wasm-unsafe-eval'` (decision D4); it allows compiling
+  WebAssembly only, not JS `eval`.
 - The service worker precaches `/` and every `/_astro/*` file, and caches `/pdfjs/*` and
   `/ocr/*` on first use. A new file the page needs at run time outside those paths won't work
   offline unless it is added to the precache list in `scripts/service-worker.mjs`.
