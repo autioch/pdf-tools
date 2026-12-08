@@ -1,9 +1,16 @@
-import type { MergeOptions, MergeSource, PdfErrorCode, PdfInfo, PdfSource } from '@lib/pdf';
+import type {
+  MergeOptions,
+  MergeResult,
+  MergeSource,
+  PdfErrorCode,
+  PdfInfo,
+  PdfSource,
+} from '@lib/pdf';
 
 /** Requests the worker understands, keyed by operation. */
 export interface Operations {
   inspect: { input: PdfSource; output: PdfInfo };
-  merge: { input: { sources: MergeSource[]; options?: MergeOptions }; output: Uint8Array };
+  merge: { input: { sources: MergeSource[]; options?: MergeOptions }; output: MergeResult };
 }
 
 export type OperationName = keyof Operations;

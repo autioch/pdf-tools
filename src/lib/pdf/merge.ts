@@ -1,6 +1,8 @@
 import { PDFDocument } from 'pdf-lib';
 import { PdfError } from './errors';
 import { loadDocument } from './load';
+import { pruneUnreachable } from './objects';
+import { sanitizePages, type SanitizeReport } from './sanitize';
 import type { PdfSource } from './types';
 
 /** A merge input. Without `pages`, every page is used. */
@@ -14,15 +16,21 @@ export interface MergeOptions {
   readonly title?: string;
 }
 
+export interface MergeResult {
+  readonly bytes: Uint8Array;
+  /** Active content left out of the output (scripts, launch actions, attachments…). */
+  readonly report: SanitizeReport;
+}
+
 /**
- * Concatenate the pages of `sources`, in order, into a single new PDF.
+ * Concatenate the pages of `sources`, in order, into a single new PDF without active content.
  * Throws {@link PdfError} if the input is empty, any source cannot be read, or a page list
  * is empty or points outside its document.
  */
 export async function mergePdfs(
   sources: readonly MergeSource[],
   options: MergeOptions = {},
-): Promise<Uint8Array> {
+): Promise<MergeResult> {
   if (sources.length === 0) {
     throw new PdfError('empty-input', 'No files to merge.');
   }
@@ -34,11 +42,13 @@ export async function mergePdfs(
     for (const page of pages) output.addPage(page);
   }
 
+  const report = sanitizePages(output);
   output.setProducer('pdf.jakub.page');
   output.setCreator('pdf.jakub.page');
   if (options.title) output.setTitle(options.title);
+  pruneUnreachable(output.context);
 
-  return output.save();
+  return { bytes: await output.save(), report };
 }
 
 function pickPages(source: MergeSource, pageCount: number): number[] {

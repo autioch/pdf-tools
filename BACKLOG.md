@@ -18,11 +18,13 @@ Visitor-facing text in any item follows the `english-copy` skill.
   merge. Delete the item from this file in the same PR; add new findings as new items.
 - When an item turns out bigger than written, split it here first, then continue.
 
-## Decisions needed
+## Decisions
 
-Answer these once; then mark the affected items `Ready`.
+Answered on 2026-12-08: **D1–D6, D8 and D9 accepted as recommended**; D7 later. Also decided:
+everything stays in the single-page app for now (add files, set options, get the result file);
+separate content pages wait until the features are complete and the UI/UX cleanup starts.
 
-- **D1 Autonomous loop.** Treat `Ready` items as approved plans: implement, open the PR, get CI
+- **D1 Autonomous loop** (accepted). Treat `Ready` items as approved plans: implement, open the PR, get CI
   green, verify the preview, merge, verify production, report briefly in chat, take the next
   item. Stop and ask only for `Decision` items or a real blocker. Needs a matching change to the
   Workflow section of `CLAUDE.md`. _Recommended: yes._
@@ -36,7 +38,7 @@ Answer these once; then mark the affected items `Ready`.
   (slower JS fallbacks, approximate ICC colours). _Recommended: yes, added in the OCR PR only._
 - **D5 OCR download cost**: about 1 MB engine + 3 MB per language, fetched on first use and
   cached. Languages at launch: English and Polish. _Recommended: yes._ See F11.
-- **D6 Content pages as separate routes** (`/privacy`, `/about`, `/faq`, `/tips`, `/pdf-facts`,
+- **D6 Content pages as separate routes** (accepted, but parked with the single-page decision) (`/privacy`, `/about`, `/faq`, `/tips`, `/pdf-facts`,
   `/licenses`). The tools stay on the home page. _Recommended: yes._
 - **D7 Name, logo and redesign brief.** Needed before T1 and X1. Until then keep "PDF Tools".
   _No default: needs your input._
@@ -52,7 +54,9 @@ numbers and conclusions below are what matters.
 
 - **Active content survives merging today.** A page with `/AA` JavaScript, a `/Launch` link, a
   `/SubmitForm` button and a `/FileAttachment` annotation keeps all of them after `mergePdfs`;
-  `/URI` links too. Only the catalog `/OpenAction` is dropped (the catalog isn't copied). → S1.
+  `/URI` links too. Only the catalog `/OpenAction` is dropped (the catalog isn't copied). Fixed
+  by `src/lib/pdf/sanitize.ts` (S1). Note: pdf-lib writes every object in its context, so
+  unlinked objects must be pruned (`pruneUnreachable`).
 - **pdf-lib** 1.17.1 (May 2022, unmaintained): 179 KB bundled. **`@cantoo/pdf-lib`** 2.11.1
   (Sept 2026, MIT): drop-in replacement. With the import swapped, types check and all 74 unit
   tests pass unchanged; our worker grows from 175 KB to 243 KB. Supports
@@ -98,7 +102,7 @@ numbers and conclusions below are what matters.
 
 Features first, except where something is broken or another item depends on it.
 
-1. **Make the current tool safe**: S1 → S2 → S3. S1 is a live issue.
+1. **Make the current tool safe**: S2 → S3 (S1 done: active content is stripped on merge).
 2. **Cheap guardrails**: Q1, S7.
 3. **Library foundation**: L1 (D2) → F7.
 4. **Merge list UX**: F1, F2.
@@ -107,41 +111,16 @@ Features first, except where something is broken or another item depends on it.
 7. **Smaller files**: F8 → F9.
 8. **Keep structure**: F10.
 9. **Offline and OCR**: F12 → F11 (D4, D5).
-10. **Site and content** (D6): B1, C1, C2, B2, B3, C3, C4, C5, C6, C7, S6, S5, B4, B5.
+10. **Site basics that fit one page**: B3, S5, B5.
 11. **Quality**: Q2, Q4, Q3, Q5.
-12. **Waiting on D7**: T1, X1, then B6 and T2.
+12. **Later** (after the features, with the UI/UX cleanup): B1, C1–C8, B2, B4, S6; then T1,
+    X1 (D7), B6, T2.
 
 ---
 
 ## Security
 
-### S1 Strip active content from the output · P1 · Ready (default D9)
-
-- **Why**: proven above. A merged file can carry scripts and launch actions the user never saw.
-- **How**:
-  - Add `src/lib/pdf/sanitize.ts` with `sanitizePages(doc)`, run on the output document in
-    `mergePdfs` before saving. For each page:
-    - delete `/AA`;
-    - for each annotation in `/Annots`:
-      - drop `Subtype` `FileAttachment`, `Sound`, `Movie`, `Screen`, `RichMedia` and `3D`;
-      - on the rest, delete `/AA`;
-      - if `/A` has `S` other than `URI` or `GoTo`, delete `/A`; this covers `JavaScript`,
-        `Launch`, `SubmitForm`, `ImportData`, `GoToR`, `GoToE` and `Rendition`;
-      - follow `/Next` chains in actions the same way.
-  - Don't copy the source catalog's `/Names`, `/OpenAction` or `/AcroForm` `/XFA`. That's
-    already true today; add a test so it stays true.
-  - Return a summary: `{ removed: { scripts, launches, submits, attachments, other } }`, and
-    extend the merge output to `{ bytes, report }`.
-- **Files**: `src/lib/pdf/sanitize.ts` (+ test), `merge.ts`, `index.ts`,
-  `src/lib/pdf-worker/protocol.ts`, `worker.ts`, `src/features/merge/controller.ts`.
-- **Tests**: hostile fixtures built in code in `src/lib/pdf/test-utils.ts` (page `/AA`
-  JavaScript, `Launch` link, `URI` link, `SubmitForm` widget, `FileAttachment` annotation,
-  catalog `OpenAction`). The output must contain no `/JavaScript`, `/Launch`, `/SubmitForm`,
-  `/FileAttachment` or `/AA`, and must keep `/URI` links and the page content.
-- **Done when**: the hostile-fixture test passes, and the E2E merge of a hostile file yields a
-  clean output.
-
-### S2 Tell the user what was removed · P1 · Ready · Depends S1
+### S2 Tell the user what was removed · P1 · Ready
 
 - **How**:
   - Today, detection only flags `javascript` and `attachments` at inspection time. Make
@@ -184,7 +163,7 @@ require-corp`. Check that COEP doesn't break the workers or the downloads; drop 
   results in the PR).
 - **Done when**: E2E still passes with the headers parsed from `netlify.toml`.
 
-### S6 `/.well-known/security.txt` · P2 · Ready · Depends B1
+### S6 `/.well-known/security.txt` · P2 · Later · Depends B1
 
 - `public/.well-known/security.txt` with `Contact:` pointing at the GitHub security advisories
   page of the repo (no email; contact stays on GitHub), `Expires:` one year ahead,
@@ -200,7 +179,7 @@ require-corp`. Check that COEP doesn't break the workers or the downloads; drop 
 
 ## Library
 
-### L1 Switch to `@cantoo/pdf-lib` · P2 · Decision D2
+### L1 Switch to `@cantoo/pdf-lib` · P2 · Ready
 
 - **How**: `npm i @cantoo/pdf-lib && npm rm pdf-lib`; replace the specifier in `src/lib/pdf/**`,
   `e2e/**` and `eslint.config.js` (the `pdfLib` rule). Raise the worker budget to 260 KB in
@@ -241,7 +220,7 @@ require-corp`. Check that COEP doesn't break the workers or the downloads; drop 
 - **Tests**: unit tests for the client with a fake `Worker`; E2E cancels a merge of large
   generated files.
 
-### F3 Page renderer and first-page thumbnails · P2 · Decision D3
+### F3 Page renderer and first-page thumbnails · P2 · Ready
 
 - **How**:
   - Add a new module `src/lib/pdf-render/`, the only place that imports `pdfjs-dist` (add an
@@ -308,7 +287,7 @@ require-corp`. Check that COEP doesn't break the workers or the downloads; drop 
   - Scope rule: we open files whose password the user knows. No guessing, no cracking.
 - **Tests**: fixture encrypted in code with `doc.encrypt()`; E2E unlocks it and merges.
 
-### F8 Reduce file size · P2 · Ready (step 4 needs D4)
+### F8 Reduce file size · P2 · Ready
 
 - **How**: add a "Make it smaller" option (checkbox, off by default) next to the output name, with
   a quality choice: "Good for screens" (JPEG q 0.7, max 150 dpi) or "Smallest" (q 0.5, max
@@ -357,7 +336,7 @@ require-corp`. Check that COEP doesn't break the workers or the downloads; drop 
 - **Tests**: fixtures with outlines and with same-named fields in two files; the output has both
   fields fillable (field names via `getForm().getFields()`) and the outline titles.
 
-### F11 OCR: make scans searchable · P2 · Decision D4, D5 · Depends F3, F12
+### F11 OCR: make scans searchable · P2 · Ready · Depends F3, F12
 
 - **How**:
   - Self-host the tesseract.js worker, core (simd-lstm and lstm builds) and `eng`/`pol`
@@ -407,13 +386,13 @@ require-corp`. Check that COEP doesn't break the workers or the downloads; drop 
 
 ## Site basics
 
-### B1 Navigation and footer links · P1 · Decision D6
+### B1 Navigation and footer links · P1 · Later
 
 - Header: site name (home link) plus "About" and "Privacy". Footer: Privacy, About, FAQ, Tips,
   Licences, Source code. The active page gets `aria-current="page"`. On mobile the links wrap;
   no hamburger menu is needed for this many links.
 
-### B2 404 page · P1 · Ready · Depends B1
+### B2 404 page · P1 · Later · Depends B1
 
 - `src/pages/404.astro` in the same layout: one short line ("There’s nothing at this address.")
   and a link to the home page. Netlify serves `404.html` automatically.
@@ -425,7 +404,7 @@ require-corp`. Check that COEP doesn't break the workers or the downloads; drop 
   the mount script shows it, so without JavaScript only the message is visible (no inline CSS
   needed).
 
-### B4 SEO · P2 · Ready · Depends B1
+### B4 SEO · P2 · Later · Depends B1
 
 - `@astrojs/sitemap`, a canonical link, unique titles and descriptions per page, a
   `WebApplication` JSON-LD block (`<script type="application/ld+json">` is data, not executed,
@@ -443,7 +422,7 @@ require-corp`. Check that COEP doesn't break the workers or the downloads; drop 
 - `/pl/` routes with Astro i18n, strings moved to dictionaries, and a Polish copy skill (port
   `polish-copy` from the tinctures repo).
 
-## Content pages (D6)
+## Content pages (D6) · Later
 
 All copy goes through the `english-copy` skill. Each page uses `BaseLayout`, has its own title
 and description, and is linked from B1. Facts need sources linked inline.
