@@ -66,6 +66,8 @@ test('splits files into separate PDFs in a ZIP', async ({ page }) => {
 
 test('splits by typed ranges, within the chosen pages', async ({ page }) => {
   await input(page).setInputFiles([await pdfFile('report.pdf', 6)]);
+  // The card grows as its details and thumbnail arrive, moving the controls below it.
+  await expect(page.locator('canvas[data-slot="thumb"][data-thumb]')).toHaveCount(1);
   await page.getByLabel('Separate PDFs in a ZIP').check();
   await page.getByLabel('Pages to use: report.pdf').selectOption('except');
   await page.getByLabel('Page numbers: report.pdf').fill('2');

@@ -280,6 +280,32 @@ export const totalPages = (state: MergeState): number =>
     return sum + (pages.ok ? pages.pages.length : 0);
   }, 0);
 
+export interface SizeEstimate {
+  /** Bytes the chosen pages take up in their files, summed. */
+  readonly total: number;
+  /** The part of that which is images. */
+  readonly images: number;
+}
+
+/**
+ * A rough size for the result: each file contributes its size times the share of its pages
+ * that are chosen. Shared fonts and images make the real file smaller, page images larger.
+ */
+export const estimateSize = (state: MergeState): SizeEstimate =>
+  readyItems(state).reduce(
+    (sum, item) => {
+      const pages = itemPages(item);
+      const { pageCount, size } = item.info;
+      if (!pages.ok || pageCount === 0) return sum;
+      const share = pages.pages.length / pageCount;
+      return {
+        total: sum.total + size.total * share,
+        images: sum.images + size.images * share,
+      };
+    },
+    { total: 0, images: 0 },
+  );
+
 /** The first file whose page selection can't be used yet, if any. */
 export const firstInvalidPages = (state: MergeState): ReadyItem | undefined =>
   readyItems(state).find((item) => !itemPages(item).ok);

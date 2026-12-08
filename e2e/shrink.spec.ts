@@ -73,3 +73,22 @@ test('keeps one copy of a file merged twice, even without the option', async ({ 
   expect(bytes.length).toBeLessThan(original.length * 1.2);
   await expect(page.getByRole('status')).not.toContainText('down from');
 });
+
+test('estimates the size and says how much there is to shrink', async ({ page }) => {
+  const scan = await scanPdf(await photo(page, 800));
+  const text = await PDFDocument.create();
+  text.addPage([595, 842]);
+  await page.locator('[data-ref="input"]').setInputFiles([
+    { name: 'scan.pdf', mimeType: 'application/pdf', buffer: scan },
+    { name: 'text.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await text.save()) },
+  ]);
+  await expect(page.getByText(/^2 files · 2 pages · about [\d.]+ (KB|MB)$/)).toBeVisible();
+  await expect(
+    page.getByText(/Images are [\d.]+ (KB|MB) of the [\d.]+ (KB|MB), so this can help a lot\./),
+  ).toBeVisible();
+
+  await page.getByRole('button', { name: 'Remove: scan.pdf' }).click();
+  await expect(page.locator('[data-ref="shrink-hint"]')).toHaveText(
+    'Mostly text and fonts, so this won’t change much. Shrinks large photos and scans. Text and drawings stay sharp.',
+  );
+});

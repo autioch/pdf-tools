@@ -31,32 +31,16 @@ text in any item follows the `english-copy` skill.
 
 ## Execution order
 
-Card information first, then features, then research that feeds later work.
+CI first, then features, then research that feeds later work.
 
-1. **Information on the card**: F19.
-2. **CI**: Q7.
-3. **Features**: F17, F16.
-4. **Research**: R1, R2, R3 (the competitor table may add features; they go here first).
-5. **Checks**: Q6.
-6. **Later** (after the features, with the UI/UX cleanup): F15, C9, B1, C1–C8, B2, B4, S6; then
+1. **CI**: Q7.
+2. **Features**: F17, F16.
+3. **Research**: R1, R2, R3 (the competitor table may add features; they go here first).
+4. **Checks**: Q6.
+5. **Later** (after the features, with the UI/UX cleanup): F15, C9, B1, C1–C8, B2, B4, S6; then
    R4 (end of the process), T1, T3, X1 (D7), Q5, B6, T2.
 
 ---
-
-## Information on the card
-
-### F19 Size of the result, and what "Make it smaller" can do · P2 · Ready
-
-- Decided 2026-12-08: an estimate only, no exact size after saving (the done message with
-  "Make it smaller" already says "(186 KB, down from 192 KB)").
-- Next to the summary: "About 12 MB", from the chosen pages' share of each file's size
-  (pages × file size / page count, summed).
-- A hint at "Make it smaller", from the size bars we already have: how much of the chosen
-  files is images, and so how much the option can act on, e.g. "Images are 9 MB of the 12 MB,
-  so this can help a lot." or "Mostly text and fonts: this won’t change much." Name what the
-  option does (re-encodes large images; keeps one copy of repeated fonts and images). No
-  promised percentage: the result depends on the images.
-- Tests: unit for the estimate and the hint (state selectors), E2E for both texts.
 
 ## CI
 

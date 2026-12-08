@@ -13,12 +13,14 @@ import { formatBytes, pluralize } from '@shared';
 import { createDateFormatter, describeFile, describeRemoved, looksScanned } from './describe';
 import { renderDetails } from './file-card';
 import { createPageGrid, turnImage, type PageGrid } from './page-grid';
+import { estimateText, shrinkAdvice } from './estimate';
 import { isPageMode, togglePage, type PageSelection } from './pages';
 import { initSplitFields, readSplitFields, syncSplitFields } from './split-fields';
 import type { SplitSelection } from './split';
 import {
   canMerge,
   defaultName,
+  estimateSize,
   firstInvalidPages,
   firstInvalidParts,
   firstLocked,
@@ -131,6 +133,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     shrink: ref(root, 'shrink', HTMLInputElement),
     shrinkLevel: ref(root, 'shrink-level', HTMLSelectElement),
     shrinkHint: ref(root, 'shrink-hint', HTMLElement),
+    shrinkAdvice: ref(root, 'shrink-advice', HTMLElement),
     filename: ref(root, 'filename', HTMLInputElement),
     merge: ref(root, 'merge', HTMLButtonElement),
     status: ref(root, 'status', HTMLElement),
@@ -550,13 +553,19 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
       const ready = readyItems(state).length;
       const counts = [pluralize(ready, 'file'), pluralize(totalPages(state), 'page')];
       if (splitting) counts.push(pluralize(totalParts(state), 'new PDF'));
+      const estimate = estimateSize(state);
+      const size = estimateText(estimate);
+      if (size) counts.push(size);
       el.summary.textContent = counts.join(' · ');
       el.merge.textContent = splitting ? 'Save ZIP' : ready === 1 ? 'Save PDF' : 'Merge PDFs';
       el.filename.placeholder = `${defaultName(state)}.${splitting ? 'zip' : 'pdf'}`;
       el.shrink.checked = state.shrink !== null;
       el.shrink.disabled = merging;
       el.shrinkLevel.hidden = state.shrink === null;
-      el.shrinkHint.hidden = state.shrink === null;
+      const advice = shrinkAdvice(estimate);
+      // The built page squeezes out the space between this and the sentence after it.
+      el.shrinkAdvice.textContent = advice ? `${advice} ` : '';
+      el.shrinkHint.hidden = advice === null && state.shrink === null;
       el.shrinkLevel.disabled = merging;
       if (state.shrink) el.shrinkLevel.value = state.shrink;
       for (const radio of el.output.querySelectorAll('input')) {
