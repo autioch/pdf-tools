@@ -33,7 +33,7 @@ text in any item follows the `english-copy` skill.
 
 Features first, then research that feeds later work.
 
-1. **Features**: F17, F16.
+1. **Features**: F16.
 2. **Research**: R1, R2, R3 (the competitor table may add features; they go here first).
 3. **Checks**: Q6.
 4. **Later** (after the features, with the UI/UX cleanup): F15, C9, B1, C1–C8, B2, B4, S6; then
@@ -42,17 +42,6 @@ Features first, then research that feeds later work.
 ---
 
 ## Features
-
-### F17 Install button · P2 · Ready
-
-- Show that the whole tool runs in the browser and works offline: a small "Install" button
-  (header or footer) when the browser offers installation (`beforeinstallprompt`, Chromium
-  browsers). It calls `prompt()` and hides after install (`appinstalled`) or when already
-  running installed (`display-mode: standalone`).
-- Safari (macOS and iOS) and Firefox have no install event: show a one-line hint instead only on
-  iOS/iPadOS Safari ("Share → Add to Home Screen"); elsewhere nothing.
-- Next to it, the existing "Works offline" line stays.
-- E2E: the event can be dispatched in a test; check the button appears and calls `prompt`.
 
 ### F16 Table view · P2 · Ready
 
