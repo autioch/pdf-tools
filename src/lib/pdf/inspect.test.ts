@@ -1,6 +1,6 @@
 import { PDFDocument, PDFName, PDFString, StandardFonts } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
-import { inspectPdf } from './index';
+import { inspectPdf, isOutOfMemory, PdfError } from './index';
 import { describePageSize } from './page-sizes';
 import { makeHostilePdf } from './test-utils';
 
@@ -137,5 +137,33 @@ describe('describePageSize', () => {
     [300, 700, null, 'portrait'],
   ] as const)('%d×%d pt → %s %s', (w, h, expectedName, orientation) => {
     expect(describePageSize(w, h)).toMatchObject({ name: expectedName, orientation });
+  });
+});
+
+describe('hostile structure', () => {
+  it('survives absurdly deep nesting without overflowing the stack', async () => {
+    const deep = '['.repeat(10_000) + ']'.repeat(10_000);
+    const text = [
+      '%PDF-1.7',
+      '1 0 obj <</Type/Catalog/Pages 2 0 R>> endobj',
+      '2 0 obj <</Type/Pages/Kids[3 0 R]/Count 1>> endobj',
+      `3 0 obj <</Type/Page/Parent 2 0 R/MediaBox[0 0 100 100]/Deep ${deep}>> endobj`,
+      'trailer <</Root 1 0 R>>',
+      '%%EOF',
+    ].join('\n');
+    const result = inspectPdf({ name: 'deep.pdf', bytes: new TextEncoder().encode(text) }).then(
+      (info) => info.pageCount,
+      (error: unknown) => (error instanceof PdfError ? error.code : 'crash'),
+    );
+    // pdf-lib may skip the broken object (0 pages) or reject the file; either way, no crash.
+    expect([0, 1, 'invalid']).toContain(await result);
+  });
+});
+
+describe('isOutOfMemory', () => {
+  it('tells allocation failures from stack overflows', () => {
+    expect(isOutOfMemory(new RangeError('Array buffer allocation failed'))).toBe(true);
+    expect(isOutOfMemory(new RangeError('Maximum call stack size exceeded'))).toBe(false);
+    expect(isOutOfMemory(new Error('nope'))).toBe(false);
   });
 });

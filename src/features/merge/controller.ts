@@ -7,6 +7,7 @@ import {
   clearItems,
   defaultName,
   initialState,
+  isTooBig,
   itemPages,
   moveItem,
   readyItems,
@@ -30,6 +31,11 @@ export function mountMerge(root: HTMLElement, pdf: PdfWorkerClient = createPdfWo
 
   const check = async (item: MergeItem) => {
     try {
+      if (isTooBig(item.file)) {
+        const error = `“${item.file.name}” is too big to handle in a browser (over 1 GB).`;
+        store.update((s) => setItemStatus(s, item.id, { status: 'error', error }));
+        return;
+      }
       if (!(await isPdfFile(item.file))) {
         store.update((s) =>
           setItemStatus(s, item.id, { status: 'error', error: 'This doesn’t look like a PDF.' }),

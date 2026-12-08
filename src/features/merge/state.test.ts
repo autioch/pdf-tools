@@ -6,6 +6,10 @@ import {
   clearItems,
   defaultName,
   firstInvalidPages,
+  isHeavy,
+  isTooBig,
+  MAX_FILE_BYTES,
+  WARN_TOTAL_BYTES,
   initialState,
   moveItem,
   readyItems,
@@ -125,5 +129,30 @@ describe('page selection', () => {
     expect(setPages(chosen, 'a', { mode: 'only', text: '2' })).toBe(chosen);
     const failed = setItemStatus(chosen, 'a', { status: 'error', error: 'x' });
     expect(failed.items[0]?.pages).toEqual({ mode: 'only', text: '2' });
+  });
+});
+
+describe('limits', () => {
+  // A File whose reported size is large without allocating anything.
+  const sized = (name: string, size: number) =>
+    Object.defineProperty(new File([], name), 'size', { value: size });
+
+  it('flags single files over the hard limit', () => {
+    expect(isTooBig(sized('a.pdf', MAX_FILE_BYTES + 1))).toBe(true);
+    expect(isTooBig(sized('a.pdf', MAX_FILE_BYTES))).toBe(false);
+  });
+
+  it('warns when the files to read add up to too much, ignoring files with errors', () => {
+    const big = (id: string): MergeItem => ({
+      ...item(id),
+      file: sized(`${id}.pdf`, WARN_TOTAL_BYTES / 2 + 1),
+    });
+    expect(isHeavy(withItems(big('a')))).toBe(false);
+    expect(isHeavy(withItems(big('a'), big('b')))).toBe(true);
+    const failed = setItemStatus(withItems(big('a'), big('b')), 'b', {
+      status: 'error',
+      error: 'x',
+    });
+    expect(isHeavy(failed)).toBe(false);
   });
 });

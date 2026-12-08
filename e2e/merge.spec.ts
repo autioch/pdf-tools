@@ -158,3 +158,20 @@ test('leaves scripts, launch actions and attachments out of the merged file', as
     'Left out for safety: 3 scripts, 1 attached file and 2 risky links or buttons.',
   );
 });
+
+test('refuses files too big for a browser without reading them', async ({ page }) => {
+  // Report a 2 GB size for one file without allocating it.
+  await page.evaluate(() => {
+    const size = Object.getOwnPropertyDescriptor(Blob.prototype, 'size')?.get;
+    Object.defineProperty(Blob.prototype, 'size', {
+      get(this: Blob) {
+        return this instanceof File && this.name === 'huge.pdf' ? 2 * 1024 ** 3 : size?.call(this);
+      },
+    });
+  });
+  await input(page).setInputFiles([await pdfFile('huge.pdf', 1), await pdfFile('ok.pdf', 1)]);
+  await expect(rows(page).first()).toContainText(
+    '“huge.pdf” is too big to handle in a browser (over 1 GB).',
+  );
+  await expect(page.getByRole('button', { name: 'Save PDF' })).toBeEnabled();
+});
