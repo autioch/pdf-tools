@@ -171,11 +171,14 @@ describe('inspectPdf', () => {
     });
   });
 
-  it('opens a file whose password only limits editing, and says so', async () => {
-    expect(
-      await inspectPdf({ name: 'statement.pdf', bytes: await makeLimitedPdf(3) }),
-    ).toMatchObject({ pageCount: 3, limitsOnly: true });
-  });
+  it.each(['AES-256', 'RC4-128'] as const)(
+    'opens a file whose password only limits editing (%s), and says so',
+    async (algorithm) => {
+      expect(
+        await inspectPdf({ name: 'statement.pdf', bytes: await makeLimitedPdf(3, algorithm) }),
+      ).toMatchObject({ pageCount: 3, limitsOnly: true, excerpt: 'Page 1 Page 2 Page 3' });
+    },
+  );
 
   it('still asks for a password when the empty one doesn’t open the file', async () => {
     await expect(

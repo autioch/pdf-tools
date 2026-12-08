@@ -299,28 +299,33 @@ test('refuses files too big for a browser without reading them', async ({ page }
   await expect(page.getByRole('button', { name: 'Save PDF' })).toBeEnabled();
 });
 
-test('opens a file whose password only limits editing, like a bank statement', async ({ page }) => {
-  await input(page).setInputFiles([
-    {
-      name: 'statement.pdf',
-      mimeType: 'application/pdf',
-      buffer: Buffer.from(await makeLimitedPdf(2)),
-    },
-    await pdfFile('b.pdf', 1),
-  ]);
-  const card = rows(page).first();
-  await expect(card).toContainText('only limits editing or printing, so it opened without one');
-  await expect(page.getByLabel('Password for statement.pdf')).toBeHidden();
-  await expect(card.locator('canvas[data-slot="thumb"]')).toHaveAttribute('data-thumb', 'done');
-  await expect(page.getByText('2 files · 3 pages')).toBeVisible();
+for (const algorithm of ['AES-256', 'RC4-128'] as const) {
+  test(`opens a file whose password only limits editing, like a bank statement (${algorithm})`, async ({
+    page,
+  }) => {
+    await input(page).setInputFiles([
+      {
+        name: 'statement.pdf',
+        mimeType: 'application/pdf',
+        buffer: Buffer.from(await makeLimitedPdf(2, algorithm)),
+      },
+      await pdfFile('b.pdf', 1),
+    ]);
+    const card = rows(page).first();
+    await expect(card).toContainText('only limits editing or printing, so it opened without one');
+    await expect(card).toContainText('Page 1 Page 2');
+    await expect(page.getByLabel('Password for statement.pdf')).toBeHidden();
+    await expect(card.locator('canvas[data-slot="thumb"]')).toHaveAttribute('data-thumb', 'done');
+    await expect(page.getByText('2 files · 3 pages')).toBeVisible();
 
-  const [download] = await Promise.all([
-    page.waitForEvent('download'),
-    page.getByRole('button', { name: 'Merge PDFs' }).click(),
-  ]);
-  const bytes = await readFile(await download.path());
-  expect((await readPdf(bytes)).widths).toEqual([150, 151, 100]);
-});
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Merge PDFs' }).click(),
+    ]);
+    const bytes = await readFile(await download.path());
+    expect((await readPdf(bytes)).widths).toEqual([150, 151, 100]);
+  });
+}
 
 test('opens a password-protected file with its password', async ({ page }) => {
   await input(page).setInputFiles([
