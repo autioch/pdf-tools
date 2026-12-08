@@ -4,7 +4,7 @@ export type PageRangeError =
   | { readonly kind: 'syntax'; readonly part: string }
   | { readonly kind: 'out-of-range'; readonly page: number };
 
-/** Pages (1-based, sorted, unique) or the reason they couldn't be read. */
+/** Pages (1-based) or the reason they couldn't be read. */
 export type PageRangeResult =
   | { readonly ok: true; readonly pages: readonly number[] }
   | { readonly ok: false; readonly error: PageRangeError };
@@ -13,12 +13,22 @@ export type PageRangeResult =
 const DASHES = /[\u2010-\u2015\u2212]/g;
 const PART = /^(\d*)-(\d*)$/;
 
+export interface PageRangeOptions {
+  /** Keep pages in the order typed, repeats included (`3, 1-2, 5-4, 1` → 3, 1, 2, 5, 4, 1). */
+  readonly keepOrder?: boolean;
+}
+
 /**
  * Parse page ranges like `1-3, 7, 10-` (1-based, inclusive) for a document of `pageCount` pages.
  * Accepts commas, semicolons or spaces between parts, any dash, open ends (`-3`, `10-`) and
- * reversed ranges (`5-3`). Returns the pages sorted in document order, without duplicates.
+ * reversed ranges (`5-3`). Returns the pages sorted in document order, without duplicates,
+ * unless `keepOrder` is set.
  */
-export function parsePageRanges(text: string, pageCount: number): PageRangeResult {
+export function parsePageRanges(
+  text: string,
+  pageCount: number,
+  { keepOrder = false }: PageRangeOptions = {},
+): PageRangeResult {
   const parts = text
     .replace(DASHES, '-')
     .replace(/\s*-\s*/g, '-')
@@ -26,16 +36,18 @@ export function parsePageRanges(text: string, pageCount: number): PageRangeResul
     .filter(Boolean);
   if (parts.length === 0) return { ok: false, error: { kind: 'empty' } };
 
-  const pages = new Set<number>();
+  const pages: number[] = [];
   for (const part of parts) {
     const range = parseRange(part, pageCount);
     if (!range) return { ok: false, error: { kind: 'syntax', part } };
     const [from, to] = range;
     const outside = [from, to].find((page) => page < 1 || page > pageCount);
     if (outside !== undefined) return { ok: false, error: { kind: 'out-of-range', page: outside } };
-    for (let page = from; page <= to; page++) pages.add(page);
+    const step = from <= to ? 1 : -1;
+    for (let page = from; page !== to + step; page += step) pages.push(page);
   }
-  return { ok: true, pages: [...pages].sort((a, b) => a - b) };
+  if (keepOrder) return { ok: true, pages };
+  return { ok: true, pages: [...new Set(pages)].sort((a, b) => a - b) };
 }
 
 function parseRange(part: string, pageCount: number): [number, number] | null {
@@ -45,10 +57,13 @@ function parseRange(part: string, pageCount: number): [number, number] | null {
   if (!match || (start === '' && end === '')) return null;
   const from = start === '' ? 1 : Number(start);
   const to = end === '' ? pageCount : Number(end);
-  return from <= to ? [from, to] : [to, from];
+  return [from, to];
 }
 
-/** Format sorted 1-based pages as compact ranges: `[1, 2, 3, 7]` → `1–3, 7`. */
+/**
+ * Format 1-based pages as compact ranges: `[1, 2, 3, 7]` → `1–3, 7`. Only rising runs are
+ * joined, so pages in any order format back to the same order.
+ */
 export function formatPageRanges(pages: readonly number[]): string {
   const ranges: string[] = [];
   let start: number | undefined;

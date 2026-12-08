@@ -106,14 +106,14 @@ Features first, except where something is broken or another item depends on it.
 2. **Cheap guardrails**: done (Q1, S7).
 3. **Library foundation**: done (L1 `@cantoo/pdf-lib`, F7 password-protected files).
 4. **Merge list UX**: done (F1, F2).
-5. **Seeing pages**: F3, F4 done → F5, F13.
+5. **Seeing pages**: F3, F4, F5 done → F13.
 6. **More outputs**: F6, F14.
 7. **Smaller files**: F8 → F9.
 8. **Keep structure**: F10.
 9. **Offline and OCR**: F12 → F11 (D4, D5).
 10. **Site basics that fit one page**: B3, S5, B5.
 11. **Quality**: Q2, Q4, Q3, Q5.
-12. **Later** (after the features, with the UI/UX cleanup): B1, C1–C8, B2, B4, S6; then T1,
+12. **Later** (after the features, with the UI/UX cleanup): F15, B1, C1–C8, B2, B4, S6; then T1,
     X1 (D7), B6, T2.
 
 ---
@@ -137,14 +137,6 @@ require-corp`. Check that COEP doesn't break the workers or the downloads; drop 
   `Preferred-Languages: en, pl`, `Canonical:`. Add a backlog item to renew `Expires`.
 
 ## Features
-
-### F5 Reorder pages within a file · P3 · Ready · Depends F4
-
-- **How**: a "Keep the order I type" checkbox next to the range field. When on,
-  `parsePageRanges` returns pages in typed order with duplicates allowed (new option
-  `{ keepOrder: true }`). In the picker grid, tiles become draggable through `bindSortable`
-  (F1).
-- **Tests**: unit tests for the parser option; E2E: `3, 1` gives widths in that order.
 
 ### F6 Split a PDF · P2 · Ready
 
@@ -256,6 +248,12 @@ require-corp`. Check that COEP doesn't break the workers or the downloads; drop 
     otherwise mark the file as an error ("This browser can’t read HEIC images. Convert them to
     JPEG first.").
 - **Tests**: unit tests for detection; E2E merges a PNG and a PDF.
+
+### F15 Drag page tiles into order · P3 · Later · UI/UX cleanup
+
+- Left out of F5: "Keep the order I type" allows repeats, so one tile can't stand for one
+  position in the result. Needs a design where the grid shows the output sequence (one tile
+  per copy) next to the source pages. Then `bindSortable` on that sequence.
 
 ## Site basics
 

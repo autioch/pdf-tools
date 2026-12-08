@@ -40,7 +40,23 @@ describe('parsePageRanges', () => {
   });
 });
 
+describe('parsePageRanges with keepOrder', () => {
+  const ordered = (text: string) => parsePageRanges(text, 10, { keepOrder: true });
+
+  it('keeps typed order and repeats, and walks reversed ranges backwards', () => {
+    expect(ordered('3, 1-2, 5-4, 1')).toEqual({ ok: true, pages: [3, 1, 2, 5, 4, 1] });
+  });
+
+  it('still reports mistakes', () => {
+    expect(ordered('3, 11')).toEqual({ ok: false, error: { kind: 'out-of-range', page: 11 } });
+  });
+});
+
 describe('formatPageRanges', () => {
+  it('keeps pages in the order given, joining only rising runs', () => {
+    expect(formatPageRanges([3, 1, 2, 5, 4, 1])).toBe('3, 1–2, 5, 4, 1');
+  });
+
   it('collapses runs into ranges', () => {
     expect(formatPageRanges([1, 2, 3, 7, 9, 10])).toBe('1–3, 7, 9–10');
     expect(formatPageRanges([4])).toBe('4');

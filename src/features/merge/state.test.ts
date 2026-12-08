@@ -118,6 +118,14 @@ describe('selectors', () => {
 });
 
 describe('page selection', () => {
+  it('records a change of "keep the order I type" alone', () => {
+    const state = withItems(item('a'));
+    const only = setPages(state, 'a', { mode: 'only', text: '2, 1' });
+    const ordered = setPages(only, 'a', { mode: 'only', text: '2, 1', keepOrder: true });
+    expect(ordered).not.toBe(only);
+    expect(setPages(ordered, 'a', { mode: 'only', text: '2, 1', keepOrder: true })).toBe(ordered);
+  });
+
   const state = withItems(item('a', 10), item('b', 2));
 
   it('counts only the chosen pages', () => {

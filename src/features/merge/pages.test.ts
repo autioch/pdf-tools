@@ -73,3 +73,25 @@ describe('togglePage', () => {
     expect(togglePage(skipped, 5, 4, true)).toEqual({ mode: 'except', text: '' });
   });
 });
+
+describe('keepOrder', () => {
+  const ordered = { mode: 'only', text: '3, 1, 3', keepOrder: true } as const;
+
+  it('uses pages in typed order, repeats included', () => {
+    expect(resolvePages(ordered, 4)).toEqual({
+      ok: true,
+      pages: [3, 1, 3],
+      hint: '3 pages, in this order: 3, 1, 3',
+    });
+  });
+
+  it('only applies to "Only these pages"', () => {
+    const except = resolvePages({ ...ordered, mode: 'except' }, 4);
+    expect(except.ok && except.pages).toEqual([2, 4]);
+  });
+
+  it('puts a ticked page last and removes every copy of an unticked one', () => {
+    expect(togglePage(ordered, 4, 2, true).text).toBe('3, 1, 3, 2');
+    expect(togglePage(ordered, 4, 3, false)).toEqual({ ...ordered, text: '1' });
+  });
+});
