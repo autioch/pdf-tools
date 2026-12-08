@@ -37,7 +37,7 @@ test('flags non-PDF files and skips them', async ({ page }) => {
     await pdfFile('a.pdf', 1),
     { name: 'notes.pdf', mimeType: 'application/pdf', buffer: Buffer.from('not really a pdf') },
   ]);
-  await expect(rows(page).nth(1)).toContainText('This doesn’t look like a PDF.');
+  await expect(rows(page).nth(1)).toContainText('This doesn’t look like a PDF or an image.');
   await expect(page.getByRole('status')).toContainText('Files with errors will be skipped.');
   // One good file is left, so the tool saves it on its own.
   await expect(page.getByRole('button', { name: 'Save PDF' })).toBeEnabled();

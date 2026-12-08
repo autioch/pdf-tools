@@ -1,4 +1,5 @@
 import type {
+  ImageSource,
   MergeOptions,
   MergeProgress,
   MergeResult,
@@ -19,6 +20,7 @@ export interface Operations {
     progress: MergeProgress;
   };
   split: { input: SplitInput; output: SplitResult; progress: never };
+  image: { input: ImageSource; output: Uint8Array; progress: never };
 }
 
 export type OperationName = keyof Operations;

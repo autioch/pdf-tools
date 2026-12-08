@@ -7,6 +7,7 @@ import {
   ref,
   slot,
 } from '@lib/dom';
+import type { ImageFit } from '@lib/pdf';
 import { formatBytes, pluralize } from '@shared';
 import { createDateFormatter, describeFile, describeRemoved } from './describe';
 import { renderDetails } from './file-card';
@@ -40,6 +41,8 @@ export interface MergeViewHandlers {
   onMoveTo(id: string, index: number): void;
   onPages(id: string, pages: PageSelection): void;
   onSplit(id: string, split: SplitSelection): void;
+  /** Change how an image sits on its page. */
+  onImageFit(id: string, fit: ImageFit): void;
   onOutput(output: OutputMode): void;
   /** Draw one page (1-based) of a file for the page grid. */
   onPageImage(id: string, page: number): Promise<ImageBitmap | null>;
@@ -222,6 +225,11 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     delegate(el.list, 'change', 'select[data-ref="mode"]', onPagesEdit),
     delegate(el.list, 'input', 'input[data-ref="ranges"]', onPagesEdit),
     delegate(el.list, 'change', 'input[data-ref="keep-order"]', onPagesEdit),
+    delegate(el.list, 'change', 'select[data-ref="fit"]', (_event, select) => {
+      const id = select.closest<HTMLElement>('[data-id]')?.dataset['id'];
+      const { value } = select as HTMLSelectElement;
+      if (id && (value === 'a4' || value === 'image')) handlers.onImageFit(id, value);
+    }),
     delegate(el.list, 'change', 'select[data-ref="split-mode"]', onSplitEdit),
     delegate(el.list, 'input', 'input[data-ref="split-every"]', onSplitEdit),
     delegate(el.list, 'input', 'input[data-ref="split-ranges"]', onSplitEdit),
@@ -271,6 +279,12 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     if (thumb instanceof HTMLCanvasElement && thumb.dataset['turn'] !== String(turn)) {
       turnImage(thumb, turn, true);
     }
+    const fit = ref(row, 'fit', HTMLSelectElement);
+    fit.hidden = !item.converted;
+    fit.value = item.fit ?? 'a4';
+    fit.disabled = disabled;
+    fit.setAttribute('aria-label', `Page size: ${item.file.name}`);
+
     const { mode, ranges, keepOrder } = pageFields(row);
     // Only write values that differ, so the caret doesn't jump while the user types.
     if (mode.value !== item.pages.mode) mode.value = item.pages.mode;

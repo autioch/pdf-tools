@@ -80,6 +80,7 @@ describe('partFilename', () => {
     expect(partFilename('report.pdf', [1, 2, 3], 0)).toBe('report-p1-3.pdf');
     expect(partFilename('Report.PDF', [7], 2)).toBe('Report-p7.pdf');
     expect(partFilename('a.pdf', [1, 2, 5], 0)).toBe('a-p1-2_5.pdf');
+    expect(partFilename('photo.jpeg', [1], 0)).toBe('photo-p1.pdf');
   });
 
   it('falls back to the part number when the page list is long', () => {

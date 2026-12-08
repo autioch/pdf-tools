@@ -101,9 +101,10 @@ export function resolveParts(
 /** Longest page label kept in a file name before falling back to the part number. */
 const MAX_LABEL = 40;
 
-/** `report.pdf` + pages 1–3 → `report-p1-3.pdf`; long lists become `report-part4.pdf`. */
+/** `report.pdf` + pages 1–3 → `report-p1-3.pdf`; long lists become `report-part4.pdf`. Any
+ * extension is dropped, so `photo.jpg` gives `photo-p1.pdf`. */
 export function partFilename(fileName: string, pages: readonly number[], index: number): string {
-  const base = fileName.replace(/\.pdf$/i, '') || 'file';
+  const base = fileName.replace(/\.[^.]+$/, '') || 'file';
   const label = formatPageRanges(pages).replaceAll('–', '-').replaceAll(', ', '_');
   return label.length <= MAX_LABEL ? `${base}-p${label}.pdf` : `${base}-part${index + 1}.pdf`;
 }

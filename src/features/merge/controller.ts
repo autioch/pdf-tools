@@ -1,4 +1,13 @@
-import { createZip, isPdfFile, readBytes, saveBytes, toFilename } from '@lib/files';
+import {
+  createZip,
+  fileKind,
+  ImageDecodeError,
+  prepareImage,
+  readBytes,
+  saveBytes,
+  toFilename,
+  type FileKind,
+} from '@lib/files';
 import type { SanitizeReport } from '@lib/pdf';
 import { createPageRenderer, type PageRenderer } from '@lib/pdf-render';
 import { createPdfWorker, PdfWorkerError, type PdfWorkerClient } from '@lib/pdf-worker';
@@ -14,11 +23,13 @@ import {
   itemParts,
   moveItem,
   moveItemTo,
+  pdfBlob,
   readyItems,
   removeItem,
   rotatePage,
   setOutput,
   setSplit,
+  setImageFit,
   setItemStatus,
   setPages,
   setPhase,
@@ -30,6 +41,12 @@ import {
 import { ALL_PAGES } from './pages';
 import { partFilename, sumReports, uniqueNames } from './split';
 import { createMergeView } from './view';
+
+const undecodable = (kind: FileKind): string => {
+  if (kind === 'heic') return 'This browser can’t read HEIC images. Convert them to JPEG first.';
+  if (kind === 'webp') return 'This browser can’t read WebP images. Convert them to JPEG first.';
+  return 'Couldn’t read this image.';
+};
 
 export interface MergeTool {
   destroy(): void;
@@ -72,19 +89,25 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
         store.update((s) => setItemStatus(s, item.id, { status: 'error', error }));
         return;
       }
-      if (!(await isPdfFile(item.file))) {
-        store.update((s) =>
-          setItemStatus(s, item.id, { status: 'error', error: 'This doesn’t look like a PDF.' }),
-        );
+      const kind = await fileKind(item.file);
+      if (kind === 'unknown') {
+        const error = 'This doesn’t look like a PDF or an image.';
+        store.update((s) => setItemStatus(s, item.id, { status: 'error', error }));
         return;
       }
-      const bytes = await readBytes(item.file);
+      const converted = kind === 'pdf' ? undefined : await convertImage(item, kind);
+      const bytes = await readBytes(converted ?? item.file);
       const { password } = item;
       const info = await pdf.run('inspect', { name: item.file.name, bytes, password });
-      store.update((s) => setItemStatus(s, item.id, { status: 'ready', info }));
+      store.update((s) => setItemStatus(s, item.id, { status: 'ready', info, converted }));
       // Thumbnails queue separately, so drawing them never holds up checking the next file.
       thumbnails = thumbnails.then(() => thumbnail(item));
     } catch (error) {
+      if (error instanceof ImageDecodeError) {
+        const message = undecodable(error.kind);
+        store.update((s) => setItemStatus(s, item.id, { status: 'error', error: message }));
+        return;
+      }
       if (error instanceof PdfWorkerError && error.code === 'encrypted') {
         store.update((s) => setItemStatus(s, item.id, { status: 'locked', error: null }));
         return;
@@ -98,10 +121,23 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
     }
   };
 
-  const thumbnail = async (item: MergeItem) => {
-    if (!store.get().items.some((candidate) => candidate.id === item.id)) return;
+  /** Turn an image into a one-page PDF, kept in memory as a Blob. */
+  const convertImage = async (item: MergeItem, kind: Exclude<FileKind, 'pdf' | 'unknown'>) => {
+    const image = await prepareImage(item.file, kind);
+    const bytes = await pdf.run('image', {
+      name: item.file.name,
+      bytes: image.bytes,
+      kind: image.kind,
+      fit: item.fit ?? 'a4',
+    });
+    return new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'application/pdf' });
+  };
+
+  const thumbnail = async (checked: MergeItem) => {
+    const item = store.get().items.find((candidate) => candidate.id === checked.id);
+    if (!item) return;
     try {
-      await renderer.open(item.id, await readBytes(item.file), item.password);
+      await renderer.open(item.id, await readBytes(pdfBlob(item)), item.password);
       view.showThumbnail(item.id, await renderer.render(item.id, 1, THUMBNAIL_WIDTH));
     } catch {
       view.showThumbnail(item.id, null);
@@ -151,7 +187,7 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
         const parts = itemParts(item);
         // canMerge guarantees valid parts.
         if (!parts.ok) continue;
-        const bytes = await readBytes(item.file);
+        const bytes = await readBytes(pdfBlob(item));
         signal.throwIfAborted();
         const source = {
           name: item.file.name,
@@ -197,7 +233,7 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
             const pages = itemPages(item);
             return {
               name: item.file.name,
-              bytes: await readBytes(item.file),
+              bytes: await readBytes(pdfBlob(item)),
               password: item.password,
               // canMerge guarantees a valid selection; the worker uses zero-based indices.
               pages:
@@ -255,7 +291,7 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
       try {
         let opened = pageDocuments.get(id);
         if (!opened) {
-          opened = readBytes(item.file).then((bytes) =>
+          opened = readBytes(pdfBlob(item)).then((bytes) =>
             renderer.open(gridDocument(id), bytes, item.password),
           );
           pageDocuments.set(id, opened);
@@ -265,6 +301,11 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
       } catch {
         return null;
       }
+    },
+    onImageFit(id, fit) {
+      store.update((s) => setImageFit(s, id, fit));
+      const item = store.get().items.find((candidate) => candidate.id === id);
+      if (item?.status === 'checking') enqueue(item);
     },
     onRotate: (id, page) => store.update((s) => rotatePage(s, id, page)),
     onPagesHidden(id) {

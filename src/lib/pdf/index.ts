@@ -10,6 +10,7 @@ export {
   type Rotation,
   type MergeSource,
 } from './merge';
+export { imageToPdf, type ImageFit, type ImageSource } from './image';
 export { splitPdf, type SplitInput, type SplitResult } from './split';
 export { removedAnything, type SanitizeReport } from './sanitize';
 export { inspectPdf } from './inspect';

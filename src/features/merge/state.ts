@@ -1,11 +1,16 @@
 /** Pure state and transitions for the merge tool. No DOM, no I/O — fully unit-testable. */
-import type { MergeProgress, PdfInfo, Rotation, SanitizeReport } from '@lib/pdf';
+import type { ImageFit, MergeProgress, PdfInfo, Rotation, SanitizeReport } from '@lib/pdf';
 import { resolvePages, type PageSelection, type ResolvedPages } from './pages';
 import { EVERY_PAGE, resolveParts, type ResolvedParts, type SplitSelection } from './split';
 
 export type ItemStatus =
   | { readonly status: 'checking' }
-  | { readonly status: 'ready'; readonly info: PdfInfo }
+  | {
+      readonly status: 'ready';
+      readonly info: PdfInfo;
+      /** For an image: the one-page PDF made from it, used wherever the PDF is read. */
+      readonly converted?: Blob | undefined;
+    }
   | { readonly status: 'error'; readonly error: string }
   /** Encrypted; waiting for a password. `error` is set after a wrong one. */
   | { readonly status: 'locked'; readonly error: string | null };
@@ -20,6 +25,8 @@ export type MergeItem = {
   readonly rotations?: Readonly<Record<number, Rotation>> | undefined;
   /** How to cut the file when saving separate PDFs; every page on its own when unset. */
   readonly split?: SplitSelection | undefined;
+  /** For an image: how it sits on its page; A4 with margins when unset. */
+  readonly fit?: ImageFit | undefined;
 } & ItemStatus;
 
 /** One PDF from all files, or separate PDFs packed in a ZIP. */
@@ -58,8 +65,8 @@ export function setItemStatus(state: MergeState, id: string, next: ItemStatus): 
   const current = state.items[index];
   if (!current) return state;
   const items = state.items.slice();
-  const { id: itemId, file, pages, password, rotations, split } = current;
-  items[index] = { id: itemId, file, pages, password, rotations, split, ...next };
+  const { id: itemId, file, pages, password, rotations, split, fit } = current;
+  items[index] = { id: itemId, file, pages, password, rotations, split, fit, ...next };
   return { ...state, items };
 }
 
@@ -128,6 +135,26 @@ export function setSplit(state: MergeState, id: string, split: SplitSelection): 
   items[index] = { ...current, split };
   return edited(state, items);
 }
+
+/** Change how an image sits on its page: it goes back to checking, to be converted again. */
+export function setImageFit(state: MergeState, id: string, fit: ImageFit): MergeState {
+  const index = state.items.findIndex((item) => item.id === id);
+  const current = state.items[index];
+  if (current?.status !== 'ready' || !current.converted || (current.fit ?? 'a4') === fit) {
+    return state;
+  }
+  const items = state.items.slice();
+  const { id: itemId, file, pages, password, rotations, split } = current;
+  items[index] = { id: itemId, file, pages, password, rotations, split, fit, status: 'checking' };
+  return edited(state, items);
+}
+
+/** What to read for an item's PDF: the converted image, or the file itself. */
+export const pdfBlob = (item: MergeItem): Blob =>
+  (item.status === 'ready' && item.converted) || item.file;
+
+/** A file name without its extension (`photo.jpg` → `photo`). */
+export const baseName = (name: string): string => name.replace(/\.[^.]+$/, '') || name;
 
 export function setOutput(state: MergeState, output: OutputMode): MergeState {
   if (state.output === output || state.phase.kind === 'merging') return state;
@@ -225,7 +252,7 @@ export const canMerge = (state: MergeState): boolean =>
 export function defaultName(state: MergeState): string {
   const ready = readyItems(state);
   const only = ready.length === 1 ? ready[0] : undefined;
-  const base = only?.file.name.replace(/\.pdf$/i, '');
+  const base = only && baseName(only.file.name);
   if (state.output === 'split') return base ? `${base}-split` : 'split';
   return base ? `${base}-edited` : 'merged';
 }

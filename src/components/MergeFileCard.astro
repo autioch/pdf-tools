@@ -91,6 +91,10 @@ const SIZE_PARTS = [
 
     <div data-slot="details" class="mt-4 space-y-4 sm:pl-9" hidden>
       <div class="flex flex-wrap items-center gap-2 text-sm">
+        <select data-ref="fit" class="field py-1.5" hidden>
+          <option value="a4">On an A4 page</option>
+          <option value="image">Page the size of the image</option>
+        </select>
         <select data-ref="mode" class="field py-1.5">
           <option value="all">All pages</option>
           <option value="only">Only these pages</option>
