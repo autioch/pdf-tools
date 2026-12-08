@@ -15,6 +15,12 @@
     Referrer-Policy = "no-referrer"
     Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
     Cross-Origin-Opener-Policy = "same-origin"
+    # Nothing here is meant to be loaded by other sites, and nothing is loaded from them.
+    Cross-Origin-Resource-Policy = "same-origin"
+    Cross-Origin-Embedder-Policy = "require-corp"
+    # Explicit, so it doesn't depend on Netlify's default. No `preload`: it would bind every
+    # jakub.page subdomain.
+    Strict-Transport-Security = "max-age=63072000; includeSubDomains"
 
 # Netlify doesn't know this extension and would send application/octet-stream.
 [[headers]]

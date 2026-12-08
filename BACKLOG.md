@@ -111,7 +111,7 @@ Features first, except where something is broken or another item depends on it.
 7. **Smaller files**: done (F8, F9).
 8. **Keep structure**: done (F10).
 9. **Offline and OCR**: done (F12, F11).
-10. **Site basics that fit one page**: B3 done, S5, B5.
+10. **Site basics that fit one page**: B3, S5 done, B5.
 11. **Quality**: Q2, Q4, Q3, Q5.
 12. **Later** (after the features, with the UI/UX cleanup): F15, B1, C1–C8, B2, B4, S6; then T1,
     X1 (D7), B6, T2.
@@ -119,16 +119,6 @@ Features first, except where something is broken or another item depends on it.
 ---
 
 ## Security
-
-### S5 Headers review · P2 · Ready
-
-- Add `Cross-Origin-Resource-Policy: same-origin` and `Cross-Origin-Embedder-Policy:
-require-corp`. Check that COEP doesn't break the workers or the downloads; drop it if it does.
-- Set HSTS explicitly to `max-age=63072000; includeSubDomains`. Add `preload` only after asking,
-  since it affects all of `jakub.page`.
-- Check with securityheaders.com and Mozilla Observatory (manual, from the browser; note the
-  results in the PR).
-- **Done when**: E2E still passes with the headers parsed from `netlify.toml`.
 
 ### S6 `/.well-known/security.txt` · P2 · Later · Depends B1
 
