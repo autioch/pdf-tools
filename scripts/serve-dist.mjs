@@ -27,6 +27,7 @@ const types = {
   '.css': 'text/css',
   '.svg': 'image/svg+xml',
   '.txt': 'text/plain',
+  '.webmanifest': 'application/manifest+json',
 };
 
 createServer((req, res) => {
