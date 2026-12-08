@@ -21,16 +21,16 @@ const SIZE_PARTS = [
   { key: 'images', label: 'Images', color: 'bg-amber-400' },
   { key: 'fonts', label: 'Fonts', color: 'bg-sky-500' },
   { key: 'content', label: 'Text & drawings', color: 'bg-emerald-500' },
-  { key: 'other', label: 'Other', color: 'bg-neutral-300 dark:bg-neutral-600' },
+  { key: 'other', label: 'Other', color: 'bg-neutral-300' },
 ] as const;
 ---
 
 <template data-ref="item-template">
-  <li class="group rounded-xl border border-neutral-200 bg-white p-4 data-dragging:relative data-dragging:z-10 data-dragging:shadow-xl data-[drop=after]:shadow-[0_4px_0_0_var(--color-accent-500)] data-[drop=before]:shadow-[0_-4px_0_0_var(--color-accent-500)] dark:bg-neutral-950 data-[status=error]:border-red-200 dark:border-neutral-800 dark:data-[status=error]:border-red-900">
+  <li class="group rounded-xl border border-neutral-200 bg-white p-4 data-dragging:relative data-dragging:z-10 data-dragging:shadow-xl data-[drop=after]:shadow-[0_4px_0_0_var(--color-accent-500)] data-[drop=before]:shadow-[0_-4px_0_0_var(--color-accent-500)] data-[status=error]:border-red-200">
     <div class="flex flex-wrap items-start gap-3">
       <span
         data-slot="index"
-        class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-xs font-semibold text-neutral-600 tabular-nums dark:bg-neutral-800 dark:text-neutral-300"
+        class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-xs font-semibold text-neutral-600 tabular-nums"
         aria-hidden="true"
       ></span>
       <canvas
@@ -38,13 +38,13 @@ const SIZE_PARTS = [
         width="96"
         height="128"
         aria-hidden="true"
-        class="h-auto w-12 shrink-0 rounded-sm border border-neutral-200 bg-neutral-100 group-data-[status=error]:hidden group-data-[status=locked]:hidden data-[thumb=failed]:hidden sm:w-16 dark:border-neutral-800 dark:bg-neutral-800"
+        class="h-auto w-12 shrink-0 rounded-sm border border-neutral-200 bg-neutral-100 group-data-[status=error]:hidden group-data-[status=locked]:hidden data-[thumb=failed]:hidden sm:w-16"
       ></canvas>
       <div class="min-w-32 flex-1">
         <p data-slot="name" class="truncate font-medium"></p>
         <p
           data-slot="meta"
-          class="text-sm text-neutral-500 dark:text-neutral-400 group-data-[status=error]:text-red-600 dark:group-data-[status=error]:text-red-400"
+          class="text-sm text-neutral-500 group-data-[status=error]:text-red-600"
         ></p>
       </div>
       <div class="ml-auto flex shrink-0 gap-1">
@@ -83,7 +83,7 @@ const SIZE_PARTS = [
       <input data-ref="password" type="password" autocomplete="off" class="field w-56 py-1.5" />
       <button
         type="submit"
-        class="rounded-lg border border-neutral-300 px-3 py-1.5 font-medium hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:outline-none disabled:opacity-50 dark:border-neutral-700 dark:hover:bg-neutral-800"
+        class="rounded-lg border border-neutral-300 px-3 py-1.5 font-medium hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:outline-none disabled:opacity-50"
       >
         Unlock
       </button>
@@ -117,13 +117,13 @@ const SIZE_PARTS = [
           data-ref="show-pages"
           type="button"
           aria-expanded="false"
-          class="rounded-md px-2 py-1.5 font-medium text-accent-700 hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:outline-none disabled:opacity-50 dark:text-accent-300 dark:hover:bg-neutral-800"
+          class="rounded-md px-2 py-1.5 font-medium text-accent-700 hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:outline-none disabled:opacity-50"
         >
           Show pages
         </button>
         <p
           data-slot="pages-hint"
-          class="basis-full text-xs text-neutral-500 dark:text-neutral-400 empty:hidden data-[tone=error]:text-red-600 dark:data-[tone=error]:text-red-400"
+          class="basis-full text-xs text-neutral-500 empty:hidden data-[tone=error]:text-red-600"
         ></p>
       </div>
 
@@ -136,7 +136,7 @@ const SIZE_PARTS = [
           <option value="eng">English</option>
           <option value="pol">Polish</option>
         </select>
-        <p data-slot="ocr-hint" class="basis-full text-xs text-neutral-500 dark:text-neutral-400">
+        <p data-slot="ocr-hint" class="basis-full text-xs text-neutral-500">
           Your browser reads the text on each page, so you can search and copy it. It takes a few
           seconds a page, and the first time it downloads about 4 MB.
         </p>
@@ -169,18 +169,18 @@ const SIZE_PARTS = [
         />
         <p
           data-slot="split-hint"
-          class="basis-full text-xs text-neutral-500 dark:text-neutral-400 empty:hidden data-[tone=error]:text-red-600 dark:data-[tone=error]:text-red-400"
+          class="basis-full text-xs text-neutral-500 empty:hidden data-[tone=error]:text-red-600"
         ></p>
       </div>
 
       <ol
         data-slot="page-grid"
-        class="grid max-h-[28rem] grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-2 overflow-y-auto rounded-lg bg-neutral-50 p-2 dark:bg-neutral-900"
+        class="grid max-h-[28rem] grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-2 overflow-y-auto rounded-lg bg-neutral-50 p-2"
         hidden
       ></ol>
       <template data-slot="tile-template">
         <li class="relative">
-          <label class="block cursor-pointer rounded-md border border-neutral-200 bg-white p-1.5 opacity-60 has-checked:border-accent-500 has-checked:opacity-100 has-focus-visible:ring-2 has-focus-visible:ring-accent-500 dark:border-neutral-800 dark:bg-neutral-950">
+          <label class="block cursor-pointer rounded-md border border-neutral-200 bg-white p-1.5 opacity-60 has-checked:border-accent-500 has-checked:opacity-100 has-focus-visible:ring-2 has-focus-visible:ring-accent-500">
             <input
               data-ref="tile"
               type="checkbox"
@@ -192,18 +192,18 @@ const SIZE_PARTS = [
                 width="120"
                 height="160"
                 aria-hidden="true"
-                class="block max-h-full max-w-full bg-neutral-100 dark:bg-neutral-800"
+                class="block max-h-full max-w-full bg-neutral-100"
               ></canvas>
             </span>
             <span
               data-slot="tile-number"
-              class="mt-1 block text-center text-xs text-neutral-600 tabular-nums dark:text-neutral-400"
+              class="mt-1 block text-center text-xs text-neutral-600 tabular-nums"
             ></span>
           </label>
           <button
             data-ref="rotate"
             type="button"
-            class="absolute top-1.5 right-1.5 z-10 rounded-md bg-white/90 p-1 text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:outline-none disabled:opacity-50 dark:bg-neutral-950/90 dark:text-neutral-300 dark:hover:text-neutral-100"
+            class="absolute top-1.5 right-1.5 z-10 rounded-md bg-white/90 p-1 text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:outline-none disabled:opacity-50"
           >
             <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" class="size-4">
               <path
@@ -218,7 +218,7 @@ const SIZE_PARTS = [
 
       <blockquote
         data-slot="excerpt"
-        class="line-clamp-2 border-l-2 border-neutral-200 pl-3 text-sm text-neutral-600 italic dark:border-neutral-700 dark:text-neutral-400"
+        class="line-clamp-2 border-l-2 border-neutral-200 pl-3 text-sm text-neutral-600 italic"
       ></blockquote>
 
       <ul data-slot="notices" class="space-y-1 text-sm"></ul>
@@ -226,27 +226,24 @@ const SIZE_PARTS = [
       <dl class="grid grid-cols-2 gap-x-4 gap-y-3 text-sm sm:grid-cols-4">
         {FACTS.map((fact) => (
           <div class:list={['min-w-0', { 'col-span-2': 'wide' in fact }]}>
-            <dt class="text-xs text-neutral-500 dark:text-neutral-400">{fact.label}</dt>
-            <dd
-              data-slot={`fact-${fact.key}`}
-              class="truncate data-unknown:text-neutral-500 dark:data-unknown:text-neutral-400"
-            />
+            <dt class="text-xs text-neutral-500">{fact.label}</dt>
+            <dd data-slot={`fact-${fact.key}`} class="truncate data-unknown:text-neutral-500" />
           </div>
         ))}
       </dl>
 
       <div>
-        <p class="mb-1.5 text-xs text-neutral-500 dark:text-neutral-400">What takes up space</p>
+        <p class="mb-1.5 text-xs text-neutral-500">What takes up space</p>
         <div
           data-slot="size-bar"
-          class="flex h-2 overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800"
+          class="flex h-2 overflow-hidden rounded-full bg-neutral-100"
           aria-hidden="true"
         >
           {SIZE_PARTS.map((part) => (
             <span data-part={part.key} class={part.color} />
           ))}
         </div>
-        <ul class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-neutral-600 dark:text-neutral-400">
+        <ul class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-neutral-600">
           {SIZE_PARTS.map((part) => (
             <li class="group/part flex items-center gap-1.5">
               <span
@@ -257,14 +254,14 @@ const SIZE_PARTS = [
             </li>
           ))}
         </ul>
-        <p data-slot="fonts" class="mt-2 text-xs text-neutral-600 dark:text-neutral-400" hidden>
+        <p data-slot="fonts" class="mt-2 text-xs text-neutral-600" hidden>
           Fonts: <span data-slot="fonts-list"></span>
         </p>
       </div>
     </div>
 
     <template data-slot="notice-template">
-      <li class="flex items-start gap-2 text-neutral-600 data-[tone=warning]:text-amber-700 dark:text-neutral-400 dark:data-[tone=warning]:text-amber-400">
+      <li class="flex items-start gap-2 text-neutral-600 data-[tone=warning]:text-amber-700">
         <svg
           aria-hidden="true"
           viewBox="0 0 20 20"

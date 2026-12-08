@@ -482,3 +482,16 @@ test('keeps room for the scrollbar, so adding files doesn’t shift the page', a
   );
   expect(gutter).toBe('stable');
 });
+
+test('looks the same with a dark system theme', async ({ page }) => {
+  const colors = () =>
+    page.evaluate(() => {
+      const { backgroundColor, color } = getComputedStyle(document.body);
+      return [backgroundColor, color, getComputedStyle(document.documentElement).colorScheme];
+    });
+  await input(page).setInputFiles([await pdfFile('a.pdf', 1)]);
+  const light = await colors();
+  await page.emulateMedia({ colorScheme: 'dark' });
+  expect(await colors()).toEqual(light);
+  expect(light[2]).toBe('light');
+});

@@ -8,7 +8,7 @@ import MergeFileCard from './MergeFileCard.astro';
 
 <section data-merge class="space-y-6">
   <noscript>
-    <p class="rounded-2xl border border-neutral-300 px-6 py-12 text-center dark:border-neutral-700">
+    <p class="rounded-2xl border border-neutral-300 px-6 py-12 text-center">
       This tool needs JavaScript. It runs on your device, so turning it on doesn’t send your files
       anywhere.
     </p>
@@ -17,7 +17,7 @@ import MergeFileCard from './MergeFileCard.astro';
   <label
     hidden
     data-ref="dropzone"
-    class="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-neutral-300 px-6 py-12 text-center transition-colors hover:border-accent-500 hover:bg-accent-50/50 has-focus-visible:border-accent-500 has-focus-visible:ring-2 has-focus-visible:ring-accent-500 has-disabled:pointer-events-none has-disabled:opacity-50 dark:border-neutral-700 dark:hover:bg-accent-500/10 [&.is-dragging]:border-accent-500 [&.is-dragging]:bg-accent-50 dark:[&.is-dragging]:bg-accent-500/10"
+    class="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-neutral-300 px-6 py-12 text-center transition-colors hover:border-accent-500 hover:bg-accent-50/50 has-focus-visible:border-accent-500 has-focus-visible:ring-2 has-focus-visible:ring-accent-500 has-disabled:pointer-events-none has-disabled:opacity-50 [&.is-dragging]:border-accent-500 [&.is-dragging]:bg-accent-50"
   >
     <input
       data-ref="input"
@@ -41,16 +41,16 @@ import MergeFileCard from './MergeFileCard.astro';
       ></path>
     </svg>
     <span class="text-lg font-medium">Drop PDF files or images here</span>
-    <span class="text-sm text-neutral-500 dark:text-neutral-400">or click to choose files</span>
+    <span class="text-sm text-neutral-500">or click to choose files</span>
   </label>
 
   <div data-ref="panel" class="space-y-4" hidden>
     <div class="flex items-center justify-between gap-4">
-      <p data-ref="summary" class="text-sm text-neutral-500 dark:text-neutral-400"></p>
+      <p data-ref="summary" class="text-sm text-neutral-500"></p>
       <button
         data-ref="clear"
         type="button"
-        class="rounded-md px-2 py-1 text-sm text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:outline-none disabled:opacity-50 dark:hover:text-neutral-100"
+        class="rounded-md px-2 py-1 text-sm text-neutral-500 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:outline-none disabled:opacity-50"
       >
         Clear all
       </button>
@@ -86,11 +86,7 @@ import MergeFileCard from './MergeFileCard.astro';
           <option value="screen">Good for screens</option>
           <option value="smallest">Smallest</option>
         </select>
-        <p
-          data-ref="shrink-hint"
-          class="basis-full text-xs text-neutral-500 dark:text-neutral-400"
-          hidden
-        >
+        <p data-ref="shrink-hint" class="basis-full text-xs text-neutral-500" hidden>
           Shrinks large photos and scans. Text and drawings stay sharp.
         </p>
       </div>
@@ -110,7 +106,7 @@ import MergeFileCard from './MergeFileCard.astro';
         <button
           data-ref="merge"
           type="submit"
-          class="rounded-lg bg-accent-600 px-5 py-2 font-medium text-white hover:bg-accent-700 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 dark:focus-visible:ring-offset-neutral-950"
+          class="rounded-lg bg-accent-600 px-5 py-2 font-medium text-white hover:bg-accent-700 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
         >
           Merge PDFs
         </button>
@@ -122,7 +118,7 @@ import MergeFileCard from './MergeFileCard.astro';
     data-ref="status"
     role="status"
     aria-live="polite"
-    class="min-h-6 text-sm text-neutral-600 data-[tone=error]:text-red-600 dark:text-neutral-400 dark:data-[tone=error]:text-red-400"
+    class="min-h-6 text-sm text-neutral-600 data-[tone=error]:text-red-600"
   ></p>
 
   <div data-ref="progress-row" class="flex items-center gap-3" hidden>
@@ -130,12 +126,12 @@ import MergeFileCard from './MergeFileCard.astro';
       data-ref="progress"
       max="1"
       aria-label="Progress"
-      class="h-2 flex-1 appearance-none overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800 [&::-moz-progress-bar]:bg-accent-600 [&::-webkit-progress-bar]:bg-transparent [&::-webkit-progress-value]:bg-accent-600 [&::-webkit-progress-value]:transition-[width]"
+      class="h-2 flex-1 appearance-none overflow-hidden rounded-full bg-neutral-200 [&::-moz-progress-bar]:bg-accent-600 [&::-webkit-progress-bar]:bg-transparent [&::-webkit-progress-value]:bg-accent-600 [&::-webkit-progress-value]:transition-[width]"
     ></progress>
     <button
       data-ref="cancel"
       type="button"
-      class="rounded-md border border-neutral-300 px-3 py-1 text-sm font-medium hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:outline-none dark:border-neutral-700 dark:hover:bg-neutral-800"
+      class="rounded-md border border-neutral-300 px-3 py-1 text-sm font-medium hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:outline-none"
     >
       Cancel
     </button>
