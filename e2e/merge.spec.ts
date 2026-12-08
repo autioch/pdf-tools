@@ -113,7 +113,7 @@ test('removes files and clears the list', async ({ page }) => {
   await expect(rows(page)).toHaveCount(0);
 });
 
-test('shows details for each file: text excerpt, facts, size and warnings', async ({ page }) => {
+test('shows details for each file: text excerpt, facts and size', async ({ page }) => {
   const doc = await PDFDocument.create();
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const first = doc.addPage([595.28, 841.89]);
@@ -127,7 +127,8 @@ test('shows details for each file: text excerpt, facts, size and warnings', asyn
   const card = rows(page).first();
   await expect(card.getByText('“Application form 2026”')).toBeVisible();
   await expect(card.getByText('1 page · A4 ·')).toBeVisible();
-  await expect(card.getByText('Has form fields')).toBeVisible();
+  // Form fields carry over, so they get no warning.
+  await expect(card.getByText('Has form fields')).toHaveCount(0);
   const fact = (label: string) => card.locator('dt', { hasText: label }).locator('+ dd');
   await expect(fact('Title')).toHaveText('Application');
   await expect(fact('Author')).toHaveText('—');
@@ -367,8 +368,10 @@ test.describe('drag and drop', () => {
       await pdfFile('c.pdf', 1),
     ]);
     await expect(rows(page)).toHaveCount(3);
-    // Card heights change once the checks finish, so measure only after that.
+    // Card heights change once the checks finish and the thumbnails are drawn (a thumbnail
+    // takes its page's shape), so measure only after both.
     await expect(page.getByRole('button', { name: 'Merge PDFs' })).toBeEnabled();
+    await expect(rows(page).locator('canvas[data-slot="thumb"][data-thumb]')).toHaveCount(3);
   });
 
   test('reorders files with the mouse', async ({ page }) => {

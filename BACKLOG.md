@@ -109,7 +109,7 @@ Features first, except where something is broken or another item depends on it.
 5. **Seeing pages**: done (F3, F4, F5, F13).
 6. **More outputs**: done (F6, F14).
 7. **Smaller files**: done (F8, F9).
-8. **Keep structure**: F10.
+8. **Keep structure**: done (F10).
 9. **Offline and OCR**: F12 → F11 (D4, D5).
 10. **Site basics that fit one page**: B3, S5, B5.
 11. **Quality**: Q2, Q4, Q3, Q5.
@@ -137,21 +137,6 @@ require-corp`. Check that COEP doesn't break the workers or the downloads; drop 
   `Preferred-Languages: en, pl`, `Canonical:`. Add a backlog item to renew `Expires`.
 
 ## Features
-
-### F10 Keep bookmarks and form fields when merging · P2 · Ready
-
-- **How**:
-  - **Bookmarks**: read each source's outline tree (`/Outlines` → `First`/`Next`, `Title`,
-    `Dest` or `A` GoTo). Map destination page refs to the copied pages; drop entries pointing at
-    pages that weren't selected. Build one output outline with a top-level entry per file (the
-    file name) holding its bookmarks.
-  - **Forms**: copy each source's `/AcroForm` `/Fields` for the selected pages. Rename
-    conflicting fully-qualified names by prefixing `f<index>.` and merge them into one output
-    AcroForm with `NeedAppearances true`. Drop XFA.
-  - Update the notices: bookmarks and forms now carry over, so remove the "won’t carry over"
-    texts.
-- **Tests**: fixtures with outlines and with same-named fields in two files; the output has both
-  fields fillable (field names via `getForm().getFields()`) and the outline titles.
 
 ### F11 OCR: make scans searchable · P2 · Ready · Depends F3, F12
 
@@ -249,7 +234,7 @@ and description, and is linked from B1. Facts need sources linked inline.
   a PDF (objects, streams, cross-reference table), why PDFs can run scripts, PDF/A. Sources: ISO,
   Adobe, PDF Association.
 - **C6 FAQ · P2** — Is it free? Are there limits (S3 numbers)? Password-protected files (F7)?
-  Offline (F12)? Which browsers (Q2 results)? Why do bookmarks get lost (until F10)?
+  Offline (F12)? Which browsers (Q2 results)?
 - **C7 Licences · P2** — generated at build from the `package.json` and licence files of runtime
   dependencies (pdf-lib or its fork, pdf.js, tesseract when used) by `scripts/licenses.mjs` into
   a data file the page renders. Plus the site's own MIT licence.

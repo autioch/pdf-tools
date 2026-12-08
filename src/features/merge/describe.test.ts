@@ -61,7 +61,7 @@ describe('describeFile', () => {
     expect(parts.reduce((sum, p) => sum + p.share, 0)).toBeCloseTo(1);
   });
 
-  it('warns about features lost or risky in a merge', () => {
+  it('warns about features removed in a merge, not about ones kept', () => {
     const details = describeFile(
       info({
         features: {
@@ -76,8 +76,6 @@ describe('describeFile', () => {
       iso,
     );
     expect(details.notices.map((n) => n.text)).toEqual([
-      expect.stringContaining('form fields'),
-      expect.stringContaining('bookmarks'),
       expect.stringContaining('scripts'),
       expect.stringContaining('open programs'),
       expect.stringContaining('attached files'),

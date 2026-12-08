@@ -1,4 +1,4 @@
-import { degrees, type PDFDocument } from '@cantoo/pdf-lib';
+import { degrees, type PDFDocument, type PDFPage } from '@cantoo/pdf-lib';
 import { compressImages, type ImageCompression, type ImageEncoder } from './compress-images';
 import { dedupeStreams } from './dedupe';
 import { dropStandardFonts } from './fonts';
@@ -8,19 +8,23 @@ import { sanitizePages, type SanitizeReport } from './sanitize';
 
 export type Rotation = 0 | 90 | 180 | 270;
 
-/** Copy `indices` of `doc` to the end of `output`, adding the extra turn asked for each page. */
+/**
+ * Copy `indices` of `doc` to the end of `output`, adding the extra turn asked for each page.
+ * Returns the copies, in order.
+ */
 export async function appendPages(
   output: PDFDocument,
   doc: PDFDocument,
   indices: readonly number[],
   rotations: Readonly<Record<number, Rotation>> = {},
-): Promise<void> {
+): Promise<PDFPage[]> {
   const pages = await output.copyPages(doc, [...indices]);
   pages.forEach((page, position) => {
     const turn = rotations[indices[position] ?? -1] ?? 0;
     if (turn) page.setRotation(degrees((page.getRotation().angle + turn) % 360));
     output.addPage(page);
   });
+  return pages;
 }
 
 export interface FinishOptions {
