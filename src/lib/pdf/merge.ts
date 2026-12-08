@@ -1,4 +1,4 @@
-import { PDFDocument } from '@cantoo/pdf-lib';
+import { degrees, PDFDocument } from '@cantoo/pdf-lib';
 import { PdfError } from './errors';
 import { loadDocument } from './load';
 import { pruneUnreachable } from './objects';
@@ -9,7 +9,11 @@ import type { PdfSource } from './types';
 export interface MergeSource extends PdfSource {
   /** Zero-based page indices to copy, in the order given. */
   readonly pages?: readonly number[] | undefined;
+  /** Extra clockwise turn per zero-based page index, added to the page's own rotation. */
+  readonly rotations?: Readonly<Record<number, Rotation>> | undefined;
 }
+
+export type Rotation = 0 | 90 | 180 | 270;
 
 export interface MergeOptions {
   /** Title stored in the output document's metadata. */
@@ -49,8 +53,13 @@ export async function mergePdfs(
   for (const [done, source] of sources.entries()) {
     onProgress({ stage: 'reading', done, total });
     const doc = await loadDocument(source.bytes, source.name, source.password);
-    const pages = await output.copyPages(doc, pickPages(source, doc.getPageCount()));
-    for (const page of pages) output.addPage(page);
+    const indices = pickPages(source, doc.getPageCount());
+    const pages = await output.copyPages(doc, indices);
+    pages.forEach((page, position) => {
+      const turn = source.rotations?.[indices[position] ?? -1] ?? 0;
+      if (turn) page.setRotation(degrees((page.getRotation().angle + turn) % 360));
+      output.addPage(page);
+    });
   }
   onProgress({ stage: 'saving', done: total, total });
 

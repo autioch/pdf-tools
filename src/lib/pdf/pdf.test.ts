@@ -1,4 +1,4 @@
-import { PDFDocument } from '@cantoo/pdf-lib';
+import { degrees, PDFDocument } from '@cantoo/pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { inspectPdf, mergePdfs, PdfError } from './index';
 import { makeEncryptedPdf, makePdf, pageWidths } from './test-utils';
@@ -44,6 +44,16 @@ describe('mergePdfs', () => {
     const doc = await PDFDocument.load(merged);
     const refs = doc.getPages().map((page) => page.ref.toString());
     expect(new Set(refs).size).toBe(3);
+  });
+
+  it('turns pages by the requested rotation, on top of their own', async () => {
+    const source = await PDFDocument.load(await makePdf(3));
+    source.getPage(2).setRotation(degrees(90));
+    const { bytes: merged } = await mergePdfs([
+      { name: 'a.pdf', bytes: await source.save(), pages: [0, 2, 0], rotations: { 0: 90, 2: 270 } },
+    ]);
+    const doc = await PDFDocument.load(merged);
+    expect(doc.getPages().map((page) => page.getRotation().angle)).toEqual([90, 0, 90]);
   });
 
   it('rejects empty or out-of-range page lists', async () => {

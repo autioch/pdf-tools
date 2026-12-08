@@ -1,5 +1,5 @@
 /** Pure state and transitions for the merge tool. No DOM, no I/O — fully unit-testable. */
-import type { MergeProgress, PdfInfo, SanitizeReport } from '@lib/pdf';
+import type { MergeProgress, PdfInfo, Rotation, SanitizeReport } from '@lib/pdf';
 import { resolvePages, type PageSelection, type ResolvedPages } from './pages';
 
 export type ItemStatus =
@@ -15,6 +15,8 @@ export type MergeItem = {
   readonly pages: PageSelection;
   /** The password that opened this file, kept in memory only to read it again for merging. */
   readonly password?: string | undefined;
+  /** Extra clockwise turn per 1-based page; pages left as they are aren't listed. */
+  readonly rotations?: Readonly<Record<number, Rotation>> | undefined;
 } & ItemStatus;
 
 export type Phase =
@@ -48,8 +50,8 @@ export function setItemStatus(state: MergeState, id: string, next: ItemStatus): 
   const current = state.items[index];
   if (!current) return state;
   const items = state.items.slice();
-  const { id: itemId, file, pages, password } = current;
-  items[index] = { id: itemId, file, pages, password, ...next };
+  const { id: itemId, file, pages, password, rotations } = current;
+  items[index] = { id: itemId, file, pages, password, rotations, ...next };
   return { ...state, items };
 }
 
@@ -95,6 +97,19 @@ export function setPages(state: MergeState, id: string, pages: PageSelection): M
 }
 
 /** Move an item to an absolute position (drag and drop). Out-of-range targets are clamped. */
+/** Turn one page (1-based) a further 90° clockwise; four turns bring it back. */
+export function rotatePage(state: MergeState, id: string, page: number): MergeState {
+  const index = state.items.findIndex((item) => item.id === id);
+  const current = state.items[index];
+  if (!current) return state;
+  const { [page]: turn = 0, ...others } = current.rotations ?? {};
+  const next = ((turn + 90) % 360) as Rotation;
+  const rotations = next === 0 ? others : { ...others, [page]: next };
+  const items = state.items.slice();
+  items[index] = { ...current, rotations };
+  return edited(state, items);
+}
+
 export function moveItemTo(state: MergeState, id: string, index: number): MergeState {
   const from = state.items.findIndex((item) => item.id === id);
   if (from === -1) return state;

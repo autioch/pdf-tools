@@ -14,6 +14,7 @@ import {
   moveItemTo,
   readyItems,
   removeItem,
+  rotatePage,
   setItemStatus,
   setPages,
   setPhase,
@@ -129,6 +130,9 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
               item.pages.mode === 'all' || !pages.ok
                 ? undefined
                 : pages.pages.map((page) => page - 1),
+            rotations: Object.fromEntries(
+              Object.entries(item.rotations ?? {}).map(([page, turn]) => [Number(page) - 1, turn]),
+            ),
           };
         }),
       );
@@ -198,6 +202,7 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
         return null;
       }
     },
+    onRotate: (id, page) => store.update((s) => rotatePage(s, id, page)),
     onPagesHidden(id) {
       if (pageDocuments.delete(id)) renderer.release(gridDocument(id));
     },

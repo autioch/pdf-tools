@@ -205,6 +205,24 @@ test('keeps pages in the order typed when asked', async ({ page }) => {
   expect((await readPdf(await readFile(await download.path()))).widths).toEqual([102, 100, 102]);
 });
 
+test('rotates pages picked in the page grid', async ({ page }) => {
+  await input(page).setInputFiles([await pdfFile('a.pdf', 3)]);
+  await page.getByRole('button', { name: 'Show pages: a.pdf' }).click();
+  const rotate = page.getByRole('button', { name: 'Rotate page 2 of a.pdf' });
+  await rotate.click();
+  await rotate.click();
+  await page.getByRole('button', { name: 'Rotate page 3 of a.pdf' }).click();
+  const image = page.locator('[data-page="2"] canvas');
+  await expect(image).toHaveCSS('transform', /matrix\(-1, .*0, -1/);
+
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Save PDF' }).click(),
+  ]);
+  const doc = await PDFDocument.load(await readFile(await download.path()));
+  expect(doc.getPages().map((p) => p.getRotation().angle)).toEqual([0, 180, 90]);
+});
+
 test('leaves scripts, launch actions and attachments out of the merged file', async ({ page }) => {
   await input(page).setInputFiles([
     {

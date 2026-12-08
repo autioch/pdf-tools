@@ -129,25 +129,40 @@ const SIZE_PARTS = [
         hidden
       ></ol>
       <template data-slot="tile-template">
-        <li>
-          <label class="relative block cursor-pointer rounded-md border border-neutral-200 bg-white p-1.5 opacity-60 has-checked:border-accent-500 has-checked:opacity-100 has-focus-visible:ring-2 has-focus-visible:ring-accent-500 dark:border-neutral-800 dark:bg-neutral-950">
+        <li class="relative">
+          <label class="block cursor-pointer rounded-md border border-neutral-200 bg-white p-1.5 opacity-60 has-checked:border-accent-500 has-checked:opacity-100 has-focus-visible:ring-2 has-focus-visible:ring-accent-500 dark:border-neutral-800 dark:bg-neutral-950">
             <input
               data-ref="tile"
               type="checkbox"
-              class="absolute top-2.5 left-2.5 size-4 accent-accent-600 focus-visible:outline-none"
+              class="absolute top-2.5 left-2.5 z-10 size-4 accent-accent-600 focus-visible:outline-none"
             />
-            <canvas
-              data-slot="tile-image"
-              width="120"
-              height="160"
-              aria-hidden="true"
-              class="block h-auto w-full bg-neutral-100 dark:bg-neutral-800"
-            ></canvas>
+            <span class="flex aspect-square items-center justify-center overflow-hidden">
+              <canvas
+                data-slot="tile-image"
+                width="120"
+                height="160"
+                aria-hidden="true"
+                class="block max-h-full max-w-full bg-neutral-100 dark:bg-neutral-800"
+              ></canvas>
+            </span>
             <span
               data-slot="tile-number"
               class="mt-1 block text-center text-xs text-neutral-600 tabular-nums dark:text-neutral-400"
             ></span>
           </label>
+          <button
+            data-ref="rotate"
+            type="button"
+            class="absolute top-1.5 right-1.5 z-10 rounded-md bg-white/90 p-1 text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:outline-none disabled:opacity-50 dark:bg-neutral-950/90 dark:text-neutral-300 dark:hover:text-neutral-100"
+          >
+            <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" class="size-4">
+              <path
+                fill-rule="evenodd"
+                d="M15.312 11.424a5.5 5.5 0 0 1-9.201 2.466l-.312-.311h2.433a.75.75 0 0 0 0-1.5H3.989a.75.75 0 0 0-.75.75v4.242a.75.75 0 0 0 1.5 0v-2.43l.31.31a7 7 0 0 0 11.712-3.138.75.75 0 0 0-1.449-.39Zm1.23-3.723a.75.75 0 0 0 .219-.53V2.929a.75.75 0 0 0-1.5 0V5.36l-.31-.31A7 7 0 0 0 3.239 8.188a.75.75 0 1 0 1.448.389A5.5 5.5 0 0 1 13.89 6.11l.311.31h-2.432a.75.75 0 0 0 0 1.5h4.243a.75.75 0 0 0 .53-.219Z"
+                clip-rule="evenodd"
+              ></path>
+            </svg>
+          </button>
         </li>
       </template>
 

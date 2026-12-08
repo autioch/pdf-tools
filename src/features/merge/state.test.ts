@@ -19,6 +19,7 @@ import {
   setPages,
   setPhase,
   setProgress,
+  rotatePage,
   totalPages,
   unlockItem,
   type MergeItem,
@@ -209,5 +210,21 @@ describe('setProgress', () => {
   it('ignores progress once the merge has ended', () => {
     const canceled = setPhase(withItems(item('a')), { kind: 'canceled' });
     expect(setProgress(canceled, progress)).toBe(canceled);
+  });
+});
+
+describe('rotatePage', () => {
+  it('turns a page 90° at a time and forgets it after a full turn', () => {
+    let state = withItems(item('a'));
+    state = rotatePage(state, 'a', 2);
+    expect(state.items[0]?.rotations).toEqual({ 2: 90 });
+    state = rotatePage(rotatePage(rotatePage(state, 'a', 2), 'a', 2), 'a', 2);
+    expect(state.items[0]?.rotations).toEqual({});
+  });
+
+  it('keeps rotations when the status changes', () => {
+    const state = rotatePage(withItems(item('a')), 'a', 1);
+    const errored = setItemStatus(state, 'a', { status: 'error', error: 'x' });
+    expect(errored.items[0]?.rotations).toEqual({ 1: 90 });
   });
 });
