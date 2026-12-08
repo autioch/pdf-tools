@@ -7,6 +7,7 @@ export {
   type MergeOptions,
   type MergeProgress,
   type MergeResult,
+  type Rotation,
   type MergeSource,
 } from './merge';
 export { removedAnything, type SanitizeReport } from './sanitize';

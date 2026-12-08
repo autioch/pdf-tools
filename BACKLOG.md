@@ -106,7 +106,7 @@ Features first, except where something is broken or another item depends on it.
 2. **Cheap guardrails**: done (Q1, S7).
 3. **Library foundation**: done (L1 `@cantoo/pdf-lib`, F7 password-protected files).
 4. **Merge list UX**: done (F1, F2).
-5. **Seeing pages**: F3, F4, F5 done → F13.
+5. **Seeing pages**: done (F3, F4, F5, F13).
 6. **More outputs**: F6, F14.
 7. **Smaller files**: F8 → F9.
 8. **Keep structure**: F10.
@@ -231,12 +231,6 @@ require-corp`. Check that COEP doesn't break the workers or the downloads; drop 
   - Show "Works offline" in the footer only after the service worker reports ready.
   - CSP: `worker-src 'self'` already covers it; add `manifest-src 'self'`.
 - **Tests**: E2E: load, go offline with `context.setOffline(true)`, reload, merge two files.
-
-### F13 Rotate pages · P3 · Ready · Depends F4
-
-- Per tile in the picker: rotate buttons with `aria-label` "Rotate page 3 of x.pdf". The state
-  keeps `rotations: Record<page, 0 | 90 | 180 | 270>`, applied with `page.setRotation` after
-  copying. Thumbnails reflect the rotation through a CSS transform set via CSSOM.
 
 ### F14 Images to PDF · P3 · Ready
 

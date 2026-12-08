@@ -10,7 +10,7 @@ import {
 import { formatBytes, pluralize } from '@shared';
 import { createDateFormatter, describeFile, describeRemoved } from './describe';
 import { renderDetails } from './file-card';
-import { createPageGrid, type PageGrid } from './page-grid';
+import { createPageGrid, turnImage, type PageGrid } from './page-grid';
 import { isPageMode, togglePage, type PageSelection } from './pages';
 import {
   canMerge,
@@ -38,6 +38,8 @@ export interface MergeViewHandlers {
   onPageImage(id: string, page: number): Promise<ImageBitmap | null>;
   /** A file's page grid was closed. */
   onPagesHidden(id: string): void;
+  /** Turn one page (1-based) of a file a further 90° clockwise. */
+  onRotate(id: string, page: number): void;
   onUnlock(id: string, password: string): void;
   onClear(): void;
   onMerge(filename: string): void;
@@ -185,6 +187,11 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
       grids.get(id)?.toggle(item.info.pageCount);
       updatePages(button.closest('li') ?? button, item, false);
     }),
+    delegate(el.list, 'click', 'button[data-ref="rotate"]', (_event, button) => {
+      const id = button.closest<HTMLElement>('[data-id]')?.dataset['id'];
+      const page = Number(button.closest<HTMLElement>('[data-page]')?.dataset['page']);
+      if (id && page) handlers.onRotate(id, page);
+    }),
     delegate(el.list, 'change', 'input[data-ref="tile"]', (_event, box) => {
       const id = box.closest<HTMLElement>('[data-id]')?.dataset['id'];
       const page = Number(box.closest<HTMLElement>('[data-page]')?.dataset['page']);
@@ -228,7 +235,18 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
 
   const updatePages = (row: HTMLElement, item: MergeItem, disabled: boolean) => {
     if (item.status !== 'ready') return;
-    grids.get(item.id)?.sync(item.pages, item.info.pageCount, item.file.name, disabled);
+    const rotations = item.rotations ?? {};
+    grids
+      .get(item.id)
+      ?.sync(
+        { name: item.file.name, pageCount: item.info.pageCount, selection: item.pages, rotations },
+        disabled,
+      );
+    const thumb = row.querySelector('canvas[data-slot="thumb"]');
+    const turn = rotations[1] ?? 0;
+    if (thumb instanceof HTMLCanvasElement && thumb.dataset['turn'] !== String(turn)) {
+      turnImage(thumb, turn, true);
+    }
     const { mode, ranges, keepOrder } = pageFields(row);
     // Only write values that differ, so the caret doesn't jump while the user types.
     if (mode.value !== item.pages.mode) mode.value = item.pages.mode;
@@ -432,6 +450,8 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
       const shown = canvas instanceof HTMLCanvasElement && bitmap && drawBitmap(canvas, bitmap);
       if (!shown) bitmap?.close();
       if (canvas instanceof HTMLElement) canvas.dataset['thumb'] = shown ? 'done' : 'failed';
+      // The shrink factor depends on the page's shape, known only once it's drawn.
+      if (shown) turnImage(canvas, Number(canvas.dataset['turn'] ?? 0), true);
     },
     destroy() {
       el.input.removeEventListener('change', onInputChange);
