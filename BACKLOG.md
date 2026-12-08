@@ -108,7 +108,7 @@ Features first, except where something is broken or another item depends on it.
 4. **Merge list UX**: done (F1, F2).
 5. **Seeing pages**: done (F3, F4, F5, F13).
 6. **More outputs**: done (F6, F14).
-7. **Smaller files**: F8 → F9.
+7. **Smaller files**: F9 (F8 done).
 8. **Keep structure**: F10.
 9. **Offline and OCR**: F12 → F11 (D4, D5).
 10. **Site basics that fit one page**: B3, S5, B5.
@@ -137,28 +137,6 @@ require-corp`. Check that COEP doesn't break the workers or the downloads; drop 
   `Preferred-Languages: en, pl`, `Canonical:`. Add a backlog item to renew `Expires`.
 
 ## Features
-
-### F8 Reduce file size · P2 · Ready
-
-- **How**: add a "Make it smaller" option (checkbox, off by default) next to the output name, with
-  a quality choice: "Good for screens" (JPEG q 0.7, max 150 dpi) or "Smallest" (q 0.5, max
-  100 dpi). Steps, all in the PDF worker:
-  1. **Dedupe identical streams** (fonts, logos, images repeated across merged files): hash the
-     decoded stream bytes plus the dictionary and point all references at one copy. Always on,
-     since it never loses quality.
-  2. **Recompress JPEG images** (`DCTDecode`) bigger than 50 KB: `createImageBitmap(blob)` →
-     `OffscreenCanvas` → `convertToBlob({ type: 'image/jpeg', quality })`, downscaled to the
-     dpi limit using the image's drawn size on the page. Keep the original if the result isn't
-     at least 10% smaller.
-  3. **Recompress Flate RGB/Gray 8-bit images** with no alpha (`SMask`) the same way. Skip
-     masks, indexed, CMYK, 1-bit and JBIG2.
-  4. Optional, behind D4: qpdf `--object-streams=generate --recompress-flate`. Only if steps
-     1–3 leave obvious gains (measure on real files first).
-  - Show before and after sizes in the done message: "Done! merged.pdf is in your downloads
-    (4.2 MB, down from 11.8 MB)."
-- **Tests**: fixtures with a large JPEG (generated on a canvas in E2E; in unit tests a
-  pre-encoded JPEG byte string in code) and duplicated fonts across two files. The output must
-  be smaller and keep the page count and sizes.
 
 ### F9 Embedded font report and dedupe · P2 · Ready · Depends F8
 

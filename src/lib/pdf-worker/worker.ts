@@ -1,5 +1,6 @@
 /// <reference lib="webworker" />
 import { imageToPdf, inspectPdf, isOutOfMemory, mergePdfs, PdfError, splitPdf } from '@lib/pdf';
+import { encodeImage } from './image-encoder';
 import { OUT_OF_MEMORY } from './messages';
 import type {
   OperationName,
@@ -19,8 +20,8 @@ const handlers: {
   ) => Promise<Operations[K]['output']>;
 } = {
   inspect: (input) => inspectPdf(input),
-  merge: ({ sources, options }, progress) => mergePdfs(sources, options, progress),
-  split: (input) => splitPdf(input),
+  merge: ({ sources, options }, progress) => mergePdfs(sources, options, progress, { encodeImage }),
+  split: (input) => splitPdf(input, { encodeImage }),
   image: (input) => imageToPdf(input),
 };
 

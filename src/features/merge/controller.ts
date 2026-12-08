@@ -28,6 +28,8 @@ import {
   removeItem,
   rotatePage,
   setOutput,
+  setShrink,
+  SHRINK,
   setSplit,
   setImageFit,
   setItemStatus,
@@ -151,6 +153,11 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
     queue = queue.then(() => check(item)).catch((error: unknown) => console.error(error));
   };
 
+  const compression = () => {
+    const level = store.get().shrink;
+    return level ? SHRINK[level] : undefined;
+  };
+
   /** The worker counts pages from 0; the UI from 1. */
   const zeroBasedRotations = (item: MergeItem) =>
     Object.fromEntries(
@@ -178,6 +185,12 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
     }
   };
 
+  /** Input and output sizes for the done message, when the user asked for a smaller file. */
+  const sizes = (ready: readonly ReadyItem[], after: number) =>
+    store.get().shrink
+      ? { before: ready.reduce((sum, item) => sum + item.file.size, 0), after }
+      : undefined;
+
   const split = async (ready: readonly ReadyItem[], filename: string) =>
     save(async (signal) => {
       const entries: { name: string; data: Uint8Array }[] = [];
@@ -197,7 +210,11 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
         };
         const result = await merger.run(
           'split',
-          { source, parts: parts.parts.map((part) => part.map((page) => page - 1)) },
+          {
+            source,
+            parts: parts.parts.map((part) => part.map((page) => page - 1)),
+            compress: compression(),
+          },
           { signal },
         );
         reports.push(result.report);
@@ -214,7 +231,14 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
         entries.map((entry, index) => ({ ...entry, name: names[index] ?? entry.name })),
       );
       saveBytes(zip, filename, 'application/zip');
-      store.update((s) => setPhase(s, { kind: 'done', filename, removed: sumReports(reports) }));
+      store.update((s) =>
+        setPhase(s, {
+          kind: 'done',
+          filename,
+          removed: sumReports(reports),
+          sizes: sizes(ready, zip.length),
+        }),
+      );
     }, 'Splitting didn’t work. Try again, or try fewer files at a time.');
 
   const merge = async (rawName: string) => {
@@ -248,14 +272,21 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
         signal.throwIfAborted();
         const { bytes, report } = await merger.run(
           'merge',
-          { sources, options: { title } },
+          { sources, options: { title, compress: compression() } },
           {
             signal,
             onProgress: (progress) => store.update((s) => setProgress(s, progress)),
           },
         );
         saveBytes(bytes as Uint8Array<ArrayBuffer>, filename, 'application/pdf');
-        store.update((s) => setPhase(s, { kind: 'done', filename, removed: report }));
+        store.update((s) =>
+          setPhase(s, {
+            kind: 'done',
+            filename,
+            removed: report,
+            sizes: sizes(ready, bytes.length),
+          }),
+        );
       },
       ready.length === 1
         ? 'Couldn’t make the new PDF. Try again, or try a different page selection.'
@@ -285,6 +316,7 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
     onPages: (id, pages) => store.update((s) => setPages(s, id, pages)),
     onSplit: (id, value) => store.update((s) => setSplit(s, id, value)),
     onOutput: (output) => store.update((s) => setOutput(s, output)),
+    onShrink: (level) => store.update((s) => setShrink(s, level)),
     async onPageImage(id, page) {
       const item = store.get().items.find((candidate) => candidate.id === id);
       if (!item) return null;

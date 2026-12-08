@@ -69,6 +69,23 @@ import MergeFileCard from './MergeFileCard.astro';
           Separate PDFs in a ZIP
         </label>
       </fieldset>
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+        <label class="flex items-center gap-1.5 font-medium">
+          <input data-ref="shrink" type="checkbox" class="size-4 accent-accent-600" />
+          Make it smaller
+        </label>
+        <select data-ref="shrink-level" aria-label="How small" class="field py-1.5" hidden>
+          <option value="screen">Good for screens</option>
+          <option value="smallest">Smallest</option>
+        </select>
+        <p
+          data-ref="shrink-hint"
+          class="basis-full text-xs text-neutral-500 dark:text-neutral-400"
+          hidden
+        >
+          Shrinks large photos and scans. Text and drawings stay sharp.
+        </p>
+      </div>
       <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
         <label class="flex flex-1 flex-col gap-1 text-sm">
           <span class="font-medium">Output file name</span>

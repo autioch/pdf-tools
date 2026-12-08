@@ -1,4 +1,6 @@
 import { degrees, type PDFDocument } from '@cantoo/pdf-lib';
+import { compressImages, type ImageCompression, type ImageEncoder } from './compress-images';
+import { dedupeStreams } from './dedupe';
 import { PdfError } from './errors';
 import { pruneUnreachable } from './objects';
 import { sanitizePages, type SanitizeReport } from './sanitize';
@@ -20,15 +22,26 @@ export async function appendPages(
   });
 }
 
-/** Strip active content, stamp our metadata and save. */
+export interface FinishOptions {
+  /** Title stored in the document's metadata. */
+  readonly title?: string | undefined;
+  /** Re-encode large images; needs `encodeImage`. */
+  readonly compress?: ImageCompression | undefined;
+  /** Supplied by the worker, which has a canvas; without it images are left as they are. */
+  readonly encodeImage?: ImageEncoder | undefined;
+}
+
+/** Strip active content, share repeated streams, shrink images if asked, stamp our metadata and save. */
 export async function finishDocument(
   output: PDFDocument,
-  title?: string,
+  { title, compress, encodeImage }: FinishOptions = {},
 ): Promise<{ bytes: Uint8Array; report: SanitizeReport }> {
   const report = sanitizePages(output);
   output.setProducer('pdf.jakub.page');
   output.setCreator('pdf.jakub.page');
   if (title) output.setTitle(title);
+  dedupeStreams(output.context);
+  if (compress && encodeImage) await compressImages(output, compress, encodeImage);
   pruneUnreachable(output.context);
   return { bytes: await output.save(), report };
 }

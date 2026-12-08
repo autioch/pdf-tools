@@ -31,6 +31,8 @@ import {
   type MergeItem,
   type MergeState,
   type OutputMode,
+  type ShrinkLevel,
+  isShrinkLevel,
   type Phase,
 } from './state';
 
@@ -44,6 +46,8 @@ export interface MergeViewHandlers {
   /** Change how an image sits on its page. */
   onImageFit(id: string, fit: ImageFit): void;
   onOutput(output: OutputMode): void;
+  /** "Make it smaller" turned off (null) or set to a level. */
+  onShrink(level: ShrinkLevel | null): void;
   /** Draw one page (1-based) of a file for the page grid. */
   onPageImage(id: string, page: number): Promise<ImageBitmap | null>;
   /** A file's page grid was closed. */
@@ -119,6 +123,9 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     list: ref(root, 'list', HTMLOListElement),
     form: ref(root, 'form', HTMLFormElement),
     output: ref(root, 'output', HTMLFieldSetElement),
+    shrink: ref(root, 'shrink', HTMLInputElement),
+    shrinkLevel: ref(root, 'shrink-level', HTMLSelectElement),
+    shrinkHint: ref(root, 'shrink-hint', HTMLElement),
     filename: ref(root, 'filename', HTMLInputElement),
     merge: ref(root, 'merge', HTMLButtonElement),
     status: ref(root, 'status', HTMLElement),
@@ -176,8 +183,15 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     if (value === 'merge' || value === 'split') handlers.onOutput(value);
   };
 
+  const onShrinkChange = () => {
+    const level = el.shrinkLevel.value;
+    handlers.onShrink(el.shrink.checked && isShrinkLevel(level) ? level : null);
+  };
+
   el.input.addEventListener('change', onInputChange);
   el.output.addEventListener('change', onOutputChange);
+  el.shrink.addEventListener('change', onShrinkChange);
+  el.shrinkLevel.addEventListener('change', onShrinkChange);
   el.form.addEventListener('submit', onSubmit);
   el.cancel.addEventListener('click', onCancel);
   el.clear.addEventListener('click', onClear);
@@ -440,7 +454,9 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
           }
           return 'Splitting… This happens on your device, so big files may take a moment.';
         }
-        if (progress?.stage === 'saving') return 'Saving the new PDF…';
+        if (progress?.stage === 'saving') {
+          return state.shrink ? 'Shrinking images and saving the new PDF…' : 'Saving the new PDF…';
+        }
         if (progress && progress.total > 1) {
           return `Merging file ${progress.done + 1} of ${progress.total}…`;
         }
@@ -454,7 +470,11 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
           : 'Merging stopped. Nothing was saved.';
       case 'done': {
         const removed = state.phase.removed ? describeRemoved(state.phase.removed) : null;
-        return [`Done! ${state.phase.filename} is in your downloads.`, removed]
+        const { sizes } = state.phase;
+        const size = sizes
+          ? ` (${formatBytes(sizes.after)}${sizes.after < sizes.before ? `, down from ${formatBytes(sizes.before)}` : ''})`
+          : '';
+        return [`Done! ${state.phase.filename} is in your downloads${size}.`, removed]
           .filter(Boolean)
           .join(' ');
       }
@@ -492,6 +512,12 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
       el.summary.textContent = counts.join(' · ');
       el.merge.textContent = splitting ? 'Save ZIP' : ready === 1 ? 'Save PDF' : 'Merge PDFs';
       el.filename.placeholder = `${defaultName(state)}.${splitting ? 'zip' : 'pdf'}`;
+      el.shrink.checked = state.shrink !== null;
+      el.shrink.disabled = merging;
+      el.shrinkLevel.hidden = state.shrink === null;
+      el.shrinkHint.hidden = state.shrink === null;
+      el.shrinkLevel.disabled = merging;
+      if (state.shrink) el.shrinkLevel.value = state.shrink;
       for (const radio of el.output.querySelectorAll('input')) {
         radio.checked = radio.value === state.output;
         radio.disabled = merging;
@@ -515,6 +541,8 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     destroy() {
       el.input.removeEventListener('change', onInputChange);
       el.output.removeEventListener('change', onOutputChange);
+      el.shrink.removeEventListener('change', onShrinkChange);
+      el.shrinkLevel.removeEventListener('change', onShrinkChange);
       el.form.removeEventListener('submit', onSubmit);
       el.cancel.removeEventListener('click', onCancel);
       el.clear.removeEventListener('click', onClear);

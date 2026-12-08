@@ -9,6 +9,7 @@ import {
   firstInvalidParts,
   itemParts,
   setOutput,
+  setShrink,
   setImageFit,
   pdfBlob,
   setSplit,
@@ -313,5 +314,16 @@ describe('images', () => {
 
   it('drops any extension from the default name', () => {
     expect(defaultName(withItems(image()))).toBe('photo-edited');
+  });
+});
+
+describe('make it smaller', () => {
+  it('is off by default and clears an old result when changed', () => {
+    const done = setPhase(withItems(item('a')), { kind: 'done', filename: 'x.pdf' });
+    expect(done.shrink).toBeNull();
+    const next = setShrink(done, 'screen');
+    expect(next).toMatchObject({ shrink: 'screen', phase: { kind: 'idle' } });
+    expect(setShrink(next, 'screen')).toBe(next);
+    expect(setShrink(setPhase(next, { kind: 'merging' }), null).shrink).toBe('screen');
   });
 });

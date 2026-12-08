@@ -9,7 +9,14 @@ export {
   type MergeResult,
   type Rotation,
   type MergeSource,
+  type WorkerTools,
 } from './merge';
+export {
+  type EncodedImage,
+  type ImageCompression,
+  type ImageEncodeRequest,
+  type ImageEncoder,
+} from './compress-images';
 export { imageToPdf, type ImageFit, type ImageSource } from './image';
 export { splitPdf, type SplitInput, type SplitResult } from './split';
 export { removedAnything, type SanitizeReport } from './sanitize';

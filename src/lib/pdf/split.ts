@@ -2,7 +2,7 @@ import { PDFDocument } from '@cantoo/pdf-lib';
 import { appendPages, checkPages, finishDocument } from './build';
 import { PdfError } from './errors';
 import { loadDocument } from './load';
-import type { MergeSource } from './merge';
+import type { MergeOptions, MergeSource, WorkerTools } from './merge';
 import type { SanitizeReport } from './sanitize';
 
 /** One file cut into several new PDFs. */
@@ -11,6 +11,8 @@ export interface SplitInput {
   readonly source: MergeSource;
   /** Zero-based page indices for each output file, in order. */
   readonly parts: readonly (readonly number[])[];
+  /** Re-encode large images in every part. */
+  readonly compress?: MergeOptions['compress'];
 }
 
 export interface SplitResult {
@@ -25,7 +27,10 @@ export interface SplitResult {
  * Throws {@link PdfError} if there are no parts, the file can't be read, or a part is empty or
  * points outside the document.
  */
-export async function splitPdf({ source, parts }: SplitInput): Promise<SplitResult> {
+export async function splitPdf(
+  { source, parts, compress }: SplitInput,
+  { encodeImage }: WorkerTools = {},
+): Promise<SplitResult> {
   if (parts.length === 0) throw new PdfError('empty-input', 'No pages to save.');
   const doc = await loadDocument(source.bytes, source.name, source.password);
   for (const part of parts) checkPages(part, doc.getPageCount(), source.name);
@@ -35,7 +40,7 @@ export async function splitPdf({ source, parts }: SplitInput): Promise<SplitResu
   for (const part of parts) {
     const output = await PDFDocument.create();
     await appendPages(output, doc, part, source.rotations);
-    const result = await finishDocument(output);
+    const result = await finishDocument(output, { compress, encodeImage });
     files.push(result.bytes);
     report = addReports(report, result.report);
   }

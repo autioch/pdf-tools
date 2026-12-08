@@ -1,0 +1,75 @@
+import { readFile } from 'node:fs/promises';
+import type { Page } from '@playwright/test';
+import { PDFDocument } from '@cantoo/pdf-lib';
+import { expect, readPdf, test } from './fixtures';
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/');
+});
+
+/** A photo-like JPEG (noise, at high quality) drawn by the browser. */
+async function photo(page: Page, size: number): Promise<Uint8Array> {
+  const bytes = await page.evaluate(async (side) => {
+    const canvas = new OffscreenCanvas(side, side);
+    const context = canvas.getContext('2d');
+    if (!context) return '';
+    const pixels = context.createImageData(side, side);
+    crypto.getRandomValues(pixels.data.subarray(0, 65_536));
+    for (let i = 0; i < pixels.data.length; i++) {
+      pixels.data[i] = (i % 4 === 3 ? 255 : (pixels.data[i % 65_536] ?? 0) ^ (i >> 10)) & 0xff;
+    }
+    context.putImageData(pixels, 0, 0);
+    const blob = await canvas.convertToBlob({ type: 'image/jpeg', quality: 0.95 });
+    // Base64 crosses into Node far faster than an array of numbers.
+    const data = new Uint8Array(await blob.arrayBuffer());
+    let text = '';
+    for (let at = 0; at < data.length; at += 32_768) {
+      text += String.fromCharCode(...data.subarray(at, at + 32_768));
+    }
+    return btoa(text);
+  }, size);
+  return new Uint8Array(Buffer.from(bytes, 'base64'));
+}
+
+async function scanPdf(jpeg: Uint8Array): Promise<Buffer> {
+  const doc = await PDFDocument.create();
+  const image = await doc.embedJpg(jpeg);
+  doc.addPage([595, 842]).drawImage(image, { x: 0, y: 0, width: 595, height: 842 });
+  return Buffer.from(await doc.save());
+}
+
+test('makes a scanned PDF smaller when asked, keeping its pages', async ({ page }) => {
+  const original = await scanPdf(await photo(page, 1500));
+  await page
+    .locator('[data-ref="input"]')
+    .setInputFiles([{ name: 'scan.pdf', mimeType: 'application/pdf', buffer: original }]);
+  await page.getByLabel('Make it smaller').check();
+  await expect(page.getByLabel('How small')).toHaveValue('screen');
+  await page.getByLabel('How small').selectOption('smallest');
+
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Save PDF' }).click(),
+  ]);
+  const bytes = await readFile(await download.path());
+  expect(bytes.length).toBeLessThan(original.length / 2);
+  expect((await readPdf(bytes)).widths).toEqual([595]);
+  await expect(page.getByRole('status')).toContainText(/\(\d.* down from \d/);
+});
+
+test('keeps one copy of a file merged twice, even without the option', async ({ page }) => {
+  const original = await scanPdf(await photo(page, 600));
+  const file = { mimeType: 'application/pdf', buffer: original };
+  await page.locator('[data-ref="input"]').setInputFiles([
+    { name: 'a.pdf', ...file },
+    { name: 'b.pdf', ...file },
+  ]);
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Merge PDFs' }).click(),
+  ]);
+  const bytes = await readFile(await download.path());
+  expect((await readPdf(bytes)).widths).toEqual([595, 595]);
+  expect(bytes.length).toBeLessThan(original.length * 1.2);
+  await expect(page.getByRole('status')).not.toContainText('down from');
+});
