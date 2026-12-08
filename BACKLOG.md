@@ -108,7 +108,7 @@ Features first, except where something is broken or another item depends on it.
 4. **Merge list UX**: done (F1, F2).
 5. **Seeing pages**: done (F3, F4, F5, F13).
 6. **More outputs**: done (F6, F14).
-7. **Smaller files**: F9 (F8 done).
+7. **Smaller files**: done (F8, F9).
 8. **Keep structure**: F10.
 9. **Offline and OCR**: F12 → F11 (D4, D5).
 10. **Site basics that fit one page**: B3, S5, B5.
@@ -137,18 +137,6 @@ require-corp`. Check that COEP doesn't break the workers or the downloads; drop 
   `Preferred-Languages: en, pl`, `Canonical:`. Add a backlog item to renew `Expires`.
 
 ## Features
-
-### F9 Embedded font report and dedupe · P2 · Ready · Depends F8
-
-- **Rescoped**: dropping embedded fonts breaks text in most files (subset CID fonts have no
-  fallback), and proper subsetting needs a font engine (HarfBuzz WASM). Instead:
-  - list fonts with their sizes in the card (a "Fonts" row under the size bar: "Inter (subset)
-    120 KB, Arial 40 KB"), from `FontDescriptor` and `FontFile*`;
-  - F8's dedupe already merges identical font files across inputs;
-  - drop the embedded copy only for the 14 standard fonts (Helvetica, Times, Courier, Symbol,
-    ZapfDingbats families) when it's a full, non-subset copy: viewers have them built in.
-- **Tests**: a fixture embedding a standard font; it must be gone from the output, and the text
-  must still be extractable.
 
 ### F10 Keep bookmarks and form fields when merging · P2 · Ready
 

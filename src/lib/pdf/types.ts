@@ -1,3 +1,4 @@
+import type { PdfFont } from './fonts';
 /** A named PDF input. `name` is used only for error messages. */
 export interface PdfSource {
   readonly name: string;
@@ -66,4 +67,6 @@ export interface PdfInfo {
   readonly features: PdfFeatures;
   /** The first words of text on the first pages, unformatted; null if none could be read. */
   readonly excerpt: string | null;
+  /** Embedded fonts, biggest first. */
+  readonly fonts: readonly PdfFont[];
 }

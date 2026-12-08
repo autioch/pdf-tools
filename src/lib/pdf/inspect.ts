@@ -3,6 +3,7 @@ import { detectFeatures } from './features';
 import { loadDocument } from './load';
 import { readMetadata, readVersion } from './metadata';
 import { summarizePageSizes } from './page-sizes';
+import { listFonts } from './fonts';
 import { measureSize } from './size-breakdown';
 import { extractExcerpt } from './text/excerpt';
 import type { PdfInfo, PdfSource } from './types';
@@ -31,6 +32,7 @@ export async function inspectPdf(source: PdfSource): Promise<PdfInfo> {
     metadata: readMetadata(doc),
     size,
     imageCount,
+    fonts: listFonts(doc),
     features: detectFeatures(doc),
     excerpt: extractExcerpt(doc),
   };

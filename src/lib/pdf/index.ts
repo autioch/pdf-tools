@@ -21,6 +21,7 @@ export { imageToPdf, type ImageFit, type ImageSource } from './image';
 export { splitPdf, type SplitInput, type SplitResult } from './split';
 export { removedAnything, type SanitizeReport } from './sanitize';
 export { inspectPdf } from './inspect';
+export type { PdfFont } from './fonts';
 export { isOutOfMemory, PdfError, type PdfErrorCode } from './errors';
 export type {
   PdfSource,

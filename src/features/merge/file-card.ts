@@ -62,4 +62,7 @@ export function renderDetails(card: HTMLElement, details: FileDetails | null): v
 
   renderNotices(card, details);
   renderSize(card, details);
+  const fonts = slot(card, 'fonts');
+  fonts.hidden = details.fonts === null;
+  slot(card, 'fonts-list').textContent = details.fonts ?? '';
 }
