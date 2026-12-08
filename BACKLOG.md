@@ -102,8 +102,7 @@ numbers and conclusions below are what matters.
 
 Features first, except where something is broken or another item depends on it.
 
-1. **Make the current tool safe**: S3 (S1 and S2 done: active content is stripped on merge and
-   reported).
+1. **Make the current tool safe**: done (S1–S3).
 2. **Cheap guardrails**: Q1, S7.
 3. **Library foundation**: L1 (D2) → F7.
 4. **Merge list UX**: F1, F2.
@@ -120,26 +119,6 @@ Features first, except where something is broken or another item depends on it.
 ---
 
 ## Security
-
-### S3 Resource limits and worker crashes · P1 · Ready (default D8)
-
-- **How**:
-  - In `features/merge/state.ts`, add `MAX_FILE_BYTES = 1 GiB` and `WARN_TOTAL_BYTES = 300 MB`.
-    - A file over the limit gets status `error`: "“x.pdf” is too big to handle in a browser (over
-      1 GB)." It is never read.
-    - Over the total, the status line says "That’s a lot of data. Your browser may slow down or
-      run out of memory."
-  - In the worker, catch `RangeError` and other allocation errors and map them to
-    `PdfError('too-large', …)`.
-  - In the client, an `error` event already rejects pending calls; also handle `messageerror`.
-    Add a fake `Worker` test double to check that the controller shows "Your browser ran out of
-    memory while merging. Try fewer or smaller files." and that the next run spawns a fresh
-    worker.
-  - Guard against deep nesting: `walkDicts` gets a depth limit of 64 and a visited set; a
-    stack-overflow `RangeError` maps to `invalid`.
-- **Tests**: unit tests for the limits and the error mapping; a fixture with 10 000 nested arrays
-  must fail with `invalid`, not crash; E2E for the oversized-file message, using a fake `File`
-  with a large `size` (`Object.defineProperty`, so nothing is allocated).
 
 ### S5 Headers review · P2 · Ready
 

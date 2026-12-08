@@ -5,7 +5,7 @@
 export { mergePdfs, type MergeOptions, type MergeResult, type MergeSource } from './merge';
 export { removedAnything, type SanitizeReport } from './sanitize';
 export { inspectPdf } from './inspect';
-export { PdfError, type PdfErrorCode } from './errors';
+export { isOutOfMemory, PdfError, type PdfErrorCode } from './errors';
 export type {
   PdfSource,
   PdfInfo,

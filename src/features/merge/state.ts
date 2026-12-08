@@ -83,6 +83,15 @@ export function setPhase(state: MergeState, phase: Phase): MergeState {
   return { ...state, phase };
 }
 
+// --- Limits ----------------------------------------------------------------
+
+/** Above this, a single file isn't even read: browsers can't reliably hold it in one buffer. */
+export const MAX_FILE_BYTES = 1024 ** 3;
+/** Above this total, merging may exhaust the tab's memory, so we warn. */
+export const WARN_TOTAL_BYTES = 300 * 1000 ** 2;
+
+export const isTooBig = (file: File): boolean => file.size > MAX_FILE_BYTES;
+
 // --- Selectors -------------------------------------------------------------
 
 export type ReadyItem = Extract<MergeItem, { status: 'ready' }>;
@@ -123,3 +132,9 @@ export function defaultName(state: MergeState): string {
   const only = ready.length === 1 ? ready[0] : undefined;
   return only ? `${only.file.name.replace(/\.pdf$/i, '')}-edited` : 'merged';
 }
+
+/** Files that will be read together (everything but errors) add up to a risky amount. */
+export const isHeavy = (state: MergeState): boolean =>
+  state.items
+    .filter((item) => item.status !== 'error')
+    .reduce((sum, item) => sum + item.file.size, 0) > WARN_TOTAL_BYTES;

@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest';
+import { createPdfWorker, PdfWorkerError } from './client';
+
+class FakeWorker extends EventTarget {
+  readonly posted: unknown[] = [];
+  terminated = false;
+  postMessage(message: unknown): void {
+    this.posted.push(message);
+  }
+  terminate(): void {
+    this.terminated = true;
+  }
+}
+
+describe('createPdfWorker', () => {
+  it('fails pending calls with a memory hint when the worker dies, then starts a fresh one', async () => {
+    const spawned: FakeWorker[] = [];
+    const client = createPdfWorker(() => {
+      const worker = new FakeWorker();
+      spawned.push(worker);
+      return worker as unknown as Worker;
+    });
+
+    const pending = client.run('inspect', { name: 'a.pdf', bytes: new Uint8Array(1) });
+    spawned[0]?.dispatchEvent(new Event('error'));
+    await expect(pending).rejects.toBeInstanceOf(PdfWorkerError);
+    await expect(pending).rejects.toMatchObject({ code: 'too-large' });
+    expect(spawned[0]?.terminated).toBe(true);
+
+    void client.run('inspect', { name: 'b.pdf', bytes: new Uint8Array(1) }).catch(() => undefined);
+    expect(spawned).toHaveLength(2);
+    expect(spawned[1]?.posted).toHaveLength(1);
+    client.terminate();
+  });
+
+  it('treats an undeliverable reply like a crash', async () => {
+    const worker = new FakeWorker();
+    const client = createPdfWorker(() => worker as unknown as Worker);
+    const pending = client.run('inspect', { name: 'a.pdf', bytes: new Uint8Array(1) });
+    worker.dispatchEvent(new Event('messageerror'));
+    await expect(pending).rejects.toMatchObject({ code: 'too-large' });
+  });
+});

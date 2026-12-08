@@ -1,5 +1,6 @@
 /// <reference lib="webworker" />
-import { inspectPdf, mergePdfs, PdfError } from '@lib/pdf';
+import { inspectPdf, isOutOfMemory, mergePdfs, PdfError } from '@lib/pdf';
+import { OUT_OF_MEMORY } from './messages';
 import type { OperationName, Operations, Request, Response, SerializedError } from './protocol';
 
 declare const self: DedicatedWorkerGlobalScope;
@@ -19,6 +20,7 @@ function serialize(error: unknown): SerializedError {
       ...(error.source && { source: error.source }),
     };
   }
+  if (isOutOfMemory(error)) return { message: OUT_OF_MEMORY, code: 'too-large' };
   return { message: error instanceof Error ? error.message : 'Unexpected error.' };
 }
 

@@ -1,3 +1,4 @@
+import { OUT_OF_MEMORY } from './messages';
 import type { OperationName, Operations, Request, Response, SerializedError } from './protocol';
 
 /**
@@ -43,7 +44,10 @@ function collectTransfers(input: unknown): Transferable[] {
 }
 
 /** Spawn a dedicated PDF worker. The worker is created lazily on first use. */
-export function createPdfWorker(): PdfWorkerClient {
+export function createPdfWorker(
+  spawn: () => Worker = () =>
+    new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }),
+): PdfWorkerClient {
   let worker: Worker | undefined;
   let nextId = 1;
   const pending = new Map<number, Pending>();
@@ -55,7 +59,7 @@ export function createPdfWorker(): PdfWorkerClient {
 
   const ensureWorker = (): Worker => {
     if (worker) return worker;
-    worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+    worker = spawn();
     worker.addEventListener('message', (event: MessageEvent<Response>) => {
       const response = event.data;
       const entry = pending.get(response.id);
@@ -64,11 +68,15 @@ export function createPdfWorker(): PdfWorkerClient {
       if (response.ok) entry.resolve(response.output);
       else entry.reject(new PdfWorkerError(response.error));
     });
-    worker.addEventListener('error', (event) => {
-      failAll(new Error(event.message || 'PDF worker crashed.'));
+    // A worker the browser killed (usually out of memory) or a reply that couldn't be
+    // deserialized leaves pending calls hanging: fail them and start fresh next time.
+    const crash = () => {
+      failAll(new PdfWorkerError({ message: OUT_OF_MEMORY, code: 'too-large' }));
       worker?.terminate();
       worker = undefined;
-    });
+    };
+    worker.addEventListener('error', crash);
+    worker.addEventListener('messageerror', crash);
     return worker;
   };
 

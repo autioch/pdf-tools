@@ -9,6 +9,7 @@ import {
   firstInvalidPages,
   hasErrors,
   isChecking,
+  isHeavy,
   itemPages,
   readyItems,
   totalPages,
@@ -232,6 +233,9 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
         if (isChecking(state)) return 'Checking files…';
         const invalid = firstInvalidPages(state);
         if (invalid) return `Check the pages for “${invalid.file.name}”.`;
+        if (isHeavy(state)) {
+          return 'That’s a lot of data. Your browser may slow down or run out of memory.';
+        }
         if (hasErrors(state)) return 'Files with errors will be skipped.';
         if (ready === 1) return 'Pick the pages you want to keep, or add more PDFs to merge.';
         return '';

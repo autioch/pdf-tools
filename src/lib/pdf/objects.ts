@@ -35,23 +35,30 @@ export function* indirectObjects(context: PDFContext): Generator<[key: string, o
  * Visit every dictionary reachable inside `object` without following refs
  * (each indirect object is visited on its own by {@link indirectObjects}).
  */
-export function walkDicts(object: PDFObject, visit: (dict: PDFDict) => void): void {
+export function walkDicts(object: PDFObject, visit: (dict: PDFDict) => void, depth = 0): void {
+  // Real files nest a handful of levels; a crafted one could nest deep enough to overflow.
+  if (depth > MAX_DEPTH) return;
   const dict = dictOf(object);
   if (dict) {
     visit(dict);
-    for (const [, value] of dict.entries()) walkDicts(value, visit);
+    for (const [, value] of dict.entries()) walkDicts(value, visit, depth + 1);
   } else if (object instanceof PDFArray) {
-    for (const item of object.asArray()) walkDicts(item, visit);
+    for (const item of object.asArray()) walkDicts(item, visit, depth + 1);
   }
 }
 
-/** Every ref held anywhere inside a value, without following them. */
+const MAX_DEPTH = 64;
+
+/** Every ref held anywhere inside a value, without following them. Iterative: no depth limit. */
 function collectRefs(object: PDFObject, out: PDFRef[]): void {
-  if (object instanceof PDFRef) out.push(object);
-  else if (object instanceof PDFArray) for (const item of object.asArray()) collectRefs(item, out);
-  else {
-    const dict = dictOf(object);
-    if (dict) for (const [, value] of dict.entries()) collectRefs(value, out);
+  const stack = [object];
+  for (let item = stack.pop(); item; item = stack.pop()) {
+    if (item instanceof PDFRef) out.push(item);
+    else if (item instanceof PDFArray) for (const child of item.asArray()) stack.push(child);
+    else {
+      const dict = dictOf(item);
+      if (dict) for (const [, value] of dict.entries()) stack.push(value);
+    }
   }
 }
 
