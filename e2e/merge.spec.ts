@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
+import { makeHostilePdf, pdfText } from '../src/lib/pdf/test-utils';
 import { expect, pdfFile, readPdf, test } from './fixtures';
 
 test.beforeEach(async ({ page }) => {
@@ -132,4 +133,24 @@ test('shows details for each file: text excerpt, facts, size and warnings', asyn
   await expect(fact('Author')).toHaveText('—');
   await expect(fact('Format')).toHaveText('PDF 1.7');
   await expect(card.getByText('What takes up space')).toBeVisible();
+});
+
+test('leaves scripts, launch actions and attachments out of the merged file', async ({ page }) => {
+  await input(page).setInputFiles([
+    {
+      name: 'hostile.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from(await makeHostilePdf()),
+    },
+    await pdfFile('b.pdf', 1),
+  ]);
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Merge PDFs' }).click(),
+  ]);
+  const text = await pdfText(await readFile(await download.path()));
+  for (const marker of ['/JavaScript', '/Launch', '/SubmitForm', '/FileAttachment', '/AA']) {
+    expect(text).not.toContain(marker);
+  }
+  expect(text).toContain('https://example.com/');
 });

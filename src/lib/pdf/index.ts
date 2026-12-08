@@ -2,7 +2,8 @@
  * Pure PDF operations. No DOM access — safe to run in a Web Worker or Node.
  * The only module allowed to import `pdf-lib`.
  */
-export { mergePdfs, type MergeOptions, type MergeSource } from './merge';
+export { mergePdfs, type MergeOptions, type MergeResult, type MergeSource } from './merge';
+export { removedAnything, type SanitizeReport } from './sanitize';
 export { inspectPdf } from './inspect';
 export { PdfError, type PdfErrorCode } from './errors';
 export type {

@@ -54,7 +54,9 @@ numbers and conclusions below are what matters.
 
 - **Active content survives merging today.** A page with `/AA` JavaScript, a `/Launch` link, a
   `/SubmitForm` button and a `/FileAttachment` annotation keeps all of them after `mergePdfs`;
-  `/URI` links too. Only the catalog `/OpenAction` is dropped (the catalog isn't copied). → S1.
+  `/URI` links too. Only the catalog `/OpenAction` is dropped (the catalog isn't copied). Fixed
+  by `src/lib/pdf/sanitize.ts` (S1). Note: pdf-lib writes every object in its context, so
+  unlinked objects must be pruned (`pruneUnreachable`).
 - **pdf-lib** 1.17.1 (May 2022, unmaintained): 179 KB bundled. **`@cantoo/pdf-lib`** 2.11.1
   (Sept 2026, MIT): drop-in replacement. With the import swapped, types check and all 74 unit
   tests pass unchanged; our worker grows from 175 KB to 243 KB. Supports
@@ -100,7 +102,7 @@ numbers and conclusions below are what matters.
 
 Features first, except where something is broken or another item depends on it.
 
-1. **Make the current tool safe**: S1 → S2 → S3. S1 is a live issue.
+1. **Make the current tool safe**: S2 → S3 (S1 done: active content is stripped on merge).
 2. **Cheap guardrails**: Q1, S7.
 3. **Library foundation**: L1 (D2) → F7.
 4. **Merge list UX**: F1, F2.
@@ -118,33 +120,7 @@ Features first, except where something is broken or another item depends on it.
 
 ## Security
 
-### S1 Strip active content from the output · P1 · Ready (default D9)
-
-- **Why**: proven above. A merged file can carry scripts and launch actions the user never saw.
-- **How**:
-  - Add `src/lib/pdf/sanitize.ts` with `sanitizePages(doc)`, run on the output document in
-    `mergePdfs` before saving. For each page:
-    - delete `/AA`;
-    - for each annotation in `/Annots`:
-      - drop `Subtype` `FileAttachment`, `Sound`, `Movie`, `Screen`, `RichMedia` and `3D`;
-      - on the rest, delete `/AA`;
-      - if `/A` has `S` other than `URI` or `GoTo`, delete `/A`; this covers `JavaScript`,
-        `Launch`, `SubmitForm`, `ImportData`, `GoToR`, `GoToE` and `Rendition`;
-      - follow `/Next` chains in actions the same way.
-  - Don't copy the source catalog's `/Names`, `/OpenAction` or `/AcroForm` `/XFA`. That's
-    already true today; add a test so it stays true.
-  - Return a summary: `{ removed: { scripts, launches, submits, attachments, other } }`, and
-    extend the merge output to `{ bytes, report }`.
-- **Files**: `src/lib/pdf/sanitize.ts` (+ test), `merge.ts`, `index.ts`,
-  `src/lib/pdf-worker/protocol.ts`, `worker.ts`, `src/features/merge/controller.ts`.
-- **Tests**: hostile fixtures built in code in `src/lib/pdf/test-utils.ts` (page `/AA`
-  JavaScript, `Launch` link, `URI` link, `SubmitForm` widget, `FileAttachment` annotation,
-  catalog `OpenAction`). The output must contain no `/JavaScript`, `/Launch`, `/SubmitForm`,
-  `/FileAttachment` or `/AA`, and must keep `/URI` links and the page content.
-- **Done when**: the hostile-fixture test passes, and the E2E merge of a hostile file yields a
-  clean output.
-
-### S2 Tell the user what was removed · P1 · Ready · Depends S1
+### S2 Tell the user what was removed · P1 · Ready
 
 - **How**:
   - Today, detection only flags `javascript` and `attachments` at inspection time. Make

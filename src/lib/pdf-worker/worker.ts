@@ -22,6 +22,12 @@ function serialize(error: unknown): SerializedError {
   return { message: error instanceof Error ? error.message : 'Unexpected error.' };
 }
 
+/** Byte buffers in a result (top level or one level deep), moved rather than copied. */
+function outputBuffers(output: unknown): Transferable[] {
+  const values = output instanceof Uint8Array ? [output] : Object.values(output ?? {});
+  return values.filter((value) => value instanceof Uint8Array).map((bytes) => bytes.buffer);
+}
+
 self.addEventListener('message', async (event: MessageEvent<Request>) => {
   const { id, op, input } = event.data;
   let response: Response;
@@ -29,7 +35,7 @@ self.addEventListener('message', async (event: MessageEvent<Request>) => {
   try {
     const handler = handlers[op] as (input: unknown) => Promise<unknown>;
     const output = await handler(input);
-    if (output instanceof Uint8Array) transfer = [output.buffer];
+    transfer = outputBuffers(output);
     response = { id, ok: true, output };
   } catch (error) {
     response = { id, ok: false, error: serialize(error) };

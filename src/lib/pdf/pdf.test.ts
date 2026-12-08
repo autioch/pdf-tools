@@ -6,7 +6,7 @@ describe('mergePdfs', () => {
   it('concatenates pages in source order', async () => {
     const a = await makePdf(2); // widths 100, 101
     const b = await makePdf(3); // widths 100, 101, 102
-    const merged = await mergePdfs([
+    const { bytes: merged } = await mergePdfs([
       { name: 'b.pdf', bytes: b },
       { name: 'a.pdf', bytes: a },
     ]);
@@ -16,7 +16,7 @@ describe('mergePdfs', () => {
   it('copies only the chosen pages, in the order given', async () => {
     const a = await makePdf(4); // widths 100–103
     const b = await makePdf(2);
-    const merged = await mergePdfs([
+    const { bytes: merged } = await mergePdfs([
       { name: 'a.pdf', bytes: a, pages: [3, 0, 2] },
       { name: 'b.pdf', bytes: b },
     ]);
