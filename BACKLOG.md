@@ -112,7 +112,7 @@ Features first, except where something is broken or another item depends on it.
 8. **Keep structure**: done (F10).
 9. **Offline and OCR**: done (F12, F11).
 10. **Site basics that fit one page**: done (B3, S5, B5).
-11. **Quality**: Q2, Q4, Q3, Q5.
+11. **Quality**: Q4, Q3, Q5 (Q2 done).
 12. **Later** (after the features, with the UI/UX cleanup): F15, B1, C1–C8, B2, B4, S6; then T1,
     X1 (D7), B6, T2.
 
@@ -180,7 +180,7 @@ and description, and is linked from B1. Facts need sources linked inline.
   a PDF (objects, streams, cross-reference table), why PDFs can run scripts, PDF/A. Sources: ISO,
   Adobe, PDF Association.
 - **C6 FAQ · P2** — Is it free? Are there limits (S3 numbers)? Password-protected files (F7)?
-  Offline (F12)? Which browsers (Q2 results)?
+  Offline (F12)? Which browsers (E2E runs in Chromium, Firefox and WebKit)?
 - **C7 Licences · P2** — generated at build from the `package.json` and licence files of runtime
   dependencies (pdf-lib or its fork, pdf.js, tesseract when used) by `scripts/licenses.mjs` into
   a data file the page renders. Plus the site's own MIT licence.
@@ -204,9 +204,6 @@ and description, and is linked from B1. Facts need sources linked inline.
 
 ## Quality
 
-- **Q2 Cross-browser E2E · P2 · Ready** — Firefox and WebKit projects in
-  `playwright.config.ts`. CI installs them; locally only Chromium exists, so the config skips
-  projects whose browser is missing. Fix or document real differences.
 - **Q3 Lighthouse · P2 · Ready** — `@lhci/cli` in CI against `scripts/serve-dist.mjs` (not the
   preview, to avoid waiting on Netlify). Assert performance ≥ 0.95, accessibility 1, best
   practices ≥ 0.95, SEO ≥ 0.95.
