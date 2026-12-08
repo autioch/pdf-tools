@@ -1,7 +1,13 @@
 import { degrees, PDFDocument } from '@cantoo/pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { inspectPdf, mergePdfs, PdfError, splitPdf } from './index';
-import { makeEncryptedPdf, makeHostilePdf, makePdf, pageWidths } from './test-utils';
+import {
+  makeEncryptedPdf,
+  makeHostilePdf,
+  makeLimitedPdf,
+  makePdf,
+  pageWidths,
+} from './test-utils';
 
 describe('mergePdfs', () => {
   it('concatenates pages in source order', async () => {
@@ -83,6 +89,13 @@ describe('mergePdfs', () => {
     expect(await pageWidths(bytes)).toEqual([150]);
   });
 
+  it('opens files whose password only limits editing, and writes them without it', async () => {
+    const { bytes } = await mergePdfs([{ name: 'statement.pdf', bytes: await makeLimitedPdf(2) }]);
+    expect(await pageWidths(bytes)).toEqual([150, 151]);
+    const out = await PDFDocument.load(bytes);
+    expect(out.isEncrypted).toBe(false);
+  });
+
   it('rejects empty input', async () => {
     await expect(mergePdfs([])).rejects.toMatchObject({ code: 'empty-input' });
   });
@@ -100,6 +113,14 @@ describe('mergePdfs', () => {
 });
 
 describe('splitPdf', () => {
+  it('splits files whose password only limits editing', async () => {
+    const { files } = await splitPdf({
+      source: { name: 'statement.pdf', bytes: await makeLimitedPdf(2) },
+      parts: [[0], [1]],
+    });
+    expect(await Promise.all(files.map(pageWidths))).toEqual([[150], [151]]);
+  });
+
   it('saves each part as its own PDF, pages in the order given', async () => {
     const bytes = await makePdf(5); // widths 100–104
     const { files } = await splitPdf({
@@ -146,6 +167,22 @@ describe('inspectPdf', () => {
   it('returns the page count', async () => {
     expect(await inspectPdf({ name: 'x.pdf', bytes: await makePdf(4) })).toMatchObject({
       pageCount: 4,
+      limitsOnly: false,
     });
+  });
+
+  it.each(['AES-256', 'RC4-128'] as const)(
+    'opens a file whose password only limits editing (%s), and says so',
+    async (algorithm) => {
+      expect(
+        await inspectPdf({ name: 'statement.pdf', bytes: await makeLimitedPdf(3, algorithm) }),
+      ).toMatchObject({ pageCount: 3, limitsOnly: true, excerpt: 'Page 1 Page 2 Page 3' });
+    },
+  );
+
+  it('still asks for a password when the empty one doesn’t open the file', async () => {
+    await expect(
+      inspectPdf({ name: 'locked.pdf', bytes: await makeEncryptedPdf('secret') }),
+    ).rejects.toMatchObject({ code: 'encrypted' });
   });
 });

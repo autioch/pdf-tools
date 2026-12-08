@@ -23,6 +23,7 @@ const info = (overrides: Partial<PdfInfo> = {}): PdfInfo => ({
   },
   size: { total: 1000, images: 600, fonts: 200, content: 100, other: 100 },
   imageCount: 2,
+  limitsOnly: false,
   features: {
     forms: false,
     bookmarks: false,
@@ -79,6 +80,15 @@ describe('describeFile', () => {
       expect.stringContaining('scripts'),
       expect.stringContaining('open programs'),
       expect.stringContaining('attached files'),
+    ]);
+  });
+
+  it('says when a password only limits editing', () => {
+    expect(describeFile(info({ limitsOnly: true }), file, iso).notices).toEqual([
+      expect.objectContaining({
+        tone: 'info',
+        text: expect.stringContaining('opened without one'),
+      }),
     ]);
   });
 

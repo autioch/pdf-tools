@@ -33,7 +33,7 @@ export async function splitPdf(
   { encodeImage }: WorkerTools = {},
 ): Promise<SplitResult> {
   if (parts.length === 0) throw new PdfError('empty-input', 'No pages to save.');
-  const doc = await loadDocument(source.bytes, source.name, source.password);
+  const { doc } = await loadDocument(source.bytes, source.name, source.password);
   for (const part of parts) checkPages(part, doc.getPageCount(), source.name);
 
   const files: Uint8Array[] = [];

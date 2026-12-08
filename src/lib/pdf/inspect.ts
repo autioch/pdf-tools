@@ -12,7 +12,7 @@ import type { PdfInfo, PdfSource } from './types';
 export async function inspectPdf(source: PdfSource): Promise<PdfInfo> {
   const head = source.bytes.slice(0, 1024);
   const totalBytes = source.bytes.length;
-  const doc = await loadDocument(source.bytes, source.name, source.password);
+  const { doc, limitsOnly } = await loadDocument(source.bytes, source.name, source.password);
 
   const catalogVersion = doc.catalog.get(PDFName.of('Version'));
   const pages = doc.getPages().map((page) => {
@@ -35,5 +35,6 @@ export async function inspectPdf(source: PdfSource): Promise<PdfInfo> {
     fonts: listFonts(doc),
     features: detectFeatures(doc),
     excerpt: extractExcerpt(doc),
+    limitsOnly,
   };
 }

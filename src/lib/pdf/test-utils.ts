@@ -56,6 +56,29 @@ export async function makeEncryptedPdf(password: string): Promise<Uint8Array> {
   return doc.save();
 }
 
+/**
+ * A PDF encrypted with an empty user password and an owner password, like bank statements:
+ * viewers open it without asking; the owner password only limits editing and printing.
+ */
+export async function makeLimitedPdf(
+  pageCount = 1,
+  algorithm: 'AES-256' | 'RC4-128' = 'AES-256',
+): Promise<Uint8Array> {
+  const doc = await PDFDocument.create();
+  for (let i = 0; i < pageCount; i++) {
+    doc.addPage([150 + i, 200]).drawText(`Page ${i + 1}`, { x: 10, y: 100, size: 12 });
+  }
+  doc.encrypt({
+    userPassword: '',
+    ownerPassword: 'owner-only',
+    permissions: { printing: 'lowResolution', modifying: false, copying: false },
+    algorithm,
+    // Bank statements still use RC4 (V2, R3); we need to open them, not make new ones.
+    allowWeakCryptography: algorithm === 'RC4-128',
+  });
+  return doc.save();
+}
+
 /** A solid gray RGB PNG (`shade` 0–255), built in code. */
 export function makePng(width: number, height: number, shade = 0x80): Uint8Array {
   const chunk = (type: string, data: Uint8Array) => {

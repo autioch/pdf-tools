@@ -102,6 +102,12 @@ function notices(info: PdfInfo, unlocked: boolean): Notice[] {
   if (unlocked) {
     list.push({ tone: 'info', text: 'Opened with your password. The merged file won’t have one.' });
   }
+  if (info.limitsOnly) {
+    list.push({
+      tone: 'info',
+      text: 'Has a password that only limits editing or printing, so it opened without one. The merged file won’t have these limits.',
+    });
+  }
   const { features } = info;
   if (features.javascript) {
     list.push({

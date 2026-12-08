@@ -1,4 +1,4 @@
-import { OUT_OF_MEMORY } from './messages';
+import { LOAD_FAILED, OUT_OF_MEMORY } from './messages';
 import type {
   OperationName,
   Operations,
@@ -85,8 +85,11 @@ export function createPdfWorker(
   const ensureWorker = (): Worker => {
     if (worker) return worker;
     worker = spawn();
+    let started = false;
     worker.addEventListener('message', (event: MessageEvent<WorkerMessage>) => {
       const response = event.data;
+      started = true;
+      if ('ready' in response) return;
       const entry = pending.get(response.id);
       if (!entry) return;
       if ('progress' in response) {
@@ -98,9 +101,12 @@ export function createPdfWorker(
       else entry.reject(new PdfWorkerError(response.error));
     });
     // A worker the browser killed (usually out of memory) or a reply that couldn't be
-    // deserialized leaves pending calls hanging: fail them and start fresh next time.
+    // deserialized leaves pending calls hanging: fail them and start fresh next time. Before
+    // its first message the script itself didn't load, which is a different problem.
     const crash = () => stop(new PdfWorkerError({ message: OUT_OF_MEMORY, code: 'too-large' }));
-    worker.addEventListener('error', crash);
+    worker.addEventListener('error', () =>
+      started ? crash() : stop(new PdfWorkerError({ message: LOAD_FAILED })),
+    );
     worker.addEventListener('messageerror', crash);
     return worker;
   };

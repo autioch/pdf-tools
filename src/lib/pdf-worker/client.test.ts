@@ -22,6 +22,7 @@ describe('createPdfWorker', () => {
     });
 
     const pending = client.run('inspect', { name: 'a.pdf', bytes: new Uint8Array(1) });
+    spawned[0]?.dispatchEvent(new MessageEvent('message', { data: { ready: true } }));
     spawned[0]?.dispatchEvent(new Event('error'));
     await expect(pending).rejects.toBeInstanceOf(PdfWorkerError);
     await expect(pending).rejects.toMatchObject({ code: 'too-large' });
@@ -31,6 +32,18 @@ describe('createPdfWorker', () => {
     expect(spawned).toHaveLength(2);
     expect(spawned[1]?.posted).toHaveLength(1);
     client.terminate();
+  });
+
+  it('says the page needs a reload when the worker never started', async () => {
+    const worker = new FakeWorker();
+    const client = createPdfWorker(() => worker as unknown as Worker);
+    const pending = client.run('inspect', { name: 'a.pdf', bytes: new Uint8Array(1) });
+    worker.dispatchEvent(new Event('error'));
+    await expect(pending).rejects.toMatchObject({
+      message: 'Couldn’t load part of this page. Reload it and try again.',
+      code: undefined,
+    });
+    expect(worker.terminated).toBe(true);
   });
 
   it('treats an undeliverable reply like a crash', async () => {

@@ -22,7 +22,7 @@ export interface TextLayerInput {
  * password.
  */
 export async function addTextLayers({ source, layers }: TextLayerInput): Promise<Uint8Array> {
-  const doc = await loadDocument(source.bytes, source.name, source.password);
+  const { doc } = await loadDocument(source.bytes, source.name, source.password);
   for (const layer of layers) {
     if (layer.page < 0 || layer.page >= doc.getPageCount()) {
       throw new PdfError('invalid-pages', `Page ${layer.page + 1} isn't in the file.`, source.name);

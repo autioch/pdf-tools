@@ -26,6 +26,8 @@ export function serviceWorker() {
       'astro:build:done': async ({ dir, logger }) => {
         const files = await precacheList(dir);
         const hash = createHash('sha256');
+        // Headers live in netlify.toml: a change there alone must replace the cached responses.
+        hash.update(await readFile(new URL('../netlify.toml', import.meta.url)));
         for (const file of files) {
           const path = file === '/' ? 'index.html' : file.slice(1);
           hash.update(file).update(await readFile(new URL(path, dir)));

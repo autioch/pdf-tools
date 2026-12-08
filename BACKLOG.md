@@ -33,7 +33,7 @@ text in any item follows the `english-copy` skill.
 
 Fixes first, then features, then research that feeds later work.
 
-1. **Fixes**: Q8, X3, X2, X4.
+1. **Fixes**: X3, X2, X4.
 2. **Information on the card**: F18, F20, F19.
 3. **CI**: Q7.
 4. **Features**: F17, F16.
@@ -45,20 +45,6 @@ Fixes first, then features, then research that feeds later work.
 ---
 
 ## Fixes
-
-### Q8 Files with an empty user password · P1 · Ready
-
-- Bug: a PDF encrypted with an empty user password and a separate owner password opens in every
-  viewer without asking, but we show "Password-protected" and ask for one. Bank statements
-  (ING) are made like this to forbid editing. Reproduced with `@cantoo/pdf-lib`:
-  `encrypt({ userPassword: '', ownerPassword: 'x' })` → our load fails with `encrypted`.
-- In `src/lib/pdf/load.ts`, on `EncryptedPDFError` without a password, try once more with
-  `password: ''`; only if that fails report `encrypted`. Same for render (pdf.js already opens
-  them; check) and OCR text layer paths.
-- Card notice (info): "Opened without a password: it only limits editing or printing. The
-  merged file won’t have these limits." (copy via the skill).
-- Tests: unit (load, inspect, merge of such a file), E2E (card shows pages, no password row,
-  merge works). Verify with the maintainer's ING file if they send it again.
 
 ### X3 Keep the page from jumping when a scrollbar appears · P2 · Ready
 
@@ -164,7 +150,7 @@ Fixes first, then features, then research that feeds later work.
   ISO 32000-2 via the PDF Association), Adobe's royalty-free patent licence for PDF, the "PDF"
   and "Acrobat" trademarks (how we may name things), the licences of every runtime dependency and
   bundled asset (pdf-lib fork, pdf.js and its standard fonts, tesseract.js and language data,
-  OCR engine builds), and whether removing an owner password (Q8) raises any issue.
+  OCR engine builds), and whether dropping an owner password's limits (files that open without a password) raises any issue.
 - Output: findings in `docs/research.md`, fixes as new items (e.g. attribution in C7).
 
 ### R2 Safe for companies · P2 · Ready
