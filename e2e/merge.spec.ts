@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
-import { PDFDocument, StandardFonts } from 'pdf-lib';
+import { PDFDocument, StandardFonts } from '@cantoo/pdf-lib';
 import { makeHostilePdf, pdfText } from '../src/lib/pdf/test-utils';
 import { expect, pdfFile, readPdf, test } from './fixtures';
 

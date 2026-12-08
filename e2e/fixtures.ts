@@ -1,5 +1,5 @@
 import { test as base, expect } from '@playwright/test';
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument } from '@cantoo/pdf-lib';
 
 /** Build a PDF with `pageCount` pages; page N has width 100 + N so order is verifiable. */
 export async function makePdf(pageCount: number): Promise<Buffer> {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { inspectPdf, mergePdfs, PdfError } from './index';
-import { makePdf, pageWidths } from './test-utils';
+import { makeEncryptedPdf, makePdf, pageWidths } from './test-utils';
 
 describe('mergePdfs', () => {
   it('concatenates pages in source order', async () => {
@@ -31,6 +31,14 @@ describe('mergePdfs', () => {
         source: 'a.pdf',
       });
     }
+  });
+
+  it('rejects password-protected files with a clear error', async () => {
+    const locked = await makeEncryptedPdf('secret');
+    await expect(mergePdfs([{ name: 'locked.pdf', bytes: locked }])).rejects.toMatchObject({
+      code: 'encrypted',
+      source: 'locked.pdf',
+    });
   });
 
   it('rejects empty input', async () => {

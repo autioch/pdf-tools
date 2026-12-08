@@ -18,7 +18,8 @@ const BUDGETS = {
   'each worker': {
     match: (f) => f.startsWith('worker') && f.endsWith('.js'),
     total: false,
-    max: 200 * KB,
+    // 260 KB: @cantoo/pdf-lib (maintained fork) bundles SVG/XFA helpers we can't tree-shake.
+    max: 260 * KB,
   },
 };
 

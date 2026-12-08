@@ -1,5 +1,5 @@
-import type { PDFDict } from 'pdf-lib';
-import { decodePDFRawStream, PDFRawStream } from 'pdf-lib';
+import type { PDFDict } from '@cantoo/pdf-lib';
+import { decodePDFRawStream, PDFRawStream } from '@cantoo/pdf-lib';
 import { name } from '../objects';
 import { parseToUnicode } from './cmap';
 

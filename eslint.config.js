@@ -23,7 +23,7 @@ const rules = {
     message: 'Import modules through their public index (e.g. @lib/pdf), not internal files.',
   },
   pdfLib: {
-    group: ['pdf-lib', 'pdf-lib/*'],
+    group: ['@cantoo/pdf-lib', '@cantoo/pdf-lib/*', 'pdf-lib', 'pdf-lib/*'],
     message: 'pdf-lib may only be used inside src/lib/pdf (the adapter layer).',
   },
   heavyPdf: {
