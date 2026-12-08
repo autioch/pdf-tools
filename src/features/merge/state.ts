@@ -5,12 +5,16 @@ import { resolvePages, type PageSelection, type ResolvedPages } from './pages';
 export type ItemStatus =
   | { readonly status: 'checking' }
   | { readonly status: 'ready'; readonly info: PdfInfo }
-  | { readonly status: 'error'; readonly error: string };
+  | { readonly status: 'error'; readonly error: string }
+  /** Encrypted; waiting for a password. `error` is set after a wrong one. */
+  | { readonly status: 'locked'; readonly error: string | null };
 
 export type MergeItem = {
   readonly id: string;
   readonly file: File;
   readonly pages: PageSelection;
+  /** The password that opened this file, kept in memory only to read it again for merging. */
+  readonly password?: string | undefined;
 } & ItemStatus;
 
 export type Phase =
@@ -43,8 +47,20 @@ export function setItemStatus(state: MergeState, id: string, next: ItemStatus): 
   const current = state.items[index];
   if (!current) return state;
   const items = state.items.slice();
-  items[index] = { id: current.id, file: current.file, pages: current.pages, ...next };
+  const { id: itemId, file, pages, password } = current;
+  items[index] = { id: itemId, file, pages, password, ...next };
   return { ...state, items };
+}
+
+/** Try a password: the item goes back to checking with it. */
+export function unlockItem(state: MergeState, id: string, password: string): MergeState {
+  const index = state.items.findIndex((item) => item.id === id);
+  const current = state.items[index];
+  if (current?.status !== 'locked') return state;
+  const items = state.items.slice();
+  const { id: itemId, file, pages } = current;
+  items[index] = { id: itemId, file, pages, password, status: 'checking' };
+  return edited(state, items);
 }
 
 export function removeItem(state: MergeState, id: string): MergeState {
@@ -101,6 +117,9 @@ export const readyItems = (state: MergeState): ReadyItem[] =>
 
 export const isChecking = (state: MergeState): boolean =>
   state.items.some((item) => item.status === 'checking');
+
+export const firstLocked = (state: MergeState): MergeItem | undefined =>
+  state.items.find((item) => item.status === 'locked');
 
 export const hasErrors = (state: MergeState): boolean =>
   state.items.some((item) => item.status === 'error');

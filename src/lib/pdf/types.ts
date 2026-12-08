@@ -2,6 +2,8 @@
 export interface PdfSource {
   readonly name: string;
   readonly bytes: Uint8Array;
+  /** Password for an encrypted file. Used to open it, never stored or written out. */
+  readonly password?: string | undefined;
 }
 
 /** Document metadata from the PDF's info dictionary. Dates are ISO 8601 strings. */

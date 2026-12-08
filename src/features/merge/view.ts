@@ -7,6 +7,7 @@ import {
   canMerge,
   defaultName,
   firstInvalidPages,
+  firstLocked,
   hasErrors,
   isChecking,
   isHeavy,
@@ -22,6 +23,7 @@ export interface MergeViewHandlers {
   onRemove(id: string): void;
   onMove(id: string, delta: number): void;
   onPages(id: string, pages: PageSelection): void;
+  onUnlock(id: string, password: string): void;
   onClear(): void;
   onMerge(filename: string): void;
 }
@@ -35,6 +37,33 @@ type Action = 'up' | 'down' | 'remove';
 const MOVES: Record<Action, number> = { up: -1, down: 1, remove: 0 };
 const isAction = (value: string | undefined): value is Action =>
   value !== undefined && value in MOVES;
+
+/** A value that changes exactly when the card's details or headline need re-rendering. */
+const renderKey = (item: MergeItem): unknown => {
+  switch (item.status) {
+    case 'ready':
+      return item.info;
+    case 'error':
+      return `error:${item.error}`;
+    case 'locked':
+      return `locked:${item.error ?? ''}`;
+    case 'checking':
+      return 'checking';
+  }
+};
+
+const metaText = (item: MergeItem, summary: string | undefined, size: string): string => {
+  switch (item.status) {
+    case 'ready':
+      return summary ?? size;
+    case 'error':
+      return item.error;
+    case 'locked':
+      return item.error ?? 'Password-protected. Type the password to open it.';
+    case 'checking':
+      return `Checking… · ${size}`;
+  }
+};
 
 const pageFields = (row: HTMLElement) => ({
   mode: ref(row, 'mode', HTMLSelectElement),
@@ -95,6 +124,12 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     }),
     delegate(el.list, 'change', 'select[data-ref="mode"]', onPagesEdit),
     delegate(el.list, 'input', 'input[data-ref="ranges"]', onPagesEdit),
+    delegate(el.list, 'submit', 'form[data-slot="unlock"]', (event, form) => {
+      event.preventDefault();
+      const id = form.closest<HTMLElement>('[data-id]')?.dataset['id'];
+      const password = ref(form, 'password', HTMLInputElement).value;
+      if (id && password) handlers.onUnlock(id, password);
+    }),
   ];
 
   // --- Rendering -----------------------------------------------------------
@@ -129,6 +164,23 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     ranges.setAttribute('aria-invalid', String(!pages.ok && pages.tone === 'error'));
   };
 
+  const updateUnlock = (row: HTMLLIElement, item: MergeItem, disabled: boolean) => {
+    const form = slot(row, 'unlock');
+    // Stay visible while a password is being tried, so focus has somewhere to stay.
+    const locked =
+      item.status === 'locked' || (item.status === 'checking' && item.password !== undefined);
+    const hadFocus = form.contains(document.activeElement);
+    form.hidden = !locked;
+    const password = ref(form, 'password', HTMLInputElement);
+    password.setAttribute('aria-label', `Password for ${item.file.name}`);
+    password.disabled = disabled;
+    if (!locked) password.value = '';
+    // The form disappears once the file opens; keep keyboard users in the same card.
+    if (hadFocus && !locked) {
+      (row.querySelector<HTMLElement>('[data-ref="mode"]:not(:disabled)') ?? el.input).focus();
+    }
+  };
+
   const updateRow = (
     row: HTMLLIElement,
     item: MergeItem,
@@ -142,18 +194,19 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     slot(row, 'name').title = name;
     const meta = slot(row, 'meta');
     const size = formatBytes(item.file.size);
-    row.dataset['status'] = item.status;
-    const status =
-      item.status === 'ready' ? item.info : item.status === 'error' ? item.error : null;
-    if (!rendered.has(row) || rendered.get(row) !== status) {
-      rendered.set(row, status);
+    // A wrong password reads as an error; a file still waiting for one doesn't.
+    row.dataset['status'] = item.status === 'locked' && item.error ? 'error' : item.status;
+    const key = renderKey(item);
+    if (rendered.get(row) !== key) {
+      rendered.set(row, key);
+      const unlocked = item.password !== undefined;
       const details =
-        item.status === 'ready' ? describeFile(item.info, item.file, formatDate) : null;
-      meta.textContent =
-        item.status === 'error' ? item.error : (details?.summary ?? `Checking… · ${size}`);
+        item.status === 'ready' ? describeFile(item.info, item.file, formatDate, unlocked) : null;
+      meta.textContent = metaText(item, details?.summary, size);
       renderDetails(row, details);
     }
     updatePages(row, item, disabled);
+    updateUnlock(row, item, disabled);
 
     for (const button of row.querySelectorAll<HTMLButtonElement>('button[data-action]')) {
       const action = button.dataset['action'];
@@ -233,6 +286,8 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
         if (isChecking(state)) return 'Checking files…';
         const invalid = firstInvalidPages(state);
         if (invalid) return `Check the pages for “${invalid.file.name}”.`;
+        const locked = firstLocked(state);
+        if (locked) return `“${locked.file.name}” needs its password, or it will be skipped.`;
         if (isHeavy(state)) {
           return 'That’s a lot of data. Your browser may slow down or run out of memory.';
         }

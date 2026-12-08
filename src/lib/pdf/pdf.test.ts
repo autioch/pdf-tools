@@ -41,6 +41,15 @@ describe('mergePdfs', () => {
     });
   });
 
+  it('opens password-protected files with the right password, and writes them unprotected', async () => {
+    const locked = await makeEncryptedPdf('secret');
+    await expect(
+      mergePdfs([{ name: 'locked.pdf', bytes: locked.slice(), password: 'nope' }]),
+    ).rejects.toMatchObject({ code: 'wrong-password', source: 'locked.pdf' });
+    const { bytes } = await mergePdfs([{ name: 'locked.pdf', bytes: locked, password: 'secret' }]);
+    expect(await pageWidths(bytes)).toEqual([150]);
+  });
+
   it('rejects empty input', async () => {
     await expect(mergePdfs([])).rejects.toMatchObject({ code: 'empty-input' });
   });

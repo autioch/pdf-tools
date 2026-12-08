@@ -104,7 +104,7 @@ Features first, except where something is broken or another item depends on it.
 
 1. **Make the current tool safe**: done (S1–S3).
 2. **Cheap guardrails**: done (Q1, S7).
-3. **Library foundation**: F7 (L1 done: `@cantoo/pdf-lib`, worker budget 260 KB).
+3. **Library foundation**: done (L1 `@cantoo/pdf-lib`, F7 password-protected files).
 4. **Merge list UX**: F1, F2.
 5. **Seeing pages**: F3 (D3) → F4 → F5, F13.
 6. **More outputs**: F6, F14.
@@ -221,18 +221,6 @@ require-corp`. Check that COEP doesn't break the workers or the downloads; drop 
   - The worker operation `split({ source, parts: number[][] }) → Uint8Array[]`.
 - **Tests**: unit tests for the zip writer (round trip through a tiny reader written in the
   test) and for splitting parts; E2E downloads the ZIP and checks its entries and page counts.
-
-### F7 Open password-protected files · P2 · Ready
-
-- **How**:
-  - An `encrypted` error card gets a password field and an "Unlock" button. The password goes
-    to the worker, is used for `PDFDocument.load(bytes, { password })`, and is never stored or
-    logged.
-  - A wrong password shows "That password didn’t work." Unlocked files behave like normal files,
-    and the merged output is unencrypted (say so in a notice: "The merged file won’t have a
-    password.").
-  - Scope rule: we open files whose password the user knows. No guessing, no cracking.
-- **Tests**: fixture encrypted in code with `doc.encrypt()`; E2E unlocks it and merges.
 
 ### F8 Reduce file size · P2 · Ready
 

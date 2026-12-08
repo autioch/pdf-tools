@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
 import { PDFDocument, StandardFonts } from '@cantoo/pdf-lib';
-import { makeHostilePdf, pdfText } from '../src/lib/pdf/test-utils';
+import { makeEncryptedPdf, makeHostilePdf, pdfText } from '../src/lib/pdf/test-utils';
 import { expect, pdfFile, readPdf, test } from './fixtures';
 
 test.beforeEach(async ({ page }) => {
@@ -174,4 +174,36 @@ test('refuses files too big for a browser without reading them', async ({ page }
     '“huge.pdf” is too big to handle in a browser (over 1 GB).',
   );
   await expect(page.getByRole('button', { name: 'Save PDF' })).toBeEnabled();
+});
+
+test('opens a password-protected file with its password', async ({ page }) => {
+  await input(page).setInputFiles([
+    {
+      name: 'locked.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from(await makeEncryptedPdf('secret')),
+    },
+    await pdfFile('b.pdf', 1),
+  ]);
+  const locked = rows(page).first();
+  await expect(locked).toContainText('Password-protected. Type the password to open it.');
+  await expect(page.getByRole('status')).toContainText('“locked.pdf” needs its password');
+
+  const password = page.getByLabel('Password for locked.pdf');
+  await password.fill('wrong');
+  await password.press('Enter');
+  await expect(locked).toContainText('That password didn’t work.');
+
+  await password.fill('secret');
+  await locked.getByRole('button', { name: 'Unlock' }).click();
+  await expect(locked).toContainText('Opened with your password.');
+  await expect(page.getByLabel('Pages to use: locked.pdf')).toBeFocused();
+  await expect(page.getByText('2 files · 2 pages')).toBeVisible();
+
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Merge PDFs' }).click(),
+  ]);
+  const result = await readPdf(await readFile(await download.path()));
+  expect(result.widths).toEqual([150, 100]);
 });

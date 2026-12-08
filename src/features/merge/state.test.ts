@@ -18,6 +18,7 @@ import {
   setPages,
   setPhase,
   totalPages,
+  unlockItem,
   type MergeItem,
   type MergeState,
 } from './state';
@@ -154,5 +155,27 @@ describe('limits', () => {
       error: 'x',
     });
     expect(isHeavy(failed)).toBe(false);
+  });
+});
+
+describe('password-protected files', () => {
+  const locked: MergeItem = {
+    id: 'a',
+    file: file('a.pdf'),
+    pages: ALL_PAGES,
+    status: 'locked',
+    error: null,
+  };
+
+  it('retries with a password and keeps it once the file opens', () => {
+    const trying = unlockItem(withItems(locked), 'a', 'secret');
+    expect(trying.items[0]).toMatchObject({ status: 'checking', password: 'secret' });
+    const open = setItemStatus(trying, 'a', { status: 'ready', info: info(2) });
+    expect(open.items[0]).toMatchObject({ status: 'ready', password: 'secret' });
+  });
+
+  it('only unlocks locked files', () => {
+    const state = withItems(item('b'));
+    expect(unlockItem(state, 'b', 'x')).toBe(state);
   });
 });
