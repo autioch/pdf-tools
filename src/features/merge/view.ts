@@ -140,6 +140,8 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     announce: ref(root, 'announce', HTMLElement),
     template: ref(root, 'item-template', HTMLTemplateElement),
   };
+  // Hidden in the markup so that, without JavaScript, only the <noscript> message shows.
+  el.dropzone.hidden = false;
   const rows = new Map<string, HTMLLIElement>();
   const grids = new Map<string, PageGrid>();
   /** The items from the last render, for events that need more than an id. */

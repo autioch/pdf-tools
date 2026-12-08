@@ -111,7 +111,7 @@ Features first, except where something is broken or another item depends on it.
 7. **Smaller files**: done (F8, F9).
 8. **Keep structure**: done (F10).
 9. **Offline and OCR**: done (F12, F11).
-10. **Site basics that fit one page**: B3, S5, B5.
+10. **Site basics that fit one page**: B3 done, S5, B5.
 11. **Quality**: Q2, Q4, Q3, Q5.
 12. **Later** (after the features, with the UI/UX cleanup): F15, B1, C1–C8, B2, B4, S6; then T1,
     X1 (D7), B6, T2.
@@ -156,13 +156,6 @@ require-corp`. Check that COEP doesn't break the workers or the downloads; drop 
 
 - `src/pages/404.astro` in the same layout: one short line ("There’s nothing at this address.")
   and a link to the home page. Netlify serves `404.html` automatically.
-
-### B3 `<noscript>` message · P1 · Ready
-
-- In `MergeTool.astro`, a `<noscript>` paragraph: "This tool needs JavaScript. It runs on your
-  device, so turning it on doesn’t send your files anywhere." The drop zone starts `hidden` and
-  the mount script shows it, so without JavaScript only the message is visible (no inline CSS
-  needed).
 
 ### B4 SEO · P2 · Later · Depends B1
 

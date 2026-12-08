@@ -7,7 +7,15 @@ import MergeFileCard from './MergeFileCard.astro';
 ---
 
 <section data-merge class="space-y-6">
+  <noscript>
+    <p class="rounded-2xl border border-neutral-300 px-6 py-12 text-center dark:border-neutral-700">
+      This tool needs JavaScript. It runs on your device, so turning it on doesn’t send your files
+      anywhere.
+    </p>
+  </noscript>
+  {/* Shown by the mount script: without JavaScript the drop zone would do nothing. */}
   <label
+    hidden
     data-ref="dropzone"
     class="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-neutral-300 px-6 py-12 text-center transition-colors hover:border-accent-500 hover:bg-accent-50/50 has-focus-visible:border-accent-500 has-focus-visible:ring-2 has-focus-visible:ring-accent-500 has-disabled:pointer-events-none has-disabled:opacity-50 dark:border-neutral-700 dark:hover:bg-accent-500/10 [&.is-dragging]:border-accent-500 [&.is-dragging]:bg-accent-50 dark:[&.is-dragging]:bg-accent-500/10"
   >
