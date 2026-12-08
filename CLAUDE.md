@@ -3,7 +3,7 @@
 Privacy-first PDF utilities that run **entirely in the browser**. No uploads, no server-side
 processing, no analytics, no ads. Currently: merging PDFs and images (JPEG, PNG, WebP, HEIC where the browser reads it),
 splitting them into separate files (ZIP), choosing and rotating pages, opening
-password-protected files, making files smaller. Planned: more tools (OCR…), offline/PWA support.
+password-protected files, making files smaller, working offline once loaded. Planned: more tools (OCR…).
 
 UI language: **English**. Conversation with the maintainer may be in Polish.
 
@@ -96,6 +96,8 @@ src/
                                     that imports `pdfjs-dist`.
     files/                          Browser file I/O: read bytes, detect PDF by signature, safe
                                     file names, save/download.
+    offline/                        Service worker (built to /sw.js by scripts/service-worker.mjs,
+                                    no imports) and its idle-time registration.
     dom/                            Generic DOM helpers: typed `data-ref` lookup, templates,
                                     event delegation, drop zone.
   features/          @features/<name>  One folder per tool. Wires lib + shared into behaviour.
@@ -173,5 +175,8 @@ Allowed dependencies: `pages → layouts/components → features → lib → sha
 - pdf.js draws in our worker, where there is no `document`: `render-worker.ts` passes
   `OffscreenCanvasFactory` and `NoFilterFactory` (`worker-factories.ts`). Without them pages
   with large images (scans, photos) fail to render. Test rendering with such pages, not blank ones.
+- The service worker precaches `/` and every `/_astro/*` file, and caches `/pdfjs/*` and
+  `/ocr/*` on first use. A new file the page needs at run time outside those paths won't work
+  offline unless it is added to the precache list in `scripts/service-worker.mjs`.
 - `astro preview` does not apply `netlify.toml` headers; use `node scripts/serve-dist.mjs` to
   test with the real CSP.

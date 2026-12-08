@@ -110,7 +110,7 @@ Features first, except where something is broken or another item depends on it.
 6. **More outputs**: done (F6, F14).
 7. **Smaller files**: done (F8, F9).
 8. **Keep structure**: done (F10).
-9. **Offline and OCR**: F12 → F11 (D4, D5).
+9. **Offline and OCR**: F12 done → F11 (D4, D5).
 10. **Site basics that fit one page**: B3, S5, B5.
 11. **Quality**: Q2, Q4, Q3, Q5.
 12. **Later** (after the features, with the UI/UX cleanup): F15, B1, C1–C8, B2, B4, S6; then T1,
@@ -138,7 +138,7 @@ require-corp`. Check that COEP doesn't break the workers or the downloads; drop 
 
 ## Features
 
-### F11 OCR: make scans searchable · P2 · Ready · Depends F3, F12
+### F11 OCR: make scans searchable · P2 · Ready · Depends F3
 
 - **How**:
   - Self-host the tesseract.js worker, core (simd-lstm and lstm builds) and `eng`/`pol`
@@ -154,20 +154,6 @@ require-corp`. Check that COEP doesn't break the workers or the downloads; drop 
   - A new `src/lib/ocr/` module is the only importer of tesseract.js.
 - **Tests**: E2E draws text to an image, wraps it in a PDF in code, runs OCR, then checks that our
   own excerpt extraction reads the words.
-
-### F12 Offline and installable (PWA) · P2 · Ready · Depends F3
-
-- **How**:
-  - Add `public/manifest.webmanifest` (name per D7, icons from B5, `display: standalone`) and a
-    hand-written `src/sw.ts`, built to `/sw.js`.
-    - Precache the HTML and the hashed `/_astro/*` files listed by a small Astro integration at
-      `astro:build:done`.
-    - Runtime cache-first for `/pdfjs/*` and `/ocr/*` on first use.
-    - Network-first for HTML; delete old caches on `activate`.
-  - Registration lives in a tiny module loaded after the page is idle.
-  - Show "Works offline" in the footer only after the service worker reports ready.
-  - CSP: `worker-src 'self'` already covers it; add `manifest-src 'self'`.
-- **Tests**: E2E: load, go offline with `context.setOffline(true)`, reload, merge two files.
 
 ### F15 Drag page tiles into order · P3 · Later · UI/UX cleanup
 

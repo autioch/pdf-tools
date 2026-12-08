@@ -1,0 +1,11 @@
+{
+  "name": "PDF Tools",
+  "short_name": "PDF Tools",
+  "description": "Merge PDFs and images, split them or make them smaller, in your browser. Nothing is uploaded.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
