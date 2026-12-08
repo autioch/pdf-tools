@@ -397,6 +397,8 @@ test('shows progress and can cancel a merge, then merges again', async ({ page }
 });
 
 test.describe('drag and drop', () => {
+  // Room for two whole cards, so both ends of a drag are on screen whatever the browser's fonts.
+  test.use({ viewport: { width: 1280, height: 1200 } });
   const names = async (page: Page) =>
     (await rows(page).locator('[data-slot="name"]').allTextContents()).join(',');
 
