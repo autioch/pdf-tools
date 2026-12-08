@@ -112,7 +112,7 @@ Features first, except where something is broken or another item depends on it.
 8. **Keep structure**: done (F10).
 9. **Offline and OCR**: done (F12, F11).
 10. **Site basics that fit one page**: done (B3, S5, B5).
-11. **Quality**: Q3, Q5 (Q2, Q4 done).
+11. **Quality**: Q5 (Q2, Q3, Q4 done; Q5 waits for X1).
 12. **Later** (after the features, with the UI/UX cleanup): F15, B1, C1–C8, B2, B4, S6; then T1,
     X1 (D7), B6, T2.
 
@@ -204,9 +204,6 @@ and description, and is linked from B1. Facts need sources linked inline.
 
 ## Quality
 
-- **Q3 Lighthouse · P2 · Ready** — `@lhci/cli` in CI against `scripts/serve-dist.mjs` (not the
-  preview, to avoid waiting on Netlify). Assert performance ≥ 0.95, accessibility 1, best
-  practices ≥ 0.95, SEO ≥ 0.95.
 - **Q5 Visual regression · P3 · Ready · Depends X1** — Playwright `toHaveScreenshot` for the
   empty, list, error and done states, light and dark, Chromium only. Baselines are generated in
   CI (Linux fonts) and uploaded as an artifact; update them in the PR.
