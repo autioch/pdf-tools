@@ -42,11 +42,17 @@ async function scannedPdf(): Promise<Buffer> {
   return Buffer.from(await doc.save());
 }
 
-const screenshot = async (page: Page, testInfo: TestInfo, name: string) =>
-  testInfo.attach(name, {
+/**
+ * A screenshot for people to look at, from Chromium only: in WebKit, Playwright adds a <style>
+ * tag to the page for every screenshot, which the CSP rightly refuses (a console error).
+ */
+const screenshot = async (page: Page, testInfo: TestInfo, name: string) => {
+  if (testInfo.project.name !== 'chromium') return;
+  await testInfo.attach(name, {
     body: await page.screenshot({ fullPage: true }),
     contentType: 'image/png',
   });
+};
 
 test.describe('small touch screen (320 × 640)', () => {
   test.use({ viewport: { width: 320, height: 640 }, hasTouch: true });
