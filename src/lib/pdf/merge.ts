@@ -63,7 +63,7 @@ export async function mergePdfs(
   const structure: SourceStructure[] = [];
   for (const [done, source] of sources.entries()) {
     onProgress({ stage: 'reading', done, total });
-    const doc = await loadDocument(source.bytes, source.name, source.password);
+    const { doc } = await loadDocument(source.bytes, source.name, source.password);
     const indices = pickPages(source, doc.getPageCount());
     const pages = await appendPages(output, doc, indices, source.rotations);
     structure.push(readStructure(source.name, doc, output, indices, pages));

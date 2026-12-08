@@ -69,4 +69,9 @@ export interface PdfInfo {
   readonly excerpt: string | null;
   /** Embedded fonts, biggest first. */
   readonly fonts: readonly PdfFont[];
+  /**
+   * Encrypted only to limit editing or printing (empty user password), so it opened without
+   * one. The merged file won't keep the limits.
+   */
+  readonly limitsOnly: boolean;
 }

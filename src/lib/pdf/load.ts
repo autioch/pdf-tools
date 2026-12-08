@@ -1,17 +1,38 @@
 import { EncryptedPDFError, PDFDocument } from '@cantoo/pdf-lib';
 import { isOutOfMemory, PdfError } from './errors';
 
+export interface LoadedDocument {
+  readonly doc: PDFDocument;
+  /**
+   * True when the file is encrypted with an empty user password: viewers open it without
+   * asking, and the owner password only limits editing, copying or printing.
+   */
+  readonly limitsOnly: boolean;
+}
+
+const open = (bytes: Uint8Array, password?: string) =>
+  PDFDocument.load(bytes, { updateMetadata: false, ...(password !== undefined && { password }) });
+
 /** Load a PDF, translating library errors into {@link PdfError}. Internal to this module. */
 export async function loadDocument(
   bytes: Uint8Array,
   source: string,
   password?: string,
-): Promise<PDFDocument> {
+): Promise<LoadedDocument> {
   try {
-    return await PDFDocument.load(bytes, {
-      updateMetadata: false,
-      ...(password !== undefined && { password }),
-    });
+    if (password !== undefined) return { doc: await open(bytes, password), limitsOnly: false };
+    try {
+      return { doc: await open(bytes), limitsOnly: false };
+    } catch (cause) {
+      if (!(cause instanceof EncryptedPDFError)) throw cause;
+      // An empty user password opens without asking in every viewer (bank statements use it
+      // to forbid editing). If '' doesn't work either, the file really needs a password.
+      try {
+        return { doc: await open(bytes, ''), limitsOnly: true };
+      } catch {
+        throw cause;
+      }
+    }
   } catch (cause) {
     if (cause instanceof EncryptedPDFError) {
       throw new PdfError('encrypted', `“${source}” is password-protected.`, source, { cause });
