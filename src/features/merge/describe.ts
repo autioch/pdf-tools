@@ -74,8 +74,11 @@ function sizeParts(size: PdfSizeBreakdown): SizePart[] {
   }));
 }
 
-function notices(info: PdfInfo): Notice[] {
+function notices(info: PdfInfo, unlocked: boolean): Notice[] {
   const list: Notice[] = [];
+  if (unlocked) {
+    list.push({ tone: 'info', text: 'Opened with your password. The merged file won’t have one.' });
+  }
   const { features, size, imageCount, excerpt } = info;
   if (features.forms) {
     list.push({
@@ -125,6 +128,7 @@ export function describeFile(
   info: PdfInfo,
   file: FileInput,
   formatDate: (date: Date) => string,
+  unlocked = false,
 ): FileDetails {
   const date = (iso: string | null) => (iso ? formatDate(new Date(iso)) : null);
   const pageSize = describePageSizes(info.pageSizes);
@@ -147,7 +151,7 @@ export function describeFile(
       modified: date(metadata.modified),
     },
     sizeParts: sizeParts(info.size),
-    notices: notices(info),
+    notices: notices(info, unlocked),
   };
 }
 

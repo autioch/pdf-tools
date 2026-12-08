@@ -37,7 +37,7 @@ export async function mergePdfs(
 
   const output = await PDFDocument.create();
   for (const source of sources) {
-    const doc = await loadDocument(source.bytes, source.name);
+    const doc = await loadDocument(source.bytes, source.name, source.password);
     const pages = await output.copyPages(doc, pickPages(source, doc.getPageCount()));
     for (const page of pages) output.addPage(page);
   }

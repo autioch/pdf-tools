@@ -1,5 +1,5 @@
 import { isPdfFile, readBytes, saveBytes, toFilename } from '@lib/files';
-import { createPdfWorker, type PdfWorkerClient } from '@lib/pdf-worker';
+import { createPdfWorker, PdfWorkerError, type PdfWorkerClient } from '@lib/pdf-worker';
 import { createId, createStore, errorMessage } from '@shared';
 import {
   addItems,
@@ -15,6 +15,7 @@ import {
   setItemStatus,
   setPages,
   setPhase,
+  unlockItem,
   type MergeItem,
 } from './state';
 import { ALL_PAGES } from './pages';
@@ -43,12 +44,26 @@ export function mountMerge(root: HTMLElement, pdf: PdfWorkerClient = createPdfWo
         return;
       }
       const bytes = await readBytes(item.file);
-      const info = await pdf.run('inspect', { name: item.file.name, bytes });
+      const { password } = item;
+      const info = await pdf.run('inspect', { name: item.file.name, bytes, password });
       store.update((s) => setItemStatus(s, item.id, { status: 'ready', info }));
     } catch (error) {
+      if (error instanceof PdfWorkerError && error.code === 'encrypted') {
+        store.update((s) => setItemStatus(s, item.id, { status: 'locked', error: null }));
+        return;
+      }
+      if (error instanceof PdfWorkerError && error.code === 'wrong-password') {
+        store.update((s) => setItemStatus(s, item.id, { status: 'locked', error: error.message }));
+        return;
+      }
       const message = errorMessage(error, 'Couldn’t read this file.');
       store.update((s) => setItemStatus(s, item.id, { status: 'error', error: message }));
     }
+  };
+
+  const enqueue = (item: MergeItem) => {
+    // Keep the queue alive even if one check fails unexpectedly.
+    queue = queue.then(() => check(item)).catch((error: unknown) => console.error(error));
   };
 
   const merge = async (rawName: string) => {
@@ -64,6 +79,7 @@ export function mountMerge(root: HTMLElement, pdf: PdfWorkerClient = createPdfWo
           return {
             name: item.file.name,
             bytes: await readBytes(item.file),
+            password: item.password,
             // canMerge guarantees a valid selection; the worker uses zero-based indices.
             pages:
               item.pages.mode === 'all' || !pages.ok
@@ -96,10 +112,12 @@ export function mountMerge(root: HTMLElement, pdf: PdfWorkerClient = createPdfWo
         status: 'checking',
       }));
       store.update((s) => addItems(s, items));
-      for (const item of items) {
-        // Keep the queue alive even if one check fails unexpectedly.
-        queue = queue.then(() => check(item)).catch((error: unknown) => console.error(error));
-      }
+      for (const item of items) enqueue(item);
+    },
+    onUnlock(id, password) {
+      store.update((s) => unlockItem(s, id, password));
+      const item = store.get().items.find((candidate) => candidate.id === id);
+      if (item?.status === 'checking') enqueue(item);
     },
     onRemove: (id) => store.update((s) => removeItem(s, id)),
     onMove: (id, delta) => store.update((s) => moveItem(s, id, delta)),

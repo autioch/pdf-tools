@@ -77,6 +77,12 @@ describe('describeFile', () => {
     ]);
   });
 
+  it('says when a file was opened with a password', () => {
+    expect(describeFile(info(), file, iso, true).notices[0]?.text).toBe(
+      'Opened with your password. The merged file won’t have one.',
+    );
+  });
+
   it('lists what the merge left out', () => {
     const none = { scripts: 0, launches: 0, submits: 0, attachments: 0, other: 0 };
     expect(describeRemoved(none)).toBeNull();

@@ -1,4 +1,5 @@
-export type PdfErrorCode = 'encrypted' | 'invalid' | 'empty-input' | 'invalid-pages' | 'too-large';
+export type PdfErrorCode =
+  'encrypted' | 'invalid' | 'empty-input' | 'invalid-pages' | 'too-large' | 'wrong-password';
 
 /** Domain error for PDF operations. `source` names the offending input, if any. */
 export class PdfError extends Error {
