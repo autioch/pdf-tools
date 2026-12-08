@@ -1,5 +1,5 @@
 /// <reference lib="webworker" />
-import { inspectPdf, isOutOfMemory, mergePdfs, PdfError, splitPdf } from '@lib/pdf';
+import { imageToPdf, inspectPdf, isOutOfMemory, mergePdfs, PdfError, splitPdf } from '@lib/pdf';
 import { OUT_OF_MEMORY } from './messages';
 import type {
   OperationName,
@@ -21,6 +21,7 @@ const handlers: {
   inspect: (input) => inspectPdf(input),
   merge: ({ sources, options }, progress) => mergePdfs(sources, options, progress),
   split: (input) => splitPdf(input),
+  image: (input) => imageToPdf(input),
 };
 
 function serialize(error: unknown): SerializedError {

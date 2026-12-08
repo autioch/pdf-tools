@@ -107,7 +107,7 @@ Features first, except where something is broken or another item depends on it.
 3. **Library foundation**: done (L1 `@cantoo/pdf-lib`, F7 password-protected files).
 4. **Merge list UX**: done (F1, F2).
 5. **Seeing pages**: done (F3, F4, F5, F13).
-6. **More outputs**: F14 (F6 done).
+6. **More outputs**: done (F6, F14).
 7. **Smaller files**: F8 → F9.
 8. **Keep structure**: F10.
 9. **Offline and OCR**: F12 → F11 (D4, D5).
@@ -217,17 +217,6 @@ require-corp`. Check that COEP doesn't break the workers or the downloads; drop 
   - Show "Works offline" in the footer only after the service worker reports ready.
   - CSP: `worker-src 'self'` already covers it; add `manifest-src 'self'`.
 - **Tests**: E2E: load, go offline with `context.setOffline(true)`, reload, merge two files.
-
-### F14 Images to PDF · P3 · Ready
-
-- **How**:
-  - Accept JPEG and PNG in the drop zone, detected by magic bytes in `lib/files`. Each image
-    becomes a one-page PDF before merging, in the worker (`embedJpg`/`embedPng`), on an A4 page
-    with 10 mm margins, or at "Image size".
-  - HEIC/WebP: decode via `createImageBitmap` and re-encode as JPEG when the browser supports it;
-    otherwise mark the file as an error ("This browser can’t read HEIC images. Convert them to
-    JPEG first.").
-- **Tests**: unit tests for detection; E2E merges a PNG and a PDF.
 
 ### F15 Drag page tiles into order · P3 · Later · UI/UX cleanup
 

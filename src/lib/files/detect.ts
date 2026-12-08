@@ -16,3 +16,32 @@ export async function isPdfFile(file: Blob): Promise<boolean> {
   const head = file.slice(0, HEADER_SEARCH_LIMIT + PDF_SIGNATURE.length);
   return hasPdfSignature(new Uint8Array(await head.arrayBuffer()));
 }
+
+/** What a file holds, judged by its first bytes. */
+export type FileKind = 'pdf' | 'jpeg' | 'png' | 'webp' | 'heic' | 'unknown';
+
+const startsWith = (bytes: Uint8Array, signature: readonly number[], at = 0): boolean =>
+  signature.every((byte, i) => bytes[at + i] === byte);
+const ascii = (text: string): number[] => [...text].map((char) => char.charCodeAt(0));
+
+/** HEIF brands used by phone cameras (HEIC) and generic HEIF images. */
+const HEIF_BRANDS = ['heic', 'heix', 'heim', 'heis', 'hevc', 'hevx', 'mif1', 'msf1'];
+
+/** Tell PDFs and the image formats we accept apart by their signatures. */
+export function detectKind(bytes: Uint8Array): FileKind {
+  if (hasPdfSignature(bytes)) return 'pdf';
+  if (startsWith(bytes, [0xff, 0xd8, 0xff])) return 'jpeg';
+  if (startsWith(bytes, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) return 'png';
+  if (startsWith(bytes, ascii('RIFF')) && startsWith(bytes, ascii('WEBP'), 8)) return 'webp';
+  if (startsWith(bytes, ascii('ftyp'), 4)) {
+    const brand = String.fromCharCode(...bytes.subarray(8, 12));
+    if (HEIF_BRANDS.includes(brand)) return 'heic';
+  }
+  return 'unknown';
+}
+
+/** Check a file's content (not its name or MIME type) for what it holds. */
+export async function fileKind(file: Blob): Promise<FileKind> {
+  const head = file.slice(0, HEADER_SEARCH_LIMIT + PDF_SIGNATURE.length);
+  return detectKind(new Uint8Array(await head.arrayBuffer()));
+}

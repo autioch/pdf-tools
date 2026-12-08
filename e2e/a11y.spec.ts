@@ -29,7 +29,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
           await pdfFile('a.pdf', 3),
           { name: 'bad.pdf', mimeType: 'application/pdf', buffer: Buffer.from('nope') },
         ]);
-      await expect(page.getByText('This doesn’t look like a PDF.')).toBeVisible();
+      await expect(page.getByText('This doesn’t look like a PDF or an image.')).toBeVisible();
       await expectAccessible(page, 'list with details and an error');
 
       await page.getByLabel('Pages to use: a.pdf').selectOption('only');

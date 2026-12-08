@@ -9,6 +9,8 @@ import {
   firstInvalidParts,
   itemParts,
   setOutput,
+  setImageFit,
+  pdfBlob,
   setSplit,
   totalParts,
   isHeavy,
@@ -274,5 +276,42 @@ describe('separate PDFs', () => {
   it('names the ZIP after the file, or "split"', () => {
     expect(defaultName(setOutput(withItems(item('a')), 'split'))).toBe('a-split');
     expect(defaultName(setOutput(withItems(item('a'), item('b')), 'split'))).toBe('split');
+  });
+});
+
+describe('images', () => {
+  const image = (): MergeItem => ({
+    id: 'p',
+    file: file('photo.jpg'),
+    pages: ALL_PAGES,
+    status: 'ready',
+    info: info(1),
+    converted: new Blob(['%PDF-1.7']),
+    rotations: { 1: 90 },
+  });
+
+  it('reads the converted PDF for an image, the file itself otherwise', () => {
+    const photo = image();
+    expect(pdfBlob(photo)).toBe(photo.status === 'ready' ? photo.converted : undefined);
+    const doc = item('a');
+    expect(pdfBlob(doc)).toBe(doc.file);
+  });
+
+  it('converts an image again when its page size changes, keeping its other settings', () => {
+    const state = withItems(image());
+    expect(setImageFit(state, 'p', 'a4')).toBe(state);
+    const next = setImageFit(state, 'p', 'image');
+    expect(next.items[0]).toMatchObject({ status: 'checking', fit: 'image', rotations: { 1: 90 } });
+    const ready = setItemStatus(next, 'p', { status: 'ready', info: info(1) });
+    expect(ready.items[0]?.fit).toBe('image');
+  });
+
+  it('ignores page size changes for PDFs', () => {
+    const state = withItems(item('a'));
+    expect(setImageFit(state, 'a', 'image')).toBe(state);
+  });
+
+  it('drops any extension from the default name', () => {
+    expect(defaultName(withItems(image()))).toBe('photo-edited');
   });
 });
