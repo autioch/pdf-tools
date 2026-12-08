@@ -63,6 +63,8 @@ working before any merge; after merging, verify production at https://pdf.jakub.
   chat in a few lines, then take the next item. Stop and ask only for `Decision` items or a real
   blocker. If an item needs a choice the spec doesn't cover, pick the sensible default, note it
   in the PR and the report, and carry on.
+- **Dependabot PRs** (weekly, npm and GitHub Actions): small changes; merge when CI is green and
+  the preview works. Major version bumps get a look at the changelog first.
 - When unsure which category a change falls into, treat it as a feature.
 - Keep questions batched and few; prefer a sensible default plus a note over blocking.
 

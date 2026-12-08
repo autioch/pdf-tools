@@ -103,7 +103,7 @@ numbers and conclusions below are what matters.
 Features first, except where something is broken or another item depends on it.
 
 1. **Make the current tool safe**: done (S1–S3).
-2. **Cheap guardrails**: S7 (Q1 done: axe runs in E2E).
+2. **Cheap guardrails**: done (Q1, S7).
 3. **Library foundation**: L1 (D2) → F7.
 4. **Merge list UX**: F1, F2.
 5. **Seeing pages**: F3 (D3) → F4 → F5, F13.
@@ -135,14 +135,6 @@ require-corp`. Check that COEP doesn't break the workers or the downloads; drop 
 - `public/.well-known/security.txt` with `Contact:` pointing at the GitHub security advisories
   page of the repo (no email; contact stays on GitHub), `Expires:` one year ahead,
   `Preferred-Languages: en, pl`, `Canonical:`. Add a backlog item to renew `Expires`.
-
-### S7 Supply chain · P2 · Ready
-
-- `.github/dependabot.yml`: npm weekly (grouped minor/patch) and github-actions weekly.
-- Pin Actions to commit SHAs with a version comment.
-- Add `npm audit --omit=dev --audit-level=high` to the `verify` job; dev-only advisories don't
-  block.
-- Dependabot PRs follow the small-change rule: merge when green.
 
 ## Library
 
