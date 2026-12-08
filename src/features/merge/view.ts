@@ -1,8 +1,17 @@
-import { bindDropzone, bindSortable, cloneTemplate, delegate, ref, slot } from '@lib/dom';
+import {
+  bindDropzone,
+  bindSortable,
+  cloneTemplate,
+  delegate,
+  drawBitmap,
+  ref,
+  slot,
+} from '@lib/dom';
 import { formatBytes, pluralize } from '@shared';
 import { createDateFormatter, describeFile, describeRemoved } from './describe';
 import { renderDetails } from './file-card';
-import { isPageMode, type PageSelection } from './pages';
+import { createPageGrid, type PageGrid } from './page-grid';
+import { isPageMode, togglePage, type PageSelection } from './pages';
 import {
   canMerge,
   defaultName,
@@ -25,6 +34,10 @@ export interface MergeViewHandlers {
   onMove(id: string, delta: number): void;
   onMoveTo(id: string, index: number): void;
   onPages(id: string, pages: PageSelection): void;
+  /** Draw one page (1-based) of a file for the page grid. */
+  onPageImage(id: string, page: number): Promise<ImageBitmap | null>;
+  /** A file's page grid was closed. */
+  onPagesHidden(id: string): void;
   onUnlock(id: string, password: string): void;
   onClear(): void;
   onMerge(filename: string): void;
@@ -102,6 +115,9 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     template: ref(root, 'item-template', HTMLTemplateElement),
   };
   const rows = new Map<string, HTMLLIElement>();
+  const grids = new Map<string, PageGrid>();
+  /** The items from the last render, for events that need more than an id. */
+  const latest = new Map<string, MergeItem>();
   /** Statuses are immutable, so an unchanged value means the details are already up to date. */
   const rendered = new WeakMap<HTMLLIElement, unknown>();
   const formatDate = createDateFormatter();
@@ -160,6 +176,20 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
       event.preventDefault();
       moveTo(id, Array.from(el.list.children).indexOf(row) + delta);
     }),
+    delegate(el.list, 'click', 'button[data-ref="show-pages"]', (_event, button) => {
+      const id = button.closest<HTMLElement>('[data-id]')?.dataset['id'];
+      const item = id === undefined ? undefined : latest.get(id);
+      if (!id || item?.status !== 'ready') return;
+      grids.get(id)?.toggle(item.info.pageCount);
+      updatePages(button.closest('li') ?? button, item, false);
+    }),
+    delegate(el.list, 'change', 'input[data-ref="tile"]', (_event, box) => {
+      const id = box.closest<HTMLElement>('[data-id]')?.dataset['id'];
+      const page = Number(box.closest<HTMLElement>('[data-page]')?.dataset['page']);
+      const item = id === undefined ? undefined : latest.get(id);
+      if (!id || item?.status !== 'ready' || !(box instanceof HTMLInputElement)) return;
+      handlers.onPages(id, togglePage(item.pages, item.info.pageCount, page, box.checked));
+    }),
     delegate(el.list, 'change', 'select[data-ref="mode"]', onPagesEdit),
     delegate(el.list, 'input', 'input[data-ref="ranges"]', onPagesEdit),
     delegate(el.list, 'submit', 'form[data-slot="unlock"]', (event, form) => {
@@ -180,11 +210,22 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     const { mode, ranges } = pageFields(row);
     mode.setAttribute('aria-describedby', hint.id);
     ranges.setAttribute('aria-describedby', hint.id);
+    const grid = slot(row, 'page-grid');
+    grid.id = `page-grid-${id}`;
+    ref(row, 'show-pages', HTMLButtonElement).setAttribute('aria-controls', grid.id);
+    grids.set(
+      id,
+      createPageGrid(row, {
+        requestPage: (page) => handlers.onPageImage(id, page),
+        onClose: () => handlers.onPagesHidden(id),
+      }),
+    );
     return row;
   };
 
-  const updatePages = (row: HTMLLIElement, item: MergeItem, disabled: boolean) => {
+  const updatePages = (row: HTMLElement, item: MergeItem, disabled: boolean) => {
     if (item.status !== 'ready') return;
+    grids.get(item.id)?.sync(item.pages, item.info.pageCount, item.file.name, disabled);
     const { mode, ranges } = pageFields(row);
     // Only write values that differ, so the caret doesn't jump while the user types.
     if (mode.value !== item.pages.mode) mode.value = item.pages.mode;
@@ -288,8 +329,10 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
   const renderList = (items: readonly MergeItem[], disabled: boolean) => {
     const focus = captureFocus();
     const seen = new Set<string>();
+    latest.clear();
     items.forEach((item, index) => {
       seen.add(item.id);
+      latest.set(item.id, item);
       let row = rows.get(item.id);
       if (!row) {
         row = createRow(item.id);
@@ -301,6 +344,8 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     });
     for (const [id, row] of rows) {
       if (seen.has(id)) continue;
+      grids.get(id)?.close();
+      grids.delete(id);
       row.remove();
       rows.delete(id);
     }
@@ -377,18 +422,9 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     },
     showThumbnail(id, bitmap) {
       const canvas = rows.get(id)?.querySelector('canvas[data-slot="thumb"]');
-      const context =
-        canvas instanceof HTMLCanvasElement ? canvas.getContext('bitmaprenderer') : null;
-      if (!(canvas instanceof HTMLCanvasElement) || !context || !bitmap) {
-        bitmap?.close();
-        if (canvas instanceof HTMLElement) canvas.dataset['thumb'] = 'failed';
-        return;
-      }
-      // The bitmap is drawn stretched to the canvas size, so match the page's shape first.
-      canvas.width = bitmap.width;
-      canvas.height = bitmap.height;
-      context.transferFromImageBitmap(bitmap);
-      canvas.dataset['thumb'] = 'done';
+      const shown = canvas instanceof HTMLCanvasElement && bitmap && drawBitmap(canvas, bitmap);
+      if (!shown) bitmap?.close();
+      if (canvas instanceof HTMLElement) canvas.dataset['thumb'] = shown ? 'done' : 'failed';
     },
     destroy() {
       el.input.removeEventListener('change', onInputChange);

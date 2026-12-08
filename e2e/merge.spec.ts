@@ -161,6 +161,37 @@ test('draws a first-page thumbnail for each file', async ({ page }) => {
   await expect(rows(page).nth(1).locator('canvas[data-slot="thumb"]')).toBeHidden();
 });
 
+test('picks pages from the page grid, in sync with the typed ranges', async ({ page }) => {
+  await input(page).setInputFiles([await pdfFile('a.pdf', 4)]);
+  const show = page.getByRole('button', { name: 'Show pages: a.pdf' });
+  await show.click();
+  await expect(page.getByRole('button', { name: 'Hide pages: a.pdf' })).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  );
+  const tile = (n: number) => page.getByRole('checkbox', { name: `Page ${n} of a.pdf` });
+  await expect(tile(4)).toBeChecked();
+  await expect(page.locator('canvas[data-slot="tile-image"][width="176"]').first()).toBeVisible();
+
+  // Unticking a page while all pages are used leaves just that one out.
+  await tile(4).uncheck();
+  await expect(page.getByLabel('Pages to use: a.pdf')).toHaveValue('except');
+  await expect(page.getByLabel('Page numbers: a.pdf')).toHaveValue('4');
+
+  await page.getByLabel('Pages to use: a.pdf').selectOption('only');
+  await page.getByLabel('Page numbers: a.pdf').fill('');
+  await tile(2).check();
+  await tile(3).check();
+  await expect(page.getByLabel('Page numbers: a.pdf')).toHaveValue('2–3');
+
+  await page.getByLabel('Page numbers: a.pdf').fill('1');
+  await expect(tile(1)).toBeChecked();
+  await expect(tile(2)).not.toBeChecked();
+
+  await page.getByRole('button', { name: 'Hide pages: a.pdf' }).click();
+  await expect(tile(1)).toBeHidden();
+});
+
 test('leaves scripts, launch actions and attachments out of the merged file', async ({ page }) => {
   await input(page).setInputFiles([
     {
