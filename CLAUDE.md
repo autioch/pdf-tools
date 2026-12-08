@@ -170,5 +170,8 @@ Allowed dependencies: `pages → layouts/components → features → lib → sha
 - pdf.js fetches its standard fonts and image decoders at run time from `/pdfjs/`.
   `scripts/copy-pdfjs-assets.mjs` copies them into `public/pdfjs/` (git-ignored) before
   `dev` and `build`.
+- pdf.js draws in our worker, where there is no `document`: `render-worker.ts` passes
+  `OffscreenCanvasFactory` and `NoFilterFactory` (`worker-factories.ts`). Without them pages
+  with large images (scans, photos) fail to render. Test rendering with such pages, not blank ones.
 - `astro preview` does not apply `netlify.toml` headers; use `node scripts/serve-dist.mjs` to
   test with the real CSP.

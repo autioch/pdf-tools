@@ -7,6 +7,7 @@ import {
 } from 'pdfjs-dist';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { documentOptions } from './options';
+import { NoFilterFactory, OffscreenCanvasFactory } from './worker-factories';
 import type {
   RenderOperationName,
   RenderOperations,
@@ -35,7 +36,11 @@ const handlers: {
   ) => Promise<RenderOperations[K]['output']>;
 } = {
   async open({ id, bytes, password }) {
-    const task = getDocument(documentOptions(bytes, self.location.origin, password));
+    const task = getDocument({
+      ...documentOptions(bytes, self.location.origin, password),
+      CanvasFactory: OffscreenCanvasFactory,
+      FilterFactory: NoFilterFactory,
+    });
     documents.set(id, task);
     try {
       return { pageCount: (await task.promise).numPages };

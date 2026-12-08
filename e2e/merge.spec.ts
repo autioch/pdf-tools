@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
 import { PDFDocument, StandardFonts } from '@cantoo/pdf-lib';
-import { makeEncryptedPdf, makeHostilePdf, pdfText } from '../src/lib/pdf/test-utils';
+import { makeEncryptedPdf, makeHostilePdf, makePng, pdfText } from '../src/lib/pdf/test-utils';
 import { expect, makePdf, pdfFile, readPdf, test } from './fixtures';
 
 test.beforeEach(async ({ page }) => {
@@ -133,6 +133,34 @@ test('shows details for each file: text excerpt, facts, size and warnings', asyn
   await expect(fact('Author')).toHaveText('—');
   await expect(fact('Format')).toHaveText('PDF 1.7');
   await expect(card.getByText('What takes up space')).toBeVisible();
+});
+
+test('draws thumbnails and tiles of pages that hold images, like scans', async ({ page }) => {
+  const doc = await PDFDocument.create();
+  // Large, like a scan: pdf.js shrinks big images through scratch canvases of its own.
+  const image = await doc.embedPng(makePng(1200, 1200, 0x20));
+  doc.addPage([200, 200]).drawImage(image, { x: 0, y: 0, width: 200, height: 200 });
+  await input(page).setInputFiles([
+    { name: 'scan.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await doc.save()) },
+  ]);
+  const thumb = page.locator('canvas[data-slot="thumb"]');
+  await expect(thumb).toHaveAttribute('data-thumb', 'done');
+  await page.getByRole('button', { name: 'Show pages: scan.pdf' }).click();
+  const tile = page.locator('[data-page="1"] canvas');
+  for (const canvas of [thumb, tile]) {
+    await expect
+      .poll(() =>
+        canvas.evaluate((element: HTMLCanvasElement) => {
+          if (element.width === 0) return 255;
+          const copy = new OffscreenCanvas(element.width, element.height);
+          const context = copy.getContext('2d');
+          context?.drawImage(element, 0, 0);
+          const middle = context?.getImageData(element.width / 2, element.height / 2, 1, 1);
+          return middle?.data[0] ?? 255;
+        }),
+      )
+      .toBeLessThan(0x40);
+  }
 });
 
 test('draws a first-page thumbnail for each file', async ({ page }) => {
