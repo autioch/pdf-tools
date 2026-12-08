@@ -33,7 +33,7 @@ text in any item follows the `english-copy` skill.
 
 Card information first, then features, then research that feeds later work.
 
-1. **Information on the card**: F18, F20, F19.
+1. **Information on the card**: F20, F19.
 2. **CI**: Q7.
 3. **Features**: F17, F16.
 4. **Research**: R1, R2, R3 (the competitor table may add features; they go here first).
@@ -44,16 +44,6 @@ Card information first, then features, then research that feeds later work.
 ---
 
 ## Information on the card
-
-### F18 Say what's interactive in a file · P2 · Ready
-
-- Today the card warns about scripts, links that open programs or send data, and attached files
-  (all removed). Add what is kept, so people know the file isn't just pages: fillable form
-  fields (count), web links (count), bookmarks. Detect in `detectFeatures` (`@lib/pdf`), with
-  counts.
-- Shown as one fact row "Interactive" (e.g. "12 form fields, 3 links, bookmarks") or "None".
-  Removals stay as notices.
-- Tests: unit for counts (form, `/URI` links, outline), E2E for the fact row.
 
 ### F20 Explain "Other" in the size bar · P2 · Ready
 

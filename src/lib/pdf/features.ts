@@ -1,12 +1,29 @@
-import { PDFArray, PDFDict, type PDFDocument } from '@cantoo/pdf-lib';
+import { PDFArray, PDFDict, PDFString, PDFHexString, type PDFDocument } from '@cantoo/pdf-lib';
 import { indirectObjects, name, walkDicts } from './objects';
 import { knownRiskyActionKind, riskyAnnotationKind } from './sanitize';
 import type { PdfFeatures } from './types';
 
-function hasFormFields(doc: PDFDocument): boolean {
+/** Fields a person fills in: the leaves of the AcroForm field tree, not their parent groups. */
+function countFormFields(doc: PDFDocument): number {
   const acroForm = doc.catalog.lookupMaybe(name('AcroForm'), PDFDict);
-  const fields = acroForm?.lookupMaybe(name('Fields'), PDFArray);
-  return (fields?.size() ?? 0) > 0;
+  const roots = acroForm?.lookupMaybe(name('Fields'), PDFArray);
+  if (!roots) return 0;
+  let count = 0;
+  const seen = new Set<PDFDict>();
+  const stack = roots.asArray().map((item) => doc.context.lookup(item));
+  for (let item = stack.pop(); item; item = stack.pop()) {
+    // A crafted file can loop its field tree back on itself.
+    if (!(item instanceof PDFDict) || seen.has(item)) continue;
+    seen.add(item);
+    const kids = item.lookupMaybe(name('Kids'), PDFArray);
+    // Kids without a name of their own are the field's widgets on the page, not more fields.
+    const fields = (kids?.asArray() ?? [])
+      .map((kid) => doc.context.lookup(kid))
+      .filter((kid) => kid instanceof PDFDict && kid.has(name('T')));
+    if (fields.length > 0) stack.push(...fields);
+    else count += 1;
+  }
+  return count;
 }
 
 function hasBookmarks(doc: PDFDocument): boolean {
@@ -14,12 +31,22 @@ function hasBookmarks(doc: PDFDocument): boolean {
   return outlines?.has(name('First')) ?? false;
 }
 
-type ActiveContent = Pick<PdfFeatures, 'javascript' | 'attachments' | 'riskyActions'>;
+type ScannedContent = Pick<PdfFeatures, 'javascript' | 'attachments' | 'riskyActions' | 'links'>;
 
-/** Scan every dictionary for the kinds of active content the merge removes. */
-function scanActiveContent(doc: PDFDocument): ActiveContent {
-  const found = { javascript: false, attachments: false, riskyActions: false };
+/** Scan every dictionary for web links, and for the kinds of active content the merge removes. */
+function scanContent(doc: PDFDocument): ScannedContent {
+  const found = { javascript: false, attachments: false, riskyActions: false, links: 0 };
+  const isWebLink = (dict: PDFDict) => {
+    if (dict.get(name('Subtype')) !== name('Link')) return false;
+    const action = dict.lookupMaybe(name('A'), PDFDict);
+    const uri = action?.get(name('URI'));
+    return (
+      action?.get(name('S')) === name('URI') &&
+      (uri instanceof PDFString || uri instanceof PDFHexString)
+    );
+  };
   const visit = (dict: PDFDict) => {
+    if (isWebLink(dict)) found.links += 1;
     const kind = knownRiskyActionKind(dict) ?? riskyAnnotationKind(dict);
     if (kind === 'scripts') found.javascript = true;
     else if (kind === 'attachments') found.attachments = true;
@@ -30,11 +57,14 @@ function scanActiveContent(doc: PDFDocument): ActiveContent {
   };
   for (const [, object] of indirectObjects(doc.context)) {
     walkDicts(object, visit);
-    if (found.javascript && found.attachments && found.riskyActions) break;
   }
   return found;
 }
 
 export function detectFeatures(doc: PDFDocument): PdfFeatures {
-  return { forms: hasFormFields(doc), bookmarks: hasBookmarks(doc), ...scanActiveContent(doc) };
+  return {
+    formFields: countFormFields(doc),
+    bookmarks: hasBookmarks(doc),
+    ...scanContent(doc),
+  };
 }
