@@ -1,6 +1,12 @@
 import type { PdfInfo } from '@lib/pdf';
 import { describe, expect, it } from 'vitest';
-import { createDateFormatter, describeFile, describePageSizes, describeRemoved } from './describe';
+import {
+  createDateFormatter,
+  describeFile,
+  describeFonts,
+  describePageSizes,
+  describeRemoved,
+} from './describe';
 
 const info = (overrides: Partial<PdfInfo> = {}): PdfInfo => ({
   pageCount: 3,
@@ -25,6 +31,7 @@ const info = (overrides: Partial<PdfInfo> = {}): PdfInfo => ({
     riskyActions: false,
   },
   excerpt: 'Hello world',
+  fonts: [],
   ...overrides,
 });
 const file = { size: 2048, lastModified: 0 };
@@ -126,5 +133,36 @@ describe('describePageSizes', () => {
 describe('createDateFormatter', () => {
   it('formats in the given locale', () => {
     expect(createDateFormatter('en-GB')(new Date(2024, 2, 1, 10, 0))).toBe('1 Mar 2024, 10:00');
+  });
+});
+
+describe('describeFonts', () => {
+  it('lists embedded fonts with their sizes, marking subsets', () => {
+    expect(
+      describeFonts([
+        { name: 'Inter-Regular', subset: true, bytes: 120 * 1024 },
+        { name: 'Arial', subset: false, bytes: 40 * 1024 },
+      ]),
+    ).toBe('Inter-Regular (subset) 120 KB, Arial 40 KB');
+  });
+
+  it('shortens long lists and says nothing when no font is embedded', () => {
+    const fonts = Array.from({ length: 7 }, (_, i) => ({
+      name: `F${i}`,
+      subset: false,
+      bytes: 1024,
+    }));
+    expect(describeFonts(fonts)).toBe('F0 1 KB, F1 1 KB, F2 1 KB, F3 1 KB, F4 1 KB and 2 more');
+    expect(describeFonts([])).toBeNull();
+  });
+
+  it('is part of the file details', () => {
+    const details = describeFile(
+      info({ fonts: [{ name: 'Inter', subset: false, bytes: 2048 }] }),
+      file,
+      createDateFormatter('en-GB'),
+      false,
+    );
+    expect(details.fonts).toBe('Inter 2 KB');
   });
 });

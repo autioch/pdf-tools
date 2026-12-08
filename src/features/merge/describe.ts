@@ -1,5 +1,5 @@
 /** Turns raw PDF info into display-ready text for one file. Pure; no DOM. */
-import type { PdfInfo, PdfPageSize, PdfSizeBreakdown, SanitizeReport } from '@lib/pdf';
+import type { PdfFont, PdfInfo, PdfPageSize, PdfSizeBreakdown, SanitizeReport } from '@lib/pdf';
 import { formatBytes, pluralize } from '@shared';
 
 export type FactKey =
@@ -35,6 +35,8 @@ export interface FileDetails {
   /** Every key is always present so files line up when compared; null means unknown. */
   readonly facts: Readonly<Record<FactKey, string | null>>;
   readonly sizeParts: readonly SizePart[];
+  /** Embedded fonts and their sizes, or null when the file carries none. */
+  readonly fonts: string | null;
   readonly notices: readonly Notice[];
 }
 
@@ -62,6 +64,20 @@ export function describePageSizes(sizes: readonly PdfPageSize[]): string | null 
   if (sizes.length === 0) return null;
   if (sizes.length === 1 && sizes[0]) return pageSizeLabel(sizes[0]);
   return `Mixed: ${sizes.map((s) => `${s.count}× ${pageSizeLabel(s)}`).join(', ')}`;
+}
+
+/** Fonts listed by name before the rest are counted. */
+const MAX_FONTS = 5;
+
+/** "Inter (subset) 120 KB, Arial 40 KB", or null when no font is embedded. */
+export function describeFonts(fonts: readonly PdfFont[]): string | null {
+  if (fonts.length === 0) return null;
+  const shown = fonts
+    .slice(0, MAX_FONTS)
+    .map((font) => `${font.name}${font.subset ? ' (subset)' : ''} ${formatBytes(font.bytes)}`)
+    .join(', ');
+  const rest = fonts.length - MAX_FONTS;
+  return rest > 0 ? `${shown} and ${rest} more` : shown;
 }
 
 function sizeParts(size: PdfSizeBreakdown): SizePart[] {
@@ -151,6 +167,7 @@ export function describeFile(
       modified: date(metadata.modified),
     },
     sizeParts: sizeParts(info.size),
+    fonts: describeFonts(info.fonts),
     notices: notices(info, unlocked),
   };
 }

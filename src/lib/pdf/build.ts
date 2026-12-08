@@ -1,6 +1,7 @@
 import { degrees, type PDFDocument } from '@cantoo/pdf-lib';
 import { compressImages, type ImageCompression, type ImageEncoder } from './compress-images';
 import { dedupeStreams } from './dedupe';
+import { dropStandardFonts } from './fonts';
 import { PdfError } from './errors';
 import { pruneUnreachable } from './objects';
 import { sanitizePages, type SanitizeReport } from './sanitize';
@@ -25,7 +26,7 @@ export async function appendPages(
 export interface FinishOptions {
   /** Title stored in the document's metadata. */
   readonly title?: string | undefined;
-  /** Re-encode large images; needs `encodeImage`. */
+  /** Make the file smaller: drop built-in fonts, and re-encode large images with `encodeImage`. */
   readonly compress?: ImageCompression | undefined;
   /** Supplied by the worker, which has a canvas; without it images are left as they are. */
   readonly encodeImage?: ImageEncoder | undefined;
@@ -41,7 +42,11 @@ export async function finishDocument(
   output.setCreator('pdf.jakub.page');
   if (title) output.setTitle(title);
   dedupeStreams(output.context);
-  if (compress && encodeImage) await compressImages(output, compress, encodeImage);
+  if (compress) {
+    // A full copy of a font every viewer has built in is pure weight.
+    dropStandardFonts(output);
+    if (encodeImage) await compressImages(output, compress, encodeImage);
+  }
   pruneUnreachable(output.context);
   return { bytes: await output.save(), report };
 }
