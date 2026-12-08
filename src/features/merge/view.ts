@@ -563,7 +563,8 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
       el.shrink.disabled = merging;
       el.shrinkLevel.hidden = state.shrink === null;
       const advice = shrinkAdvice(estimate);
-      el.shrinkAdvice.textContent = advice ?? '';
+      // The built page squeezes out the space between this and the sentence after it.
+      el.shrinkAdvice.textContent = advice ? `${advice} ` : '';
       el.shrinkHint.hidden = advice === null && state.shrink === null;
       el.shrinkLevel.disabled = merging;
       if (state.shrink) el.shrinkLevel.value = state.shrink;

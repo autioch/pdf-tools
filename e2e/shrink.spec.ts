@@ -88,5 +88,7 @@ test('estimates the size and says how much there is to shrink', async ({ page })
   ).toBeVisible();
 
   await page.getByRole('button', { name: 'Remove: scan.pdf' }).click();
-  await expect(page.getByText('Mostly text and fonts, so this won’t change much.')).toBeVisible();
+  await expect(page.locator('[data-ref="shrink-hint"]')).toHaveText(
+    'Mostly text and fonts, so this won’t change much. Shrinks large photos and scans. Text and drawings stay sharp.',
+  );
 });
