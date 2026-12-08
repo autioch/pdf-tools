@@ -26,6 +26,7 @@ const types = {
   '.wasm': 'application/wasm',
   '.css': 'text/css',
   '.svg': 'image/svg+xml',
+  '.png': 'image/png',
   '.txt': 'text/plain',
   '.webmanifest': 'application/manifest+json',
 };

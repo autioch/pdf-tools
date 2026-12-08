@@ -111,7 +111,7 @@ Features first, except where something is broken or another item depends on it.
 7. **Smaller files**: done (F8, F9).
 8. **Keep structure**: done (F10).
 9. **Offline and OCR**: done (F12, F11).
-10. **Site basics that fit one page**: B3, S5 done, B5.
+10. **Site basics that fit one page**: done (B3, S5, B5).
 11. **Quality**: Q2, Q4, Q3, Q5.
 12. **Later** (after the features, with the UI/UX cleanup): F15, B1, C1–C8, B2, B4, S6; then T1,
     X1 (D7), B6, T2.
@@ -153,12 +153,6 @@ Features first, except where something is broken or another item depends on it.
   `WebApplication` JSON-LD block (`<script type="application/ld+json">` is data, not executed,
   so the CSP allows it; verify there are no console errors).
 - An Open Graph image (1200×630 PNG, rendered once from an SVG by a script and committed).
-
-### B5 Icons and manifest · P2 · Ready
-
-- `favicon.svg` exists. Add `apple-touch-icon.png` (180), `icon-192.png` and `icon-512.png`
-  (maskable), rendered from the SVG by `scripts/icons.mjs` with Playwright (no new dependency)
-  and committed. Link them from `BaseLayout`.
 
 ### B6 Polish version · P3 · Later · Depends D7, content pages
 

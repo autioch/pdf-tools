@@ -18,3 +18,16 @@ test('works offline once the page has loaded', async ({ page, context }) => {
   const [download] = await Promise.all([page.waitForEvent('download'), merge.click()]);
   expect((await readPdf(await readFile(await download.path()))).widths).toHaveLength(3);
 });
+
+test('lists icons that load, for installing and the home screen', async ({ page }) => {
+  await page.goto('/');
+  const manifest = (await (await page.request.get('/manifest.webmanifest')).json()) as {
+    icons: { src: string; type: string }[];
+  };
+  const touch = await page.locator('link[rel="apple-touch-icon"]').getAttribute('href');
+  for (const { src, type } of [...manifest.icons, { src: touch ?? '', type: 'image/png' }]) {
+    const response = await page.request.get(src);
+    expect(response.status(), src).toBe(200);
+    expect(response.headers()['content-type'], src).toContain(type);
+  }
+});
