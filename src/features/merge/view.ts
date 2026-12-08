@@ -12,10 +12,13 @@ import { createDateFormatter, describeFile, describeRemoved } from './describe';
 import { renderDetails } from './file-card';
 import { createPageGrid, turnImage, type PageGrid } from './page-grid';
 import { isPageMode, togglePage, type PageSelection } from './pages';
+import { initSplitFields, readSplitFields, syncSplitFields } from './split-fields';
+import type { SplitSelection } from './split';
 import {
   canMerge,
   defaultName,
   firstInvalidPages,
+  firstInvalidParts,
   firstLocked,
   hasErrors,
   isChecking,
@@ -23,8 +26,10 @@ import {
   itemPages,
   readyItems,
   totalPages,
+  totalParts,
   type MergeItem,
   type MergeState,
+  type OutputMode,
   type Phase,
 } from './state';
 
@@ -34,6 +39,8 @@ export interface MergeViewHandlers {
   onMove(id: string, delta: number): void;
   onMoveTo(id: string, index: number): void;
   onPages(id: string, pages: PageSelection): void;
+  onSplit(id: string, split: SplitSelection): void;
+  onOutput(output: OutputMode): void;
   /** Draw one page (1-based) of a file for the page grid. */
   onPageImage(id: string, page: number): Promise<ImageBitmap | null>;
   /** A file's page grid was closed. */
@@ -108,6 +115,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     clear: ref(root, 'clear', HTMLButtonElement),
     list: ref(root, 'list', HTMLOListElement),
     form: ref(root, 'form', HTMLFormElement),
+    output: ref(root, 'output', HTMLFieldSetElement),
     filename: ref(root, 'filename', HTMLInputElement),
     merge: ref(root, 'merge', HTMLButtonElement),
     status: ref(root, 'status', HTMLElement),
@@ -154,7 +162,19 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     handlers.onPages(id, { mode: mode.value, text: ranges.value, keepOrder: keepOrder.checked });
   };
 
+  const onSplitEdit = (_event: Event, field: HTMLElement) => {
+    const row = field.closest<HTMLElement>('[data-id]');
+    const id = row?.dataset['id'];
+    const split = row ? readSplitFields(row) : null;
+    if (id && split) handlers.onSplit(id, split);
+  };
+  const onOutputChange = (event: Event) => {
+    const { value } = event.target as HTMLInputElement;
+    if (value === 'merge' || value === 'split') handlers.onOutput(value);
+  };
+
   el.input.addEventListener('change', onInputChange);
+  el.output.addEventListener('change', onOutputChange);
   el.form.addEventListener('submit', onSubmit);
   el.cancel.addEventListener('click', onCancel);
   el.clear.addEventListener('click', onClear);
@@ -202,6 +222,9 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     delegate(el.list, 'change', 'select[data-ref="mode"]', onPagesEdit),
     delegate(el.list, 'input', 'input[data-ref="ranges"]', onPagesEdit),
     delegate(el.list, 'change', 'input[data-ref="keep-order"]', onPagesEdit),
+    delegate(el.list, 'change', 'select[data-ref="split-mode"]', onSplitEdit),
+    delegate(el.list, 'input', 'input[data-ref="split-every"]', onSplitEdit),
+    delegate(el.list, 'input', 'input[data-ref="split-ranges"]', onSplitEdit),
     delegate(el.list, 'submit', 'form[data-slot="unlock"]', (event, form) => {
       event.preventDefault();
       const id = form.closest<HTMLElement>('[data-id]')?.dataset['id'];
@@ -220,6 +243,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     const { mode, ranges } = pageFields(row);
     mode.setAttribute('aria-describedby', hint.id);
     ranges.setAttribute('aria-describedby', hint.id);
+    initSplitFields(row, id);
     const grid = slot(row, 'page-grid');
     grid.id = `page-grid-${id}`;
     ref(row, 'show-pages', HTMLButtonElement).setAttribute('aria-controls', grid.id);
@@ -291,6 +315,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     index: number,
     count: number,
     disabled: boolean,
+    splitting: boolean,
   ) => {
     const name = item.file.name;
     slot(row, 'index').textContent = String(index + 1);
@@ -310,6 +335,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
       renderDetails(row, details);
     }
     updatePages(row, item, disabled);
+    syncSplitFields(row, item, splitting, disabled);
     updateUnlock(row, item, disabled);
 
     for (const button of row.querySelectorAll<HTMLButtonElement>('button[data-action]')) {
@@ -351,7 +377,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     (target ?? el.input).focus();
   };
 
-  const renderList = (items: readonly MergeItem[], disabled: boolean) => {
+  const renderList = (items: readonly MergeItem[], disabled: boolean, splitting: boolean) => {
     const focus = captureFocus();
     const seen = new Set<string>();
     latest.clear();
@@ -363,7 +389,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
         row = createRow(item.id);
         rows.set(item.id, row);
       }
-      updateRow(row, item, index, items.length, disabled);
+      updateRow(row, item, index, items.length, disabled, splitting);
       if (el.list.children[index] !== row)
         el.list.insertBefore(row, el.list.children[index] ?? null);
     });
@@ -393,6 +419,13 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     switch (state.phase.kind) {
       case 'merging': {
         const { progress } = state.phase;
+        if (state.output === 'split') {
+          if (progress?.stage === 'saving') return 'Packing the ZIP…';
+          if (progress && progress.total > 1) {
+            return `Splitting file ${progress.done + 1} of ${progress.total}…`;
+          }
+          return 'Splitting… This happens on your device, so big files may take a moment.';
+        }
         if (progress?.stage === 'saving') return 'Saving the new PDF…';
         if (progress && progress.total > 1) {
           return `Merging file ${progress.done + 1} of ${progress.total}…`;
@@ -402,7 +435,9 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
           : `Merging ${pluralize(ready, 'file')}… This happens on your device, so big files may take a moment.`;
       }
       case 'canceled':
-        return ready === 1 ? 'Stopped. Nothing was saved.' : 'Merging stopped. Nothing was saved.';
+        return ready === 1 || state.output === 'split'
+          ? 'Stopped. Nothing was saved.'
+          : 'Merging stopped. Nothing was saved.';
       case 'done': {
         const removed = state.phase.removed ? describeRemoved(state.phase.removed) : null;
         return [`Done! ${state.phase.filename} is in your downloads.`, removed]
@@ -415,12 +450,15 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
         if (isChecking(state)) return 'Checking files…';
         const invalid = firstInvalidPages(state);
         if (invalid) return `Check the pages for “${invalid.file.name}”.`;
+        const unsplit = firstInvalidParts(state);
+        if (unsplit) return `Check how to split “${unsplit.file.name}”.`;
         const locked = firstLocked(state);
         if (locked) return `“${locked.file.name}” needs its password, or it will be skipped.`;
         if (isHeavy(state)) {
           return 'That’s a lot of data. Your browser may slow down or run out of memory.';
         }
         if (hasErrors(state)) return 'Files with errors will be skipped.';
+        if (state.output === 'split') return '';
         if (ready === 1) return 'Pick the pages you want to keep, or add more PDFs to merge.';
         return '';
       }
@@ -431,12 +469,19 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     render(state) {
       const merging = state.phase.kind === 'merging';
       el.panel.hidden = state.items.length === 0;
-      renderList(state.items, merging);
+      const splitting = state.output === 'split';
+      renderList(state.items, merging, splitting);
 
       const ready = readyItems(state).length;
-      el.summary.textContent = `${pluralize(ready, 'file')} · ${pluralize(totalPages(state), 'page')}`;
-      el.merge.textContent = ready === 1 ? 'Save PDF' : 'Merge PDFs';
-      el.filename.placeholder = `${defaultName(state)}.pdf`;
+      const counts = [pluralize(ready, 'file'), pluralize(totalPages(state), 'page')];
+      if (splitting) counts.push(pluralize(totalParts(state), 'new PDF'));
+      el.summary.textContent = counts.join(' · ');
+      el.merge.textContent = splitting ? 'Save ZIP' : ready === 1 ? 'Save PDF' : 'Merge PDFs';
+      el.filename.placeholder = `${defaultName(state)}.${splitting ? 'zip' : 'pdf'}`;
+      for (const radio of el.output.querySelectorAll('input')) {
+        radio.checked = radio.value === state.output;
+        radio.disabled = merging;
+      }
       el.merge.disabled = !canMerge(state);
       el.merge.setAttribute('aria-busy', String(merging));
       el.clear.disabled = merging;
@@ -455,6 +500,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     },
     destroy() {
       el.input.removeEventListener('change', onInputChange);
+      el.output.removeEventListener('change', onOutputChange);
       el.form.removeEventListener('submit', onSubmit);
       el.cancel.removeEventListener('click', onCancel);
       el.clear.removeEventListener('click', onClear);

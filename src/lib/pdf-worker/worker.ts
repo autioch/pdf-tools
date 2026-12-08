@@ -1,5 +1,5 @@
 /// <reference lib="webworker" />
-import { inspectPdf, isOutOfMemory, mergePdfs, PdfError } from '@lib/pdf';
+import { inspectPdf, isOutOfMemory, mergePdfs, PdfError, splitPdf } from '@lib/pdf';
 import { OUT_OF_MEMORY } from './messages';
 import type {
   OperationName,
@@ -20,6 +20,7 @@ const handlers: {
 } = {
   inspect: (input) => inspectPdf(input),
   merge: ({ sources, options }, progress) => mergePdfs(sources, options, progress),
+  split: (input) => splitPdf(input),
 };
 
 function serialize(error: unknown): SerializedError {
@@ -34,10 +35,13 @@ function serialize(error: unknown): SerializedError {
   return { message: error instanceof Error ? error.message : 'Unexpected error.' };
 }
 
-/** Byte buffers in a result (top level or one level deep), moved rather than copied. */
+/** Byte buffers in a result (top level, a property, or a list in a property), moved not copied. */
 function outputBuffers(output: unknown): Transferable[] {
   const values = output instanceof Uint8Array ? [output] : Object.values(output ?? {});
-  return values.filter((value) => value instanceof Uint8Array).map((bytes) => bytes.buffer);
+  return values
+    .flatMap((value: unknown) => (Array.isArray(value) ? (value as unknown[]) : [value]))
+    .filter((value) => value instanceof Uint8Array)
+    .map((bytes) => bytes.buffer);
 }
 
 self.addEventListener('message', async (event: MessageEvent<Request>) => {

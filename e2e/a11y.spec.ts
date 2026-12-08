@@ -44,6 +44,12 @@ for (const colorScheme of ['light', 'dark'] as const) {
       ]);
       await expect(page.getByRole('status')).toContainText('Done!');
       await expectAccessible(page, 'done');
+
+      await page.getByLabel('Separate PDFs in a ZIP').check();
+      await page.getByLabel('How to split a.pdf').selectOption('ranges');
+      await page.getByLabel('Pages for each PDF: a.pdf').fill('3');
+      await expect(page.getByText('none of the pages you’re keeping')).toBeVisible();
+      await expectAccessible(page, 'split into separate PDFs, with a mistake');
     });
   });
 }

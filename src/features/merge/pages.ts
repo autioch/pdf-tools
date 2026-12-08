@@ -22,7 +22,8 @@ export type ResolvedPages =
 
 const EXAMPLE = 'like 1–3, 7';
 
-function errorText(error: PageRangeError, pageCount: number): string {
+/** A sentence explaining why typed pages couldn’t be read. */
+export function rangeErrorText(error: PageRangeError, pageCount: number): string {
   switch (error.kind) {
     case 'empty':
       return `Type the pages you want, ${EXAMPLE}.`;
@@ -54,9 +55,10 @@ export function resolvePages(selection: PageSelection, pageCount: number): Resol
     // Nothing typed yet: a nudge, not an error. "All except nothing" is simply all pages.
     return selection.mode === 'except'
       ? { ok: true, pages: all, hint: `Type the pages to leave out, ${EXAMPLE}.` }
-      : { ok: false, tone: 'hint', message: errorText(parsed.error, pageCount) };
+      : { ok: false, tone: 'hint', message: rangeErrorText(parsed.error, pageCount) };
   }
-  if (!parsed.ok) return { ok: false, tone: 'error', message: errorText(parsed.error, pageCount) };
+  if (!parsed.ok)
+    return { ok: false, tone: 'error', message: rangeErrorText(parsed.error, pageCount) };
 
   if (selection.mode === 'only') {
     const hint = typedOrder(selection) ? inOrder(parsed.pages) : keeping(parsed.pages, pageCount);

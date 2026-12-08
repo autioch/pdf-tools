@@ -10,6 +10,7 @@ export {
   type Rotation,
   type MergeSource,
 } from './merge';
+export { splitPdf, type SplitInput, type SplitResult } from './split';
 export { removedAnything, type SanitizeReport } from './sanitize';
 export { inspectPdf } from './inspect';
 export { isOutOfMemory, PdfError, type PdfErrorCode } from './errors';

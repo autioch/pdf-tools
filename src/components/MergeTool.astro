@@ -45,26 +45,45 @@ import MergeFileCard from './MergeFileCard.astro';
     <ol data-ref="list" aria-label="Files to merge, in order" class="space-y-3"></ol>
     <p data-ref="announce" class="sr-only" aria-live="polite"></p>
 
-    <form data-ref="form" class="flex flex-col gap-3 sm:flex-row sm:items-end">
-      <label class="flex flex-1 flex-col gap-1 text-sm">
-        <span class="font-medium">Output file name</span>
-        <input
-          data-ref="filename"
-          type="text"
-          name="filename"
-          placeholder="merged.pdf"
-          autocomplete="off"
-          spellcheck="false"
-          class="field"
-        />
-      </label>
-      <button
-        data-ref="merge"
-        type="submit"
-        class="rounded-lg bg-accent-600 px-5 py-2 font-medium text-white hover:bg-accent-700 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 dark:focus-visible:ring-offset-neutral-950"
-      >
-        Merge PDFs
-      </button>
+    <form data-ref="form" class="space-y-3">
+      <fieldset data-ref="output" class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+        <legend class="float-left mr-1 font-medium">Save as</legend>
+        <label class="flex items-center gap-1.5">
+          <input
+            type="radio"
+            name="output"
+            value="merge"
+            checked
+            class="size-4 accent-accent-600"
+          />
+          One PDF
+        </label>
+        <label class="flex items-center gap-1.5">
+          <input type="radio" name="output" value="split" class="size-4 accent-accent-600" />
+          Separate PDFs in a ZIP
+        </label>
+      </fieldset>
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
+        <label class="flex flex-1 flex-col gap-1 text-sm">
+          <span class="font-medium">Output file name</span>
+          <input
+            data-ref="filename"
+            type="text"
+            name="filename"
+            placeholder="merged.pdf"
+            autocomplete="off"
+            spellcheck="false"
+            class="field"
+          />
+        </label>
+        <button
+          data-ref="merge"
+          type="submit"
+          class="rounded-lg bg-accent-600 px-5 py-2 font-medium text-white hover:bg-accent-700 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 dark:focus-visible:ring-offset-neutral-950"
+        >
+          Merge PDFs
+        </button>
+      </div>
     </form>
   </div>
 

@@ -1,6 +1,7 @@
 /** Pure state and transitions for the merge tool. No DOM, no I/O — fully unit-testable. */
 import type { MergeProgress, PdfInfo, Rotation, SanitizeReport } from '@lib/pdf';
 import { resolvePages, type PageSelection, type ResolvedPages } from './pages';
+import { EVERY_PAGE, resolveParts, type ResolvedParts, type SplitSelection } from './split';
 
 export type ItemStatus =
   | { readonly status: 'checking' }
@@ -17,7 +18,12 @@ export type MergeItem = {
   readonly password?: string | undefined;
   /** Extra clockwise turn per 1-based page; pages left as they are aren't listed. */
   readonly rotations?: Readonly<Record<number, Rotation>> | undefined;
+  /** How to cut the file when saving separate PDFs; every page on its own when unset. */
+  readonly split?: SplitSelection | undefined;
 } & ItemStatus;
+
+/** One PDF from all files, or separate PDFs packed in a ZIP. */
+export type OutputMode = 'merge' | 'split';
 
 export type Phase =
   | { readonly kind: 'idle' }
@@ -28,15 +34,17 @@ export type Phase =
 
 export interface MergeState {
   readonly items: readonly MergeItem[];
+  readonly output: OutputMode;
   readonly phase: Phase;
 }
 
 const IDLE: Phase = { kind: 'idle' };
 
-export const initialState: MergeState = { items: [], phase: IDLE };
+export const initialState: MergeState = { items: [], output: 'merge', phase: IDLE };
 
 /** Any edit to the list invalidates a previous result or error message. */
 const edited = (state: MergeState, items: readonly MergeItem[]): MergeState => ({
+  ...state,
   items,
   phase: state.phase.kind === 'merging' ? state.phase : IDLE,
 });
@@ -50,8 +58,8 @@ export function setItemStatus(state: MergeState, id: string, next: ItemStatus): 
   const current = state.items[index];
   if (!current) return state;
   const items = state.items.slice();
-  const { id: itemId, file, pages, password, rotations } = current;
-  items[index] = { id: itemId, file, pages, password, rotations, ...next };
+  const { id: itemId, file, pages, password, rotations, split } = current;
+  items[index] = { id: itemId, file, pages, password, rotations, split, ...next };
   return { ...state, items };
 }
 
@@ -61,8 +69,8 @@ export function unlockItem(state: MergeState, id: string, password: string): Mer
   const current = state.items[index];
   if (current?.status !== 'locked') return state;
   const items = state.items.slice();
-  const { id: itemId, file, pages } = current;
-  items[index] = { id: itemId, file, pages, password, status: 'checking' };
+  const { id: itemId, file, pages, split } = current;
+  items[index] = { id: itemId, file, pages, split, password, status: 'checking' };
   return edited(state, items);
 }
 
@@ -96,7 +104,6 @@ export function setPages(state: MergeState, id: string, pages: PageSelection): M
   return edited(state, items);
 }
 
-/** Move an item to an absolute position (drag and drop). Out-of-range targets are clamped. */
 /** Turn one page (1-based) a further 90° clockwise; four turns bring it back. */
 export function rotatePage(state: MergeState, id: string, page: number): MergeState {
   const index = state.items.findIndex((item) => item.id === id);
@@ -110,6 +117,24 @@ export function rotatePage(state: MergeState, id: string, page: number): MergeSt
   return edited(state, items);
 }
 
+export function setSplit(state: MergeState, id: string, split: SplitSelection): MergeState {
+  const index = state.items.findIndex((item) => item.id === id);
+  const current = state.items[index];
+  const before = current?.split ?? EVERY_PAGE;
+  const same =
+    before.mode === split.mode && before.every === split.every && before.ranges === split.ranges;
+  if (!current || same) return state;
+  const items = state.items.slice();
+  items[index] = { ...current, split };
+  return edited(state, items);
+}
+
+export function setOutput(state: MergeState, output: OutputMode): MergeState {
+  if (state.output === output || state.phase.kind === 'merging') return state;
+  return { ...state, output, phase: IDLE };
+}
+
+/** Move an item to an absolute position (drag and drop). Out-of-range targets are clamped. */
 export function moveItemTo(state: MergeState, id: string, index: number): MergeState {
   const from = state.items.findIndex((item) => item.id === id);
   if (from === -1) return state;
@@ -169,18 +194,40 @@ export const totalPages = (state: MergeState): number =>
 export const firstInvalidPages = (state: MergeState): ReadyItem | undefined =>
   readyItems(state).find((item) => !itemPages(item).ok);
 
+/** The PDFs a file is cut into; only meaningful once its page selection is valid. */
+export const itemParts = (item: ReadyItem): ResolvedParts => {
+  const pages = itemPages(item);
+  return resolveParts(item.split ?? EVERY_PAGE, pages.ok ? pages.pages : [], item.info.pageCount);
+};
+
+/** In split mode, the first file whose split settings can't be used yet, if any. */
+export const firstInvalidParts = (state: MergeState): ReadyItem | undefined =>
+  state.output === 'split'
+    ? readyItems(state).find((item) => itemPages(item).ok && !itemParts(item).ok)
+    : undefined;
+
+/** How many PDFs a split will save. */
+export const totalParts = (state: MergeState): number =>
+  readyItems(state).reduce((sum, item) => {
+    const parts = itemPages(item).ok ? itemParts(item) : undefined;
+    return sum + (parts?.ok ? parts.parts.length : 0);
+  }, 0);
+
 /** One file is enough: then the tool saves the chosen pages as a new PDF. */
 export const canMerge = (state: MergeState): boolean =>
   state.phase.kind !== 'merging' &&
   !isChecking(state) &&
   readyItems(state).length > 0 &&
-  firstInvalidPages(state) === undefined;
+  firstInvalidPages(state) === undefined &&
+  firstInvalidParts(state) === undefined;
 
 /** Output name (without extension) used when the user leaves the field empty. */
 export function defaultName(state: MergeState): string {
   const ready = readyItems(state);
   const only = ready.length === 1 ? ready[0] : undefined;
-  return only ? `${only.file.name.replace(/\.pdf$/i, '')}-edited` : 'merged';
+  const base = only?.file.name.replace(/\.pdf$/i, '');
+  if (state.output === 'split') return base ? `${base}-split` : 'split';
+  return base ? `${base}-edited` : 'merged';
 }
 
 /** Files that will be read together (everything but errors) add up to a risky amount. */

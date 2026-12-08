@@ -1,4 +1,5 @@
-import { isPdfFile, readBytes, saveBytes, toFilename } from '@lib/files';
+import { createZip, isPdfFile, readBytes, saveBytes, toFilename } from '@lib/files';
+import type { SanitizeReport } from '@lib/pdf';
 import { createPageRenderer, type PageRenderer } from '@lib/pdf-render';
 import { createPdfWorker, PdfWorkerError, type PdfWorkerClient } from '@lib/pdf-worker';
 import { createId, createStore, errorMessage } from '@shared';
@@ -10,19 +11,24 @@ import {
   initialState,
   isTooBig,
   itemPages,
+  itemParts,
   moveItem,
   moveItemTo,
   readyItems,
   removeItem,
   rotatePage,
+  setOutput,
+  setSplit,
   setItemStatus,
   setPages,
   setPhase,
   setProgress,
   unlockItem,
   type MergeItem,
+  type ReadyItem,
 } from './state';
 import { ALL_PAGES } from './pages';
+import { partFilename, sumReports, uniqueNames } from './split';
 import { createMergeView } from './view';
 
 export interface MergeTool {
@@ -109,60 +115,116 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
     queue = queue.then(() => check(item)).catch((error: unknown) => console.error(error));
   };
 
-  const merge = async (rawName: string) => {
-    const state = store.get();
-    if (!canMerge(state)) return;
-    const ready = readyItems(state);
-    const filename = toFilename(rawName.trim() || defaultName(state), 'pdf', 'merged');
+  /** The worker counts pages from 0; the UI from 1. */
+  const zeroBasedRotations = (item: MergeItem) =>
+    Object.fromEntries(
+      Object.entries(item.rotations ?? {}).map(([page, turn]) => [Number(page) - 1, turn]),
+    );
+
+  /** Run one save, with cancel and the shared done, canceled and failed endings. */
+  const save = async (
+    work: (signal: AbortSignal) => Promise<void>,
+    failure: string,
+  ): Promise<void> => {
     store.update((s) => setPhase(s, { kind: 'merging' }));
     const run = new AbortController();
     mergeRun = run;
     try {
-      const sources = await Promise.all(
-        ready.map(async (item) => {
-          const pages = itemPages(item);
-          return {
-            name: item.file.name,
-            bytes: await readBytes(item.file),
-            password: item.password,
-            // canMerge guarantees a valid selection; the worker uses zero-based indices.
-            pages:
-              item.pages.mode === 'all' || !pages.ok
-                ? undefined
-                : pages.pages.map((page) => page - 1),
-            rotations: Object.fromEntries(
-              Object.entries(item.rotations ?? {}).map(([page, turn]) => [Number(page) - 1, turn]),
-            ),
-          };
-        }),
-      );
-      const title = filename.replace(/\.pdf$/i, '');
-      run.signal.throwIfAborted();
-      const { bytes, report } = await merger.run(
-        'merge',
-        { sources, options: { title } },
-        {
-          signal: run.signal,
-          onProgress: (progress) => store.update((s) => setProgress(s, progress)),
-        },
-      );
-      saveBytes(bytes as Uint8Array<ArrayBuffer>, filename, 'application/pdf');
-      store.update((s) => setPhase(s, { kind: 'done', filename, removed: report }));
+      await work(run.signal);
     } catch (error) {
       if (run.signal.aborted) {
         store.update((s) => setPhase(s, { kind: 'canceled' }));
         return;
       }
-      const message = errorMessage(
-        error,
-        ready.length === 1
-          ? 'Couldn’t make the new PDF. Try again, or try a different page selection.'
-          : 'Merging didn’t work. Try again, or remove files one by one to find the troublemaker.',
-      );
-      store.update((s) => setPhase(s, { kind: 'failed', message }));
+      store.update((s) => setPhase(s, { kind: 'failed', message: errorMessage(error, failure) }));
     } finally {
       if (mergeRun === run) mergeRun = undefined;
     }
+  };
+
+  const split = async (ready: readonly ReadyItem[], filename: string) =>
+    save(async (signal) => {
+      const entries: { name: string; data: Uint8Array }[] = [];
+      const reports: SanitizeReport[] = [];
+      for (const [done, item] of ready.entries()) {
+        store.update((s) => setProgress(s, { stage: 'reading', done, total: ready.length }));
+        const parts = itemParts(item);
+        // canMerge guarantees valid parts.
+        if (!parts.ok) continue;
+        const bytes = await readBytes(item.file);
+        signal.throwIfAborted();
+        const source = {
+          name: item.file.name,
+          bytes,
+          password: item.password,
+          rotations: zeroBasedRotations(item),
+        };
+        const result = await merger.run(
+          'split',
+          { source, parts: parts.parts.map((part) => part.map((page) => page - 1)) },
+          { signal },
+        );
+        reports.push(result.report);
+        result.files.forEach((data, index) => {
+          const pages = parts.parts[index] ?? [];
+          entries.push({ name: partFilename(item.file.name, pages, index), data });
+        });
+      }
+      store.update((s) =>
+        setProgress(s, { stage: 'saving', done: ready.length, total: ready.length }),
+      );
+      const names = uniqueNames(entries.map((entry) => entry.name));
+      const zip = createZip(
+        entries.map((entry, index) => ({ ...entry, name: names[index] ?? entry.name })),
+      );
+      saveBytes(zip, filename, 'application/zip');
+      store.update((s) => setPhase(s, { kind: 'done', filename, removed: sumReports(reports) }));
+    }, 'Splitting didn’t work. Try again, or try fewer files at a time.');
+
+  const merge = async (rawName: string) => {
+    const state = store.get();
+    if (!canMerge(state)) return;
+    const ready = readyItems(state);
+    if (state.output === 'split') {
+      await split(ready, toFilename(rawName.trim() || defaultName(state), 'zip', 'split'));
+      return;
+    }
+    const filename = toFilename(rawName.trim() || defaultName(state), 'pdf', 'merged');
+    await save(
+      async (signal) => {
+        const sources = await Promise.all(
+          ready.map(async (item) => {
+            const pages = itemPages(item);
+            return {
+              name: item.file.name,
+              bytes: await readBytes(item.file),
+              password: item.password,
+              // canMerge guarantees a valid selection; the worker uses zero-based indices.
+              pages:
+                item.pages.mode === 'all' || !pages.ok
+                  ? undefined
+                  : pages.pages.map((page) => page - 1),
+              rotations: zeroBasedRotations(item),
+            };
+          }),
+        );
+        const title = filename.replace(/\.pdf$/i, '');
+        signal.throwIfAborted();
+        const { bytes, report } = await merger.run(
+          'merge',
+          { sources, options: { title } },
+          {
+            signal,
+            onProgress: (progress) => store.update((s) => setProgress(s, progress)),
+          },
+        );
+        saveBytes(bytes as Uint8Array<ArrayBuffer>, filename, 'application/pdf');
+        store.update((s) => setPhase(s, { kind: 'done', filename, removed: report }));
+      },
+      ready.length === 1
+        ? 'Couldn’t make the new PDF. Try again, or try a different page selection.'
+        : 'Merging didn’t work. Try again, or remove files one by one to find the troublemaker.',
+    );
   };
 
   const view = createMergeView(root, {
@@ -185,6 +247,8 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
     onMove: (id, delta) => store.update((s) => moveItem(s, id, delta)),
     onMoveTo: (id, index) => store.update((s) => moveItemTo(s, id, index)),
     onPages: (id, pages) => store.update((s) => setPages(s, id, pages)),
+    onSplit: (id, value) => store.update((s) => setSplit(s, id, value)),
+    onOutput: (output) => store.update((s) => setOutput(s, output)),
     async onPageImage(id, page) {
       const item = store.get().items.find((candidate) => candidate.id === id);
       if (!item) return null;
