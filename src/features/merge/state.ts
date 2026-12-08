@@ -91,6 +91,14 @@ export function setPages(state: MergeState, id: string, pages: PageSelection): M
   return edited(state, items);
 }
 
+/** Move an item to an absolute position (drag and drop). Out-of-range targets are clamped. */
+export function moveItemTo(state: MergeState, id: string, index: number): MergeState {
+  const from = state.items.findIndex((item) => item.id === id);
+  if (from === -1) return state;
+  const to = Math.max(0, Math.min(state.items.length - 1, Math.trunc(index)));
+  return moveItem(state, id, to - from);
+}
+
 export function clearItems(state: MergeState): MergeState {
   return state.items.length === 0 ? state : edited(state, []);
 }
