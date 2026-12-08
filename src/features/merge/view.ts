@@ -33,6 +33,8 @@ export interface MergeViewHandlers {
 
 export interface MergeView {
   render(state: MergeState): void;
+  /** Draw a file's first-page thumbnail, or hide its placeholder when there is none. */
+  showThumbnail(id: string, bitmap: ImageBitmap | null): void;
   destroy(): void;
 }
 
@@ -372,6 +374,21 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
       el.status.textContent = statusText(state);
       renderProgress(state.phase);
       el.status.dataset['tone'] = state.phase.kind === 'failed' ? 'error' : 'info';
+    },
+    showThumbnail(id, bitmap) {
+      const canvas = rows.get(id)?.querySelector('canvas[data-slot="thumb"]');
+      const context =
+        canvas instanceof HTMLCanvasElement ? canvas.getContext('bitmaprenderer') : null;
+      if (!(canvas instanceof HTMLCanvasElement) || !context || !bitmap) {
+        bitmap?.close();
+        if (canvas instanceof HTMLElement) canvas.dataset['thumb'] = 'failed';
+        return;
+      }
+      // The bitmap is drawn stretched to the canvas size, so match the page's shape first.
+      canvas.width = bitmap.width;
+      canvas.height = bitmap.height;
+      context.transferFromImageBitmap(bitmap);
+      canvas.dataset['thumb'] = 'done';
     },
     destroy() {
       el.input.removeEventListener('change', onInputChange);

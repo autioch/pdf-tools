@@ -26,6 +26,10 @@ const rules = {
     group: ['@cantoo/pdf-lib', '@cantoo/pdf-lib/*', 'pdf-lib', 'pdf-lib/*'],
     message: 'pdf-lib may only be used inside src/lib/pdf (the adapter layer).',
   },
+  pdfJs: {
+    group: ['pdfjs-dist', 'pdfjs-dist/*'],
+    message: 'pdf.js may only be used inside src/lib/pdf-render.',
+  },
   heavyPdf: {
     group: ['@lib/pdf'],
     allowTypeImports: true,
@@ -50,7 +54,7 @@ const restrict = (...names) => ({
 });
 
 export default defineConfig(
-  { ignores: ['dist/', '.astro/', 'node_modules/'] },
+  { ignores: ['dist/', '.astro/', 'node_modules/', 'public/pdfjs/'] },
   js.configs.recommended,
   ...tseslint.configs.strict,
   ...astro.configs.recommended,
@@ -58,15 +62,25 @@ export default defineConfig(
     languageOptions: { globals: { ...globals.browser } },
     rules: {
       '@typescript-eslint/consistent-type-imports': 'error',
-      ...restrict('deepImport', 'pdfLib', 'heavyPdf'),
+      ...restrict('deepImport', 'pdfLib', 'pdfJs', 'heavyPdf'),
     },
   },
-  { files: ['src/shared/**'], rules: restrict('deepImport', 'pdfLib', 'notLib', 'notFeatures') },
-  { files: ['src/lib/**'], rules: restrict('deepImport', 'pdfLib', 'heavyPdf', 'notFeatures') },
-  { files: ['src/lib/pdf/**'], rules: restrict('deepImport', 'notFeatures') },
+  {
+    files: ['src/shared/**'],
+    rules: restrict('deepImport', 'pdfLib', 'pdfJs', 'notLib', 'notFeatures'),
+  },
+  {
+    files: ['src/lib/**'],
+    rules: restrict('deepImport', 'pdfLib', 'pdfJs', 'heavyPdf', 'notFeatures'),
+  },
+  { files: ['src/lib/pdf/**'], rules: restrict('deepImport', 'pdfJs', 'notFeatures') },
+  {
+    files: ['src/lib/pdf-render/**'],
+    rules: restrict('deepImport', 'pdfLib', 'heavyPdf', 'notFeatures'),
+  },
   {
     files: ['src/lib/pdf-worker/worker.ts'],
-    rules: restrict('deepImport', 'pdfLib', 'notFeatures'),
+    rules: restrict('deepImport', 'pdfLib', 'pdfJs', 'notFeatures'),
   },
   {
     files: ['*.config.{js,mjs,ts}', 'scripts/**', 'e2e/**'],

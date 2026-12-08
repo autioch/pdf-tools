@@ -33,6 +33,13 @@ const SIZE_PARTS = [
         class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-xs font-semibold text-neutral-600 tabular-nums dark:bg-neutral-800 dark:text-neutral-300"
         aria-hidden="true"
       ></span>
+      <canvas
+        data-slot="thumb"
+        width="96"
+        height="128"
+        aria-hidden="true"
+        class="h-auto w-12 shrink-0 rounded-sm border border-neutral-200 bg-neutral-100 group-data-[status=error]:hidden group-data-[status=locked]:hidden data-[thumb=failed]:hidden sm:w-16 dark:border-neutral-800 dark:bg-neutral-800"
+      ></canvas>
       <div class="min-w-0 flex-1">
         <p data-slot="name" class="truncate font-medium"></p>
         <p

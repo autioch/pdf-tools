@@ -157,6 +157,7 @@ vite.config.ts.timestamp-*
 .nx/migrate-runs
 
 # Astro / Netlify
+public/pdfjs/
 dist/
 .astro/
 .netlify/
