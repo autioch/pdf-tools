@@ -4,6 +4,7 @@ import { PdfError } from './errors';
 import { loadDocument } from './load';
 import type { MergeOptions, MergeSource, WorkerTools } from './merge';
 import type { SanitizeReport } from './sanitize';
+import { readStructure, writeStructure } from './structure';
 
 /** One file cut into several new PDFs. */
 export interface SplitInput {
@@ -39,7 +40,8 @@ export async function splitPdf(
   let report: SanitizeReport = { scripts: 0, launches: 0, submits: 0, attachments: 0, other: 0 };
   for (const part of parts) {
     const output = await PDFDocument.create();
-    await appendPages(output, doc, part, source.rotations);
+    const pages = await appendPages(output, doc, part, source.rotations);
+    writeStructure(output, [readStructure(source.name, doc, output, part, pages)]);
     const result = await finishDocument(output, { compress, encodeImage });
     files.push(result.bytes);
     report = addReports(report, result.report);

@@ -96,18 +96,6 @@ function notices(info: PdfInfo, unlocked: boolean): Notice[] {
     list.push({ tone: 'info', text: 'Opened with your password. The merged file won’t have one.' });
   }
   const { features, size, imageCount, excerpt } = info;
-  if (features.forms) {
-    list.push({
-      tone: 'warning',
-      text: 'Has form fields. They won’t be fillable in the merged file.',
-    });
-  }
-  if (features.bookmarks) {
-    list.push({
-      tone: 'warning',
-      text: 'Has bookmarks. They won’t carry over to the merged file.',
-    });
-  }
   if (features.javascript) {
     list.push({
       tone: 'warning',

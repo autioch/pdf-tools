@@ -4,6 +4,7 @@ import type { ImageCompression, ImageEncoder } from './compress-images';
 import { PdfError } from './errors';
 import { loadDocument } from './load';
 import type { SanitizeReport } from './sanitize';
+import { readStructure, writeStructure, type SourceStructure } from './structure';
 import type { PdfSource } from './types';
 
 export type { Rotation } from './build';
@@ -59,11 +60,15 @@ export async function mergePdfs(
 
   const total = sources.length;
   const output = await PDFDocument.create();
+  const structure: SourceStructure[] = [];
   for (const [done, source] of sources.entries()) {
     onProgress({ stage: 'reading', done, total });
     const doc = await loadDocument(source.bytes, source.name, source.password);
-    await appendPages(output, doc, pickPages(source, doc.getPageCount()), source.rotations);
+    const indices = pickPages(source, doc.getPageCount());
+    const pages = await appendPages(output, doc, indices, source.rotations);
+    structure.push(readStructure(source.name, doc, output, indices, pages));
   }
+  writeStructure(output, structure);
   onProgress({ stage: 'saving', done: total, total });
   return finishDocument(output, { title: options.title, compress: options.compress, encodeImage });
 }
