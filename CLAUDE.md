@@ -186,5 +186,7 @@ Allowed dependencies: `pages → layouts/components → features → lib → sha
 - The service worker precaches `/` and every `/_astro/*` file, and caches `/pdfjs/*` and
   `/ocr/*` on first use. A new file the page needs at run time outside those paths won't work
   offline unless it is added to the precache list in `scripts/service-worker.mjs`.
+- The PNG icons in `public/` are rendered from `favicon.svg` by `node scripts/icons.mjs` and
+  committed; run it again after changing the favicon.
 - `astro preview` does not apply `netlify.toml` headers; use `node scripts/serve-dist.mjs` to
   test with the real CSP.
