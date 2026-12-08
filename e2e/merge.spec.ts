@@ -141,6 +141,9 @@ test('shows details for each file: text excerpt, facts and size', async ({ page 
   await expect(fact('Format')).toHaveText('PDF 1.7');
   await expect(fact('Interactive')).toHaveText('1 form field');
   await expect(card.getByText('What takes up space')).toBeVisible();
+  await expect(card.getByText(/^Structure & other [\d.]+ (B|KB)$/)).toBeVisible();
+  // Parts a file doesn't have stay out of the list.
+  await expect(card.getByText(/^Attachments/)).toBeHidden();
 });
 
 test('draws thumbnails and tiles of pages that hold images, like scans', async ({ page }) => {
@@ -394,6 +397,8 @@ test('shows progress and can cancel a merge, then merges again', async ({ page }
 });
 
 test.describe('drag and drop', () => {
+  // Room for two whole cards, so both ends of a drag are on screen whatever the browser's fonts.
+  test.use({ viewport: { width: 1280, height: 1200 } });
   const names = async (page: Page) =>
     (await rows(page).locator('[data-slot="name"]').allTextContents()).join(',');
 

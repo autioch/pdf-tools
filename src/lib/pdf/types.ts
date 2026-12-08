@@ -37,7 +37,14 @@ export interface PdfSizeBreakdown {
   readonly fonts: number;
   /** Page content streams and form XObjects: text and vector drawings. */
   readonly content: number;
-  /** Everything else: structure, metadata, colour profiles, cross-reference tables. */
+  /** Embedded file streams (attachments). */
+  readonly attachments: number;
+  /** XMP metadata streams. */
+  readonly metadata: number;
+  /**
+   * Everything else: object and cross-reference tables, the page tree, annotations and form
+   * fields, bookmarks, colour profiles, and space left unused by earlier edits.
+   */
   readonly other: number;
 }
 

@@ -33,7 +33,7 @@ text in any item follows the `english-copy` skill.
 
 Card information first, then features, then research that feeds later work.
 
-1. **Information on the card**: F20, F19.
+1. **Information on the card**: F19.
 2. **CI**: Q7.
 3. **Features**: F17, F16.
 4. **Research**: R1, R2, R3 (the competitor table may add features; they go here first).
@@ -44,16 +44,6 @@ Card information first, then features, then research that feeds later work.
 ---
 
 ## Information on the card
-
-### F20 Explain "Other" in the size bar · P2 · Ready
-
-- Today "Other" is whatever isn't images, fonts or page content: the file's structure (object
-  and cross-reference tables, page tree), metadata (XMP), annotations and form fields, bookmarks,
-  colour profiles, attachments, and the unused space left by edits.
-- Split the biggest known parts out of "Other" where they are easy to measure: **Attachments**
-  (embedded file streams), **Metadata** (XMP streams). Rename the rest "Structure & other".
-  Add a short hint under the bar that says what that covers.
-- Tests: unit for the new parts (sums still equal the file size).
 
 ### F19 Size of the result, and what "Make it smaller" can do · P2 · Ready
 
