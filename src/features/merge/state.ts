@@ -84,9 +84,11 @@ export function moveItem(state: MergeState, id: string, delta: number): MergeSta
 export function setPages(state: MergeState, id: string, pages: PageSelection): MergeState {
   const index = state.items.findIndex((item) => item.id === id);
   const current = state.items[index];
-  if (!current || (current.pages.mode === pages.mode && current.pages.text === pages.text)) {
-    return state;
-  }
+  const same =
+    current?.pages.mode === pages.mode &&
+    current.pages.text === pages.text &&
+    (current.pages.keepOrder ?? false) === (pages.keepOrder ?? false);
+  if (!current || same) return state;
   const items = state.items.slice();
   items[index] = { ...current, pages };
   return edited(state, items);

@@ -93,6 +93,7 @@ const metaText = (item: MergeItem, summary: string | undefined, size: string): s
 const pageFields = (row: HTMLElement) => ({
   mode: ref(row, 'mode', HTMLSelectElement),
   ranges: ref(row, 'ranges', HTMLInputElement),
+  keepOrder: ref(row, 'keep-order', HTMLInputElement),
 });
 
 /** DOM rendering and event wiring for the merge tool. Holds no business state. */
@@ -146,8 +147,9 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     const row = field.closest<HTMLElement>('[data-id]');
     const id = row?.dataset['id'];
     if (!row || !id) return;
-    const { mode, ranges } = pageFields(row);
-    if (isPageMode(mode.value)) handlers.onPages(id, { mode: mode.value, text: ranges.value });
+    const { mode, ranges, keepOrder } = pageFields(row);
+    if (!isPageMode(mode.value)) return;
+    handlers.onPages(id, { mode: mode.value, text: ranges.value, keepOrder: keepOrder.checked });
   };
 
   el.input.addEventListener('change', onInputChange);
@@ -192,6 +194,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     }),
     delegate(el.list, 'change', 'select[data-ref="mode"]', onPagesEdit),
     delegate(el.list, 'input', 'input[data-ref="ranges"]', onPagesEdit),
+    delegate(el.list, 'change', 'input[data-ref="keep-order"]', onPagesEdit),
     delegate(el.list, 'submit', 'form[data-slot="unlock"]', (event, form) => {
       event.preventDefault();
       const id = form.closest<HTMLElement>('[data-id]')?.dataset['id'];
@@ -226,13 +229,17 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
   const updatePages = (row: HTMLElement, item: MergeItem, disabled: boolean) => {
     if (item.status !== 'ready') return;
     grids.get(item.id)?.sync(item.pages, item.info.pageCount, item.file.name, disabled);
-    const { mode, ranges } = pageFields(row);
+    const { mode, ranges, keepOrder } = pageFields(row);
     // Only write values that differ, so the caret doesn't jump while the user types.
     if (mode.value !== item.pages.mode) mode.value = item.pages.mode;
     if (ranges.value !== item.pages.text) ranges.value = item.pages.text;
     ranges.hidden = item.pages.mode === 'all';
+    slot(row, 'keep-order').hidden = item.pages.mode !== 'only';
+    keepOrder.checked = item.pages.keepOrder === true;
+    keepOrder.setAttribute('aria-label', `Keep the order I type: ${item.file.name}`);
     mode.disabled = disabled;
     ranges.disabled = disabled;
+    keepOrder.disabled = disabled;
     mode.setAttribute('aria-label', `Pages to use: ${item.file.name}`);
     ranges.setAttribute('aria-label', `Page numbers: ${item.file.name}`);
 

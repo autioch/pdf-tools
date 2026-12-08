@@ -7,6 +7,8 @@ export interface PageSelection {
   readonly mode: PageMode;
   /** What the user typed, kept as-is so the input never jumps while they type. */
   readonly text: string;
+  /** "Only these pages" in the order typed, repeats included, instead of document order. */
+  readonly keepOrder?: boolean;
 }
 
 export const ALL_PAGES: PageSelection = { mode: 'all', text: '' };
@@ -36,12 +38,18 @@ function errorText(error: PageRangeError, pageCount: number): string {
 const keeping = (pages: readonly number[], pageCount: number): string =>
   `Keeping ${pages.length} of ${pluralize(pageCount, 'page')}: ${formatPageRanges(pages)}`;
 
+const inOrder = (pages: readonly number[]): string =>
+  `${pluralize(pages.length, 'page')}, in this order: ${formatPageRanges(pages)}`;
+
+const typedOrder = (selection: PageSelection): boolean =>
+  selection.mode === 'only' && selection.keepOrder === true;
+
 /** Turn a selection into 1-based pages in document order, with a line of text to show. */
 export function resolvePages(selection: PageSelection, pageCount: number): ResolvedPages {
   const all = Array.from({ length: pageCount }, (_, index) => index + 1);
   if (selection.mode === 'all') return { ok: true, pages: all, hint: '' };
 
-  const parsed = parsePageRanges(selection.text, pageCount);
+  const parsed = parsePageRanges(selection.text, pageCount, { keepOrder: typedOrder(selection) });
   if (!parsed.ok && parsed.error.kind === 'empty') {
     // Nothing typed yet: a nudge, not an error. "All except nothing" is simply all pages.
     return selection.mode === 'except'
@@ -51,7 +59,8 @@ export function resolvePages(selection: PageSelection, pageCount: number): Resol
   if (!parsed.ok) return { ok: false, tone: 'error', message: errorText(parsed.error, pageCount) };
 
   if (selection.mode === 'only') {
-    return { ok: true, pages: parsed.pages, hint: keeping(parsed.pages, pageCount) };
+    const hint = typedOrder(selection) ? inOrder(parsed.pages) : keeping(parsed.pages, pageCount);
+    return { ok: true, pages: parsed.pages, hint };
   }
   const excluded = new Set(parsed.pages);
   const pages = all.filter((page) => !excluded.has(page));
@@ -81,7 +90,8 @@ export function includedPages(selection: PageSelection, pageCount: number): Read
 
 /**
  * Tick or untick one page and rewrite the selection to match. "Only these pages" stays a list
- * of kept pages; "All pages" and "All except" become a list of left-out pages.
+ * of kept pages (in typed order when `keepOrder` is on); "All pages" and "All except" become a
+ * list of left-out pages.
  */
 export function togglePage(
   selection: PageSelection,
@@ -89,12 +99,18 @@ export function togglePage(
   page: number,
   keep: boolean,
 ): PageSelection {
+  if (typedOrder(selection)) {
+    // Typed order is the point here: a ticked page goes last, an unticked one goes everywhere.
+    const parsed = parsePageRanges(selection.text, pageCount, { keepOrder: true });
+    const typed = (parsed.ok ? parsed.pages : []).filter((candidate) => candidate !== page);
+    return { ...selection, text: formatPageRanges(keep ? [...typed, page] : typed) };
+  }
   const included = new Set(includedPages(selection, pageCount));
   if (keep) included.add(page);
   else included.delete(page);
   if (selection.mode === 'only') {
-    return { mode: 'only', text: formatPageRanges([...included].sort((a, b) => a - b)) };
+    return { ...selection, text: formatPageRanges([...included].sort((a, b) => a - b)) };
   }
   const excluded = allPages(pageCount).filter((candidate) => !included.has(candidate));
-  return { mode: 'except', text: formatPageRanges(excluded) };
+  return { ...selection, mode: 'except', text: formatPageRanges(excluded) };
 }

@@ -192,6 +192,19 @@ test('picks pages from the page grid, in sync with the typed ranges', async ({ p
   await expect(tile(1)).toBeHidden();
 });
 
+test('keeps pages in the order typed when asked', async ({ page }) => {
+  await input(page).setInputFiles([await pdfFile('a.pdf', 3)]);
+  await page.getByLabel('Pages to use: a.pdf').selectOption('only');
+  await page.getByLabel('Page numbers: a.pdf').fill('3, 1, 3');
+  await page.getByLabel('Keep the order I type: a.pdf').check();
+  await expect(page.getByText('3 pages, in this order: 3, 1, 3')).toBeVisible();
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Save PDF' }).click(),
+  ]);
+  expect((await readPdf(await readFile(await download.path()))).widths).toEqual([102, 100, 102]);
+});
+
 test('leaves scripts, launch actions and attachments out of the merged file', async ({ page }) => {
   await input(page).setInputFiles([
     {

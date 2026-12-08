@@ -1,3 +1,4 @@
+import { PDFDocument } from '@cantoo/pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { inspectPdf, mergePdfs, PdfError } from './index';
 import { makeEncryptedPdf, makePdf, pageWidths } from './test-utils';
@@ -34,6 +35,15 @@ describe('mergePdfs', () => {
       { name: 'b.pdf', bytes: b },
     ]);
     expect(await pageWidths(merged)).toEqual([103, 100, 102, 100, 101]);
+  });
+
+  it('copies a page more than once when asked, as separate pages', async () => {
+    const a = await makePdf(3);
+    const { bytes: merged } = await mergePdfs([{ name: 'a.pdf', bytes: a, pages: [2, 0, 2] }]);
+    expect(await pageWidths(merged)).toEqual([102, 100, 102]);
+    const doc = await PDFDocument.load(merged);
+    const refs = doc.getPages().map((page) => page.ref.toString());
+    expect(new Set(refs).size).toBe(3);
   });
 
   it('rejects empty or out-of-range page lists', async () => {
