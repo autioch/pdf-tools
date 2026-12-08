@@ -368,8 +368,10 @@ test.describe('drag and drop', () => {
       await pdfFile('c.pdf', 1),
     ]);
     await expect(rows(page)).toHaveCount(3);
-    // Card heights change once the checks finish, so measure only after that.
+    // Card heights change once the checks finish and the thumbnails are drawn (a thumbnail
+    // takes its page's shape), so measure only after both.
     await expect(page.getByRole('button', { name: 'Merge PDFs' })).toBeEnabled();
+    await expect(rows(page).locator('canvas[data-slot="thumb"][data-thumb]')).toHaveCount(3);
   });
 
   test('reorders files with the mouse', async ({ page }) => {
