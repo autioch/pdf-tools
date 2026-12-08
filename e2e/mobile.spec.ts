@@ -8,7 +8,7 @@ const TOUCH_TARGET = 44;
 
 /** Width the page scrolls sideways by; 0 when everything fits. */
 const sideways = (page: Page) =>
-  page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  page.evaluate(() => Math.max(0, document.documentElement.scrollWidth - window.innerWidth));
 
 /**
  * Visible controls smaller than a fingertip. A checkbox or radio counts by its label, which is

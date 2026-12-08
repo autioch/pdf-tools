@@ -33,7 +33,7 @@ text in any item follows the `english-copy` skill.
 
 Fixes first, then features, then research that feeds later work.
 
-1. **Fixes**: X3, X2, X4.
+1. **Fixes**: X2, X4.
 2. **Information on the card**: F18, F20, F19.
 3. **CI**: Q7.
 4. **Features**: F17, F16.
@@ -45,13 +45,6 @@ Fixes first, then features, then research that feeds later work.
 ---
 
 ## Fixes
-
-### X3 Keep the page from jumping when a scrollbar appears · P2 · Ready
-
-- `scrollbar-gutter: stable` on `html` in `global.css`, so adding the first files (which makes
-  the page scroll) doesn't shift the layout sideways on systems with classic scrollbars.
-- E2E: with forced classic scrollbars this can't be emulated reliably; check that the rule is in
-  the built CSS and that the empty page has no horizontal overflow at 320 px.
 
 ### X2 Light theme only · P2 · Ready
 
