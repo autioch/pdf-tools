@@ -18,6 +18,7 @@ import {
   setItemStatus,
   setPages,
   setPhase,
+  setProgress,
   totalPages,
   unlockItem,
   type MergeItem,
@@ -186,5 +187,19 @@ describe('password-protected files', () => {
   it('only unlocks locked files', () => {
     const state = withItems(item('b'));
     expect(unlockItem(state, 'b', 'x')).toBe(state);
+  });
+});
+
+describe('setProgress', () => {
+  const progress = { stage: 'reading', done: 1, total: 3 } as const;
+
+  it('records progress while merging', () => {
+    const merging = setPhase(withItems(item('a')), { kind: 'merging' });
+    expect(setProgress(merging, progress).phase).toEqual({ kind: 'merging', progress });
+  });
+
+  it('ignores progress once the merge has ended', () => {
+    const canceled = setPhase(withItems(item('a')), { kind: 'canceled' });
+    expect(setProgress(canceled, progress)).toBe(canceled);
   });
 });

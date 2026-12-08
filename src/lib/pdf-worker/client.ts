@@ -1,5 +1,11 @@
 import { OUT_OF_MEMORY } from './messages';
-import type { OperationName, Operations, Request, Response, SerializedError } from './protocol';
+import type {
+  OperationName,
+  Operations,
+  Request,
+  SerializedError,
+  WorkerMessage,
+} from './protocol';
 
 /**
  * Error raised by a worker operation. Mirrors `PdfError` from `@lib/pdf` without
@@ -17,11 +23,23 @@ export class PdfWorkerError extends Error {
   }
 }
 
+export interface RunOptions<K extends OperationName> {
+  /** Called with each progress update the operation reports. */
+  readonly onProgress?: (progress: Operations[K]['progress']) => void;
+  /**
+   * Aborting stops the worker mid-job: the call rejects with an `AbortError` `DOMException`,
+   * and so does every other call still running on this client. The next call starts a fresh
+   * worker.
+   */
+  readonly signal?: AbortSignal;
+}
+
 export interface PdfWorkerClient {
   /** Run a PDF operation off the main thread. Input byte buffers are transferred (detached). */
   run<K extends OperationName>(
     op: K,
     input: Operations[K]['input'],
+    options?: RunOptions<K>,
   ): Promise<Operations[K]['output']>;
   terminate(): void;
 }
@@ -29,6 +47,7 @@ export interface PdfWorkerClient {
 interface Pending {
   resolve: (value: unknown) => void;
   reject: (reason: unknown) => void;
+  progress?: ((value: never) => void) | undefined;
 }
 
 function collectTransfers(input: unknown): Transferable[] {
@@ -57,42 +76,60 @@ export function createPdfWorker(
     pending.clear();
   };
 
+  const stop = (reason: unknown) => {
+    failAll(reason);
+    worker?.terminate();
+    worker = undefined;
+  };
+
   const ensureWorker = (): Worker => {
     if (worker) return worker;
     worker = spawn();
-    worker.addEventListener('message', (event: MessageEvent<Response>) => {
+    worker.addEventListener('message', (event: MessageEvent<WorkerMessage>) => {
       const response = event.data;
       const entry = pending.get(response.id);
       if (!entry) return;
+      if ('progress' in response) {
+        entry.progress?.(response.progress as never);
+        return;
+      }
       pending.delete(response.id);
       if (response.ok) entry.resolve(response.output);
       else entry.reject(new PdfWorkerError(response.error));
     });
     // A worker the browser killed (usually out of memory) or a reply that couldn't be
     // deserialized leaves pending calls hanging: fail them and start fresh next time.
-    const crash = () => {
-      failAll(new PdfWorkerError({ message: OUT_OF_MEMORY, code: 'too-large' }));
-      worker?.terminate();
-      worker = undefined;
-    };
+    const crash = () => stop(new PdfWorkerError({ message: OUT_OF_MEMORY, code: 'too-large' }));
     worker.addEventListener('error', crash);
     worker.addEventListener('messageerror', crash);
     return worker;
   };
 
   return {
-    run(op, input) {
+    run(op, input, { onProgress, signal } = {}) {
       const id = nextId++;
       const request: Request = { id, op, input };
       return new Promise((resolve, reject) => {
-        pending.set(id, { resolve: resolve as (value: unknown) => void, reject });
+        signal?.throwIfAborted();
+        const settle =
+          <T>(finish: (value: T) => void) =>
+          (value: T) => {
+            signal?.removeEventListener('abort', onAbort);
+            finish(value);
+          };
+        // pdf-lib can't be interrupted from inside, so stopping means killing the worker.
+        const onAbort = () => stop(signal?.reason);
+        signal?.addEventListener('abort', onAbort, { once: true });
+        pending.set(id, {
+          resolve: settle(resolve as (value: unknown) => void),
+          reject: settle(reject),
+          progress: onProgress,
+        });
         ensureWorker().postMessage(request, collectTransfers(input));
       });
     },
     terminate() {
-      failAll(new Error('PDF worker terminated.'));
-      worker?.terminate();
-      worker = undefined;
+      stop(new Error('PDF worker terminated.'));
     },
   };
 }

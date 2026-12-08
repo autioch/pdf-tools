@@ -105,7 +105,7 @@ Features first, except where something is broken or another item depends on it.
 1. **Make the current tool safe**: done (S1–S3).
 2. **Cheap guardrails**: done (Q1, S7).
 3. **Library foundation**: done (L1 `@cantoo/pdf-lib`, F7 password-protected files).
-4. **Merge list UX**: F1 done, F2.
+4. **Merge list UX**: done (F1, F2).
 5. **Seeing pages**: F3 (D3) → F4 → F5, F13.
 6. **More outputs**: F6, F14.
 7. **Smaller files**: F8 → F9.
@@ -137,18 +137,6 @@ require-corp`. Check that COEP doesn't break the workers or the downloads; drop 
   `Preferred-Languages: en, pl`, `Canonical:`. Add a backlog item to renew `Expires`.
 
 ## Features
-
-### F2 Progress and cancel · P2 · Ready
-
-- **How**:
-  - The worker protocol gets progress messages
-    (`{ id, progress: { done, total, stage } }`) sent per source in merge.
-  - `run()` gets `options.onProgress` and returns `{ promise, cancel }`. `cancel` terminates the
-    worker, rejects with `AbortError` and spawns a fresh worker next time.
-  - The view shows a `<progress>` bar under the status line while merging ("Merging file 2 of
-    5…") and a "Cancel" button. Canceled → "Merging stopped. Nothing was saved."
-- **Tests**: unit tests for the client with a fake `Worker`; E2E cancels a merge of large
-  generated files.
 
 ### F3 Page renderer and first-page thumbnails · P2 · Ready
 

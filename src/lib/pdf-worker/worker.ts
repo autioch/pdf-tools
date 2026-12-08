@@ -1,15 +1,25 @@
 /// <reference lib="webworker" />
 import { inspectPdf, isOutOfMemory, mergePdfs, PdfError } from '@lib/pdf';
 import { OUT_OF_MEMORY } from './messages';
-import type { OperationName, Operations, Request, Response, SerializedError } from './protocol';
+import type {
+  OperationName,
+  Operations,
+  ProgressMessage,
+  Request,
+  Response,
+  SerializedError,
+} from './protocol';
 
 declare const self: DedicatedWorkerGlobalScope;
 
 const handlers: {
-  [K in OperationName]: (input: Operations[K]['input']) => Promise<Operations[K]['output']>;
+  [K in OperationName]: (
+    input: Operations[K]['input'],
+    progress: (value: Operations[K]['progress']) => void,
+  ) => Promise<Operations[K]['output']>;
 } = {
   inspect: (input) => inspectPdf(input),
-  merge: ({ sources, options }) => mergePdfs(sources, options),
+  merge: ({ sources, options }, progress) => mergePdfs(sources, options, progress),
 };
 
 function serialize(error: unknown): SerializedError {
@@ -35,8 +45,15 @@ self.addEventListener('message', async (event: MessageEvent<Request>) => {
   let response: Response;
   let transfer: Transferable[] = [];
   try {
-    const handler = handlers[op] as (input: unknown) => Promise<unknown>;
-    const output = await handler(input);
+    const handler = handlers[op] as (
+      input: unknown,
+      progress: (value: unknown) => void,
+    ) => Promise<unknown>;
+    const progress = (value: unknown) => {
+      const message: ProgressMessage = { id, progress: value };
+      self.postMessage(message);
+    };
+    const output = await handler(input, progress);
     transfer = outputBuffers(output);
     response = { id, ok: true, output };
   } catch (error) {

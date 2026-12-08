@@ -1,5 +1,6 @@
 import type {
   MergeOptions,
+  MergeProgress,
   MergeResult,
   MergeSource,
   PdfErrorCode,
@@ -7,10 +8,14 @@ import type {
   PdfSource,
 } from '@lib/pdf';
 
-/** Requests the worker understands, keyed by operation. */
+/** Requests the worker understands, keyed by operation, with the progress each one reports. */
 export interface Operations {
-  inspect: { input: PdfSource; output: PdfInfo };
-  merge: { input: { sources: MergeSource[]; options?: MergeOptions }; output: MergeResult };
+  inspect: { input: PdfSource; output: PdfInfo; progress: never };
+  merge: {
+    input: { sources: MergeSource[]; options?: MergeOptions };
+    output: MergeResult;
+    progress: MergeProgress;
+  };
 }
 
 export type OperationName = keyof Operations;
@@ -27,6 +32,14 @@ export interface SerializedError {
   readonly source?: string | undefined;
 }
 
+/** Sent any number of times before the final response for the same `id`. */
+export interface ProgressMessage {
+  readonly id: number;
+  readonly progress: unknown;
+}
+
 export type Response =
   | { readonly id: number; readonly ok: true; readonly output: unknown }
   | { readonly id: number; readonly ok: false; readonly error: SerializedError };
+
+export type WorkerMessage = Response | ProgressMessage;

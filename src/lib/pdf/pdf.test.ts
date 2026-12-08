@@ -13,6 +13,19 @@ describe('mergePdfs', () => {
     expect(await pageWidths(merged)).toEqual([100, 101, 102, 100, 101]);
   });
 
+  it('reports progress before each source and before saving', async () => {
+    const steps: string[] = [];
+    await mergePdfs(
+      [
+        { name: 'a.pdf', bytes: await makePdf(1) },
+        { name: 'b.pdf', bytes: await makePdf(1) },
+      ],
+      {},
+      ({ stage, done, total }) => steps.push(`${stage} ${done}/${total}`),
+    );
+    expect(steps).toEqual(['reading 0/2', 'reading 1/2', 'saving 2/2']);
+  });
+
   it('copies only the chosen pages, in the order given', async () => {
     const a = await makePdf(4); // widths 100–103
     const b = await makePdf(2);

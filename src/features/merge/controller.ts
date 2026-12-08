@@ -16,6 +16,7 @@ import {
   setItemStatus,
   setPages,
   setPhase,
+  setProgress,
   unlockItem,
   type MergeItem,
 } from './state';
@@ -26,10 +27,18 @@ export interface MergeTool {
   destroy(): void;
 }
 
-/** Wire state, view and PDF services together on a `[data-merge]` root element. */
-export function mountMerge(root: HTMLElement, pdf: PdfWorkerClient = createPdfWorker()): MergeTool {
+/**
+ * Wire state, view and PDF services together on a `[data-merge]` root element. Merging runs on
+ * its own worker, so canceling it (which kills that worker) leaves file checks running.
+ */
+export function mountMerge(
+  root: HTMLElement,
+  pdf: PdfWorkerClient = createPdfWorker(),
+  merger: PdfWorkerClient = createPdfWorker(),
+): MergeTool {
   const store = createStore(initialState);
   let queue = Promise.resolve();
+  let mergeRun: AbortController | undefined;
 
   const check = async (item: MergeItem) => {
     try {
@@ -73,6 +82,8 @@ export function mountMerge(root: HTMLElement, pdf: PdfWorkerClient = createPdfWo
     const ready = readyItems(state);
     const filename = toFilename(rawName.trim() || defaultName(state), 'pdf', 'merged');
     store.update((s) => setPhase(s, { kind: 'merging' }));
+    const run = new AbortController();
+    mergeRun = run;
     try {
       const sources = await Promise.all(
         ready.map(async (item) => {
@@ -90,10 +101,22 @@ export function mountMerge(root: HTMLElement, pdf: PdfWorkerClient = createPdfWo
         }),
       );
       const title = filename.replace(/\.pdf$/i, '');
-      const { bytes, report } = await pdf.run('merge', { sources, options: { title } });
+      run.signal.throwIfAborted();
+      const { bytes, report } = await merger.run(
+        'merge',
+        { sources, options: { title } },
+        {
+          signal: run.signal,
+          onProgress: (progress) => store.update((s) => setProgress(s, progress)),
+        },
+      );
       saveBytes(bytes as Uint8Array<ArrayBuffer>, filename, 'application/pdf');
       store.update((s) => setPhase(s, { kind: 'done', filename, removed: report }));
     } catch (error) {
+      if (run.signal.aborted) {
+        store.update((s) => setPhase(s, { kind: 'canceled' }));
+        return;
+      }
       const message = errorMessage(
         error,
         ready.length === 1
@@ -101,6 +124,8 @@ export function mountMerge(root: HTMLElement, pdf: PdfWorkerClient = createPdfWo
           : 'Merging didn’t work. Try again, or remove files one by one to find the troublemaker.',
       );
       store.update((s) => setPhase(s, { kind: 'failed', message }));
+    } finally {
+      if (mergeRun === run) mergeRun = undefined;
     }
   };
 
@@ -126,6 +151,7 @@ export function mountMerge(root: HTMLElement, pdf: PdfWorkerClient = createPdfWo
     onPages: (id, pages) => store.update((s) => setPages(s, id, pages)),
     onClear: () => store.update(clearItems),
     onMerge: (name) => void merge(name),
+    onCancel: () => mergeRun?.abort(),
   });
 
   const unsubscribe = store.subscribe((state) => view.render(state));
@@ -136,6 +162,7 @@ export function mountMerge(root: HTMLElement, pdf: PdfWorkerClient = createPdfWo
       unsubscribe();
       view.destroy();
       pdf.terminate();
+      merger.terminate();
     },
   };
 }

@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
 import { PDFDocument, StandardFonts } from '@cantoo/pdf-lib';
 import { makeEncryptedPdf, makeHostilePdf, pdfText } from '../src/lib/pdf/test-utils';
-import { expect, pdfFile, readPdf, test } from './fixtures';
+import { expect, makePdf, pdfFile, readPdf, test } from './fixtures';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
@@ -206,6 +206,38 @@ test('opens a password-protected file with its password', async ({ page }) => {
   ]);
   const result = await readPdf(await readFile(await download.path()));
   expect(result.widths).toEqual([150, 100]);
+});
+
+test('shows progress and can cancel a merge, then merges again', async ({ page }) => {
+  test.setTimeout(60_000);
+  const big = await makePdf(2000);
+  await input(page).setInputFiles(
+    ['a', 'b', 'c', 'd'].map((name) => ({
+      name: `${name}.pdf`,
+      mimeType: 'application/pdf',
+      buffer: big,
+    })),
+  );
+  const merge = page.getByRole('button', { name: 'Merge PDFs' });
+  await expect(merge).toBeEnabled({ timeout: 30_000 });
+
+  let downloaded = false;
+  page.on('download', () => (downloaded = true));
+  await merge.click();
+  await expect(page.getByText('Merging file 2 of 4…')).toBeVisible();
+  await expect(page.getByRole('progressbar', { name: 'Progress' })).toBeVisible();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByText('Merging stopped. Nothing was saved.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Cancel' })).toBeHidden();
+  await expect(merge).toBeFocused();
+  expect(downloaded).toBe(false);
+
+  await page.getByRole('button', { name: 'Clear all' }).click();
+  await input(page).setInputFiles([await pdfFile('a.pdf', 1), await pdfFile('b.pdf', 2)]);
+  await expect(merge).toBeEnabled();
+  const [download] = await Promise.all([page.waitForEvent('download'), merge.click()]);
+  const path = await download.path();
+  expect((await readPdf(await readFile(path))).widths).toEqual([100, 100, 101]);
 });
 
 test.describe('drag and drop', () => {
