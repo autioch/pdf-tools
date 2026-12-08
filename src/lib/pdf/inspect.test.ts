@@ -1,4 +1,4 @@
-import { PDFDocument, PDFName, PDFString, StandardFonts } from '@cantoo/pdf-lib';
+import { degrees, PDFDocument, PDFName, PDFString, StandardFonts } from '@cantoo/pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { inspectPdf, isOutOfMemory, PdfError } from './index';
 import { describePageSize } from './page-sizes';
@@ -51,6 +51,14 @@ describe('inspectPdf', () => {
       { name: 'A4', orientation: 'portrait', widthMm: 210, heightMm: 297, count: 2 },
       { name: 'Letter', orientation: 'landscape', widthMm: 279, heightMm: 216, count: 1 },
     ]);
+  });
+
+  it('gives the first page’s size as displayed, rotation applied', async () => {
+    const info = await inspect((doc) => {
+      doc.addPage([LETTER[1], LETTER[0]]).setRotation(degrees(90));
+      doc.addPage(A4);
+    });
+    expect(info.firstPage).toEqual({ width: LETTER[0], height: LETTER[1] });
   });
 
   it('extracts the first words of text', async () => {

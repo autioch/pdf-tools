@@ -60,6 +60,8 @@ export interface PdfInfo {
   /** PDF version from the header or catalog, e.g. "1.7". */
   readonly version: string | null;
   readonly pageSizes: readonly PdfPageSize[];
+  /** The first page's size in PDF points, as displayed (rotation applied); null without pages. */
+  readonly firstPage: { readonly width: number; readonly height: number } | null;
   readonly metadata: PdfMetadata;
   readonly size: PdfSizeBreakdown;
   /** Number of images, not counting transparency masks. */

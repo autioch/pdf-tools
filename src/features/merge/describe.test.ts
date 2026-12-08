@@ -23,6 +23,7 @@ const info = (overrides: Partial<PdfInfo> = {}): PdfInfo => ({
   },
   size: { total: 1000, images: 600, fonts: 200, content: 100, other: 100 },
   imageCount: 2,
+  firstPage: { width: 595, height: 842 },
   limitsOnly: false,
   features: {
     forms: false,
