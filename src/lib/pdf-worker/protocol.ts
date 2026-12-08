@@ -49,4 +49,9 @@ export type Response =
   | { readonly id: number; readonly ok: true; readonly output: unknown }
   | { readonly id: number; readonly ok: false; readonly error: SerializedError };
 
-export type WorkerMessage = Response | ProgressMessage;
+/** Posted once when the worker's script has loaded, so a later crash isn't taken for a failed load. */
+export interface ReadyMessage {
+  readonly ready: true;
+}
+
+export type WorkerMessage = Response | ProgressMessage | ReadyMessage;

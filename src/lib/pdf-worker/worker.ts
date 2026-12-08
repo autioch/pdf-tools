@@ -14,6 +14,7 @@ import type {
   OperationName,
   Operations,
   ProgressMessage,
+  ReadyMessage,
   Request,
   Response,
   SerializedError,
@@ -76,3 +77,6 @@ self.addEventListener('message', async (event: MessageEvent<Request>) => {
   }
   self.postMessage(response, transfer);
 });
+
+const ready: ReadyMessage = { ready: true };
+self.postMessage(ready);

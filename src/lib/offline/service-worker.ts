@@ -6,7 +6,7 @@
 declare const self: ServiceWorkerGlobalScope;
 /** The page and every hashed asset of this build. */
 declare const PRECACHE: readonly string[];
-/** Changes with every build whose files differ. */
+/** Changes with every build whose files or response headers differ. */
 declare const VERSION: string;
 
 const CACHE = `pdf-tools-${VERSION}`;
@@ -16,11 +16,16 @@ const RUNTIME_PREFIXES = ['/_astro/', '/pdfjs/', '/ocr/'];
 // Makes this file a module for the type checker; the build drops it.
 export {};
 
+// Hashed assets are `immutable` in the HTTP cache, so a plain fetch could hand back a copy
+// stored before the headers changed (e.g. without the COEP header a worker needs). Responses
+// kept here must come from the server.
+const fresh = (url: string) => new Request(url, { cache: 'reload' });
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) => cache.addAll([...PRECACHE]))
+      .then((cache) => cache.addAll(PRECACHE.map(fresh)))
       .then(() => self.skipWaiting()),
   );
 });
@@ -54,7 +59,7 @@ async function cacheFirst(request: Request, keep: boolean): Promise<Response> {
   const cache = await caches.open(CACHE);
   const cached = await cache.match(request);
   if (cached) return cached;
-  const response = await fetch(request);
+  const response = await fetch(keep ? fresh(request.url) : request);
   if (keep && response.ok) await cache.put(request, response.clone());
   return response;
 }
