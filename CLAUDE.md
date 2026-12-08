@@ -1,7 +1,7 @@
 # PDF Tools — pdf.jakub.page
 
 Privacy-first PDF utilities that run **entirely in the browser**. No uploads, no server-side
-processing, no analytics, no ads. Currently: merging PDFs. Planned: more tools (split, reorder
+processing, no analytics, no ads. Currently: merging PDFs and choosing pages. Planned: more tools (split, reorder
 pages, compress, OCR…), offline/PWA support.
 
 UI language: **English**. Conversation with the maintainer may be in Polish.
@@ -57,8 +57,19 @@ working before any merge; after merging, verify production at https://pdf.jakub.
 - **Small, low-risk changes** (bug fixes, tests, docs, tooling, patch/minor dependency updates):
   no plan needed — open the PR, merge it yourself once CI is green and the preview works, then
   report briefly in chat what was merged.
+- **Backlog items with status `Ready`** are approved plans (decision D1). Work them in the
+  backlog's execution order without asking: one PR per item (several commits are fine), CI
+  green, deploy preview checked with a script, merge it yourself, verify production, report in
+  chat in a few lines, then take the next item. Stop and ask only for `Decision` items or a real
+  blocker. If an item needs a choice the spec doesn't cover, pick the sensible default, note it
+  in the PR and the report, and carry on.
 - When unsure which category a change falls into, treat it as a feature.
 - Keep questions batched and few; prefer a sensible default plus a note over blocking.
+
+**Product shape for now:** a single-page app. The visitor opens the page, adds files, sets what
+they want, and gets the result file. New tools fit into this page (the file cards and the output
+options), not into separate pages. File details and notices stay visible; UI/UX cleanup comes
+after the feature set is complete.
 
 ## Architecture
 
