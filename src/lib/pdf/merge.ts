@@ -1,5 +1,6 @@
 import { PDFDocument } from '@cantoo/pdf-lib';
 import { appendPages, checkPages, finishDocument, type Rotation } from './build';
+import type { ImageCompression, ImageEncoder } from './compress-images';
 import { PdfError } from './errors';
 import { loadDocument } from './load';
 import type { SanitizeReport } from './sanitize';
@@ -18,6 +19,13 @@ export interface MergeSource extends PdfSource {
 export interface MergeOptions {
   /** Title stored in the output document's metadata. */
   readonly title?: string;
+  /** Re-encode large images to make the file smaller (in the worker only). */
+  readonly compress?: ImageCompression | undefined;
+}
+
+/** What only the worker can supply: functions don't cross `postMessage`. */
+export interface WorkerTools {
+  readonly encodeImage?: ImageEncoder | undefined;
 }
 
 /** How far a merge has got: `done` of `total` sources read, then the output being saved. */
@@ -43,6 +51,7 @@ export async function mergePdfs(
   sources: readonly MergeSource[],
   options: MergeOptions = {},
   onProgress: (progress: MergeProgress) => void = () => undefined,
+  { encodeImage }: WorkerTools = {},
 ): Promise<MergeResult> {
   if (sources.length === 0) {
     throw new PdfError('empty-input', 'No files to merge.');
@@ -56,7 +65,7 @@ export async function mergePdfs(
     await appendPages(output, doc, pickPages(source, doc.getPageCount()), source.rotations);
   }
   onProgress({ stage: 'saving', done: total, total });
-  return finishDocument(output, options.title);
+  return finishDocument(output, { title: options.title, compress: options.compress, encodeImage });
 }
 
 function pickPages(source: MergeSource, pageCount: number): number[] {

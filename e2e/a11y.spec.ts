@@ -45,6 +45,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await expect(page.getByRole('status')).toContainText('Done!');
       await expectAccessible(page, 'done');
 
+      await page.getByLabel('Make it smaller').check();
       await page.getByLabel('Separate PDFs in a ZIP').check();
       await page.getByLabel('How to split a.pdf').selectOption('ranges');
       await page.getByLabel('Pages for each PDF: a.pdf').fill('3');

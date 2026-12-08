@@ -3,7 +3,7 @@
 Privacy-first PDF utilities that run **entirely in the browser**. No uploads, no server-side
 processing, no analytics, no ads. Currently: merging PDFs and images (JPEG, PNG, WebP, HEIC where the browser reads it),
 splitting them into separate files (ZIP), choosing and rotating pages, opening
-password-protected files. Planned: more tools (compress, OCR…), offline/PWA support.
+password-protected files, making files smaller. Planned: more tools (OCR…), offline/PWA support.
 
 UI language: **English**. Conversation with the maintainer may be in Polish.
 

@@ -1,5 +1,12 @@
 /** Pure state and transitions for the merge tool. No DOM, no I/O — fully unit-testable. */
-import type { ImageFit, MergeProgress, PdfInfo, Rotation, SanitizeReport } from '@lib/pdf';
+import type {
+  ImageCompression,
+  ImageFit,
+  MergeProgress,
+  PdfInfo,
+  Rotation,
+  SanitizeReport,
+} from '@lib/pdf';
 import { resolvePages, type PageSelection, type ResolvedPages } from './pages';
 import { EVERY_PAGE, resolveParts, type ResolvedParts, type SplitSelection } from './split';
 
@@ -32,22 +39,41 @@ export type MergeItem = {
 /** One PDF from all files, or separate PDFs packed in a ZIP. */
 export type OutputMode = 'merge' | 'split';
 
+/** How hard "Make it smaller" squeezes images. */
+export type ShrinkLevel = 'screen' | 'smallest';
+
+export const SHRINK: Readonly<Record<ShrinkLevel, ImageCompression>> = {
+  screen: { quality: 0.7, dpi: 150 },
+  smallest: { quality: 0.5, dpi: 100 },
+};
+
+export const isShrinkLevel = (value: string): value is ShrinkLevel =>
+  value === 'screen' || value === 'smallest';
+
 export type Phase =
   | { readonly kind: 'idle' }
   | { readonly kind: 'merging'; readonly progress?: MergeProgress }
-  | { readonly kind: 'done'; readonly filename: string; readonly removed?: SanitizeReport }
+  | {
+      readonly kind: 'done';
+      readonly filename: string;
+      readonly removed?: SanitizeReport;
+      /** Bytes in and out, shown when the user asked for a smaller file. */
+      readonly sizes?: { readonly before: number; readonly after: number } | undefined;
+    }
   | { readonly kind: 'canceled' }
   | { readonly kind: 'failed'; readonly message: string };
 
 export interface MergeState {
   readonly items: readonly MergeItem[];
   readonly output: OutputMode;
+  /** "Make it smaller": off when null. */
+  readonly shrink: ShrinkLevel | null;
   readonly phase: Phase;
 }
 
 const IDLE: Phase = { kind: 'idle' };
 
-export const initialState: MergeState = { items: [], output: 'merge', phase: IDLE };
+export const initialState: MergeState = { items: [], output: 'merge', shrink: null, phase: IDLE };
 
 /** Any edit to the list invalidates a previous result or error message. */
 const edited = (state: MergeState, items: readonly MergeItem[]): MergeState => ({
@@ -155,6 +181,11 @@ export const pdfBlob = (item: MergeItem): Blob =>
 
 /** A file name without its extension (`photo.jpg` → `photo`). */
 export const baseName = (name: string): string => name.replace(/\.[^.]+$/, '') || name;
+
+export function setShrink(state: MergeState, shrink: ShrinkLevel | null): MergeState {
+  if (state.shrink === shrink || state.phase.kind === 'merging') return state;
+  return { ...state, shrink, phase: IDLE };
+}
 
 export function setOutput(state: MergeState, output: OutputMode): MergeState {
   if (state.output === output || state.phase.kind === 'merging') return state;
