@@ -1,5 +1,5 @@
 /** Pure state and transitions for the merge tool. No DOM, no I/O — fully unit-testable. */
-import type { PdfInfo, SanitizeReport } from '@lib/pdf';
+import type { MergeProgress, PdfInfo, SanitizeReport } from '@lib/pdf';
 import { resolvePages, type PageSelection, type ResolvedPages } from './pages';
 
 export type ItemStatus =
@@ -19,8 +19,9 @@ export type MergeItem = {
 
 export type Phase =
   | { readonly kind: 'idle' }
-  | { readonly kind: 'merging' }
+  | { readonly kind: 'merging'; readonly progress?: MergeProgress }
   | { readonly kind: 'done'; readonly filename: string; readonly removed?: SanitizeReport }
+  | { readonly kind: 'canceled' }
   | { readonly kind: 'failed'; readonly message: string };
 
 export interface MergeState {
@@ -105,6 +106,11 @@ export function clearItems(state: MergeState): MergeState {
 
 export function setPhase(state: MergeState, phase: Phase): MergeState {
   return { ...state, phase };
+}
+
+/** Progress that arrives after the merge ended (canceled, failed) is ignored. */
+export function setProgress(state: MergeState, progress: MergeProgress): MergeState {
+  return state.phase.kind === 'merging' ? setPhase(state, { kind: 'merging', progress }) : state;
 }
 
 // --- Limits ----------------------------------------------------------------

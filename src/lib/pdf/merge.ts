@@ -16,6 +16,13 @@ export interface MergeOptions {
   readonly title?: string;
 }
 
+/** How far a merge has got: `done` of `total` sources read, then the output being saved. */
+export interface MergeProgress {
+  readonly stage: 'reading' | 'saving';
+  readonly done: number;
+  readonly total: number;
+}
+
 export interface MergeResult {
   readonly bytes: Uint8Array;
   /** Active content left out of the output (scripts, launch actions, attachments…). */
@@ -24,23 +31,28 @@ export interface MergeResult {
 
 /**
  * Concatenate the pages of `sources`, in order, into a single new PDF without active content.
+ * `onProgress` is called before each source is read and once more before saving.
  * Throws {@link PdfError} if the input is empty, any source cannot be read, or a page list
  * is empty or points outside its document.
  */
 export async function mergePdfs(
   sources: readonly MergeSource[],
   options: MergeOptions = {},
+  onProgress: (progress: MergeProgress) => void = () => undefined,
 ): Promise<MergeResult> {
   if (sources.length === 0) {
     throw new PdfError('empty-input', 'No files to merge.');
   }
 
+  const total = sources.length;
   const output = await PDFDocument.create();
-  for (const source of sources) {
+  for (const [done, source] of sources.entries()) {
+    onProgress({ stage: 'reading', done, total });
     const doc = await loadDocument(source.bytes, source.name, source.password);
     const pages = await output.copyPages(doc, pickPages(source, doc.getPageCount()));
     for (const page of pages) output.addPage(page);
   }
+  onProgress({ stage: 'saving', done: total, total });
 
   const report = sanitizePages(output);
   output.setProducer('pdf.jakub.page');

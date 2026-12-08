@@ -16,6 +16,7 @@ import {
   totalPages,
   type MergeItem,
   type MergeState,
+  type Phase,
 } from './state';
 
 export interface MergeViewHandlers {
@@ -27,6 +28,7 @@ export interface MergeViewHandlers {
   onUnlock(id: string, password: string): void;
   onClear(): void;
   onMerge(filename: string): void;
+  onCancel(): void;
 }
 
 export interface MergeView {
@@ -91,6 +93,9 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     filename: ref(root, 'filename', HTMLInputElement),
     merge: ref(root, 'merge', HTMLButtonElement),
     status: ref(root, 'status', HTMLElement),
+    progressRow: ref(root, 'progress-row', HTMLElement),
+    progress: ref(root, 'progress', HTMLProgressElement),
+    cancel: ref(root, 'cancel', HTMLButtonElement),
     announce: ref(root, 'announce', HTMLElement),
     template: ref(root, 'item-template', HTMLTemplateElement),
   };
@@ -111,6 +116,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     handlers.onMerge(el.filename.value);
   };
   const onClear = () => handlers.onClear();
+  const onCancel = () => handlers.onCancel();
   const moveTo = (id: string, index: number) => {
     const count = el.list.children.length;
     if (index < 0 || index >= count) return;
@@ -128,6 +134,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
 
   el.input.addEventListener('change', onInputChange);
   el.form.addEventListener('submit', onSubmit);
+  el.cancel.addEventListener('click', onCancel);
   el.clear.addEventListener('click', onClear);
   const cleanups = [
     bindDropzone(el.dropzone, { onFiles: handlers.onAdd }),
@@ -298,13 +305,32 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     restoreFocus(focus);
   };
 
+  const renderProgress = (phase: Phase) => {
+    const merging = phase.kind === 'merging';
+    // The Cancel button disappears when the merge ends; keep keyboard users in the form.
+    if (!merging && el.progressRow.contains(document.activeElement)) el.merge.focus();
+    el.progressRow.hidden = !merging;
+    if (!merging) return;
+    const { progress } = phase;
+    // One step per source plus one for saving.
+    el.progress.value = progress ? progress.done / (progress.total + 1) : 0;
+  };
+
   const statusText = (state: MergeState): string => {
     const ready = readyItems(state).length;
     switch (state.phase.kind) {
-      case 'merging':
+      case 'merging': {
+        const { progress } = state.phase;
+        if (progress?.stage === 'saving') return 'Saving the new PDF…';
+        if (progress && progress.total > 1) {
+          return `Merging file ${progress.done + 1} of ${progress.total}…`;
+        }
         return ready === 1
           ? 'Making your PDF… This happens on your device, so big files may take a moment.'
           : `Merging ${pluralize(ready, 'file')}… This happens on your device, so big files may take a moment.`;
+      }
+      case 'canceled':
+        return ready === 1 ? 'Stopped. Nothing was saved.' : 'Merging stopped. Nothing was saved.';
       case 'done': {
         const removed = state.phase.removed ? describeRemoved(state.phase.removed) : null;
         return [`Done! ${state.phase.filename} is in your downloads.`, removed]
@@ -344,11 +370,13 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
       el.clear.disabled = merging;
       el.input.disabled = merging;
       el.status.textContent = statusText(state);
+      renderProgress(state.phase);
       el.status.dataset['tone'] = state.phase.kind === 'failed' ? 'error' : 'info';
     },
     destroy() {
       el.input.removeEventListener('change', onInputChange);
       el.form.removeEventListener('submit', onSubmit);
+      el.cancel.removeEventListener('click', onCancel);
       el.clear.removeEventListener('click', onClear);
       cleanups.forEach((cleanup) => cleanup());
     },
