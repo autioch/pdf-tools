@@ -1,5 +1,6 @@
 import { PDFArray, PDFDict, type PDFDocument } from 'pdf-lib';
 import { indirectObjects, name, walkDicts } from './objects';
+import { knownRiskyActionKind, riskyAnnotationKind } from './sanitize';
 import type { PdfFeatures } from './types';
 
 function hasFormFields(doc: PDFDocument): boolean {
@@ -13,25 +14,25 @@ function hasBookmarks(doc: PDFDocument): boolean {
   return outlines?.has(name('First')) ?? false;
 }
 
-/** Scan every dictionary for JavaScript actions and embedded files. */
-function scanActiveContent(doc: PDFDocument): Pick<PdfFeatures, 'javascript' | 'attachments'> {
-  let javascript = false;
-  let attachments = false;
+type ActiveContent = Pick<PdfFeatures, 'javascript' | 'attachments' | 'riskyActions'>;
+
+/** Scan every dictionary for the kinds of active content the merge removes. */
+function scanActiveContent(doc: PDFDocument): ActiveContent {
+  const found = { javascript: false, attachments: false, riskyActions: false };
   const visit = (dict: PDFDict) => {
-    if (dict.has(name('JS')) || dict.get(name('S')) === name('JavaScript')) javascript = true;
-    if (
-      dict.has(name('EF')) ||
-      dict.get(name('Type')) === name('EmbeddedFile') ||
-      dict.get(name('Subtype')) === name('FileAttachment')
-    ) {
-      attachments = true;
+    const kind = knownRiskyActionKind(dict) ?? riskyAnnotationKind(dict);
+    if (kind === 'scripts') found.javascript = true;
+    else if (kind === 'attachments') found.attachments = true;
+    else if (kind) found.riskyActions = true;
+    if (dict.has(name('EF')) || dict.get(name('Type')) === name('EmbeddedFile')) {
+      found.attachments = true;
     }
   };
   for (const [, object] of indirectObjects(doc.context)) {
     walkDicts(object, visit);
-    if (javascript && attachments) break;
+    if (found.javascript && found.attachments && found.riskyActions) break;
   }
-  return { javascript, attachments };
+  return found;
 }
 
 export function detectFeatures(doc: PDFDocument): PdfFeatures {

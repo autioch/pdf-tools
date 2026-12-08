@@ -1,6 +1,6 @@
 import { cloneTemplate, delegate, bindDropzone, ref, slot } from '@lib/dom';
 import { formatBytes, pluralize } from '@shared';
-import { createDateFormatter, describeFile } from './describe';
+import { createDateFormatter, describeFile, describeRemoved } from './describe';
 import { renderDetails } from './file-card';
 import { isPageMode, type PageSelection } from './pages';
 import {
@@ -220,8 +220,12 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
         return ready === 1
           ? 'Making your PDF… This happens on your device, so big files may take a moment.'
           : `Merging ${pluralize(ready, 'file')}… This happens on your device, so big files may take a moment.`;
-      case 'done':
-        return `Done! ${state.phase.filename} is in your downloads.`;
+      case 'done': {
+        const removed = state.phase.removed ? describeRemoved(state.phase.removed) : null;
+        return [`Done! ${state.phase.filename} is in your downloads.`, removed]
+          .filter(Boolean)
+          .join(' ');
+      }
       case 'failed':
         return state.phase.message;
       case 'idle': {

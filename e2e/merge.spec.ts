@@ -144,6 +144,7 @@ test('leaves scripts, launch actions and attachments out of the merged file', as
     },
     await pdfFile('b.pdf', 1),
   ]);
+  await expect(rows(page).first()).toContainText('Has scripts. They’ll be removed');
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     page.getByRole('button', { name: 'Merge PDFs' }).click(),
@@ -153,4 +154,7 @@ test('leaves scripts, launch actions and attachments out of the merged file', as
     expect(text).not.toContain(marker);
   }
   expect(text).toContain('https://example.com/');
+  await expect(page.getByRole('status')).toContainText(
+    'Left out for safety: 3 scripts, 1 attached file and 2 risky links or buttons.',
+  );
 });

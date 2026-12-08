@@ -48,6 +48,8 @@ export interface PdfFeatures {
   readonly javascript: boolean;
   /** Embedded files or file attachment annotations. */
   readonly attachments: boolean;
+  /** Actions that open other programs or files, send form data, or play media. */
+  readonly riskyActions: boolean;
 }
 
 export interface PdfInfo {
