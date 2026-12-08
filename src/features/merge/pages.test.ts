@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_PAGES, resolvePages, type PageMode } from './pages';
+import { ALL_PAGES, includedPages, resolvePages, togglePage, type PageMode } from './pages';
 
 const resolve = (mode: PageMode, text: string, pageCount = 12) =>
   resolvePages({ mode, text }, pageCount);
@@ -40,5 +40,36 @@ describe('resolvePages', () => {
       message: 'There’s no page 13: this file has 12 pages.',
     });
     expect(resolve('except', '1-')).toMatchObject({ ok: false, tone: 'error' });
+  });
+});
+
+describe('includedPages', () => {
+  const kept = (mode: PageMode, text: string) => [...includedPages({ mode, text }, 5)];
+
+  it('lists the pages each mode keeps', () => {
+    expect(kept('all', '')).toEqual([1, 2, 3, 4, 5]);
+    expect(kept('only', '2-3')).toEqual([2, 3]);
+    expect(kept('except', '2-3')).toEqual([1, 4, 5]);
+  });
+
+  it('treats text that does not parse as listing nothing', () => {
+    expect(kept('only', 'x')).toEqual([]);
+    expect(kept('except', '9')).toEqual([1, 2, 3, 4, 5]);
+  });
+});
+
+describe('togglePage', () => {
+  it('adds and removes pages in "only" mode', () => {
+    const one = togglePage({ mode: 'only', text: '' }, 5, 2, true);
+    expect(one).toEqual({ mode: 'only', text: '2' });
+    const two = togglePage(one, 5, 3, true);
+    expect(two).toEqual({ mode: 'only', text: '2–3' });
+    expect(togglePage(two, 5, 2, false)).toEqual({ mode: 'only', text: '3' });
+  });
+
+  it('turns unticking in "all" mode into a list of left-out pages', () => {
+    const skipped = togglePage(ALL_PAGES, 5, 4, false);
+    expect(skipped).toEqual({ mode: 'except', text: '4' });
+    expect(togglePage(skipped, 5, 4, true)).toEqual({ mode: 'except', text: '' });
   });
 });

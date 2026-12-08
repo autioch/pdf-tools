@@ -39,6 +39,8 @@ export interface MergeServices {
 
 /** Device pixels: the thumbnail is shown 64 CSS pixels wide, sharp on 2× screens. */
 const THUMBNAIL_WIDTH = 128;
+/** Device pixels for a page-grid tile (about 80 CSS pixels wide). */
+const TILE_WIDTH = 176;
 
 /** Wire state, view and PDF services together on a `[data-merge]` root element. */
 export function mountMerge(root: HTMLElement, services: Partial<MergeServices> = {}): MergeTool {
@@ -50,6 +52,10 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
   const store = createStore(initialState);
   let queue = Promise.resolve();
   let thumbnails = Promise.resolve();
+  /** Documents open in the renderer while their page grid is shown, by item id. */
+  const pageDocuments = new Map<string, Promise<unknown>>();
+  // The thumbnail opens and releases its own copy, so a grid never loses its document midway.
+  const gridDocument = (id: string) => `${id}:pages`;
   let mergeRun: AbortController | undefined;
 
   const check = async (item: MergeItem) => {
@@ -175,6 +181,26 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
     onMove: (id, delta) => store.update((s) => moveItem(s, id, delta)),
     onMoveTo: (id, index) => store.update((s) => moveItemTo(s, id, index)),
     onPages: (id, pages) => store.update((s) => setPages(s, id, pages)),
+    async onPageImage(id, page) {
+      const item = store.get().items.find((candidate) => candidate.id === id);
+      if (!item) return null;
+      try {
+        let opened = pageDocuments.get(id);
+        if (!opened) {
+          opened = readBytes(item.file).then((bytes) =>
+            renderer.open(gridDocument(id), bytes, item.password),
+          );
+          pageDocuments.set(id, opened);
+        }
+        await opened;
+        return await renderer.render(gridDocument(id), page, TILE_WIDTH);
+      } catch {
+        return null;
+      }
+    },
+    onPagesHidden(id) {
+      if (pageDocuments.delete(id)) renderer.release(gridDocument(id));
+    },
     onClear: () => store.update(clearItems),
     onMerge: (name) => void merge(name),
     onCancel: () => mergeRun?.abort(),

@@ -106,7 +106,7 @@ Features first, except where something is broken or another item depends on it.
 2. **Cheap guardrails**: done (Q1, S7).
 3. **Library foundation**: done (L1 `@cantoo/pdf-lib`, F7 password-protected files).
 4. **Merge list UX**: done (F1, F2).
-5. **Seeing pages**: F3 done → F4 → F5, F13.
+5. **Seeing pages**: F3, F4 done → F5, F13.
 6. **More outputs**: F6, F14.
 7. **Smaller files**: F8 → F9.
 8. **Keep structure**: F10.
@@ -137,16 +137,6 @@ require-corp`. Check that COEP doesn't break the workers or the downloads; drop 
   `Preferred-Languages: en, pl`, `Canonical:`. Add a backlog item to renew `Expires`.
 
 ## Features
-
-### F4 Visual page picker · P2 · Ready · Depends F3
-
-- **How**: under the range field, a "Show pages" toggle opens a grid of page thumbnails. Each
-  is a real checkbox (`aria-label` "Page 3 of x.pdf") styled as a tile with the page number.
-  - Clicking a tile updates the range text through `formatPageRanges`, so both stay in sync;
-    picking a page in "All pages" mode switches the mode to "Only these pages".
-  - Grids over 50 pages render lazily with `IntersectionObserver`.
-- **Tests**: E2E: toggle pages 2 and 3, and the field shows `2–3`; typing `1` updates the
-  checkboxes.
 
 ### F5 Reorder pages within a file · P3 · Ready · Depends F4
 

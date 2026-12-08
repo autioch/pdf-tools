@@ -63,3 +63,38 @@ export function resolvePages(selection: PageSelection, pageCount: number): Resol
       }
     : { ok: true, pages, hint: keeping(pages, pageCount) };
 }
+
+const allPages = (pageCount: number): number[] =>
+  Array.from({ length: pageCount }, (_, index) => index + 1);
+
+/**
+ * Pages that a selection keeps, for showing as ticked tiles. Text that doesn't parse lists
+ * nothing, so "only" keeps no pages and "except" keeps them all.
+ */
+export function includedPages(selection: PageSelection, pageCount: number): ReadonlySet<number> {
+  const all = allPages(pageCount);
+  if (selection.mode === 'all') return new Set(all);
+  const parsed = parsePageRanges(selection.text, pageCount);
+  const listed = new Set(parsed.ok ? parsed.pages : []);
+  return selection.mode === 'only' ? listed : new Set(all.filter((page) => !listed.has(page)));
+}
+
+/**
+ * Tick or untick one page and rewrite the selection to match. "Only these pages" stays a list
+ * of kept pages; "All pages" and "All except" become a list of left-out pages.
+ */
+export function togglePage(
+  selection: PageSelection,
+  pageCount: number,
+  page: number,
+  keep: boolean,
+): PageSelection {
+  const included = new Set(includedPages(selection, pageCount));
+  if (keep) included.add(page);
+  else included.delete(page);
+  if (selection.mode === 'only') {
+    return { mode: 'only', text: formatPageRanges([...included].sort((a, b) => a - b)) };
+  }
+  const excluded = allPages(pageCount).filter((candidate) => !included.has(candidate));
+  return { mode: 'except', text: formatPageRanges(excluded) };
+}
