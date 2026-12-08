@@ -37,7 +37,7 @@ const SIZE_PARTS = [
         <p data-slot="name" class="truncate font-medium"></p>
         <p
           data-slot="meta"
-          class="text-sm text-neutral-500 group-data-[status=error]:text-red-600 dark:group-data-[status=error]:text-red-400"
+          class="text-sm text-neutral-500 dark:text-neutral-400 group-data-[status=error]:text-red-600 dark:group-data-[status=error]:text-red-400"
         ></p>
       </div>
       <div class="flex shrink-0 gap-1">
@@ -85,7 +85,7 @@ const SIZE_PARTS = [
         />
         <p
           data-slot="pages-hint"
-          class="basis-full text-xs text-neutral-500 empty:hidden data-[tone=error]:text-red-600 dark:data-[tone=error]:text-red-400"
+          class="basis-full text-xs text-neutral-500 dark:text-neutral-400 empty:hidden data-[tone=error]:text-red-600 dark:data-[tone=error]:text-red-400"
         ></p>
       </div>
 
@@ -99,17 +99,17 @@ const SIZE_PARTS = [
       <dl class="grid grid-cols-2 gap-x-4 gap-y-3 text-sm sm:grid-cols-4">
         {FACTS.map((fact) => (
           <div class:list={['min-w-0', { 'col-span-2': 'wide' in fact }]}>
-            <dt class="text-xs text-neutral-500">{fact.label}</dt>
+            <dt class="text-xs text-neutral-500 dark:text-neutral-400">{fact.label}</dt>
             <dd
               data-slot={`fact-${fact.key}`}
-              class="truncate data-unknown:text-neutral-400 dark:data-unknown:text-neutral-600"
+              class="truncate data-unknown:text-neutral-500 dark:data-unknown:text-neutral-400"
             />
           </div>
         ))}
       </dl>
 
       <div>
-        <p class="mb-1.5 text-xs text-neutral-500">What takes up space</p>
+        <p class="mb-1.5 text-xs text-neutral-500 dark:text-neutral-400">What takes up space</p>
         <div
           data-slot="size-bar"
           class="flex h-2 overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800"
@@ -121,8 +121,11 @@ const SIZE_PARTS = [
         </div>
         <ul class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-neutral-600 dark:text-neutral-400">
           {SIZE_PARTS.map((part) => (
-            <li class="flex items-center gap-1.5 data-empty:opacity-40">
-              <span class:list={['size-2 rounded-full', part.color]} aria-hidden="true" />
+            <li class="group/part flex items-center gap-1.5">
+              <span
+                class:list={['size-2 rounded-full group-data-empty/part:opacity-30', part.color]}
+                aria-hidden="true"
+              />
               {part.label} <span data-slot={`size-${part.key}`} class="tabular-nums" />
             </li>
           ))}
