@@ -145,8 +145,9 @@ Everything the browser downloads, and its licence:
   minifier removes them). MIT and Apache-2.0 both require the notice to travel with copies, so we
   currently fall short for pdf-lib, fflate, culori, node-html-better-parser, pdf.js and
   tesseract.js. The files under `/pdfjs/` and `/ocr/` already have their licence files next to
-  them. Vite 8 can write every bundled dependency's licence to one file (`build.license`), which
-  is the easy fix. → C7 (now P1).
+  them. → C7, done on 2026-12-09: Vite 8's `build.license` turned out to cover only the
+  main-thread bundle, not the workers that hold pdf-lib and pdf.js, so `scripts/licenses.mjs`
+  writes `/licenses.txt` instead (linked from the footer).
 - `tessdata_best` should be credited as Apache-2.0 even though the npm package says MIT.
 
 ### Files that open without a password (owner password only)

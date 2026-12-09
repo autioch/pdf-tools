@@ -28,6 +28,12 @@
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
 
+# Licence texts include names in other scripts; without a charset some browsers show mojibake.
+[[headers]]
+  for = "/licenses.txt"
+  [headers.values]
+    Content-Type = "text/plain; charset=utf-8"
+
 # Netlify doesn't know this extension and would send application/octet-stream.
 [[headers]]
   for = "/manifest.webmanifest"

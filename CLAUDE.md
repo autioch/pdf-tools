@@ -194,5 +194,9 @@ Allowed dependencies: `pages → layouts/components → features → lib → sha
   offline unless it is added to the precache list in `scripts/service-worker.mjs`.
 - The PNG icons in `public/` are rendered from `favicon.svg` by `node scripts/icons.mjs` and
   committed; run it again after changing the favicon.
+- `dist/licenses.txt` (linked from the footer) is written by `scripts/licenses.mjs` after each
+  build: our licence, every package reachable from its `ROOTS`, and the non-npm assets (pdf.js
+  fonts and decoders, Leptonica, the OCR language data). A new package the browser code imports
+  directly goes into `ROOTS`; a new served asset with its own licence goes into `ASSETS`.
 - `astro preview` does not apply `netlify.toml` headers; use `node scripts/serve-dist.mjs` to
   test with the real CSP.
