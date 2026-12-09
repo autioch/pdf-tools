@@ -1,5 +1,6 @@
 ---
 import MergeFileCard from './MergeFileCard.astro';
+import { TABLE_COLUMNS } from './file-columns';
 /**
  * Markup for the merge tool. Behaviour lives in `@features/merge`;
  * elements are located via `data-ref` / `data-slot` / `data-action` attributes.
@@ -45,8 +46,19 @@ import MergeFileCard from './MergeFileCard.astro';
   </label>
 
   <div data-ref="panel" class="space-y-4" hidden>
-    <div class="flex items-center justify-between gap-4">
-      <p data-ref="summary" class="text-sm text-neutral-500"></p>
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <p data-ref="summary" class="mr-auto text-sm text-neutral-500"></p>
+      <fieldset data-ref="view" class="flex rounded-lg border border-neutral-300 p-0.5 text-sm">
+        <legend class="sr-only">Show files as</legend>
+        <label class="cursor-pointer rounded-md px-2.5 py-0.5 text-neutral-600 has-checked:bg-neutral-900 has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-accent-500">
+          <input type="radio" name="view" value="cards" checked class="sr-only" />
+          Cards
+        </label>
+        <label class="cursor-pointer rounded-md px-2.5 py-0.5 text-neutral-600 has-checked:bg-neutral-900 has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-accent-500">
+          <input type="radio" name="view" value="table" class="sr-only" />
+          Table
+        </label>
+      </fieldset>
       <button
         data-ref="clear"
         type="button"
@@ -56,7 +68,15 @@ import MergeFileCard from './MergeFileCard.astro';
       </button>
     </div>
 
-    <ol data-ref="list" aria-label="Files to merge, in order" class="space-y-3"></ol>
+    {/* In the table view the cards become rows (global.css); the box scrolls sideways on its own. */}
+    <div data-ref="list-box" data-view="cards" class="file-list">
+      <div data-ref="list-head" class="file-list-head" aria-hidden="true">
+        {TABLE_COLUMNS.map((column) => (
+          <span class:list={{ 'sr-only': column.hidden }}>{column.label}</span>
+        ))}
+      </div>
+      <ol data-ref="list" aria-label="Files to merge, in order" class="space-y-3"></ol>
+    </div>
     <p data-ref="announce" class="sr-only" aria-live="polite"></p>
 
     <form data-ref="form" class="space-y-3">

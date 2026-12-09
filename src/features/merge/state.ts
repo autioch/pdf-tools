@@ -42,6 +42,9 @@ export type MergeItem = {
 /** One PDF from all files, or separate PDFs packed in a ZIP. */
 export type OutputMode = 'merge' | 'split';
 
+/** How the file list is shown: a card per file, or a row per file in a table. */
+export type ListView = 'cards' | 'table';
+
 /** How hard "Make it smaller" squeezes images. */
 export type ShrinkLevel = 'screen' | 'smallest';
 
@@ -77,6 +80,7 @@ export type Phase =
 export interface MergeState {
   readonly items: readonly MergeItem[];
   readonly output: OutputMode;
+  readonly view: ListView;
   /** "Make it smaller": off when null. */
   readonly shrink: ShrinkLevel | null;
   readonly phase: Phase;
@@ -84,7 +88,13 @@ export interface MergeState {
 
 const IDLE: Phase = { kind: 'idle' };
 
-export const initialState: MergeState = { items: [], output: 'merge', shrink: null, phase: IDLE };
+export const initialState: MergeState = {
+  items: [],
+  output: 'merge',
+  view: 'cards',
+  shrink: null,
+  phase: IDLE,
+};
 
 /** Any edit to the list invalidates a previous result or error message. */
 const edited = (state: MergeState, items: readonly MergeItem[]): MergeState => ({
@@ -222,6 +232,11 @@ export function setShrink(state: MergeState, shrink: ShrinkLevel | null): MergeS
 export function setOutput(state: MergeState, output: OutputMode): MergeState {
   if (state.output === output || state.phase.kind === 'merging') return state;
   return { ...state, output, phase: IDLE };
+}
+
+/** Switch between cards and the table. Allowed while merging: it changes only the layout. */
+export function setView(state: MergeState, view: ListView): MergeState {
+  return state.view === view ? state : { ...state, view };
 }
 
 /** Move an item to an absolute position (drag and drop). Out-of-range targets are clamped. */

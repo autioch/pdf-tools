@@ -10,6 +10,7 @@ import {
   firstInvalidParts,
   itemParts,
   setOutput,
+  setView,
   setShrink,
   setImageFit,
   setOcr,
@@ -371,5 +372,22 @@ describe('text recognition', () => {
     expect(ocrPages(picked, 'merge')).toEqual([2, 5]);
     const cut = { ...picked, split: { mode: 'ranges' as const, every: '1', ranges: '2' } };
     expect(ocrPages(cut, 'split')).toEqual([2]);
+  });
+});
+
+describe('list view', () => {
+  it('starts as cards and switches to the table and back', () => {
+    expect(initialState.view).toBe('cards');
+    const table = setView(withItems(item('a')), 'table');
+    expect(table.view).toBe('table');
+    expect(setView(table, 'table')).toBe(table);
+    expect(setView(table, 'cards').view).toBe('cards');
+  });
+
+  it('keeps the files and the job running when switching', () => {
+    const merging = setPhase(withItems(item('a')), { kind: 'merging' });
+    const switched = setView(merging, 'table');
+    expect(switched.items).toBe(merging.items);
+    expect(switched.phase).toBe(merging.phase);
   });
 });
