@@ -1,4 +1,5 @@
 import type { PdfFont } from './fonts';
+import type { PdfPermissions } from './permissions';
 /** A named PDF input. `name` is used only for error messages. */
 export interface PdfSource {
   readonly name: string;
@@ -81,8 +82,10 @@ export interface PdfInfo {
   /** Embedded fonts, biggest first. */
   readonly fonts: readonly PdfFont[];
   /**
-   * Encrypted only to limit editing or printing (empty user password), so it opened without
-   * one. The merged file won't keep the limits.
+   * Encrypted with an empty user password, so it opened without asking; its owner password can
+   * only limit what readers do.
    */
   readonly limitsOnly: boolean;
+  /** What that owner password forbids (printing, copying…); null when nothing. */
+  readonly restrictions: PdfPermissions | null;
 }

@@ -316,7 +316,7 @@ for (const algorithm of ['AES-256', 'RC4-128'] as const) {
       await pdfFile('b.pdf', 1),
     ]);
     const card = rows(page).first();
-    await expect(card).toContainText('only limits editing or printing, so it opened without one');
+    await expect(card).toContainText('Opens without a password, but its owner doesn’t allow');
     await expect(card).toContainText('Page 1 Page 2');
     await expect(page.getByLabel('Password for statement.pdf')).toBeHidden();
     await expect(card.locator('canvas[data-slot="thumb"]')).toHaveAttribute('data-thumb', 'done');
@@ -326,10 +326,35 @@ for (const algorithm of ['AES-256', 'RC4-128'] as const) {
       page.waitForEvent('download'),
       page.getByRole('button', { name: 'Merge PDFs' }).click(),
     ]);
+    await expect(page.getByRole('status')).toContainText('keeps the limits on printing');
     const bytes = await readFile(await download.path());
-    expect((await readPdf(bytes)).widths).toEqual([150, 151, 100]);
+    expect(await readPdf(bytes, '')).toMatchObject({ widths: [150, 151, 100], encrypted: true });
   });
 }
+
+test('removes the restrictions only when asked', async ({ page }) => {
+  const remove = page.getByRole('checkbox', { name: /Remove the restrictions/ });
+  await input(page).setInputFiles([await pdfFile('a.pdf', 1), await pdfFile('b.pdf', 1)]);
+  await expect(page.getByText('2 files · 2 pages')).toBeVisible();
+  await expect(remove).toBeHidden();
+
+  await input(page).setInputFiles([
+    {
+      name: 'statement.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from(await makeLimitedPdf(1)),
+    },
+  ]);
+  await expect(remove).toBeVisible();
+  await remove.check();
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Merge PDFs' }).click(),
+  ]);
+  await expect(page.getByRole('status')).not.toContainText('keeps the limits');
+  const bytes = await readFile(await download.path());
+  expect(await readPdf(bytes)).toMatchObject({ widths: [100, 100, 150], encrypted: false });
+});
 
 test('opens a password-protected file with its password', async ({ page }) => {
   await input(page).setInputFiles([

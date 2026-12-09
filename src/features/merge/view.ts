@@ -31,6 +31,7 @@ import {
   firstInvalidParts,
   firstLocked,
   hasErrors,
+  hasRestrictions,
   isChecking,
   isHeavy,
   itemPages,
@@ -68,6 +69,8 @@ export interface MergeViewHandlers {
   onProtect(protect: boolean): void;
   /** The password for the result changed. */
   onPassword(password: string): void;
+  /** "Remove the restrictions" ticked or not. */
+  onRemoveRestrictions(remove: boolean): void;
   /** Draw one page (1-based) of a file for the page grid. */
   onPageImage(id: string, page: number): Promise<ImageBitmap | null>;
   /** A file's page grid was closed. */
@@ -154,6 +157,8 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     password: ref(root, 'password', HTMLInputElement),
     showPassword: ref(root, 'show-password', HTMLInputElement),
     passwordHint: ref(root, 'password-hint', HTMLElement),
+    unrestrictRow: ref(root, 'unrestrict-row', HTMLElement),
+    unrestrict: ref(root, 'unrestrict', HTMLInputElement),
     filename: ref(root, 'filename', HTMLInputElement),
     merge: ref(root, 'merge', HTMLButtonElement),
     status: ref(root, 'status', HTMLElement),
@@ -229,6 +234,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     if (el.protect.checked) el.password.focus();
   };
   const onPasswordInput = () => handlers.onPassword(el.password.value);
+  const onUnrestrict = () => handlers.onRemoveRestrictions(el.unrestrict.checked);
   const onShowPassword = () => {
     el.password.type = el.showPassword.checked ? 'text' : 'password';
   };
@@ -241,6 +247,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
   el.protect.addEventListener('change', onProtectChange);
   el.password.addEventListener('input', onPasswordInput);
   el.showPassword.addEventListener('change', onShowPassword);
+  el.unrestrict.addEventListener('change', onUnrestrict);
   el.form.addEventListener('submit', onSubmit);
   el.cancel.addEventListener('click', onCancel);
   el.clear.addEventListener('click', onClear);
@@ -568,7 +575,15 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
             ? 'Each PDF in it opens with your password.'
             : 'It opens with your password.'
           : null;
-        return [`Done! ${state.phase.filename} is in your downloads${size}.`, locked, removed]
+        const restricted = state.phase.restricted
+          ? 'It keeps the limits on printing, copying or editing that the original had.'
+          : null;
+        return [
+          `Done! ${state.phase.filename} is in your downloads${size}.`,
+          locked,
+          restricted,
+          removed,
+        ]
           .filter(Boolean)
           .join(' ');
       }
@@ -627,6 +642,9 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
       if (el.password.value !== state.password) el.password.value = state.password;
       el.passwordHint.hidden = !state.protect;
       el.passwordHint.textContent = passwordHint(state.password, splitting);
+      el.unrestrictRow.hidden = !hasRestrictions(state);
+      el.unrestrict.checked = state.removeRestrictions;
+      el.unrestrict.disabled = merging;
       for (const radio of el.output.querySelectorAll('input')) {
         radio.checked = radio.value === state.output;
         radio.disabled = merging;
@@ -660,6 +678,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
       el.protect.removeEventListener('change', onProtectChange);
       el.password.removeEventListener('input', onPasswordInput);
       el.showPassword.removeEventListener('change', onShowPassword);
+      el.unrestrict.removeEventListener('change', onUnrestrict);
       el.form.removeEventListener('submit', onSubmit);
       el.cancel.removeEventListener('click', onCancel);
       el.clear.removeEventListener('click', onClear);

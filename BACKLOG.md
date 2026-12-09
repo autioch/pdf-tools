@@ -33,13 +33,6 @@ Visitor-facing text follows the `english-copy` skill.
 
 ### Now: Ready, in this order
 
-- **F36 Keep a file's print/copy/edit restrictions · P2 · Ready** (D10 (c)) — when a source opens
-  without a password but carries an owner password with restrictions, the result gets the same
-  restrictions (encrypted with a random owner password nobody sees, empty user password;
-  several such files → the strictest combination). The notice on the card says so. A checkbox
-  appears in the output options only when such a file is present: "Remove the restrictions (only
-  for files you have the right to change)". With F22 the same encryption carries both. Tests:
-  unit (permissions copied, strictest set), E2E (checkbox shown only then, both outcomes).
 - **F24 Title and author of the result · P3 · Ready** — two optional text fields under the output
   file name: Title (placeholder: the file name, which is today's default) and Author (empty =
   none). Written to the document info and XMP. Split: each part gets the title plus " (part n)".

@@ -75,6 +75,8 @@ export type Phase =
       readonly sizes?: { readonly before: number; readonly after: number } | undefined;
       /** The saved file (or every file in the ZIP) needs the password to open. */
       readonly locked?: boolean;
+      /** It kept limits on printing, copying… from files that had them. */
+      readonly restricted?: boolean;
     }
   | { readonly kind: 'canceled' }
   | { readonly kind: 'failed'; readonly message: string };
@@ -89,6 +91,8 @@ export interface MergeState {
   readonly protect: boolean;
   /** The password typed for the result. Kept in memory only, and only until the page closes. */
   readonly password: string;
+  /** "Remove the restrictions": leave out limits that files' owners set. */
+  readonly removeRestrictions: boolean;
   readonly phase: Phase;
 }
 
@@ -101,6 +105,7 @@ export const initialState: MergeState = {
   shrink: null,
   protect: false,
   password: '',
+  removeRestrictions: false,
   phase: IDLE,
 };
 
@@ -246,6 +251,19 @@ export function setPassword(state: MergeState, password: string): MergeState {
   if (state.password === password || state.phase.kind === 'merging') return state;
   return { ...state, password, phase: IDLE };
 }
+
+export function setRemoveRestrictions(state: MergeState, remove: boolean): MergeState {
+  if (state.removeRestrictions === remove || state.phase.kind === 'merging') return state;
+  return { ...state, removeRestrictions: remove, phase: IDLE };
+}
+
+/** Some file to save carries limits from its owner (printing, copying…). */
+export const hasRestrictions = (state: MergeState): boolean =>
+  readyItems(state).some((item) => item.info.restrictions !== null);
+
+/** The result will carry those limits: there are some, and they weren't removed. */
+export const keepsRestrictions = (state: MergeState): boolean =>
+  hasRestrictions(state) && !state.removeRestrictions;
 
 /**
  * The password to encrypt the result with, or undefined. An empty password leaves the file

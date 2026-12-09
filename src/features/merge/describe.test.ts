@@ -7,6 +7,7 @@ import {
   describePageSizes,
   describeRemoved,
   passwordHint,
+  describeLimits,
 } from './describe';
 
 const info = (overrides: Partial<PdfInfo> = {}): PdfInfo => ({
@@ -34,6 +35,7 @@ const info = (overrides: Partial<PdfInfo> = {}): PdfInfo => ({
   imageCount: 2,
   firstPage: { width: 595, height: 842 },
   limitsOnly: false,
+  restrictions: null,
   features: {
     formFields: 0,
     links: 0,
@@ -114,11 +116,29 @@ describe('describeFile', () => {
     ]);
   });
 
-  it('says when a password only limits editing', () => {
+  it('names what a file’s owner forbids, and says the merged file keeps it', () => {
+    const restrictions = {
+      printing: 'low',
+      modifying: false,
+      copying: false,
+      annotating: true,
+      fillingForms: true,
+      contentAccessibility: true,
+      documentAssembly: true,
+    } as const;
+    expect(describeFile(info({ limitsOnly: true, restrictions }), file, iso).notices).toEqual([
+      {
+        tone: 'info',
+        text: 'Opens without a password, but its owner doesn’t allow high-quality printing, copying text or editing. The merged file keeps these limits unless you remove them below.',
+      },
+    ]);
+  });
+
+  it('says when an owner password limits nothing', () => {
     expect(describeFile(info({ limitsOnly: true }), file, iso).notices).toEqual([
       expect.objectContaining({
         tone: 'info',
-        text: expect.stringContaining('opened without one'),
+        text: expect.stringContaining('doesn’t limit anything'),
       }),
     ]);
   });
@@ -225,5 +245,25 @@ describe('passwordHint', () => {
       'Anyone opening the file will need it. Keep it somewhere safe: a lost password can’t be recovered.',
     );
     expect(passwordHint('x', true)).toMatch(/^Every PDF in the ZIP gets this password\./);
+  });
+});
+
+describe('describeLimits', () => {
+  const all = {
+    printing: 'high',
+    modifying: true,
+    copying: true,
+    annotating: true,
+    fillingForms: true,
+    contentAccessibility: true,
+    documentAssembly: true,
+  } as const;
+
+  it('lists each limit once, in plain words', () => {
+    expect(describeLimits({ ...all, printing: 'none' })).toBe('printing');
+    expect(describeLimits({ ...all, copying: false, modifying: false })).toBe(
+      'copying text or editing',
+    );
+    expect(describeLimits({ ...all, contentAccessibility: false })).toBe('some uses of its text');
   });
 });

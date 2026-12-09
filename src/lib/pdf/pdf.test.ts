@@ -89,11 +89,12 @@ describe('mergePdfs', () => {
     expect(await pageWidths(bytes)).toEqual([150]);
   });
 
-  it('opens files whose password only limits editing, and writes them without it', async () => {
+  it('opens files whose password only limits editing, and keeps the limits', async () => {
     const { bytes } = await mergePdfs([{ name: 'statement.pdf', bytes: await makeLimitedPdf(2) }]);
-    expect(await pageWidths(bytes)).toEqual([150, 151]);
-    const out = await PDFDocument.load(bytes);
-    expect(out.isEncrypted).toBe(false);
+    // Still opens without asking (empty user password), with the source's limits.
+    const out = await PDFDocument.load(bytes, { password: '' });
+    expect(out.getPages().map((page) => page.getWidth())).toEqual([150, 151]);
+    await expect(PDFDocument.load(bytes)).rejects.toThrow(/encrypted/i);
   });
 
   it('rejects empty input', async () => {
@@ -118,7 +119,13 @@ describe('splitPdf', () => {
       source: { name: 'statement.pdf', bytes: await makeLimitedPdf(2) },
       parts: [[0], [1]],
     });
-    expect(await Promise.all(files.map(pageWidths))).toEqual([[150], [151]]);
+    // The parts keep the limits, so they open with the empty user password like the source.
+    const widths = await Promise.all(
+      files.map(async (file) =>
+        (await PDFDocument.load(file, { password: '' })).getPages().map((page) => page.getWidth()),
+      ),
+    );
+    expect(widths).toEqual([[150], [151]]);
   });
 
   it('saves each part as its own PDF, pages in the order given', async () => {
@@ -176,7 +183,12 @@ describe('inspectPdf', () => {
     async (algorithm) => {
       expect(
         await inspectPdf({ name: 'statement.pdf', bytes: await makeLimitedPdf(3, algorithm) }),
-      ).toMatchObject({ pageCount: 3, limitsOnly: true, excerpt: 'Page 1 Page 2 Page 3' });
+      ).toMatchObject({
+        pageCount: 3,
+        limitsOnly: true,
+        restrictions: { printing: 'low', copying: false, modifying: false },
+        excerpt: 'Page 1 Page 2 Page 3',
+      });
     },
   );
 

@@ -16,6 +16,8 @@ export interface SplitInput {
   readonly compress?: MergeOptions['compress'];
   /** Encrypt every part so it opens only with this password. */
   readonly password?: MergeOptions['password'];
+  /** Leave out the source's limits on printing, copying…; kept by default. */
+  readonly removeRestrictions?: MergeOptions['removeRestrictions'];
 }
 
 export interface SplitResult {
@@ -31,11 +33,11 @@ export interface SplitResult {
  * points outside the document.
  */
 export async function splitPdf(
-  { source, parts, compress, password }: SplitInput,
+  { source, parts, compress, password, removeRestrictions }: SplitInput,
   { encodeImage }: WorkerTools = {},
 ): Promise<SplitResult> {
   if (parts.length === 0) throw new PdfError('empty-input', 'No pages to save.');
-  const { doc } = await loadDocument(source.bytes, source.name, source.password);
+  const { doc, restrictions } = await loadDocument(source.bytes, source.name, source.password);
   for (const part of parts) checkPages(part, doc.getPageCount(), source.name);
 
   const files: Uint8Array[] = [];
@@ -44,7 +46,12 @@ export async function splitPdf(
     const output = await PDFDocument.create();
     const pages = await appendPages(output, doc, part, source.rotations);
     writeStructure(output, [readStructure(source.name, doc, output, part, pages)]);
-    const result = await finishDocument(output, { compress, encodeImage, password });
+    const result = await finishDocument(output, {
+      compress,
+      encodeImage,
+      password,
+      restrictions: removeRestrictions ? null : restrictions,
+    });
     files.push(result.bytes);
     report = addReports(report, result.report);
   }

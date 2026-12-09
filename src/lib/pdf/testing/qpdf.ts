@@ -81,6 +81,8 @@ export async function qpdfEncrypt(
   bytes: Uint8Array,
   password: string,
   bits: 128 | 256,
+  /** qpdf's restriction flags, e.g. `--print=low`; none means everything allowed. */
+  restrictions: readonly string[] = [],
 ): Promise<Uint8Array> {
   // RC4 is what old files use; qpdf writes it only when told to.
   const weak = bits === 128 ? ['--allow-weak-crypto'] : [];
@@ -89,9 +91,10 @@ export async function qpdfEncrypt(
     ...weak,
     '--encrypt',
     password,
-    `${password}-owner`,
+    `owner-${password}`,
     String(bits),
     ...extra,
+    ...restrictions,
     '--',
     '/in.pdf',
     '/out.pdf',
