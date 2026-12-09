@@ -217,7 +217,13 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
   el.cancel.addEventListener('click', onCancel);
   el.clear.addEventListener('click', onClear);
   const cleanups = [
-    bindDropzone(el.dropzone, { onFiles: handlers.onAdd }),
+    // The whole page takes drops; while merging they're swallowed rather than queued.
+    bindDropzone(document.documentElement, {
+      activeClass: 'is-dragging-files',
+      onFiles: (files) => {
+        if (!el.input.disabled) handlers.onAdd(files);
+      },
+    }),
     delegate(el.list, 'click', 'button[data-action]', (_event, button) => {
       const id = button.closest<HTMLElement>('[data-id]')?.dataset['id'];
       const action = button.dataset['action'];
