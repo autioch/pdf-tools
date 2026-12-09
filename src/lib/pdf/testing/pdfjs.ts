@@ -1,0 +1,164 @@
+import { fileURLToPath } from 'node:url';
+import { createCanvas } from '@napi-rs/canvas';
+import {
+  AnnotationMode,
+  getDocument,
+  type PDFDocumentProxy,
+} from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { vi } from 'vitest';
+
+// pdf.js reads our output independently of pdf-lib. Tests only: never shipped.
+const assets = (folder: string) =>
+  fileURLToPath(new URL(`../../../../node_modules/pdfjs-dist/${folder}/`, import.meta.url));
+
+/** What a reader sees in a file: the facts our output must keep, and what it must not gain. */
+export interface PdfFacts {
+  readonly pages: readonly {
+    readonly width: number;
+    readonly height: number;
+    readonly rotate: number;
+    readonly text: string;
+    readonly annotations: readonly string[];
+  }[];
+  readonly outline: readonly string[];
+  readonly fields: readonly string[];
+  readonly attachments: number;
+  readonly scripts: number;
+  readonly xmp: boolean;
+  /** Everything pdf.js warned about while reading every page. */
+  readonly warnings: readonly string[];
+}
+
+async function open<T>(
+  bytes: Uint8Array,
+  password: string | undefined,
+  use: (doc: PDFDocumentProxy) => Promise<T>,
+): Promise<{ result: T; warnings: string[] }> {
+  const warnings: string[] = [];
+  const spy = vi.spyOn(console, 'warn').mockImplementation((...parts: unknown[]) => {
+    warnings.push(parts.join(' '));
+  });
+  const task = getDocument({
+    data: bytes.slice(),
+    ...(password === undefined ? {} : { password }),
+    standardFontDataUrl: assets('standard_fonts'),
+    wasmUrl: assets('wasm'),
+    useSystemFonts: false,
+  });
+  try {
+    return { result: await use(await task.promise), warnings };
+  } finally {
+    spy.mockRestore();
+    await task.destroy();
+  }
+}
+
+/** pdf.js returns some lists as a Map and others as a plain object, or null when empty. */
+function keys(value: unknown): string[] {
+  if (value instanceof Map) return [...value.keys()].map(String);
+  return value && typeof value === 'object' ? Object.keys(value) : [];
+}
+
+function titles(items: readonly { title: string; items: readonly unknown[] }[] | null): string[] {
+  return (items ?? []).flatMap((item) => [
+    item.title,
+    ...titles(item.items as { title: string; items: unknown[] }[]),
+  ]);
+}
+
+/** Reads `bytes` with pdf.js and lists what a viewer would show. */
+export async function readFacts(bytes: Uint8Array, password?: string): Promise<PdfFacts> {
+  const { result, warnings } = await open(bytes, password, async (doc) => {
+    const pages = [];
+    for (let number = 1; number <= doc.numPages; number++) {
+      const page = await doc.getPage(number);
+      const [x1 = 0, y1 = 0, x2 = 0, y2 = 0] = page.view;
+      const content = await page.getTextContent();
+      const text = content.items
+        .map((item) => ('str' in item ? item.str : ''))
+        .join('')
+        .replace(/\s+/g, ' ')
+        .trim();
+      const annotations = (await page.getAnnotations()).map(
+        (annotation: { subtype: string }) => annotation.subtype,
+      );
+      pages.push({ width: x2 - x1, height: y2 - y1, rotate: page.rotate, text, annotations });
+    }
+    const metadata = await doc.getMetadata();
+    return {
+      pages,
+      outline: titles(await doc.getOutline()),
+      fields: keys(await doc.getFieldObjects()).sort(),
+      attachments: keys(await doc.getAttachments()).length,
+      scripts: keys(await doc.getJSActions()).length,
+      xmp: metadata.metadata !== null,
+    };
+  });
+  return { ...result, warnings };
+}
+
+/** A page drawn by pdf.js as RGBA pixels. */
+export interface Rendered {
+  readonly width: number;
+  readonly height: number;
+  readonly data: Uint8ClampedArray;
+}
+
+export async function renderPage(
+  bytes: Uint8Array,
+  index: number,
+  {
+    scale = 0.5,
+    extraRotation = 0,
+    password,
+    annotations = true,
+  }: {
+    scale?: number;
+    /** Turn added to the page's own rotation. */
+    extraRotation?: number;
+    password?: string | undefined;
+    /** Draw annotations (form fields included) with their appearances, or leave them out. */
+    annotations?: boolean;
+  } = {},
+): Promise<Rendered> {
+  const { result } = await open(bytes, password, async (doc) => {
+    const page = await doc.getPage(index + 1);
+    const viewport = page.getViewport({ scale, rotation: (page.rotate + extraRotation) % 360 });
+    const canvas = createCanvas(Math.ceil(viewport.width), Math.ceil(viewport.height));
+    const context = canvas.getContext('2d');
+    await page.render({
+      canvas: canvas as unknown as HTMLCanvasElement,
+      canvasContext: context as unknown as CanvasRenderingContext2D,
+      viewport,
+      annotationMode: annotations ? AnnotationMode.ENABLE : AnnotationMode.DISABLE,
+    }).promise;
+    const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+    return { width: canvas.width, height: canvas.height, data };
+  });
+  return result;
+}
+
+/** True when the pixel at `at` is not near-white paper. */
+const inked = (data: Uint8ClampedArray, at: number) =>
+  (data[at] ?? 255) < 235 || (data[at + 1] ?? 255) < 235 || (data[at + 2] ?? 255) < 235;
+
+/**
+ * Share of inked pixels (in either image) that differ by more than `threshold` in any channel;
+ * 1 if the sizes differ. Counting only ink keeps a mostly blank page from hiding a change.
+ */
+export function pixelDifference(a: Rendered, b: Rendered, threshold = 48): number {
+  if (a.width !== b.width || a.height !== b.height) return 1;
+  let ink = 0;
+  let different = 0;
+  for (let at = 0; at < a.data.length; at += 4) {
+    if (!inked(a.data, at) && !inked(b.data, at)) continue;
+    ink++;
+    for (let channel = 0; channel < 3; channel++) {
+      if (Math.abs((a.data[at + channel] ?? 0) - (b.data[at + channel] ?? 0)) > threshold) {
+        different++;
+        break;
+      }
+    }
+  }
+  return ink === 0 ? 0 : different / ink;
+}

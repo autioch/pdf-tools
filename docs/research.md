@@ -315,7 +315,7 @@ file: [pdf-libraries.md](pdf-libraries.md).
 - **Real files**: a small corpus of public, licence-clear files (pdf.js's test corpus is
   Apache-2.0; the PDF Association and veraPDF corpora are CC-BY), listed with source and licence
   in `e2e/corpus/README.md`. Commit only small ones (a few MB in total); download larger ones in
-  CI by URL and checksum. Never personal files. → Q8.
+  CI by URL and checksum. Never personal files. → Q8 (done 2026-12-09: `e2e/corpus/`, checked by `src/lib/pdf/corpus.test.ts`).
 
 ### Drop files anywhere on the page
 

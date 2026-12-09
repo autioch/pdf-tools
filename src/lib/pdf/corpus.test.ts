@@ -1,0 +1,144 @@
+import { describe, expect, it } from 'vitest';
+import { mergePdfs, splitPdf, type Rotation } from './index';
+import { CORPUS, readCorpus, type CorpusFile } from './testing/corpus';
+import { nodeEncoder } from './testing/encoder';
+import { pixelDifference, readFacts, renderPage, type PdfFacts } from './testing/pdfjs';
+import { qpdfEncrypt, qpdfProblems } from './testing/qpdf';
+
+// Real files from other programs, checked with code that isn't ours (qpdf, pdf.js): the output
+// must be valid, look the same and keep what the reader sees, and gain nothing we didn't ask for.
+
+interface Expect {
+  /** Source page index for each output page. */
+  readonly pages: readonly number[];
+  readonly turn?: Rotation;
+  /** Most pixels allowed to differ between the source page and the output page. */
+  readonly tolerance?: number;
+  /** The output holds the whole file, so the outline and fields must all be there. */
+  readonly whole?: boolean;
+}
+
+async function expectFaithful(
+  entry: CorpusFile,
+  source: PdfFacts,
+  output: Uint8Array,
+  { pages, turn = 0, tolerance = 0.005, whole = false }: Expect,
+) {
+  expect(await qpdfProblems(output, entry.inherited), 'qpdf --check').toEqual([]);
+
+  const facts = await readFacts(output);
+  expect(facts.warnings.filter((warning) => !source.warnings.includes(warning))).toEqual([]);
+  expect(facts.pages).toHaveLength(pages.length);
+  for (const [at, from] of pages.entries()) {
+    const want = source.pages[from];
+    const got = facts.pages[at];
+    expect(got?.width).toBeCloseTo(want?.width ?? 0, 2);
+    expect(got?.height).toBeCloseTo(want?.height ?? 0, 2);
+    expect(got?.rotate).toBe(((want?.rotate ?? 0) + turn) % 360);
+    expect(got?.text).toBe(want?.text);
+    for (const subtype of new Set(got?.annotations)) {
+      const count = (list: readonly string[] | undefined) =>
+        (list ?? []).filter((item) => item === subtype).length;
+      expect(count(got?.annotations), `${subtype} annotations`).toBeLessThanOrEqual(
+        count(want?.annotations),
+      );
+    }
+  }
+  const kept = source.fields.filter((name) => !entry.dropsFields?.includes(name));
+  if (whole) {
+    expect(facts.outline).toEqual(source.outline);
+    expect(facts.fields).toEqual(kept);
+  } else {
+    expect(source.outline).toEqual(expect.arrayContaining([...facts.outline]));
+    expect(kept).toEqual(expect.arrayContaining([...facts.fields]));
+  }
+  expect(facts.attachments, 'attachments').toBe(0);
+  expect(facts.scripts, 'scripts').toBe(0);
+  expect(facts.xmp, 'old XMP metadata').toBe(false);
+
+  const original = readCorpus(entry.file);
+  for (const [at, from] of pages.entries()) {
+    const annotations = !entry.redrawsFields;
+    const want = await renderPage(original, from, {
+      extraRotation: turn,
+      password: entry.password,
+      annotations,
+    });
+    const got = await renderPage(output, at, { annotations });
+    expect(pixelDifference(want, got), `page ${at + 1} looks different`).toBeLessThanOrEqual(
+      tolerance,
+    );
+  }
+}
+
+const all = (facts: PdfFacts) => facts.pages.map((_, index) => index);
+
+describe.each(CORPUS)('$file', (entry) => {
+  const source = () => ({
+    name: entry.file,
+    bytes: readCorpus(entry.file),
+    password: entry.password,
+  });
+
+  it('merges into a valid file that looks and reads the same', async () => {
+    const facts = await readFacts(readCorpus(entry.file), entry.password);
+    const { bytes } = await mergePdfs([source()]);
+    await expectFaithful(entry, facts, bytes, { pages: all(facts), whole: true });
+  });
+
+  it('splits into one valid file per page', async () => {
+    const facts = await readFacts(readCorpus(entry.file), entry.password);
+    const { files } = await splitPdf({
+      source: source(),
+      parts: all(facts).map((index) => [index]),
+    });
+    for (const [index, file] of files.entries()) {
+      await expectFaithful(entry, facts, file, { pages: [index] });
+    }
+  });
+
+  it('turns every page a quarter clockwise', async () => {
+    const facts = await readFacts(readCorpus(entry.file), entry.password);
+    const rotations = Object.fromEntries(all(facts).map((index) => [index, 90 as const]));
+    const { bytes } = await mergePdfs([{ ...source(), rotations }]);
+    await expectFaithful(entry, facts, bytes, { pages: all(facts), turn: 90, whole: true });
+  });
+
+  it('shrinks images without changing how pages look', async () => {
+    const facts = await readFacts(readCorpus(entry.file), entry.password);
+    const { bytes } = await mergePdfs(
+      [source()],
+      { compress: { quality: 0.75, dpi: 150 } },
+      undefined,
+      { encodeImage: nodeEncoder },
+    );
+    await expectFaithful(entry, facts, bytes, { pages: all(facts), whole: true, tolerance: 0.02 });
+  });
+});
+
+describe('encrypted by another program', () => {
+  it.each([256, 128] as const)('opens a file qpdf encrypted with %i-bit keys', async (bits) => {
+    const entry = { file: 'nested_outline.pdf' };
+    const facts = await readFacts(readCorpus(entry.file));
+    const locked = await qpdfEncrypt(readCorpus(entry.file), 'secret', bits);
+    const { bytes } = await mergePdfs([{ name: entry.file, bytes: locked, password: 'secret' }]);
+    await expectFaithful(entry, facts, bytes, { pages: all(facts), whole: true });
+  });
+});
+
+it('merges the whole corpus into one valid file', async () => {
+  const sources = CORPUS.map((entry) => ({
+    name: entry.file,
+    bytes: readCorpus(entry.file),
+    password: entry.password,
+  }));
+  const { bytes } = await mergePdfs(sources);
+  const counts = await Promise.all(
+    CORPUS.map(
+      async (entry) => (await readFacts(readCorpus(entry.file), entry.password)).pages.length,
+    ),
+  );
+  const facts = await readFacts(bytes);
+  expect(facts.pages).toHaveLength(counts.reduce((sum, count) => sum + count, 0));
+  expect(await qpdfProblems(bytes, /JPEG data is corrupt/)).toEqual([]);
+});
