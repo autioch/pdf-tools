@@ -28,28 +28,28 @@ text in any item follows the `english-copy` skill.
   page until the features are complete. Affects B1, B2, B4, C1–C9.
 - **D7 Name, logo and redesign brief** — at the very end, after the features (decided
   2026-12-08). Until then keep "PDF Tools". Needed before T1, T3 and X1.
+- **D10 Files with owner-only passwords** (from R1, see `docs/research.md`). Today a file that
+  opens without a password but limits printing, copying or editing is merged and the result has
+  no limits. Options: (a) keep as is, with the notice; (b) keep the limits in the result: copy
+  the file's permission flags and encrypt the output with a random owner password nobody sees
+  (`@cantoo/pdf-lib` `encrypt()`), and say so in the notice; (c) like (b), with a checkbox "Remove
+  the limits (only for files you have the right to change)". _Recommended: (b)._ It follows the
+  file author's intent and removes the legal question; the bank statements still merge, only
+  their printing/copying flags carry over. Merging files with different limits uses the
+  strictest set.
 
 ## Execution order
 
 Research that feeds later work first.
 
-1. **Research**: R1, R2, R3 (the competitor table may add features; they go here first).
-2. **Checks**: Q6.
-3. **Later** (after the features, with the UI/UX cleanup): F15, C9, B1, C1–C8, B2, B4, S6; then
+1. **Research**: R2, R3 (the competitor table may add features; they go here first).
+2. **Checks**: Q6, then C7 (licence notices, raised to P1 by R1).
+3. **Later** (after the features, with the UI/UX cleanup): F15, C9, B1, C1–C6, C8, B2, B4, S6; then
    R4 (end of the process), T1, T3, X1 (D7), Q5, B6, T2.
 
 ---
 
 ## Research
-
-### R1 Licences, patents and trademarks around PDF · P1 · Ready
-
-- Is anything we do restricted by Adobe or others? Check and source: ISO 32000 (free access to
-  ISO 32000-2 via the PDF Association), Adobe's royalty-free patent licence for PDF, the "PDF"
-  and "Acrobat" trademarks (how we may name things), the licences of every runtime dependency and
-  bundled asset (pdf-lib fork, pdf.js and its standard fonts, tesseract.js and language data,
-  OCR engine builds), and whether dropping an owner password's limits (files that open without a password) raises any issue.
-- Output: findings in `docs/research.md`, fixes as new items (e.g. attribution in C7).
 
 ### R2 Safe for companies · P2 · Ready
 
@@ -139,8 +139,13 @@ and description, and is linked from B1. Facts need sources linked inline.
   a PDF, why PDFs can run scripts, PDF/A. Sources: ISO, Adobe, PDF Association.
 - **C6 FAQ · P2** — Is it free? Limits? Password-protected files? Offline? Which browsers
   (E2E runs in Chromium, Firefox and WebKit)?
-- **C7 Licences · P2** — generated at build from the runtime dependencies' `package.json` and
-  licence files by `scripts/licenses.mjs`; plus the site's own MIT licence and R1's findings.
+- **C7 Licences · P1** (raised by R1: the minified bundles carry no licence notices, which MIT
+  and Apache-2.0 require). Turn on Vite's `build.license` so each build writes every bundled
+  dependency's licence to one file, serve it (e.g. `/licenses.txt`) and link it from the footer.
+  Credit the files that aren't npm code: pdf.js standard fonts (Foxit, Liberation), image
+  decoders (OpenJPEG, JBIG2, QCMS), Tesseract and Leptonica, and the `tessdata_best` language data
+  (Apache-2.0, though npm says MIT). Plus the site's own MIT licence. A test checks the file lists
+  every runtime dependency. Can go ahead of D6 as a plain text file.
 - **C8 Changelog · P3** — a hand-kept `CHANGELOG.md` rendered on `/changelog`.
 - **C9 How each feature works · P2** — collects every question the maintainer asks about how
   PDF and our features work, answered in plain words. So far: what "Other" in the size bar is

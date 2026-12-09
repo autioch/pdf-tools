@@ -89,3 +89,83 @@ numbers and conclusions below are what matters.
 - **Headers in production** already include `Strict-Transport-Security: max-age=31536000`
   (Netlify default) and `Cross-Origin-Opener-Policy: same-origin`. → S5.
 - **Dev tools**: `@axe-core/playwright` (MPL-2.0, dev only) is fine.
+
+## R1 Licences, patents and trademarks (2026-12-09)
+
+Desk research, not legal advice. Sources are listed at the end of each point.
+
+### The PDF standard and patents
+
+- **ISO 32000-1 (PDF 1.7)**: Adobe grants everyone a royalty-free licence to its patent claims
+  that are necessarily infringed by implementing the standard. It covers ISO 32000-1:2008 only;
+  later editions and specs that build on it are excluded by its own text. Everything we do
+  (read, merge, split, rotate, decrypt with a password, compress, add a text layer) is in PDF
+  1.7. [Adobe ISO 32000-1 Public Patent License](https://www.adobe.com/pdf/pdfs/ISO32000-1PublicPatentLicense.pdf),
+  [PDF Association, 2011](https://pdfa.org/adobe-resolves-patent-questions-on-iso-32000/).
+- **ISO 32000-2 (PDF 2.0)**: free to download from the PDF Association (sponsored by Adobe,
+  Apryse and Foxit; each copy is stamped with the reader's name). I found no public Adobe patent
+  licence for it like the one for 1.7. We don't write any PDF 2.0-only feature, so this doesn't
+  affect us now; check again before adding one. [Sponsored standards](https://pdfa.org/sponsored-standards).
+- **Not covered**: XFA forms and Acrobat JavaScript are Adobe extensions outside ISO 32000. We
+  don't implement either (scripts are removed, D9).
+- **Conclusion**: no patent restriction on what the site does today.
+
+### The "PDF" and "Acrobat" names
+
+- Adobe's trademark list includes "Adobe PDF", "Acrobat" and the PDF logo. Its guidelines ask
+  third parties not to put Adobe marks in their product, company or domain names, and to use
+  marks as adjectives ("PDF file", never "a PDF-er"). [Adobe trademark guidelines](https://www.adobe.com/legal/permissions/trademarks.html).
+- "PDF" on its own is the name of an open ISO format and is used descriptively across the
+  industry (pdf.js, pdf-lib, PDF Association). Describing what the site does ("Merge PDF files")
+  is plain descriptive use.
+- **For us**: never use "Acrobat", "Adobe" or the PDF logo, and don't suggest a link to Adobe.
+  The name "PDF Tools" and the domain `pdf.jakub.page` are descriptive. For D7 a name that doesn't
+  start with "PDF" is the safer choice, but nothing forces a change now.
+
+### Licences of what we ship
+
+Everything the browser downloads, and its licence:
+
+| Part                                                                         | Licence                                                                              | Shipped as               |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------ |
+| `@cantoo/pdf-lib` and its deps `fflate`, `culori`, `node-html-better-parser` | MIT                                                                                  | PDF worker bundle        |
+| `tslib`                                                                      | 0BSD                                                                                 | PDF worker bundle        |
+| `pdfjs-dist`                                                                 | Apache-2.0                                                                           | render worker bundle     |
+| pdf.js standard fonts: Foxit (`*.pfb`)                                       | BSD-3-Clause style (PDFium)                                                          | `/pdfjs/standard_fonts/` |
+| pdf.js standard fonts: Liberation Sans                                       | GPL-2.0 with the font exception (Red Hat EULA)                                       | `/pdfjs/standard_fonts/` |
+| pdf.js image decoders: OpenJPEG, JBIG2 (PDFium), QCMS                        | BSD-2-Clause, BSD-3-Clause style, MIT; pdf.js wrappers Apache-2.0, BSD, MIT          | `/pdfjs/wasm/`           |
+| `tesseract.js`, `tesseract.js-core` (Tesseract and Leptonica in WASM)        | Apache-2.0 (Leptonica: BSD-2-Clause style)                                           | `/_astro/`, `/ocr/`      |
+| `eng`, `pol` language data                                                   | npm says MIT; the data comes from `tesseract-ocr/tessdata_best`, which is Apache-2.0 | `/ocr/*.traineddata.gz`  |
+| our own code                                                                 | MIT (`LICENSE`)                                                                      | everything else          |
+
+- All of these allow use and redistribution on a public website. None is copyleft for our code:
+  the Liberation exception covers documents that use the font, and we only serve the font file
+  unchanged, with its licence next to it.
+- **Gap**: the minified bundles in `/_astro/` carry no licence or copyright notices (the
+  minifier removes them). MIT and Apache-2.0 both require the notice to travel with copies, so we
+  currently fall short for pdf-lib, fflate, culori, node-html-better-parser, pdf.js and
+  tesseract.js. The files under `/pdfjs/` and `/ocr/` already have their licence files next to
+  them. Vite 8 can write every bundled dependency's licence to one file (`build.license`), which
+  is the easy fix. → C7 (now P1).
+- `tessdata_best` should be credited as Apache-2.0 even though the npm package says MIT.
+
+### Files that open without a password (owner password only)
+
+- Such a file is encrypted with an empty user password; its owner password only sets flags
+  (no printing, no copying, no editing). Anyone can open it, and the flags are honoured only if
+  the program chooses to: the PDF spec says nothing in the encryption enforces them, and readers
+  are asked to respect them. Most tools (qpdf, pikepdf, Chrome's viewer for display) can drop
+  them. [qpdf: encryption](https://qpdf.readthedocs.io/en/12.2/encryption.html),
+  [pikepdf: security](https://pikepdf.readthedocs.io/en/latest/topics/security.html).
+- **Legal side**: the EU InfoSoc Directive (art. 6) protects "effective technological measures",
+  including copy controls (the US DMCA covers access controls). Whether owner-password flags
+  count as "effective" when every free tool ignores them is unsettled, and I found no case law
+  either way. Art. 6(2) also targets tools "primarily designed" to get around such measures; ours
+  is a merge tool, but it does drop the flags today without the visitor asking.
+  [Directive 2001/29/EC art. 6](https://www.legislation.gov.uk/eudr/2001/29/article/6),
+  [Sklyarov/ElcomSoft history](https://blog.elcomsoft.com/2026/07/the-long-strange-history-of-pdf-insecurity-and-the-arrest-that-made-it-personal/).
+- The visitor's own files (bank statements, invoices) are the normal case, and there's no harm in
+  merging those. The risk is for files whose author set the limits on purpose (e-books, paid
+  reports).
+- `@cantoo/pdf-lib` can encrypt (`encrypt()` with an owner password and permissions), so we could
+  keep the same limits in the result. → D10.
