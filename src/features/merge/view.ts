@@ -8,7 +8,7 @@ import {
   slot,
 } from '@lib/dom';
 import type { OcrLanguage } from '@lib/ocr';
-import type { ImageFit, PageNumberPosition } from '@lib/pdf';
+import type { ImageFit, PageNumberPosition, PageSize } from '@lib/pdf';
 import { formatBytes, pluralize } from '@shared';
 import {
   createDateFormatter,
@@ -45,6 +45,7 @@ import {
   type ShrinkLevel,
   isShrinkLevel,
   isPageNumberPosition,
+  isPageSize,
   type Phase,
 } from './state';
 
@@ -66,6 +67,7 @@ export interface MergeViewHandlers {
   onView(view: ListView): void;
   /** "Make it smaller" turned off (null) or set to a level. */
   onShrink(level: ShrinkLevel | null): void;
+  onPageSize(size: PageSize | null): void;
   onPageNumbers(position: PageNumberPosition | null): void;
   /** "Protect with a password" ticked or not. */
   onProtect(protect: boolean): void;
@@ -155,6 +157,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     shrinkLevel: ref(root, 'shrink-level', HTMLSelectElement),
     shrinkHint: ref(root, 'shrink-hint', HTMLElement),
     shrinkAdvice: ref(root, 'shrink-advice', HTMLElement),
+    pageSize: ref(root, 'page-size', HTMLSelectElement),
     numbers: ref(root, 'numbers', HTMLInputElement),
     numbersAt: ref(root, 'numbers-at', HTMLSelectElement),
     protect: ref(root, 'protect', HTMLInputElement),
@@ -236,6 +239,10 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     if (value === 'cards' || value === 'table') handlers.onView(value);
   };
 
+  const onPageSizeChange = () => {
+    const size = el.pageSize.value;
+    handlers.onPageSize(isPageSize(size) ? size : null);
+  };
   const onNumbersChange = () => {
     const at = el.numbersAt.value;
     handlers.onPageNumbers(el.numbers.checked && isPageNumberPosition(at) ? at : null);
@@ -260,6 +267,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
   el.output.addEventListener('change', onOutputChange);
   el.view.addEventListener('change', onViewChange);
   el.shrink.addEventListener('change', onShrinkChange);
+  el.pageSize.addEventListener('change', onPageSizeChange);
   el.numbers.addEventListener('change', onNumbersChange);
   el.numbersAt.addEventListener('change', onNumbersChange);
   el.shrinkLevel.addEventListener('change', onShrinkChange);
@@ -655,6 +663,8 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
       el.shrinkHint.hidden = advice === null && state.shrink === null;
       el.shrinkLevel.disabled = merging;
       if (state.shrink) el.shrinkLevel.value = state.shrink;
+      el.pageSize.value = state.pageSize ?? '';
+      el.pageSize.disabled = merging;
       el.numbers.checked = state.pageNumbers !== null;
       el.numbers.disabled = merging;
       el.numbersAt.hidden = state.pageNumbers === null;
@@ -701,6 +711,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
       el.output.removeEventListener('change', onOutputChange);
       el.view.removeEventListener('change', onViewChange);
       el.shrink.removeEventListener('change', onShrinkChange);
+      el.pageSize.removeEventListener('change', onPageSizeChange);
       el.numbers.removeEventListener('change', onNumbersChange);
       el.numbersAt.removeEventListener('change', onNumbersChange);
       el.shrinkLevel.removeEventListener('change', onShrinkChange);

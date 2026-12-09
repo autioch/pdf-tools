@@ -13,6 +13,7 @@ import {
   setView,
   setShrink,
   setPageNumbers,
+  setPageSize,
   setProtect,
   setPassword,
   outputPassword,
@@ -353,6 +354,17 @@ describe('make it smaller', () => {
     expect(next).toMatchObject({ shrink: 'screen', phase: { kind: 'idle' } });
     expect(setShrink(next, 'screen')).toBe(next);
     expect(setShrink(setPhase(next, { kind: 'merging' }), null).shrink).toBe('screen');
+  });
+});
+
+describe('page size', () => {
+  it('keeps pages as they are by default, and holds the choice while merging', () => {
+    const state = withItems(item('a'));
+    expect(state.pageSize).toBeNull();
+    const a4 = setPageSize(state, 'a4');
+    expect(a4.pageSize).toBe('a4');
+    expect(setPageSize(a4, 'a4')).toBe(a4);
+    expect(setPageSize(setPhase(a4, { kind: 'merging' }), null).pageSize).toBe('a4');
   });
 });
 

@@ -393,6 +393,21 @@ test('numbers the pages of the result where asked', async ({ page }) => {
   }
 });
 
+test('fits every page to the chosen paper size', async ({ page }) => {
+  await input(page).setInputFiles([await pdfFile('a.pdf', 2), await pdfFile('b.pdf', 1)]);
+  await expect(page.getByText('2 files · 3 pages')).toBeVisible();
+  await page.getByLabel('Page size', { exact: true }).selectOption('A4');
+
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Merge PDFs' }).click(),
+  ]);
+  const doc = await PDFDocument.load(await readFile(await download.path()));
+  expect(doc.getPages().map((p) => [p.getWidth(), p.getHeight()])).toEqual(
+    Array.from({ length: 3 }, () => [595.28, 841.89]),
+  );
+});
+
 test('opens a password-protected file with its password', async ({ page }) => {
   await input(page).setInputFiles([
     {

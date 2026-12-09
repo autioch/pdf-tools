@@ -24,6 +24,8 @@ export interface SplitInput {
   readonly firstPart?: number | undefined;
   /** Author stored in every part. */
   readonly author?: MergeOptions['author'];
+  /** Fit every page of each part to this paper size. */
+  readonly pageSize?: MergeOptions['pageSize'];
   /** Number each part's pages from 1 at this spot. */
   readonly pageNumbers?: MergeOptions['pageNumbers'];
 }
@@ -50,6 +52,7 @@ export async function splitPdf(
     title,
     firstPart = 1,
     author,
+    pageSize,
     pageNumbers,
   }: SplitInput,
   { encodeImage }: WorkerTools = {},
@@ -67,6 +70,7 @@ export async function splitPdf(
     const result = await finishDocument(output, {
       title: title ? `${title} (part ${firstPart + index})` : undefined,
       author,
+      pageSize,
       pageNumbers,
       compress,
       encodeImage,

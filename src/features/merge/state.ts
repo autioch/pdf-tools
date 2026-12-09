@@ -4,6 +4,7 @@ import type {
   ImageFit,
   MergeProgress,
   PageNumberPosition,
+  PageSize,
   PdfInfo,
   Rotation,
   SanitizeReport,
@@ -57,6 +58,9 @@ export const SHRINK: Readonly<Record<ShrinkLevel, ImageCompression>> = {
 export const isShrinkLevel = (value: string): value is ShrinkLevel =>
   value === 'screen' || value === 'smallest';
 
+export const isPageSize = (value: string): value is PageSize =>
+  value === 'a4' || value === 'letter';
+
 export const isPageNumberPosition = (value: string): value is PageNumberPosition =>
   value === 'bottom-center' || value === 'bottom-right' || value === 'top-right';
 
@@ -91,6 +95,8 @@ export interface MergeState {
   readonly view: ListView;
   /** "Make it smaller": off when null. */
   readonly shrink: ShrinkLevel | null;
+  /** "Page size": every page fitted to this paper, or kept as is when null. */
+  readonly pageSize: PageSize | null;
   /** "Add page numbers": off when null. */
   readonly pageNumbers: PageNumberPosition | null;
   /** "Protect with a password" is ticked. */
@@ -109,6 +115,7 @@ export const initialState: MergeState = {
   output: 'merge',
   view: 'cards',
   shrink: null,
+  pageSize: null,
   pageNumbers: null,
   protect: false,
   password: '',
@@ -247,6 +254,11 @@ export const baseName = (name: string): string => name.replace(/\.[^.]+$/, '') |
 export function setShrink(state: MergeState, shrink: ShrinkLevel | null): MergeState {
   if (state.shrink === shrink || state.phase.kind === 'merging') return state;
   return { ...state, shrink, phase: IDLE };
+}
+
+export function setPageSize(state: MergeState, pageSize: PageSize | null): MergeState {
+  if (state.pageSize === pageSize || state.phase.kind === 'merging') return state;
+  return { ...state, pageSize, phase: IDLE };
 }
 
 export function setPageNumbers(

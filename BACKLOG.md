@@ -33,13 +33,6 @@ Visitor-facing text follows the `english-copy` skill.
 
 ### Now: Ready, in this order
 
-- **F27 Fit all pages to one size · P2 · Ready** — output option "Page size": Keep as is (default),
-  A4, Letter. Each page whose size differs from the target by more than 1 pt is placed as an
-  embedded page (`embedPage` + `drawPage`) scaled to fit, centred, keeping its orientation
-  (landscape pages become landscape A4). Text and drawings stay vector; images aren't resampled.
-  Links and form fields on resized pages stop working (they'd need transformed rectangles): a
-  hint says so when such pages are present. Tests: unit (sizes, content scale, untouched pages
-  keep their annotations), E2E.
 - **F35 Office files: explain how to save as PDF · P2 · Ready** (D13) — detect Word, Excel,
   PowerPoint and OpenDocument files by content (ZIP with `word/`, `xl/`, `ppt/` or an ODF
   `mimetype`; OLE `D0 CF 11 E0` for old formats) and show an error card that says how to save

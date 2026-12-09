@@ -111,6 +111,14 @@ import { TABLE_COLUMNS } from './file-columns';
           Shrinks large photos and scans. Text and drawings stay sharp.
         </p>
       </div>
+      <div class="flex items-center gap-1.5 text-sm">
+        <label for="page-size" class="font-medium">Page size</label>
+        <select id="page-size" data-ref="page-size" class="field py-1.5">
+          <option value="">Keep as is</option>
+          <option value="a4">A4</option>
+          <option value="letter">Letter</option>
+        </select>
+      </div>
       <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
         <label class="flex items-center gap-1.5 font-medium">
           <input data-ref="numbers" type="checkbox" class="size-4 accent-accent-600" />

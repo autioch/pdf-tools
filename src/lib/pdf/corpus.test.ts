@@ -124,6 +124,31 @@ describe.each(CORPUS)('$file', (entry) => {
     }
   });
 
+  it('fits every page to A4, keeping its text, links and fields', async () => {
+    const facts = await readFacts(readCorpus(entry.file), entry.password);
+    const { bytes } = await mergePdfs([source()], { pageSize: 'a4' });
+    expect(await qpdfProblems(bytes, entry.inherited), 'qpdf --check').toEqual([]);
+    const fitted = await readFacts(bytes);
+    expect(fitted.warnings.filter((warning) => !facts.warnings.includes(warning))).toEqual([]);
+    for (const [index, page] of fitted.pages.entries()) {
+      const before = facts.pages[index];
+      const shown = (p: { width: number; height: number; rotate: number }) =>
+        p.rotate % 180 === 0 ? [p.width, p.height] : [p.height, p.width];
+      const [width = 0, height = 0] = shown(page);
+      const [oldWidth = 0, oldHeight = 0] = before ? shown(before) : [];
+      const [short, long] = [595.28, 841.89];
+      const [wantWidth, wantHeight] = oldWidth > oldHeight ? [long, short] : [short, long];
+      // Pages within 1 pt of A4 already are A4, and are left as they were.
+      expect(Math.abs(width - wantWidth), `page ${index + 1} width`).toBeLessThanOrEqual(1);
+      expect(Math.abs(height - wantHeight), `page ${index + 1} height`).toBeLessThanOrEqual(1);
+      expect(page.text).toBe(before?.text);
+      expect(page.annotations).toEqual(before?.annotations);
+    }
+    expect(fitted.fields).toEqual(
+      facts.fields.filter((name) => !entry.dropsFields?.includes(name)),
+    );
+  });
+
   it('shrinks images without changing how pages look', async () => {
     const facts = await readFacts(readCorpus(entry.file), entry.password);
     const { bytes } = await mergePdfs(
