@@ -33,11 +33,6 @@ Visitor-facing text follows the `english-copy` skill.
 
 ### Now: Ready, in this order
 
-- **F35 Office files: explain how to save as PDF · P2 · Ready** (D13) — detect Word, Excel,
-  PowerPoint and OpenDocument files by content (ZIP with `word/`, `xl/`, `ppt/` or an ODF
-  `mimetype`; OLE `D0 CF 11 E0` for old formats) and show an error card that says how to save
-  them as PDF in Word, LibreOffice, Google Docs and on a phone, then add the PDF. No conversion.
-  Tests: unit (detection), E2E (message per type).
 - **Q12 Turn on GitHub security features · P1 · Maintainer** — the agent can't change repository
   settings. Settings → Advanced Security (or "Code security"): Dependabot alerts on, Dependabot
   security updates on, Secret Protection (secret scanning) on with push protection. Free for a
