@@ -113,6 +113,22 @@ import { TABLE_COLUMNS } from './file-columns';
       </div>
       <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
         <label class="flex items-center gap-1.5 font-medium">
+          <input data-ref="numbers" type="checkbox" class="size-4 accent-accent-600" />
+          Add page numbers
+        </label>
+        <select
+          data-ref="numbers-at"
+          aria-label="Where to put the page numbers"
+          class="field py-1.5"
+          hidden
+        >
+          <option value="bottom-center">Bottom center</option>
+          <option value="bottom-right">Bottom right</option>
+          <option value="top-right">Top right</option>
+        </select>
+      </div>
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+        <label class="flex items-center gap-1.5 font-medium">
           <input data-ref="protect" type="checkbox" class="size-4 accent-accent-600" />
           Protect with a password
         </label>

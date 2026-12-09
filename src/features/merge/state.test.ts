@@ -12,6 +12,7 @@ import {
   setOutput,
   setView,
   setShrink,
+  setPageNumbers,
   setProtect,
   setPassword,
   outputPassword,
@@ -352,6 +353,17 @@ describe('make it smaller', () => {
     expect(next).toMatchObject({ shrink: 'screen', phase: { kind: 'idle' } });
     expect(setShrink(next, 'screen')).toBe(next);
     expect(setShrink(setPhase(next, { kind: 'merging' }), null).shrink).toBe('screen');
+  });
+});
+
+describe('page numbers', () => {
+  it('are off by default and keep their position until merging', () => {
+    const done = setPhase(withItems(item('a')), { kind: 'done', filename: 'x.pdf' });
+    expect(done.pageNumbers).toBeNull();
+    const next = setPageNumbers(done, 'top-right');
+    expect(next).toMatchObject({ pageNumbers: 'top-right', phase: { kind: 'idle' } });
+    expect(setPageNumbers(next, 'top-right')).toBe(next);
+    expect(setPageNumbers(setPhase(next, { kind: 'merging' }), null).pageNumbers).toBe('top-right');
   });
 });
 

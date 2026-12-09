@@ -20,6 +20,32 @@ export async function readPdf(bytes: Buffer, password?: string) {
   };
 }
 
+/** The text pdf.js finds on each page, with where each run starts on the page as shown. */
+export async function pageTexts(bytes: Buffer) {
+  const { getDocument, Util } = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  const task = getDocument({
+    data: new Uint8Array(bytes),
+    useSystemFonts: false,
+    standardFontDataUrl: `${process.cwd()}/node_modules/pdfjs-dist/standard_fonts/`,
+  });
+  const doc = await task.promise;
+  const pages = [];
+  for (let n = 1; n <= doc.numPages; n++) {
+    const page = await doc.getPage(n);
+    const viewport = page.getViewport({ scale: 1 });
+    const { items } = await page.getTextContent();
+    pages.push(
+      items.flatMap((item) => {
+        if (!('str' in item) || !item.str.trim()) return [];
+        const [, , , , x = 0, y = 0] = Util.transform(viewport.transform, item.transform);
+        return [{ text: item.str, right: viewport.width - x - item.width, top: y }];
+      }),
+    );
+  }
+  await task.destroy();
+  return pages;
+}
+
 export const pdfFile = async (name: string, pages: number) => ({
   name,
   mimeType: 'application/pdf',

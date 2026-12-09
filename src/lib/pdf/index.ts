@@ -24,6 +24,7 @@ export { removedAnything, type SanitizeReport } from './sanitize';
 export { inspectPdf } from './inspect';
 export type { PdfFont } from './fonts';
 export type { PdfPermissions } from './permissions';
+export type { PageNumberPosition } from './page-numbers';
 export { isOutOfMemory, PdfError, type PdfErrorCode } from './errors';
 export type {
   PdfSource,
