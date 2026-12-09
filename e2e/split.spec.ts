@@ -47,6 +47,8 @@ test('splits files into separate PDFs in a ZIP', async ({ page }) => {
   await page.getByLabel('Pages in each PDF: a.pdf').fill('2');
   await expect(page.getByText('3 PDFs: 1–2 · 3–4 · 5')).toBeVisible();
   await page.getByLabel('Output file name').fill('parts');
+  await expect(page.getByLabel('Title', { exact: true })).toHaveAttribute('placeholder', '');
+  await page.getByLabel('Title', { exact: true }).fill('Minutes');
 
   const { name, entries } = await saveZip(page);
   expect(name).toBe('parts.zip');
@@ -61,6 +63,10 @@ test('splits files into separate PDFs in a ZIP', async ({ page }) => {
     [...entries.values()].map(async (pdf) => (await readPdf(pdf)).widths),
   );
   expect(widths).toEqual([[100, 101], [102, 103], [104], [100], [101]]);
+  const titles = await Promise.all(
+    [...entries.values()].map(async (pdf) => (await readPdf(pdf)).title),
+  );
+  expect(titles).toEqual([1, 2, 3, 4, 5].map((n) => `Minutes (part ${n})`));
   await expect(page.getByRole('status')).toContainText('Done! parts.zip is in your downloads.');
 });
 

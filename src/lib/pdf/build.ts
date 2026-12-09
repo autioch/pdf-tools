@@ -3,6 +3,7 @@ import { compressImages, type ImageCompression, type ImageEncoder } from './comp
 import { dedupeStreams } from './dedupe';
 import { dropStandardFonts } from './fonts';
 import { PdfError } from './errors';
+import { writeXmp } from './xmp';
 import { pruneUnreachable } from './objects';
 import { ALL_ALLOWED, toEncryptPermissions, type PdfPermissions } from './permissions';
 import { sanitizePages, type SanitizeReport } from './sanitize';
@@ -31,6 +32,8 @@ export async function appendPages(
 export interface FinishOptions {
   /** Title stored in the document's metadata. */
   readonly title?: string | undefined;
+  /** Author stored in the document's metadata; none when empty. */
+  readonly author?: string | undefined;
   /** Make the file smaller: drop built-in fonts, and re-encode large images with `encodeImage`. */
   readonly compress?: ImageCompression | undefined;
   /** Supplied by the worker, which has a canvas; without it images are left as they are. */
@@ -56,12 +59,14 @@ function randomOwnerPassword(): string {
  */
 export async function finishDocument(
   output: PDFDocument,
-  { title, compress, encodeImage, password, restrictions }: FinishOptions = {},
+  { title, author, compress, encodeImage, password, restrictions }: FinishOptions = {},
 ): Promise<{ bytes: Uint8Array; report: SanitizeReport }> {
   const report = sanitizePages(output);
   output.setProducer('pdf.jakub.page');
   output.setCreator('pdf.jakub.page');
   if (title) output.setTitle(title);
+  if (author) output.setAuthor(author);
+  writeXmp(output);
   dedupeStreams(output.context);
   if (compress) {
     // A full copy of a font every viewer has built in is pure weight.

@@ -18,6 +18,12 @@ export interface SplitInput {
   readonly password?: MergeOptions['password'];
   /** Leave out the source's limits on printing, copying…; kept by default. */
   readonly removeRestrictions?: MergeOptions['removeRestrictions'];
+  /** Title for the parts, each stored as "title (part n)"; none when empty. */
+  readonly title?: string | undefined;
+  /** Number of the first part in `title`, for parts of several files in one batch (default 1). */
+  readonly firstPart?: number | undefined;
+  /** Author stored in every part. */
+  readonly author?: MergeOptions['author'];
 }
 
 export interface SplitResult {
@@ -33,7 +39,16 @@ export interface SplitResult {
  * points outside the document.
  */
 export async function splitPdf(
-  { source, parts, compress, password, removeRestrictions }: SplitInput,
+  {
+    source,
+    parts,
+    compress,
+    password,
+    removeRestrictions,
+    title,
+    firstPart = 1,
+    author,
+  }: SplitInput,
   { encodeImage }: WorkerTools = {},
 ): Promise<SplitResult> {
   if (parts.length === 0) throw new PdfError('empty-input', 'No pages to save.');
@@ -42,11 +57,13 @@ export async function splitPdf(
 
   const files: Uint8Array[] = [];
   let report: SanitizeReport = { scripts: 0, launches: 0, submits: 0, attachments: 0, other: 0 };
-  for (const part of parts) {
+  for (const [index, part] of parts.entries()) {
     const output = await PDFDocument.create();
     const pages = await appendPages(output, doc, part, source.rotations);
     writeStructure(output, [readStructure(source.name, doc, output, part, pages)]);
     const result = await finishDocument(output, {
+      title: title ? `${title} (part ${firstPart + index})` : undefined,
+      author,
       compress,
       encodeImage,
       password,

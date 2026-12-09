@@ -24,7 +24,9 @@ export interface PdfFacts {
   readonly fields: readonly string[];
   readonly attachments: number;
   readonly scripts: number;
-  readonly xmp: boolean;
+  /** Title and author from the document info, and from the XMP packet as pdf.js parses it. */
+  readonly info: { readonly title: unknown; readonly author: unknown };
+  readonly xmp: { readonly title: unknown; readonly author: unknown } | null;
   /** Everything pdf.js warned about while reading every page. */
   readonly warnings: readonly string[];
 }
@@ -91,7 +93,14 @@ export async function readFacts(bytes: Uint8Array, password?: string): Promise<P
       fields: keys(await doc.getFieldObjects()).sort(),
       attachments: keys(await doc.getAttachments()).length,
       scripts: keys(await doc.getJSActions()).length,
-      xmp: metadata.metadata !== null,
+      info: {
+        title: (metadata.info as { Title?: string }).Title,
+        author: (metadata.info as { Author?: string }).Author,
+      },
+      xmp: metadata.metadata && {
+        title: metadata.metadata.get('dc:title') ?? undefined,
+        author: (metadata.metadata.get('dc:creator') as string[] | null)?.[0],
+      },
     };
   });
   return { ...result, warnings };

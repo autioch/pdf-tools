@@ -56,7 +56,8 @@ async function expectFaithful(
   }
   expect(facts.attachments, 'attachments').toBe(0);
   expect(facts.scripts, 'scripts').toBe(0);
-  expect(facts.xmp, 'old XMP metadata').toBe(false);
+  // Our packet replaces the source's, and matches the document info.
+  expect(facts.xmp, 'XMP metadata').toEqual(facts.info);
 
   const original = readCorpus(entry.file);
   for (const [at, from] of pages.entries()) {
@@ -84,8 +85,11 @@ describe.each(CORPUS)('$file', (entry) => {
 
   it('merges into a valid file that looks and reads the same', async () => {
     const facts = await readFacts(readCorpus(entry.file), entry.password);
-    const { bytes } = await mergePdfs([source()]);
+    const title = 'Q&A <draft> “2026”';
+    const author = 'Zoë Ólafsdóttir';
+    const { bytes } = await mergePdfs([source()], { title, author });
     await expectFaithful(entry, facts, bytes, { pages: all(facts), whole: true });
+    expect((await readFacts(bytes)).xmp).toEqual({ title, author });
   });
 
   it('splits into one valid file per page', async () => {

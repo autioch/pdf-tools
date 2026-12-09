@@ -11,6 +11,7 @@ test.beforeEach(async ({ page }) => {
 
 test('protects the merged file with a password that opens it again', async ({ page }) => {
   await input(page).setInputFiles([await pdfFile('a.pdf', 2), await pdfFile('b.pdf', 1)]);
+  await expect(page.getByText('2 files · 3 pages')).toBeVisible();
   const password = page.getByLabel('Password for the saved file');
   await expect(password).toBeHidden();
 
@@ -54,6 +55,8 @@ test('protects the merged file with a password that opens it again', async ({ pa
 
 test('saves without a password when the field is left empty', async ({ page }) => {
   await input(page).setInputFiles([await pdfFile('a.pdf', 1)]);
+  // Checking the box while the card still fills in can miss it as the form moves down.
+  await expect(page.getByText('1 file · 1 page')).toBeVisible();
   await page.getByLabel('Protect with a password').check();
   const [download] = await Promise.all([
     page.waitForEvent('download'),
