@@ -1,6 +1,7 @@
 import {
   createZip,
   fileKind,
+  officeKind,
   ImageDecodeError,
   prepareImage,
   readBytes,
@@ -51,6 +52,7 @@ import {
   type MergeItem,
   type ReadyItem,
 } from './state';
+import { officeAdvice } from './office';
 import { ALL_PAGES } from './pages';
 import { partFilename, sumReports, uniqueNames } from './split';
 import { createMergeView } from './view';
@@ -117,7 +119,8 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
       }
       const kind = await fileKind(item.file);
       if (kind === 'unknown') {
-        const error = 'This doesn’t look like a PDF or an image.';
+        const office = await officeKind(item.file);
+        const error = office ? officeAdvice(office) : 'This doesn’t look like a PDF or an image.';
         store.update((s) => setItemStatus(s, item.id, { status: 'error', error }));
         return;
       }

@@ -8,6 +8,7 @@ import {
   makePng,
   pdfText,
 } from '../src/lib/pdf/test-utils';
+import { createZip } from '../src/lib/files/zip';
 import { expect, makePdf, pageTexts, pdfFile, readPdf, test } from './fixtures';
 
 test.beforeEach(async ({ page }) => {
@@ -47,6 +48,27 @@ test('flags non-PDF files and skips them', async ({ page }) => {
   await expect(page.getByRole('status')).toContainText('Files with errors will be skipped.');
   // One good file is left, so the tool saves it on its own.
   await expect(page.getByRole('button', { name: 'Save PDF' })).toBeEnabled();
+});
+
+test('explains how to save Office files as PDF instead of failing', async ({ page }) => {
+  const docx = createZip([
+    { name: '[Content_Types].xml', data: new TextEncoder().encode('<Types/>') },
+    { name: 'word/document.xml', data: new TextEncoder().encode('<w:document/>') },
+  ]);
+  const odp = createZip([
+    {
+      name: 'mimetype',
+      data: new TextEncoder().encode('application/vnd.oasis.opendocument.presentation'),
+    },
+  ]);
+  await input(page).setInputFiles([
+    { name: 'letter.docx', mimeType: 'application/octet-stream', buffer: Buffer.from(docx) },
+    { name: 'talk.odp', mimeType: 'application/octet-stream', buffer: Buffer.from(odp) },
+  ]);
+  await expect(rows(page).first()).toContainText('This is a Word document.');
+  await expect(rows(page).first()).toContainText('in Word, File › Save As, then choose PDF');
+  await expect(rows(page).nth(1)).toContainText('This is an OpenDocument file.');
+  await expect(rows(page).nth(1)).toContainText('in LibreOffice, File › Export as PDF');
 });
 
 test('merges only the chosen pages of each file', async ({ page }) => {
