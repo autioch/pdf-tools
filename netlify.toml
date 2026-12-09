@@ -22,6 +22,12 @@
     # jakub.page subdomain.
     Strict-Transport-Security = "max-age=63072000; includeSubDomains"
 
+# The research notes are for the maintainer only: unlisted and kept out of search engines.
+[[headers]]
+  for = "/research/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
 # Netlify doesn't know this extension and would send application/octet-stream.
 [[headers]]
   for = "/manifest.webmanifest"

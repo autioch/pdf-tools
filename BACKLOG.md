@@ -42,30 +42,23 @@ text in any item follows the `english-copy` skill.
   GitHub provenance attestation), a script that checks the live site against a release, and a
   short "for IT" page. Items S7, S8, C10. _Recommended: yes, S7 and S8 after C7, C10 with the
   content pages._ Adds a release step to the maintainer's routine (tag a version now and then).
+- **D12 Features from the competitor research** (R3, table at `pdf.jakub.page/research/`). Pick
+  any to add as Ready items: password protect (small, pairs with D10), page numbers (small), edit
+  title and author (small), pages as images in a ZIP (small), remove blank pages (small), text
+  watermark (medium), same page size for all pages (medium), flatten forms and notes (medium),
+  split by size or bookmarks (medium), signature image (large), redact (large). _Recommended:
+  the five small ones, in that order._
 
 ## Execution order
 
-Research that feeds later work first.
-
-1. **Research**: R3 (the competitor table may add features; they go here first).
-2. **Checks**: Q6, then C7 (licence notices, raised to P1 by R1).
+1. **Checks**: Q6, then C7 (licence notices, raised to P1 by R1).
+2. **Picked from D12**, if any, in the order chosen.
 3. **Later** (after the features, with the UI/UX cleanup): F15, C9, B1, C1–C6, C8, B2, B4, S6; then
    R4 (end of the process), T1, T3, X1 (D7), Q5, B6, T2.
 
 ---
 
 ## Research
-
-### R3 Competitors and browser abilities · P2 · Ready
-
-- Compare: Adobe Acrobat online tools, other free web tools (iLovePDF, Smallpdf, PDF24,
-  Sejda, Stirling-PDF), desktop editors (Acrobat, PDF-XChange, macOS Preview), and what browsers
-  do on their own today (built-in viewers, print to PDF, form filling).
-- Columns: features, where files are processed, limits, price, privacy terms, offline.
-- Output: the comparison table on `pdf.jakub.page/research`: `noindex, nofollow`, no link from
-  anywhere, left out of any sitemap; only the maintainer knows it. A static Astro page with no
-  scripts. Plus a shortlist of features worth adding, each as a proposed item for the
-  maintainer to pick.
 
 ### R4 Check what our dependencies put into files · P2 · Later (end of the process)
 
