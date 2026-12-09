@@ -18,6 +18,10 @@ const offerInstall = (page: Page) =>
   });
 
 test.describe('install', () => {
+  // When the service worker is ready, the footer shows its offline line. That can move the
+  // install button while it's being clicked (seen in Firefox), and these tests don't need it.
+  test.use({ serviceWorkers: 'block' });
+
   test('offers an install button when the browser allows it', async ({ page }) => {
     await page.goto('/');
     const button = page.getByRole('button', { name: 'Install app' });
