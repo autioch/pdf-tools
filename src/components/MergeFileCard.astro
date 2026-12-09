@@ -4,35 +4,15 @@
  * through `data-slot` / `data-part` / `data-action` hooks. Facts keep a fixed order and
  * position so cards can be compared at a glance.
  */
-const FACTS = [
-  { key: 'pages', label: 'Pages' },
-  { key: 'pageSize', label: 'Page size' },
-  { key: 'fileSize', label: 'File size' },
-  { key: 'fileSaved', label: 'File saved' },
-  { key: 'title', label: 'Title', wide: true },
-  { key: 'author', label: 'Author', wide: true },
-  { key: 'madeWith', label: 'Made with' },
-  { key: 'version', label: 'Format' },
-  { key: 'created', label: 'Created' },
-  { key: 'modified', label: 'Modified' },
-  { key: 'interactive', label: 'Interactive', wide: true },
-] as const;
-
-const SIZE_PARTS = [
-  { key: 'images', label: 'Images', color: 'bg-amber-400' },
-  { key: 'fonts', label: 'Fonts', color: 'bg-sky-500' },
-  { key: 'content', label: 'Text & drawings', color: 'bg-emerald-500' },
-  { key: 'attachments', label: 'Attachments', color: 'bg-violet-400', optional: true },
-  { key: 'metadata', label: 'Metadata', color: 'bg-rose-300', optional: true },
-  { key: 'other', label: 'Structure & other', color: 'bg-neutral-300' },
-] as const;
+import { FACTS, SIZE_PARTS } from './file-columns';
 ---
 
 <template data-ref="item-template">
   <li class="group rounded-xl border border-neutral-200 bg-white p-4 data-dragging:relative data-dragging:z-10 data-dragging:shadow-xl data-[drop=after]:shadow-[0_4px_0_0_var(--color-accent-500)] data-[drop=before]:shadow-[0_-4px_0_0_var(--color-accent-500)] data-[status=error]:border-red-200">
-    <div class="flex flex-wrap items-start gap-3">
+    <div data-slot="head" class="flex flex-wrap items-start gap-3">
       <span
         data-slot="index"
+        data-col="index"
         class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-xs font-semibold text-neutral-600 tabular-nums"
         aria-hidden="true"
       ></span>
@@ -43,38 +23,45 @@ const SIZE_PARTS = [
         aria-hidden="true"
         class="h-auto w-12 shrink-0 rounded-sm border border-neutral-200 bg-neutral-100 group-data-[status=error]:hidden group-data-[status=locked]:hidden data-[thumb=failed]:hidden sm:w-16"
       ></canvas>
-      <div class="min-w-32 flex-1">
+      <div data-col="file" class="min-w-32 flex-1">
         <p data-slot="name" class="truncate font-medium"></p>
         <p
           data-slot="meta"
           class="text-sm text-neutral-500 group-data-[status=error]:text-red-600"
         ></p>
       </div>
-      <div class="ml-auto flex shrink-0 gap-1">
-        <button data-action="drag" type="button" class="icon-btn cursor-grab touch-none">
-          <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" class="size-5">
-            <path d="M7 4a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Zm0 6a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Zm-1.5 7.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM16 4a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Zm-1.5 7.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM16 16a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z"></path>
-          </svg>
-        </button>
-        <button data-action="up" type="button" class="icon-btn">
-          <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" class="size-5">
-            <path
-              fill-rule="evenodd"
-              d="M14.77 12.79a.75.75 0 0 1-1.06-.02L10 8.832 6.29 12.77a.75.75 0 1 1-1.08-1.04l4.25-4.5a.75.75 0 0 1 1.08 0l4.25 4.5a.75.75 0 0 1-.02 1.06Z"
-              clip-rule="evenodd"
-            ></path>
-          </svg>
-        </button>
-        <button data-action="down" type="button" class="icon-btn">
-          <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" class="size-5">
-            <path
-              fill-rule="evenodd"
-              d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z"
-              clip-rule="evenodd"
-            ></path>
-          </svg>
-        </button>
-        <button data-action="remove" type="button" class="icon-btn hover:text-red-600">
+      <div data-slot="controls" class="ml-auto flex shrink-0 gap-1">
+        <div data-col="order" class="flex gap-1">
+          <button data-action="drag" type="button" class="icon-btn cursor-grab touch-none">
+            <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" class="size-5">
+              <path d="M7 4a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Zm0 6a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Zm-1.5 7.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM16 4a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Zm-1.5 7.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM16 16a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z"></path>
+            </svg>
+          </button>
+          <button data-action="up" type="button" class="icon-btn">
+            <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" class="size-5">
+              <path
+                fill-rule="evenodd"
+                d="M14.77 12.79a.75.75 0 0 1-1.06-.02L10 8.832 6.29 12.77a.75.75 0 1 1-1.08-1.04l4.25-4.5a.75.75 0 0 1 1.08 0l4.25 4.5a.75.75 0 0 1-.02 1.06Z"
+                clip-rule="evenodd"
+              ></path>
+            </svg>
+          </button>
+          <button data-action="down" type="button" class="icon-btn">
+            <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" class="size-5">
+              <path
+                fill-rule="evenodd"
+                d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z"
+                clip-rule="evenodd"
+              ></path>
+            </svg>
+          </button>
+        </div>
+        <button
+          data-action="remove"
+          data-col="remove"
+          type="button"
+          class="icon-btn hover:text-red-600"
+        >
           <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" class="size-5">
             <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z"></path>
           </svg>
@@ -93,7 +80,7 @@ const SIZE_PARTS = [
     </form>
 
     <div data-slot="details" class="mt-4 space-y-4 sm:pl-9" hidden>
-      <div class="flex flex-wrap items-center gap-2 text-sm">
+      <div data-col="pages" class="flex flex-wrap items-center gap-2 text-sm">
         <select data-ref="fit" class="field py-1.5" hidden>
           <option value="a4">On an A4 page</option>
           <option value="image">Page the size of the image</option>
@@ -130,7 +117,7 @@ const SIZE_PARTS = [
         ></p>
       </div>
 
-      <div data-slot="ocr" class="flex flex-wrap items-center gap-2 text-sm" hidden>
+      <div data-slot="ocr" data-col="ocr" class="flex flex-wrap items-center gap-2 text-sm" hidden>
         <label class="flex items-center gap-1.5">
           <input data-ref="ocr" type="checkbox" class="size-4 accent-accent-600" />
           Make the text searchable
@@ -145,7 +132,12 @@ const SIZE_PARTS = [
         </p>
       </div>
 
-      <div data-slot="split" class="flex flex-wrap items-center gap-2 text-sm" hidden>
+      <div
+        data-slot="split"
+        data-col="split"
+        class="flex flex-wrap items-center gap-2 text-sm"
+        hidden
+      >
         <span class="font-medium">Split:</span>
         <select data-ref="split-mode" class="field py-1.5">
           <option value="each">Every page</option>
@@ -226,16 +218,19 @@ const SIZE_PARTS = [
 
       <ul data-slot="notices" class="space-y-1 text-sm"></ul>
 
-      <dl class="grid grid-cols-2 gap-x-4 gap-y-3 text-sm sm:grid-cols-4">
+      <dl data-slot="facts" class="grid grid-cols-2 gap-x-4 gap-y-3 text-sm sm:grid-cols-4">
         {FACTS.map((fact) => (
-          <div class:list={['min-w-0', { 'col-span-2': 'wide' in fact }]}>
+          <div
+            data-col={`fact-${fact.key}`}
+            class:list={['min-w-0', { 'col-span-2': 'wide' in fact }]}
+          >
             <dt class="text-xs text-neutral-500">{fact.label}</dt>
             <dd data-slot={`fact-${fact.key}`} class="truncate data-unknown:text-neutral-500" />
           </div>
         ))}
       </dl>
 
-      <div>
+      <div data-col="size">
         <p class="mb-1.5 text-xs text-neutral-500">What takes up space</p>
         <div
           data-slot="size-bar"

@@ -48,3 +48,179 @@
 @utility field {
   @apply rounded-lg border border-neutral-300 bg-white px-3 py-2 focus-visible:border-accent-500 focus-visible:ring-2 focus-visible:ring-accent-500/40 focus-visible:outline-none disabled:opacity-50 aria-invalid:border-red-500;
 }
+
+/*
+ * Table view of the file list (F16). The card markup stays the same: its wrappers become
+ * `display: contents` and every `data-col` lands in a fixed column, so all rows and the header
+ * line up. Plain CSS because it's one layout switched by `data-view`, not per-element styling;
+ * unlayered, so it wins over the card's utility classes.
+ */
+.file-list {
+  --col-order: 7rem;
+  --col-remove: 2.5rem;
+  --file-columns: 2rem 16rem var(--col-order) 17rem 15rem 12rem 4.5rem 8rem 6rem 10rem 12rem 10rem
+    10rem 5rem 10rem 10rem 10rem 16rem var(--col-remove);
+}
+
+@media (pointer: coarse) {
+  .file-list {
+    --col-order: 9.5rem;
+    --col-remove: 3rem;
+  }
+}
+
+.file-list-head {
+  display: none;
+}
+
+[data-view='table'] {
+  overflow-x: auto;
+  border: 1px solid var(--color-neutral-200);
+  border-radius: var(--radius-xl);
+  background: var(--color-white);
+
+  & .file-list-head,
+  & [data-ref='list'] > li {
+    display: grid;
+    grid-template-columns: var(--file-columns);
+    column-gap: 1rem;
+    align-items: start;
+    width: max-content;
+    min-width: 100%;
+    padding: 0.75rem;
+  }
+
+  & .file-list-head {
+    border-bottom: 1px solid var(--color-neutral-200);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    color: var(--color-neutral-500);
+  }
+
+  & [data-ref='list'] > li {
+    /* Keeps the visually hidden labels inside the row, so they can't widen the page. */
+    position: relative;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+
+    &:not(:last-child) {
+      border-bottom: 1px solid var(--color-neutral-200);
+    }
+
+    &
+      :is(
+        [data-slot='head'],
+        [data-slot='controls'],
+        [data-slot='details'],
+        [data-slot='facts']
+      ):not([hidden]) {
+      display: contents;
+    }
+
+    & [data-slot='details'] > *,
+    & [data-slot='unlock'] {
+      margin: 0;
+    }
+
+    & [data-col] {
+      grid-row: 1 / span 3;
+      margin: 0;
+    }
+
+    /* The header names the size column; the long explanations stay on the cards. */
+    & [data-slot='thumb'],
+    & [data-col='size'] > p {
+      display: none;
+    }
+
+    /* The header row labels the columns on screen; screen readers still get each label. */
+    & [data-slot='facts'] dt {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    & [data-col='file'] {
+      grid-row: 1;
+    }
+
+    & [data-slot='excerpt'] {
+      grid-area: 2 / 2;
+      margin-top: 0.5rem;
+    }
+
+    & [data-slot='notices'] {
+      grid-area: 3 / 2;
+      margin-top: 0.5rem;
+    }
+
+    & [data-slot='page-grid'],
+    & [data-slot='unlock'] {
+      grid-row: 4;
+      grid-column: 2 / -1;
+      margin-top: 0.75rem;
+    }
+  }
+
+  & [data-col='index'] {
+    grid-column: 1;
+  }
+  & [data-col='file'] {
+    grid-column: 2;
+  }
+  & [data-col='order'] {
+    grid-column: 3;
+  }
+  & [data-col='pages'] {
+    grid-column: 4;
+  }
+  & [data-col='split'] {
+    grid-column: 5;
+  }
+  & [data-col='ocr'] {
+    grid-column: 6;
+  }
+  & [data-col='fact-pages'] {
+    grid-column: 7;
+  }
+  & [data-col='fact-pageSize'] {
+    grid-column: 8;
+  }
+  & [data-col='fact-fileSize'] {
+    grid-column: 9;
+  }
+  & [data-col='fact-fileSaved'] {
+    grid-column: 10;
+  }
+  & [data-col='fact-title'] {
+    grid-column: 11;
+  }
+  & [data-col='fact-author'] {
+    grid-column: 12;
+  }
+  & [data-col='fact-madeWith'] {
+    grid-column: 13;
+  }
+  & [data-col='fact-version'] {
+    grid-column: 14;
+  }
+  & [data-col='fact-created'] {
+    grid-column: 15;
+  }
+  & [data-col='fact-modified'] {
+    grid-column: 16;
+  }
+  & [data-col='fact-interactive'] {
+    grid-column: 17;
+  }
+  & [data-col='size'] {
+    grid-column: 18;
+  }
+  & [data-col='remove'] {
+    grid-column: 19;
+  }
+}

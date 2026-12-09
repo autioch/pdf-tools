@@ -31,6 +31,7 @@ import {
   rotatePage,
   setOutput,
   setShrink,
+  setView,
   SHRINK,
   setSplit,
   setImageFit,
@@ -361,6 +362,7 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
     onPages: (id, pages) => store.update((s) => setPages(s, id, pages)),
     onSplit: (id, value) => store.update((s) => setSplit(s, id, value)),
     onOutput: (output) => store.update((s) => setOutput(s, output)),
+    onView: (view) => store.update((s) => setView(s, view)),
     onShrink: (level) => store.update((s) => setShrink(s, level)),
     async onPageImage(id, page) {
       const item = store.get().items.find((candidate) => candidate.id === id);

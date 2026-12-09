@@ -31,29 +31,14 @@ text in any item follows the `english-copy` skill.
 
 ## Execution order
 
-Features first, then research that feeds later work.
+Research that feeds later work first.
 
-1. **Features**: F16.
-2. **Research**: R1, R2, R3 (the competitor table may add features; they go here first).
-3. **Checks**: Q6.
-4. **Later** (after the features, with the UI/UX cleanup): F15, C9, B1, C1–C8, B2, B4, S6; then
+1. **Research**: R1, R2, R3 (the competitor table may add features; they go here first).
+2. **Checks**: Q6.
+3. **Later** (after the features, with the UI/UX cleanup): F15, C9, B1, C1–C8, B2, B4, S6; then
    R4 (end of the process), T1, T3, X1 (D7), Q5, B6, T2.
 
 ---
-
-## Features
-
-### F16 Table view · P2 · Ready
-
-- A switch above the list: "Cards" / "Table". The table has one row per file; the name and the
-  text excerpt stay together in the first column, every other fact (pages, page size, file
-  size, file saved, title, author, made with, format, created, modified, size parts,
-  interactive) gets its own column. The controls get columns too: order (drag handle and
-  arrows), pages to use, how to split (in split mode), OCR and its language (for scans), and
-  remove. Notices (password, removed scripts) show under the name.
-- On narrow screens the table scrolls sideways inside its own box (the page itself doesn't).
-- The choice isn't saved between visits (no storage).
-- Tests: state (view mode), E2E (switch, columns present, reorder from the table, keyboard).
 
 ## Research
 

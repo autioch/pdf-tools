@@ -33,6 +33,7 @@ import {
   totalParts,
   type MergeItem,
   type MergeState,
+  type ListView,
   type OutputMode,
   type ShrinkLevel,
   isShrinkLevel,
@@ -53,6 +54,8 @@ export interface MergeViewHandlers {
   /** The language of a file's text changed. */
   onOcrLanguage(id: string, language: OcrLanguage): void;
   onOutput(output: OutputMode): void;
+  /** Files shown as cards or as table rows. */
+  onView(view: ListView): void;
   /** "Make it smaller" turned off (null) or set to a level. */
   onShrink(level: ShrinkLevel | null): void;
   /** Draw one page (1-based) of a file for the page grid. */
@@ -130,6 +133,8 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     list: ref(root, 'list', HTMLOListElement),
     form: ref(root, 'form', HTMLFormElement),
     output: ref(root, 'output', HTMLFieldSetElement),
+    view: ref(root, 'view', HTMLFieldSetElement),
+    listBox: ref(root, 'list-box', HTMLElement),
     shrink: ref(root, 'shrink', HTMLInputElement),
     shrinkLevel: ref(root, 'shrink-level', HTMLSelectElement),
     shrinkHint: ref(root, 'shrink-hint', HTMLElement),
@@ -193,6 +198,11 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     if (value === 'merge' || value === 'split') handlers.onOutput(value);
   };
 
+  const onViewChange = (event: Event) => {
+    const { value } = event.target as HTMLInputElement;
+    if (value === 'cards' || value === 'table') handlers.onView(value);
+  };
+
   const onShrinkChange = () => {
     const level = el.shrinkLevel.value;
     handlers.onShrink(el.shrink.checked && isShrinkLevel(level) ? level : null);
@@ -200,6 +210,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
 
   el.input.addEventListener('change', onInputChange);
   el.output.addEventListener('change', onOutputChange);
+  el.view.addEventListener('change', onViewChange);
   el.shrink.addEventListener('change', onShrinkChange);
   el.shrinkLevel.addEventListener('change', onShrinkChange);
   el.form.addEventListener('submit', onSubmit);
@@ -572,6 +583,10 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
         radio.checked = radio.value === state.output;
         radio.disabled = merging;
       }
+      el.listBox.dataset['view'] = state.view;
+      for (const radio of el.view.querySelectorAll('input')) {
+        radio.checked = radio.value === state.view;
+      }
       el.merge.disabled = !canMerge(state);
       el.merge.setAttribute('aria-busy', String(merging));
       el.clear.disabled = merging;
@@ -591,6 +606,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     destroy() {
       el.input.removeEventListener('change', onInputChange);
       el.output.removeEventListener('change', onOutputChange);
+      el.view.removeEventListener('change', onViewChange);
       el.shrink.removeEventListener('change', onShrinkChange);
       el.shrinkLevel.removeEventListener('change', onShrinkChange);
       el.form.removeEventListener('submit', onSubmit);
