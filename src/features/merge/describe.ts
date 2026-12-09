@@ -188,6 +188,19 @@ export function createDateFormatter(locale?: string): (date: Date) => string {
   return (date) => format.format(date);
 }
 
+/** The note under the password field: what's missing, or what the password means. */
+export function passwordHint(password: string, splitting: boolean): string {
+  if (password === '') {
+    return splitting
+      ? 'Type a password, or the files will be saved without one.'
+      : 'Type a password, or the file will be saved without one.';
+  }
+  const who = splitting
+    ? 'Every PDF in the ZIP gets this password.'
+    : 'Anyone opening the file will need it.';
+  return `${who} Keep it somewhere safe: a lost password can’t be recovered.`;
+}
+
 /** What the merge left out, as a sentence for the done message; null when nothing was. */
 export function describeRemoved(report: SanitizeReport): string | null {
   const parts = [

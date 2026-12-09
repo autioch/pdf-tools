@@ -34,12 +34,37 @@ export interface FinishOptions {
   readonly compress?: ImageCompression | undefined;
   /** Supplied by the worker, which has a canvas; without it images are left as they are. */
   readonly encodeImage?: ImageEncoder | undefined;
+  /** Encrypt the file (AES-256) so it opens only with this password. */
+  readonly password?: string | undefined;
 }
 
-/** Strip active content, share repeated streams, shrink images if asked, stamp our metadata and save. */
+/** Everything allowed: the password guards opening the file, not what its reader may do. */
+const ALL_PERMISSIONS = {
+  printing: 'highResolution',
+  modifying: true,
+  copying: true,
+  annotating: true,
+  fillingForms: true,
+  contentAccessibility: true,
+  documentAssembly: true,
+} as const;
+
+/**
+ * An owner password nobody sees. PDF viewers that honor permissions let the owner password
+ * lift them; with every permission granted there's nothing to lift, so it only has to be unguessable.
+ */
+function randomOwnerPassword(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(24));
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+/**
+ * Strip active content, share repeated streams, shrink images if asked, stamp our metadata,
+ * encrypt if a password is given, and save.
+ */
 export async function finishDocument(
   output: PDFDocument,
-  { title, compress, encodeImage }: FinishOptions = {},
+  { title, compress, encodeImage, password }: FinishOptions = {},
 ): Promise<{ bytes: Uint8Array; report: SanitizeReport }> {
   const report = sanitizePages(output);
   output.setProducer('pdf.jakub.page');
@@ -52,6 +77,13 @@ export async function finishDocument(
     if (encodeImage) await compressImages(output, compress, encodeImage);
   }
   pruneUnreachable(output.context);
+  if (password) {
+    output.encrypt({
+      userPassword: password,
+      ownerPassword: randomOwnerPassword(),
+      permissions: ALL_PERMISSIONS,
+    });
+  }
   return { bytes: await output.save(), report };
 }
 

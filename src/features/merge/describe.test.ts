@@ -6,6 +6,7 @@ import {
   describeFonts,
   describePageSizes,
   describeRemoved,
+  passwordHint,
 } from './describe';
 
 const info = (overrides: Partial<PdfInfo> = {}): PdfInfo => ({
@@ -210,5 +211,19 @@ describe('describeFonts', () => {
       false,
     );
     expect(details.fonts).toBe('Inter 2 KB');
+  });
+});
+
+describe('passwordHint', () => {
+  it('asks for a password until one is typed', () => {
+    expect(passwordHint('', false)).toBe('Type a password, or the file will be saved without one.');
+    expect(passwordHint('', true)).toBe('Type a password, or the files will be saved without one.');
+  });
+
+  it('warns that a lost password is lost for good', () => {
+    expect(passwordHint('x', false)).toBe(
+      'Anyone opening the file will need it. Keep it somewhere safe: a lost password can’t be recovered.',
+    );
+    expect(passwordHint('x', true)).toMatch(/^Every PDF in the ZIP gets this password\./);
   });
 });

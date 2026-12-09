@@ -73,6 +73,8 @@ export type Phase =
       readonly removed?: SanitizeReport;
       /** Bytes in and out, shown when the user asked for a smaller file. */
       readonly sizes?: { readonly before: number; readonly after: number } | undefined;
+      /** The saved file (or every file in the ZIP) needs the password to open. */
+      readonly locked?: boolean;
     }
   | { readonly kind: 'canceled' }
   | { readonly kind: 'failed'; readonly message: string };
@@ -83,6 +85,10 @@ export interface MergeState {
   readonly view: ListView;
   /** "Make it smaller": off when null. */
   readonly shrink: ShrinkLevel | null;
+  /** "Protect with a password" is ticked. */
+  readonly protect: boolean;
+  /** The password typed for the result. Kept in memory only, and only until the page closes. */
+  readonly password: string;
   readonly phase: Phase;
 }
 
@@ -93,6 +99,8 @@ export const initialState: MergeState = {
   output: 'merge',
   view: 'cards',
   shrink: null,
+  protect: false,
+  password: '',
   phase: IDLE,
 };
 
@@ -228,6 +236,23 @@ export function setShrink(state: MergeState, shrink: ShrinkLevel | null): MergeS
   if (state.shrink === shrink || state.phase.kind === 'merging') return state;
   return { ...state, shrink, phase: IDLE };
 }
+
+export function setProtect(state: MergeState, protect: boolean): MergeState {
+  if (state.protect === protect || state.phase.kind === 'merging') return state;
+  return { ...state, protect, phase: IDLE };
+}
+
+export function setPassword(state: MergeState, password: string): MergeState {
+  if (state.password === password || state.phase.kind === 'merging') return state;
+  return { ...state, password, phase: IDLE };
+}
+
+/**
+ * The password to encrypt the result with, or undefined. An empty password leaves the file
+ * unprotected rather than blocking the save: the option reads as off until something is typed.
+ */
+export const outputPassword = (state: MergeState): string | undefined =>
+  state.protect && state.password !== '' ? state.password : undefined;
 
 export function setOutput(state: MergeState, output: OutputMode): MergeState {
   if (state.output === output || state.phase.kind === 'merging') return state;

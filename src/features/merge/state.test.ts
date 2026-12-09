@@ -12,6 +12,9 @@ import {
   setOutput,
   setView,
   setShrink,
+  setProtect,
+  setPassword,
+  outputPassword,
   setImageFit,
   setOcr,
   ocrPages,
@@ -349,6 +352,32 @@ describe('make it smaller', () => {
     expect(next).toMatchObject({ shrink: 'screen', phase: { kind: 'idle' } });
     expect(setShrink(next, 'screen')).toBe(next);
     expect(setShrink(setPhase(next, { kind: 'merging' }), null).shrink).toBe('screen');
+  });
+});
+
+describe('protect with a password', () => {
+  it('is off by default, and uses the password only when ticked and not empty', () => {
+    const state = withItems(item('a'));
+    expect(outputPassword(state)).toBeUndefined();
+    const typed = setPassword(state, 'secret');
+    expect(outputPassword(typed)).toBeUndefined();
+    const on = setProtect(typed, true);
+    expect(outputPassword(on)).toBe('secret');
+    expect(outputPassword(setPassword(on, ''))).toBeUndefined();
+    // An empty password doesn't block saving: the file is just saved without one.
+    expect(canMerge(setPassword(on, ''))).toBe(true);
+  });
+
+  it('clears an old result when changed, keeps references when nothing changes, and is locked while saving', () => {
+    const done = setPhase(withItems(item('a')), { kind: 'done', filename: 'x.pdf' });
+    const on = setProtect(done, true);
+    expect(on.phase.kind).toBe('idle');
+    expect(setProtect(on, true)).toBe(on);
+    const typed = setPassword(on, 'a');
+    expect(setPassword(typed, 'a')).toBe(typed);
+    const merging = setPhase(typed, { kind: 'merging' });
+    expect(setPassword(merging, 'b')).toBe(merging);
+    expect(setProtect(merging, false)).toBe(merging);
   });
 });
 

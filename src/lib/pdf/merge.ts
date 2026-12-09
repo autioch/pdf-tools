@@ -22,6 +22,8 @@ export interface MergeOptions {
   readonly title?: string;
   /** Re-encode large images to make the file smaller (in the worker only). */
   readonly compress?: ImageCompression | undefined;
+  /** Encrypt the result (AES-256) so it opens only with this password. */
+  readonly password?: string | undefined;
 }
 
 /** What only the worker can supply: functions don't cross `postMessage`. */
@@ -70,7 +72,12 @@ export async function mergePdfs(
   }
   writeStructure(output, structure);
   onProgress({ stage: 'saving', done: total, total });
-  return finishDocument(output, { title: options.title, compress: options.compress, encodeImage });
+  return finishDocument(output, {
+    title: options.title,
+    compress: options.compress,
+    password: options.password,
+    encodeImage,
+  });
 }
 
 function pickPages(source: MergeSource, pageCount: number): number[] {
