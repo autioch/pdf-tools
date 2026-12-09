@@ -96,4 +96,10 @@ export default defineConfig(
   },
   // E2E tests run in Node and may use pdf-lib to build fixtures and inspect output.
   { files: ['e2e/**'], rules: restrict() },
+  // The corpus checks read our output with pdf.js and qpdf: code that isn't ours, in Node only.
+  {
+    files: ['src/lib/pdf/testing/**', 'src/lib/pdf/corpus.test.ts'],
+    languageOptions: { globals: { ...globals.node } },
+    rules: restrict('deepImport', 'tesseract', 'notFeatures'),
+  },
 );

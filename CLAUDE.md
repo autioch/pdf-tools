@@ -187,8 +187,11 @@ Allowed dependencies: `pages → layouts/components → features → lib → sha
   (decided 2026-12-08): no `dark:` classes.
 - Unit tests live next to code as `*.test.ts`; user flows go in `e2e/*.spec.ts` (query by role
   and accessible name, like a user would). Test pure modules (`shared`, `lib/pdf`, `lib/files`,
-  `features/*/state.ts`). Generate PDF fixtures in code (`lib/pdf/test-utils.ts`), don't commit
-  binary fixtures.
+  `features/*/state.ts`). Generate PDF fixtures in code (`lib/pdf/test-utils.ts`). The one exception
+  is `e2e/corpus/`: small public real-world files, each with its source and licence in the
+  folder's README. `src/lib/pdf/corpus.test.ts` runs every operation on them and checks the
+  output with qpdf and pdf.js (helpers in `src/lib/pdf/testing/`, test-only). A new operation
+  gets a case there.
 - Dependencies: add only when clearly worth it; prefer small, maintained, dependency-light
   packages. Anything that phones home is forbidden.
 - Commits: small, focused, imperative mood. Run `npm run verify` first.

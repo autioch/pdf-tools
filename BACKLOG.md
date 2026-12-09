@@ -33,21 +33,6 @@ Visitor-facing text follows the `english-copy` skill.
 
 ### Now: Ready, in this order
 
-- **Q8 Real-file corpus and output validation · P1 · Ready** — R4's output layer folded in.
-  1. `e2e/corpus/`: a few small public files with clear licences (pdf.js test corpus,
-     Apache-2.0; veraPDF / PDF Association corpora, CC-BY), each listed in
-     `e2e/corpus/README.md` with source URL, licence and what it exercises (broken xref, JBIG2
-     scan, CMYK, forms, outline, encrypted, huge page, incremental update). A few MB in total;
-     nothing personal. Binary files are allowed here only (update the "don't commit binary
-     fixtures" rule in `CLAUDE.md` to say so).
-  2. A validation helper for tests: `@neslinesli93/qpdf-wasm` (dev dependency) runs
-     `qpdf --check` on every output; pdf.js loads it without warnings; facts match (page count,
-     sizes, rotation, text per page, fonts embedded, fields, links, outline); nothing we didn't
-     ask for appeared (JavaScript, actions, new annotations, embedded files, unexpected text,
-     old XMP metadata).
-  3. Render comparison: each output page rendered with pdf.js and compared with the source page
-     (pixel tolerance), for merge, split, rotate, fit and shrink.
-     Runs in the Node unit suite where possible (faster than E2E).
 - **Q9 Supply-chain checks in CI · P2 · Ready** — R4's dependency layer. `npm audit signatures`,
   `lockfile-lint` (only `registry.npmjs.org`, https), OSV-Scanner (`google/osv-scanner-action`)
   on PRs and weekly, CodeQL for JavaScript/TypeScript (free on public repos). Pin actions by
