@@ -33,13 +33,6 @@ Visitor-facing text follows the `english-copy` skill.
 
 ### Now: Ready, in this order
 
-- **L2 Shrink the PDF worker: shim pdf-lib's SVG dependencies · P2 · Ready** — see
-  `docs/pdf-libraries.md`. Vite `resolve.alias` (worker build) for `html-entities` (an `encode`
-  doing the XML escape of `& < > " '`), `culori` (`converter` for `#rgb`, `#rrggbb` and `rgb()`,
-  throwing for anything else) and `node-html-better-parser` (`parse` throws "SVG and HTML drawing
-  aren't supported"). Shims live in `src/lib/pdf/shims/` with unit tests that compare them to the
-  real packages on our inputs (metadata with `&` and Polish letters, form text). Expected: about
-  25–30 KB gzip off the worker; report the measured number in the PR and lower nothing else.
 - **Q8 Real-file corpus and output validation · P1 · Ready** — R4's output layer folded in.
   1. `e2e/corpus/`: a few small public files with clear licences (pdf.js test corpus,
      Apache-2.0; veraPDF / PDF Association corpora, CC-BY), each listed in
