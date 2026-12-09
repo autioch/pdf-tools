@@ -33,12 +33,6 @@ Visitor-facing text follows the `english-copy` skill.
 
 ### Now: Ready, in this order
 
-- **F21 Drop files anywhere on the page · P2 · Ready** — listen for `dragenter`/`dragover`/`drop`
-  on `document` (in `@lib/dom`'s drop zone helper), show a full-page overlay with the same text
-  as the box while files are dragged over the page, and always `preventDefault` on `dragover` and
-  `drop` so a drop outside the box never opens the file in the tab. Ignore drags that carry no
-  files (text, links). The box, click and keyboard flows stay. Disabled while merging, like the
-  box. E2E: drop on the header and on the file list adds files; dropping text does nothing.
 - **L2 Shrink the PDF worker: shim pdf-lib's SVG dependencies · P2 · Ready** — see
   `docs/pdf-libraries.md`. Vite `resolve.alias` (worker build) for `html-entities` (an `encode`
   doing the XML escape of `& < > " '`), `culori` (`converter` for `#rgb`, `#rrggbb` and `rgb()`,

@@ -4,7 +4,11 @@ export interface DropzoneOptions {
   activeClass?: string;
 }
 
-/** Make `element` accept dropped files. Returns a cleanup function. */
+/**
+ * Make `element` accept dropped files. Pass `document.documentElement` to take drops anywhere on
+ * the page, so a file that misses a small box isn't opened by the browser in place of the page.
+ * Returns a cleanup function.
+ */
 export function bindDropzone(element: HTMLElement, options: DropzoneOptions): () => void {
   const { onFiles, activeClass = 'is-dragging' } = options;
   let depth = 0; // dragenter/leave fire for children too
@@ -28,10 +32,10 @@ export function bindDropzone(element: HTMLElement, options: DropzoneOptions): ()
     if (depth === 0) setActive(false);
   };
   const onDrop = (event: DragEvent) => {
-    if (!hasFiles(event)) return;
-    event.preventDefault();
     depth = 0;
     setActive(false);
+    if (!hasFiles(event)) return;
+    event.preventDefault();
     const files = Array.from(event.dataTransfer?.files ?? []);
     if (files.length > 0) onFiles(files);
   };
