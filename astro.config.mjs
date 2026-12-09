@@ -1,12 +1,13 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
+import { licenses } from './scripts/licenses.mjs';
 import { serviceWorker } from './scripts/service-worker.mjs';
 
 export default defineConfig({
   site: 'https://pdf.jakub.page',
   output: 'static',
-  integrations: [serviceWorker()],
+  integrations: [serviceWorker(), licenses()],
   build: {
     // Keep CSS/JS as external files so a strict CSP (no 'unsafe-inline') works.
     inlineStylesheets: 'never',
