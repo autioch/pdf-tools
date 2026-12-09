@@ -169,3 +169,72 @@ Everything the browser downloads, and its licence:
   reports).
 - `@cantoo/pdf-lib` can encrypt (`encrypt()` with an owner password and permissions), so we could
   keep the same limits in the result. → D10.
+
+## R2 Safe for companies (2026-12-09)
+
+What an IT or security team would want before letting staff use the site, and what we can
+offer. Sources are listed at the end of each point.
+
+### What we can already say (draft for a "for IT" page)
+
+- **Data flow**: the page is static files. Files are read in the browser and processed in Web
+  Workers. The result is saved with a download. Nothing is uploaded: the CSP has
+  `connect-src 'self'` and no third-party origin anywhere, so the browser itself blocks any
+  request to another site. E2E tests fail on any request that leaves the origin.
+- **Storage**: no cookies, no `localStorage`, no IndexedDB (OCR runs with `cacheMethod: 'none'`).
+  The service worker's Cache Storage holds only the site's own files (page, scripts, pdf.js
+  fonts, OCR engine and language data), never user files.
+- **Network after load**: OCR and the page renderer fetch their own files from the same origin
+  on first use. After that the site works offline.
+- **Hosting**: Netlify serves the files. Like any web host it sees the visitor's IP address and
+  user agent in its access logs, but never file contents or file names.
+- **Headers**: strict CSP without `'unsafe-inline'` or `'unsafe-eval'` (only
+  `'wasm-unsafe-eval'`, D4), `frame-ancestors 'none'`, COOP/COEP/CORP, HSTS, `no-referrer`, a
+  restrictive `Permissions-Policy`.
+- **Code**: open source (MIT), public repository, every change through a PR with CI.
+
+### Reproducible builds (checked)
+
+- Two local builds of the same commit are byte-identical (51 files).
+- My local build matched production (built by Netlify on another machine) on every file
+  compared: 15 of 15, everything except the copied `/ocr/` and `/pdfjs/` files, which come
+  unchanged from npm.
+- So anyone can check the live site against the source: build the tagged commit, then hash both
+  copies. A script can do this without a build if releases publish a `SHA256SUMS` file.
+
+### Releases, SBOM and provenance
+
+- **Releases**: on a `v*` tag, CI builds `dist/`, zips it with the server config (below), writes
+  `SHA256SUMS` and attaches all of it to a GitHub release.
+- **SBOM**: `npm sbom --sbom-format cyclonedx --omit dev` works (npm 10.9; CycloneDX 1.5). Today
+  it lists 206 components, because Astro, Tailwind and Vite sit in `dependencies` even though
+  they only run at build time. Moving them to `devDependencies` makes the SBOM list what
+  actually ships (pdf-lib, pdf.js, tesseract.js and their few dependencies).
+- **Provenance**: GitHub artifact attestations (`actions/attest-build-provenance`, permissions
+  `id-token: write`, `attestations: write`) are free for public repositories; ours is public.
+  Anyone can check a downloaded ZIP with `gh attestation verify <file> --repo autioch/pdf-tools`.
+  [GitHub docs](https://docs.github.com/en/actions/concepts/security/artifact-attestations),
+  [attest-build-provenance](https://github.com/actions/attest-build-provenance).
+- **Live check**: `scripts/verify-deploy.mjs <version>` fetches every file in a release's
+  `SHA256SUMS` from https://pdf.jakub.page and compares hashes.
+
+### Self-hosting
+
+- `dist/` is plain static files; what matters is serving it with the same headers. We already
+  parse `netlify.toml` in `scripts/serve-dist.mjs`. The same parser can write an nginx config
+  and a Caddyfile into the release ZIP, so a company can host its own copy on an internal domain.
+- A container image (nginx-unprivileged with `dist/` and the generated config) is easy too, but
+  it means publishing to a registry and keeping the base image patched. ZIP first; a container
+  only if someone asks.
+
+### Pinning the site with browser policies or a proxy
+
+- **Chrome/Edge**: `URLAllowlist` takes precedence over `URLBlocklist`, so an allow-only setup is
+  `URLBlocklist: ["*"]` plus `URLAllowlist: ["pdf.jakub.page"]` (or the internal copy's host).
+  [Chrome Enterprise help](https://support.google.com/chrome/a/answer/7532419),
+  [filter format](https://support.google.com/chrome/a/answer/9942583).
+- **Firefox**: the `WebsiteFilter` policy (`Block` and `Exceptions` match patterns).
+  [Firefox policy reference](https://firefox-admin-docs.mozilla.org/reference/policies/).
+- **Proxy**: the site only ever requests its own origin, so a proxy rule allowing
+  `pdf.jakub.page` (GET only) is all it needs. A company that wants to pin a version should
+  self-host a release; a public website can't be pinned to a version from outside.
