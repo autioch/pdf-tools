@@ -254,3 +254,19 @@ nothing links to it (an E2E test checks the last two). Every row links to its so
 - Browsers now fill forms, annotate and sign; Firefox's viewer also reorders, deletes and
   exports pages. Merging separate files, splitting, shrinking and OCR still need a tool.
 - Features worth adding, as proposals: see D12 in `BACKLOG.md` and the second table on the page.
+
+## Q6 Security header scanners (2026-12-09)
+
+- **Mozilla Observatory** (API v2, algorithm 6) on `pdf.jakub.page`: **A+, 150 points, 12 of 12
+  tests passed**. CSP without unsafe sources, COEP `require-corp`, COOP `same-origin`, CORP
+  `same-origin`, no CORS, `Referrer-Policy: no-referrer`, HSTS (the `.page` TLD is preloaded in
+  browsers, so the scanner counts it as preloaded), `nosniff`, framing blocked through CSP
+  `frame-ancestors 'none'`. No cookies; SRI not needed because every script comes from our
+  origin. [Report](https://developer.mozilla.org/en-US/observatory/analyze?host=pdf.jakub.page).
+- **securityheaders.com** refuses requests from the cloud machine I work on (HTTP 403, also from
+  a real browser), so I couldn't run it. Its checks (CSP, HSTS, X-Frame-Options or CSP
+  `frame-ancestors`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`) are all
+  covered by our headers, so it should give A+ as well. To check by hand:
+  https://securityheaders.com/?q=pdf.jakub.page&followRedirects=on
+- Nothing to fix. The headers come from `netlify.toml` and the E2E server uses the same file,
+  so a change that breaks the CSP fails the tests.

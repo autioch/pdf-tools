@@ -51,7 +51,7 @@ text in any item follows the `english-copy` skill.
 
 ## Execution order
 
-1. **Checks**: Q6, then C7 (licence notices, raised to P1 by R1).
+1. **Licences**: C7 (licence notices, raised to P1 by R1).
 2. **Picked from D12**, if any, in the order chosen.
 3. **Later** (after the features, with the UI/UX cleanup): F15, C9, B1, C1–C6, C8, B2, B4, S6; then
    R4 (end of the process), T1, T3, X1 (D7), Q5, B6, T2.
@@ -72,14 +72,6 @@ text in any item follows the `english-copy` skill.
      possible, review of new transitive packages on Dependabot PRs, the lockfile as the source
      of truth, and the CSP as the runtime guard.
 - Research first which tools fit (e.g. lockfile-lint, Socket, OSV-Scanner), then items.
-
-## Checks
-
-### Q6 Security header scanners · P2 · Ready
-
-- Run Mozilla Observatory and securityheaders.com against https://pdf.jakub.page (approved by
-  the maintainer on 2026-12-08), fix what they flag where it doesn't conflict with the design
-  (HSTS preload: decided no), record the grades in `docs/research.md`.
 
 ---
 
