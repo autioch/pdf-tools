@@ -24,6 +24,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      # Every package came from the registry, signed by it (and attested where published so).
+      - run: npm audit signatures
       # Advisories in runtime dependencies block; dev-only ones are handled by Dependabot.
       - run: npm audit --omit=dev --audit-level=high
       - run: npm run verify

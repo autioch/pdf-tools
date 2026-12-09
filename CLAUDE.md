@@ -27,7 +27,7 @@ Hosted on Netlify (`netlify.toml`), domain `pdf.jakub.page`.
 
 ```bash
 npm run dev          # local dev server
-npm run verify       # format:check + lint + astro check + tests + build + size — run before every commit
+npm run verify       # sources + format:check + lint + astro check + tests + build + size — run before every commit
 npm test             # vitest (unit tests)
 npm run test:e2e     # playwright against the production build (run `npm run build` first)
 npm run lint         # eslint (includes module-boundary rules)
@@ -40,7 +40,9 @@ npm run lighthouse   # Lighthouse CI against dist/ (after build; CHROME_PATH=...
 CI (`.github/workflows/ci.yml`) runs `npm run verify`, the E2E suite (Chromium, Firefox, WebKit)
 and Lighthouse (`lighthouserc.json`: performance ≥ 0.95, accessibility 1, best practices and SEO
 ≥ 0.95) on every PR; E2E and Lighthouse are skipped when only Markdown or `docs/` changed, and
-a new push cancels the PR's older run. E2E runs in Playwright's Docker image, tagged with the
+a new push cancels the PR's older run. `.github/workflows/security.yml` runs CodeQL and
+OSV-Scanner on PRs, main and weekly; `docs/supply-chain.md` lists every supply-chain check and
+how to accept a false positive. E2E runs in Playwright's Docker image, tagged with the
 version in `package-lock.json`. Netlify
 builds a deploy preview for each PR.
 
