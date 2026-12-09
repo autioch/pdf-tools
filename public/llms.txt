@@ -11,8 +11,10 @@
 - Keeps only some pages of a file, or all but some, in any order, and turns single pages.
 - Splits a file into separate PDFs (every page, every N pages, or by page ranges), saved as a
   ZIP.
-- Opens password-protected PDFs when the visitor types the password. The result has no
-  password.
+- Opens password-protected PDFs when the visitor types the password.
+- Protects the result with a password (AES-256) if the visitor sets one. A file whose owner
+  limits printing, copying or editing passes those limits on, unless the visitor removes them.
+- Sets the title and author of the result.
 - Makes files smaller by re-encoding large photos and scans.
 - Makes scanned pages searchable with text recognition (English and Polish), on the device.
 - Shows file details: page count and sizes, title and author, which program made the file, and
@@ -24,8 +26,8 @@
 
 - No API, no upload endpoint and no server-side processing. An AI agent can use the site only
   the way a person does: in a browser, by adding files and pressing the buttons.
-- It doesn’t convert Word, Excel or PowerPoint files, edit text on a page, fill in forms, add
-  digital signatures or set a password on the result.
+- It doesn’t convert Word, Excel or PowerPoint files, edit text on a page, fill in forms or add
+  digital signatures.
 - Very large files are limited by the device’s memory, not by a size cap.
 
 ## Privacy

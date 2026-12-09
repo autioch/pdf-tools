@@ -20,7 +20,9 @@ export interface MergeSource extends PdfSource {
 
 export interface MergeOptions {
   /** Title stored in the output document's metadata. */
-  readonly title?: string;
+  readonly title?: string | undefined;
+  /** Author stored in the output's metadata; none when empty. */
+  readonly author?: string | undefined;
   /** Re-encode large images to make the file smaller (in the worker only). */
   readonly compress?: ImageCompression | undefined;
   /** Encrypt the result (AES-256) so it opens only with this password. */
@@ -87,6 +89,7 @@ export async function mergePdfs(
   onProgress({ stage: 'saving', done: total, total });
   return finishDocument(output, {
     title: options.title,
+    author: options.author,
     compress: options.compress,
     password: options.password,
     restrictions: options.removeRestrictions ? null : restrictions,

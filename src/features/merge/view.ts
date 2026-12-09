@@ -79,7 +79,8 @@ export interface MergeViewHandlers {
   onRotate(id: string, page: number): void;
   onUnlock(id: string, password: string): void;
   onClear(): void;
-  onMerge(filename: string): void;
+  /** Save the result; empty strings mean the defaults (file name, title) or none (author). */
+  onMerge(filename: string, title: string, author: string): void;
   onCancel(): void;
 }
 
@@ -160,6 +161,8 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     unrestrictRow: ref(root, 'unrestrict-row', HTMLElement),
     unrestrict: ref(root, 'unrestrict', HTMLInputElement),
     filename: ref(root, 'filename', HTMLInputElement),
+    title: ref(root, 'title', HTMLInputElement),
+    author: ref(root, 'author', HTMLInputElement),
     merge: ref(root, 'merge', HTMLButtonElement),
     status: ref(root, 'status', HTMLElement),
     progressRow: ref(root, 'progress-row', HTMLElement),
@@ -187,7 +190,13 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
   };
   const onSubmit = (event: SubmitEvent) => {
     event.preventDefault();
-    handlers.onMerge(el.filename.value);
+    handlers.onMerge(el.filename.value, el.title.value, el.author.value);
+  };
+  let splittingNow = false;
+  /** The title defaults to the file name; split parts get no title unless one is typed. */
+  const updateTitlePlaceholder = () => {
+    const name = el.filename.value.trim() || el.filename.placeholder;
+    el.title.placeholder = splittingNow ? '' : name.replace(/\.(pdf|zip)$/i, '');
   };
   const onClear = () => handlers.onClear();
   const onCancel = () => handlers.onCancel();
@@ -249,6 +258,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
   el.showPassword.addEventListener('change', onShowPassword);
   el.unrestrict.addEventListener('change', onUnrestrict);
   el.form.addEventListener('submit', onSubmit);
+  el.filename.addEventListener('input', updateTitlePlaceholder);
   el.cancel.addEventListener('click', onCancel);
   el.clear.addEventListener('click', onClear);
   const cleanups = [
@@ -624,6 +634,8 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
       el.summary.textContent = counts.join(' · ');
       el.merge.textContent = splitting ? 'Save ZIP' : ready === 1 ? 'Save PDF' : 'Merge PDFs';
       el.filename.placeholder = `${defaultName(state)}.${splitting ? 'zip' : 'pdf'}`;
+      splittingNow = splitting;
+      updateTitlePlaceholder();
       el.shrink.checked = state.shrink !== null;
       el.shrink.disabled = merging;
       el.shrinkLevel.hidden = state.shrink === null;
@@ -680,6 +692,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
       el.showPassword.removeEventListener('change', onShowPassword);
       el.unrestrict.removeEventListener('change', onUnrestrict);
       el.form.removeEventListener('submit', onSubmit);
+      el.filename.removeEventListener('input', updateTitlePlaceholder);
       el.cancel.removeEventListener('click', onCancel);
       el.clear.removeEventListener('click', onClear);
       cleanups.forEach((cleanup) => cleanup());

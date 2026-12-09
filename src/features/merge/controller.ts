@@ -53,6 +53,12 @@ import { ALL_PAGES } from './pages';
 import { partFilename, sumReports, uniqueNames } from './split';
 import { createMergeView } from './view';
 
+/** Title and author typed for the result; undefined = default title, no author. */
+interface Metadata {
+  readonly title: string | undefined;
+  readonly author: string | undefined;
+}
+
 const undecodable = (kind: FileKind): string => {
   if (kind === 'heic') return 'This browser can’t read HEIC images. Convert them to JPEG first.';
   if (kind === 'webp') return 'This browser can’t read WebP images. Convert them to JPEG first.';
@@ -241,7 +247,7 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
       ? { before: ready.reduce((sum, item) => sum + item.file.size, 0), after }
       : undefined;
 
-  const split = async (ready: readonly ReadyItem[], filename: string) =>
+  const split = async (ready: readonly ReadyItem[], filename: string, meta: Metadata) =>
     save(async (signal) => {
       const entries: { name: string; data: Uint8Array }[] = [];
       const reports: SanitizeReport[] = [];
@@ -267,6 +273,10 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
             compress: compression(),
             password: outputPassword(store.get()),
             removeRestrictions: store.get().removeRestrictions,
+            title: meta.title,
+            // Parts of every file are numbered in one run, as they sit in the ZIP.
+            firstPart: entries.length + 1,
+            author: meta.author,
           },
           { signal },
         );
@@ -296,12 +306,14 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
       );
     }, 'Splitting didn’t work. Try again, or try fewer files at a time.');
 
-  const merge = async (rawName: string) => {
+  const merge = async (rawName: string, rawTitle: string, rawAuthor: string) => {
     const state = store.get();
     if (!canMerge(state)) return;
     const ready = readyItems(state);
+    const author = rawAuthor.trim() || undefined;
     if (state.output === 'split') {
-      await split(ready, toFilename(rawName.trim() || defaultName(state), 'zip', 'split'));
+      const name = toFilename(rawName.trim() || defaultName(state), 'zip', 'split');
+      await split(ready, name, { title: rawTitle.trim() || undefined, author });
       return;
     }
     const filename = toFilename(rawName.trim() || defaultName(state), 'pdf', 'merged');
@@ -323,7 +335,7 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
             rotations: zeroBasedRotations(item),
           });
         }
-        const title = filename.replace(/\.pdf$/i, '');
+        const title = rawTitle.trim() || filename.replace(/\.pdf$/i, '');
         signal.throwIfAborted();
         const { bytes, report } = await merger.run(
           'merge',
@@ -331,6 +343,7 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
             sources,
             options: {
               title,
+              author,
               compress: compression(),
               password: outputPassword(state),
               removeRestrictions: state.removeRestrictions,
@@ -418,7 +431,7 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
       if (pageDocuments.delete(id)) renderer.release(gridDocument(id));
     },
     onClear: () => store.update(clearItems),
-    onMerge: (name) => void merge(name),
+    onMerge: (name, title, author) => void merge(name, title, author),
     onCancel: () => mergeRun?.abort(),
   });
 

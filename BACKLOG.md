@@ -33,10 +33,6 @@ Visitor-facing text follows the `english-copy` skill.
 
 ### Now: Ready, in this order
 
-- **F24 Title and author of the result · P3 · Ready** — two optional text fields under the output
-  file name: Title (placeholder: the file name, which is today's default) and Author (empty =
-  none). Written to the document info and XMP. Split: each part gets the title plus " (part n)".
-  Tests: unit and E2E (values in the saved file).
 - **F23 Page numbers · P2 · Ready** — output option "Add page numbers", position select (bottom
   centre (default), bottom right, top right). Drawn with the standard Helvetica font in digits
   only (no font embedding), 10 pt, 24 pt from the edge, respecting `/Rotate` and the CropBox. They

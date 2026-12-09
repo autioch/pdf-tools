@@ -356,6 +356,23 @@ test('removes the restrictions only when asked', async ({ page }) => {
   expect(await readPdf(bytes)).toMatchObject({ widths: [100, 100, 150], encrypted: false });
 });
 
+test('stores the title and author typed for the merged file', async ({ page }) => {
+  await input(page).setInputFiles([await pdfFile('a.pdf', 1), await pdfFile('b.pdf', 1)]);
+  const title = page.getByLabel('Title', { exact: true });
+  await expect(title).toHaveAttribute('placeholder', 'merged');
+  await page.getByLabel('Output file name').fill('report.pdf');
+  await expect(title).toHaveAttribute('placeholder', 'report');
+  await title.fill('Annual report 2026');
+  await page.getByLabel('Author', { exact: true }).fill('Zoë Smith');
+
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Merge PDFs' }).click(),
+  ]);
+  const saved = await readPdf(await readFile(await download.path()));
+  expect(saved).toMatchObject({ title: 'Annual report 2026', author: 'Zoë Smith' });
+});
+
 test('opens a password-protected file with its password', async ({ page }) => {
   await input(page).setInputFiles([
     {
