@@ -23,6 +23,7 @@ export { addTextLayers, type TextLayer, type TextLayerInput } from './text-layer
 export { removedAnything, type SanitizeReport } from './sanitize';
 export { inspectPdf } from './inspect';
 export type { PdfFont } from './fonts';
+export type { PdfPermissions } from './permissions';
 export { isOutOfMemory, PdfError, type PdfErrorCode } from './errors';
 export type {
   PdfSource,

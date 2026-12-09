@@ -34,6 +34,8 @@ import {
   setProtect,
   setPassword,
   outputPassword,
+  setRemoveRestrictions,
+  keepsRestrictions,
   setView,
   SHRINK,
   setSplit,
@@ -264,6 +266,7 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
             parts: parts.parts.map((part) => part.map((page) => page - 1)),
             compress: compression(),
             password: outputPassword(store.get()),
+            removeRestrictions: store.get().removeRestrictions,
           },
           { signal },
         );
@@ -288,6 +291,7 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
           removed: sumReports(reports),
           sizes: sizes(ready, zip.length),
           locked: outputPassword(store.get()) !== undefined,
+          restricted: keepsRestrictions(store.get()),
         }),
       );
     }, 'Splitting didn’t work. Try again, or try fewer files at a time.');
@@ -323,7 +327,15 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
         signal.throwIfAborted();
         const { bytes, report } = await merger.run(
           'merge',
-          { sources, options: { title, compress: compression(), password: outputPassword(state) } },
+          {
+            sources,
+            options: {
+              title,
+              compress: compression(),
+              password: outputPassword(state),
+              removeRestrictions: state.removeRestrictions,
+            },
+          },
           {
             signal,
             onProgress: (progress) => store.update((s) => setProgress(s, progress)),
@@ -337,6 +349,7 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
             removed: report,
             sizes: sizes(ready, bytes.length),
             locked: outputPassword(state) !== undefined,
+            restricted: keepsRestrictions(state),
           }),
         );
       },
@@ -372,6 +385,7 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
     onShrink: (level) => store.update((s) => setShrink(s, level)),
     onProtect: (protect) => store.update((s) => setProtect(s, protect)),
     onPassword: (password) => store.update((s) => setPassword(s, password)),
+    onRemoveRestrictions: (remove) => store.update((s) => setRemoveRestrictions(s, remove)),
     async onPageImage(id, page) {
       const item = store.get().items.find((candidate) => candidate.id === id);
       if (!item) return null;

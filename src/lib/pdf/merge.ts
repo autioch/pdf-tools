@@ -3,6 +3,7 @@ import { appendPages, checkPages, finishDocument, type Rotation } from './build'
 import type { ImageCompression, ImageEncoder } from './compress-images';
 import { PdfError } from './errors';
 import { loadDocument } from './load';
+import { strictest, type PdfPermissions } from './permissions';
 import type { SanitizeReport } from './sanitize';
 import { readStructure, writeStructure, type SourceStructure } from './structure';
 import type { PdfSource } from './types';
@@ -24,6 +25,11 @@ export interface MergeOptions {
   readonly compress?: ImageCompression | undefined;
   /** Encrypt the result (AES-256) so it opens only with this password. */
   readonly password?: string | undefined;
+  /**
+   * Leave out the limits (printing, copying…) that sources opened without a password carry.
+   * By default the result keeps the strictest of them.
+   */
+  readonly removeRestrictions?: boolean | undefined;
 }
 
 /** What only the worker can supply: functions don't cross `postMessage`. */
@@ -63,9 +69,16 @@ export async function mergePdfs(
   const total = sources.length;
   const output = await PDFDocument.create();
   const structure: SourceStructure[] = [];
+  let restrictions: PdfPermissions | null = null;
   for (const [done, source] of sources.entries()) {
     onProgress({ stage: 'reading', done, total });
-    const { doc } = await loadDocument(source.bytes, source.name, source.password);
+    const loaded = await loadDocument(source.bytes, source.name, source.password);
+    const { doc } = loaded;
+    if (loaded.restrictions) {
+      restrictions = restrictions
+        ? strictest(restrictions, loaded.restrictions)
+        : loaded.restrictions;
+    }
     const indices = pickPages(source, doc.getPageCount());
     const pages = await appendPages(output, doc, indices, source.rotations);
     structure.push(readStructure(source.name, doc, output, indices, pages));
@@ -76,6 +89,7 @@ export async function mergePdfs(
     title: options.title,
     compress: options.compress,
     password: options.password,
+    restrictions: options.removeRestrictions ? null : restrictions,
     encodeImage,
   });
 }

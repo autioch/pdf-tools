@@ -139,6 +139,29 @@ describe('protected with a password', () => {
 });
 
 describe('encrypted by another program', () => {
+  it('keeps the limits of a file qpdf restricted, and drops them when asked', async () => {
+    const file = 'nested_outline.pdf';
+    const facts = await readFacts(readCorpus(file));
+    const restricted = await qpdfEncrypt(readCorpus(file), '', 256, [
+      '--print=low',
+      '--extract=n',
+      '--modify=none',
+    ]);
+    const kept = (await mergePdfs([{ name: file, bytes: restricted }])).bytes;
+    // Opens without a password (empty user password), looks and reads the same.
+    await expectFaithful({ file }, facts, kept, { pages: all(facts), whole: true, password: '' });
+    const report = (await qpdfCheck(kept, '')).output;
+    expect(report).toContain('extract for any purpose: not allowed');
+    expect(report).toContain('print high resolution: not allowed');
+    expect(report).toContain('print low resolution: allowed');
+    expect(report).toContain('modify anything: not allowed');
+
+    const freed = (
+      await mergePdfs([{ name: file, bytes: restricted }], { removeRestrictions: true })
+    ).bytes;
+    expect((await qpdfCheck(freed)).output).toContain('File is not encrypted');
+  });
+
   it.each([256, 128] as const)('opens a file qpdf encrypted with %i-bit keys', async (bits) => {
     const entry = { file: 'nested_outline.pdf' };
     const facts = await readFacts(readCorpus(entry.file));

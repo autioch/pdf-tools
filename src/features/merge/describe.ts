@@ -1,5 +1,12 @@
 /** Turns raw PDF info into display-ready text for one file. Pure; no DOM. */
-import type { PdfFont, PdfInfo, PdfPageSize, PdfSizeBreakdown, SanitizeReport } from '@lib/pdf';
+import type {
+  PdfFont,
+  PdfInfo,
+  PdfPageSize,
+  PdfPermissions,
+  PdfSizeBreakdown,
+  SanitizeReport,
+} from '@lib/pdf';
 import { formatBytes, pluralize } from '@shared';
 
 export type FactKey =
@@ -105,10 +112,15 @@ function notices(info: PdfInfo, unlocked: boolean): Notice[] {
   if (unlocked) {
     list.push({ tone: 'info', text: 'Opened with your password. The merged file won’t have one.' });
   }
-  if (info.limitsOnly) {
+  if (info.restrictions) {
     list.push({
       tone: 'info',
-      text: 'Has a password that only limits editing or printing, so it opened without one. The merged file won’t have these limits.',
+      text: `Opens without a password, but its owner doesn’t allow ${describeLimits(info.restrictions)}. The merged file keeps these limits unless you remove them below.`,
+    });
+  } else if (info.limitsOnly) {
+    list.push({
+      tone: 'info',
+      text: 'Has an owner password that doesn’t limit anything, so it opened without one. The merged file won’t have it.',
     });
   }
   const { features } = info;
@@ -186,6 +198,25 @@ export function describeFile(
 export function createDateFormatter(locale?: string): (date: Date) => string {
   const format = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
   return (date) => format.format(date);
+}
+
+/** "a, b or c". */
+const joinOr = (items: readonly string[]): string =>
+  items.length < 2 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} or ${items.at(-1) ?? ''}`;
+
+/** What a file's owner forbids, as a phrase: "copying text, editing or adding comments". */
+export function describeLimits(limits: PdfPermissions): string {
+  const forbidden = [
+    limits.printing === 'none' ? 'printing' : null,
+    limits.printing === 'low' ? 'high-quality printing' : null,
+    limits.copying ? null : 'copying text',
+    limits.modifying ? null : 'editing',
+    limits.annotating ? null : 'adding comments',
+    limits.fillingForms ? null : 'filling in forms',
+    limits.documentAssembly ? null : 'rearranging pages',
+  ].filter((item): item is string => item !== null);
+  // Only the accessibility bit is off: rare, and too technical to name.
+  return forbidden.length > 0 ? joinOr(forbidden) : 'some uses of its text';
 }
 
 /** The note under the password field: what's missing, or what the password means. */

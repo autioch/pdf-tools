@@ -4,6 +4,7 @@ import { dedupeStreams } from './dedupe';
 import { dropStandardFonts } from './fonts';
 import { PdfError } from './errors';
 import { pruneUnreachable } from './objects';
+import { ALL_ALLOWED, toEncryptPermissions, type PdfPermissions } from './permissions';
 import { sanitizePages, type SanitizeReport } from './sanitize';
 
 export type Rotation = 0 | 90 | 180 | 270;
@@ -36,22 +37,13 @@ export interface FinishOptions {
   readonly encodeImage?: ImageEncoder | undefined;
   /** Encrypt the file (AES-256) so it opens only with this password. */
   readonly password?: string | undefined;
+  /** Limits to carry over from the sources; the file then opens without a password, limited. */
+  readonly restrictions?: PdfPermissions | null | undefined;
 }
 
-/** Everything allowed: the password guards opening the file, not what its reader may do. */
-const ALL_PERMISSIONS = {
-  printing: 'highResolution',
-  modifying: true,
-  copying: true,
-  annotating: true,
-  fillingForms: true,
-  contentAccessibility: true,
-  documentAssembly: true,
-} as const;
-
 /**
- * An owner password nobody sees. PDF viewers that honor permissions let the owner password
- * lift them; with every permission granted there's nothing to lift, so it only has to be unguessable.
+ * An owner password nobody sees. Viewers that honor permissions let the owner password lift
+ * them, so it must be unguessable; nobody needs it, since a password only guards opening.
  */
 function randomOwnerPassword(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(24));
@@ -64,7 +56,7 @@ function randomOwnerPassword(): string {
  */
 export async function finishDocument(
   output: PDFDocument,
-  { title, compress, encodeImage, password }: FinishOptions = {},
+  { title, compress, encodeImage, password, restrictions }: FinishOptions = {},
 ): Promise<{ bytes: Uint8Array; report: SanitizeReport }> {
   const report = sanitizePages(output);
   output.setProducer('pdf.jakub.page');
@@ -77,11 +69,12 @@ export async function finishDocument(
     if (encodeImage) await compressImages(output, compress, encodeImage);
   }
   pruneUnreachable(output.context);
-  if (password) {
+  if (password || restrictions) {
     output.encrypt({
-      userPassword: password,
+      // Empty with only restrictions: every viewer opens it without asking.
+      userPassword: password ?? '',
       ownerPassword: randomOwnerPassword(),
-      permissions: ALL_PERMISSIONS,
+      permissions: toEncryptPermissions(restrictions ?? ALL_ALLOWED),
     });
   }
   return { bytes: await output.save(), report };

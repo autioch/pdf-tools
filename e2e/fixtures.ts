@@ -8,9 +8,11 @@ export async function makePdf(pageCount: number): Promise<Buffer> {
   return Buffer.from(await doc.save());
 }
 
-export async function readPdf(bytes: Buffer) {
-  const doc = await PDFDocument.load(bytes);
-  return { widths: doc.getPages().map((p) => p.getWidth()), title: doc.getTitle() };
+/** Reads a saved file; `password: ''` opens one that only has an owner password. */
+export async function readPdf(bytes: Buffer, password?: string) {
+  const doc = await PDFDocument.load(bytes, password === undefined ? {} : { password });
+  const encrypted = (await PDFDocument.load(bytes, { ignoreEncryption: true })).isEncrypted;
+  return { widths: doc.getPages().map((p) => p.getWidth()), title: doc.getTitle(), encrypted };
 }
 
 export const pdfFile = async (name: string, pages: number) => ({
