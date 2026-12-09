@@ -37,12 +37,17 @@ text in any item follows the `english-copy` skill.
   file author's intent and removes the legal question; the bank statements still merge, only
   their printing/copying flags carry over. Merging files with different limits uses the
   strictest set.
+- **D11 Releases and self-hosting** (from R2, see `docs/research.md`). Publish versioned
+  releases (a ZIP of the built site with server config, `SHA256SUMS`, a CycloneDX SBOM and a
+  GitHub provenance attestation), a script that checks the live site against a release, and a
+  short "for IT" page. Items S7, S8, C10. _Recommended: yes, S7 and S8 after C7, C10 with the
+  content pages._ Adds a release step to the maintainer's routine (tag a version now and then).
 
 ## Execution order
 
 Research that feeds later work first.
 
-1. **Research**: R2, R3 (the competitor table may add features; they go here first).
+1. **Research**: R3 (the competitor table may add features; they go here first).
 2. **Checks**: Q6, then C7 (licence notices, raised to P1 by R1).
 3. **Later** (after the features, with the UI/UX cleanup): F15, C9, B1, C1–C6, C8, B2, B4, S6; then
    R4 (end of the process), T1, T3, X1 (D7), Q5, B6, T2.
@@ -50,16 +55,6 @@ Research that feeds later work first.
 ---
 
 ## Research
-
-### R2 Safe for companies · P2 · Ready
-
-- What would an IT or security team need before allowing staff to use the site? Research and
-  propose: a one-page "for IT" summary (data flow, CSP, no storage, offline), a self-hosting
-  option (a release ZIP of `dist/` with its headers, or a container), versioned releases with
-  checksums, an SBOM (CycloneDX from the lockfile), provenance (GitHub artifact attestations),
-  how to verify the deployed files match a release, and how browser policies or a proxy can pin
-  the site.
-- Output: findings in `docs/research.md` and new items.
 
 ### R3 Competitors and browser abilities · P2 · Ready
 
@@ -120,6 +115,18 @@ Research that feeds later work first.
   security advisories page, `Expires:` one year ahead, `Preferred-Languages: en, pl`,
   `Canonical:`. Add an item to renew `Expires`.
 
+- **S7 Releases with SBOM and provenance · P2 · Depends D11** — move build-only packages (astro,
+  tailwind, vite plugins) to `devDependencies`; a `release.yml` workflow on `v*` tags: build, ZIP
+  `dist/` plus the S8 config, `SHA256SUMS`, `npm sbom --sbom-format cyclonedx --omit dev`,
+  `actions/attest-build-provenance` on the ZIP, attach all to a GitHub release.
+  `scripts/verify-deploy.mjs <tag>` compares the live site with the release's `SHA256SUMS`.
+  Builds are reproducible today (checked in R2); a CI test that builds twice and compares hashes
+  keeps them so.
+- **S8 Self-hosting config · P2 · Depends D11** — from `netlify.toml`, generate `nginx.conf` and a
+  `Caddyfile` with the same headers (reuse the parser in `scripts/serve-dist.mjs`) and ship them
+  in the release ZIP with a short `SELF-HOSTING.md`. An E2E run against nginx in CI proves the
+  config (CSP, MIME types, the service worker). No container image unless asked.
+
 ### Content pages (D6)
 
 All copy goes through the `english-copy` skill. Each page uses `BaseLayout`, has its own title
@@ -156,6 +163,11 @@ and description, and is linked from B1. Facts need sources linked inline.
   and its limits. E.g. "Make it smaller" re-encodes large images as JPEG at a chosen quality and
   resolution and keeps one copy of repeated fonts and images; text and vector drawings stay as
   they are.
+
+- **C10 For IT · P2 · Depends D11** — one page for security teams: data flow, storage, network
+  after load, hosting logs, headers, how to verify a release and the live site, how to allow
+  the site with browser policies or a proxy, how to self-host. Draft facts in
+  `docs/research.md` (R2).
 
 ### Identity and design (D7, at the end)
 
