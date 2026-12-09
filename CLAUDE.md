@@ -27,13 +27,15 @@ Hosted on Netlify (`netlify.toml`), domain `pdf.jakub.page`.
 
 ```bash
 npm run dev          # local dev server
-npm run verify       # sources + format:check + lint + astro check + tests + build + size — run before every commit
+npm run verify       # sources + format:check + lint + astro check + tests + build + size + links — run before every commit
 npm test             # vitest (unit tests)
 npm run test:e2e     # playwright against the production build (run `npm run build` first)
 npm run lint         # eslint (includes module-boundary rules)
 npm run check        # astro check (types for .ts and .astro)
 npm run format       # prettier --write
 npm run size         # gzip bundle budgets (after build)
+npm run links        # internal links and anchors in dist/ (after build; --external asks outside URLs too)
+npm run html         # Nu HTML Checker on dist/ (after build; needs Java, CI runs it)
 npm run lighthouse   # Lighthouse CI against dist/ (after build; CHROME_PATH=... without Chrome)
 ```
 

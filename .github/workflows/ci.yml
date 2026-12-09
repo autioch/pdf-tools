@@ -29,6 +29,8 @@ jobs:
       # Advisories in runtime dependencies block; dev-only ones are handled by Dependabot.
       - run: npm audit --omit=dev --audit-level=high
       - run: npm run verify
+      # The Nu HTML Checker needs Java, which this runner has and the Playwright image doesn't.
+      - run: npm run html
 
   # Browser tests and Lighthouse can't be affected by Markdown or docs/; verify still checks
   # their formatting.

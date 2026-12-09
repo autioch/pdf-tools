@@ -33,9 +33,6 @@ Visitor-facing text follows the `english-copy` skill.
 
 ### Now: Ready, in this order
 
-- **Q10 Markup and link checks · P3 · Ready** — validate `dist/**/*.html` with the Nu HTML
-  checker (`vnu-jar`, needs Java: run it in the `verify` job, not the Playwright container) and
-  check links in `dist/` (internal ones offline; external ones weekly, not on every PR).
 - **A1 `llms.txt` · P3 · Ready** — `public/llms.txt`: what the site does, what it can't do, that
   files never leave the device, that there's no API (an agent must use the page like a person),
   links to the licence list and the repository. Keep `robots.txt` open. A test checks the file is
