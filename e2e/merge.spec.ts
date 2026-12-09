@@ -8,7 +8,7 @@ import {
   makePng,
   pdfText,
 } from '../src/lib/pdf/test-utils';
-import { expect, makePdf, pdfFile, readPdf, test } from './fixtures';
+import { expect, makePdf, pageTexts, pdfFile, readPdf, test } from './fixtures';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
@@ -371,6 +371,26 @@ test('stores the title and author typed for the merged file', async ({ page }) =
   ]);
   const saved = await readPdf(await readFile(await download.path()));
   expect(saved).toMatchObject({ title: 'Annual report 2026', author: 'Zoë Smith' });
+});
+
+test('numbers the pages of the result where asked', async ({ page }) => {
+  await input(page).setInputFiles([await pdfFile('a.pdf', 2), await pdfFile('b.pdf', 1)]);
+  await expect(page.getByText('2 files · 3 pages')).toBeVisible();
+  const where = page.getByLabel('Where to put the page numbers');
+  await expect(where).toBeHidden();
+  await page.getByLabel('Add page numbers').check();
+  await where.selectOption('Top right');
+
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Merge PDFs' }).click(),
+  ]);
+  const pages = await pageTexts(await readFile(await download.path()));
+  expect(pages.map((items) => items.map((item) => item.text))).toEqual([['1'], ['2'], ['3']]);
+  for (const [number] of pages) {
+    expect(number?.right).toBeCloseTo(24, 0);
+    expect(number?.top).toBeLessThan(40);
+  }
 });
 
 test('opens a password-protected file with its password', async ({ page }) => {

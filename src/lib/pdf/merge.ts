@@ -4,6 +4,7 @@ import type { ImageCompression, ImageEncoder } from './compress-images';
 import { PdfError } from './errors';
 import { loadDocument } from './load';
 import { strictest, type PdfPermissions } from './permissions';
+import type { PageNumberPosition } from './page-numbers';
 import type { SanitizeReport } from './sanitize';
 import { readStructure, writeStructure, type SourceStructure } from './structure';
 import type { PdfSource } from './types';
@@ -23,6 +24,8 @@ export interface MergeOptions {
   readonly title?: string | undefined;
   /** Author stored in the output's metadata; none when empty. */
   readonly author?: string | undefined;
+  /** Number the result's pages from 1 at this spot. */
+  readonly pageNumbers?: PageNumberPosition | undefined;
   /** Re-encode large images to make the file smaller (in the worker only). */
   readonly compress?: ImageCompression | undefined;
   /** Encrypt the result (AES-256) so it opens only with this password. */
@@ -90,6 +93,7 @@ export async function mergePdfs(
   return finishDocument(output, {
     title: options.title,
     author: options.author,
+    pageNumbers: options.pageNumbers,
     compress: options.compress,
     password: options.password,
     restrictions: options.removeRestrictions ? null : restrictions,

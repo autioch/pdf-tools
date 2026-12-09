@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { mergePdfs, splitPdf, type Rotation } from './index';
 import { CORPUS, readCorpus, type CorpusFile } from './testing/corpus';
 import { nodeEncoder } from './testing/encoder';
-import { pixelDifference, readFacts, renderPage, type PdfFacts } from './testing/pdfjs';
+import { pixelDifference, placedText, readFacts, renderPage, type PdfFacts } from './testing/pdfjs';
 import { qpdfCheck, qpdfEncrypt, qpdfProblems } from './testing/qpdf';
 
 // Real files from other programs, checked with code that isn't ours (qpdf, pdf.js): the output
@@ -108,6 +108,20 @@ describe.each(CORPUS)('$file', (entry) => {
     const rotations = Object.fromEntries(all(facts).map((index) => [index, 90 as const]));
     const { bytes } = await mergePdfs([{ ...source(), rotations }]);
     await expectFaithful(entry, facts, bytes, { pages: all(facts), turn: 90, whole: true });
+  });
+
+  it('numbers every page upright, inside the page as shown', async () => {
+    const { bytes } = await mergePdfs([source()], { pageNumbers: 'bottom-right' });
+    expect(await qpdfProblems(bytes, entry.inherited), 'qpdf --check').toEqual([]);
+    const facts = await readFacts(bytes);
+    for (const index of all(facts)) {
+      const { items } = await placedText(bytes, index);
+      const number = items.find(
+        (item) => item.text === String(index + 1) && Math.abs(item.right - 24) < 1,
+      );
+      expect(number, `number on page ${index + 1}`).toMatchObject({ upright: true });
+      expect(number?.bottom).toBeCloseTo(24, 0);
+    }
   });
 
   it('shrinks images without changing how pages look', async () => {

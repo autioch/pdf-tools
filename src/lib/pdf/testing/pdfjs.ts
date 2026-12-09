@@ -3,6 +3,7 @@ import { createCanvas } from '@napi-rs/canvas';
 import {
   AnnotationMode,
   getDocument,
+  Util,
   type PDFDocumentProxy,
 } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { vi } from 'vitest';
@@ -66,6 +67,44 @@ function titles(items: readonly { title: string; items: readonly unknown[] }[] |
     item.title,
     ...titles(item.items as { title: string; items: unknown[] }[]),
   ]);
+}
+
+/** A run of text as a viewer shows it: distances in points from the displayed page's edges. */
+export interface PlacedText {
+  readonly text: string;
+  readonly left: number;
+  readonly bottom: number;
+  readonly right: number;
+  /** Reads left to right, the right way up on the displayed page. */
+  readonly upright: boolean;
+}
+
+/** Where pdf.js puts each run of text on page `index`, after `/Rotate` and the crop box. */
+export async function placedText(
+  bytes: Uint8Array,
+  index: number,
+): Promise<{ width: number; height: number; items: PlacedText[] }> {
+  const { result } = await open(bytes, undefined, async (doc) => {
+    const page = await doc.getPage(index + 1);
+    const viewport = page.getViewport({ scale: 1 });
+    const content = await page.getTextContent();
+    const items = content.items.flatMap((item) => {
+      if (!('str' in item) || item.str.trim() === '') return [];
+      const [a = 0, b = 0, , , e = 0, f = 0] = Util.transform(viewport.transform, item.transform);
+      return [
+        {
+          text: item.str,
+          left: e,
+          bottom: viewport.height - f,
+          right: viewport.width - e - item.width,
+          // Viewport space has y pointing down: upright text has a positive scale and no skew.
+          upright: a > 0 && Math.abs(b) < 1e-6,
+        },
+      ];
+    });
+    return { width: viewport.width, height: viewport.height, items };
+  });
+  return result;
 }
 
 /** Reads `bytes` with pdf.js and lists what a viewer would show. */

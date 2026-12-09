@@ -33,11 +33,6 @@ Visitor-facing text follows the `english-copy` skill.
 
 ### Now: Ready, in this order
 
-- **F23 Page numbers · P2 · Ready** — output option "Add page numbers", position select (bottom
-  centre (default), bottom right, top right). Drawn with the standard Helvetica font in digits
-  only (no font embedding), 10 pt, 24 pt from the edge, respecting `/Rotate` and the CropBox. They
-  count the result's pages; in a split each part starts at 1. Tests: unit (text extracted at the
-  right place on rotated and cropped pages), E2E.
 - **F27 Fit all pages to one size · P2 · Ready** — output option "Page size": Keep as is (default),
   A4, Letter. Each page whose size differs from the target by more than 1 pt is placed as an
   embedded page (`embedPage` + `drawPage`) scaled to fit, centred, keeping its orientation

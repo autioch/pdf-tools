@@ -31,6 +31,7 @@ import {
   rotatePage,
   setOutput,
   setShrink,
+  setPageNumbers,
   setProtect,
   setPassword,
   outputPassword,
@@ -277,6 +278,7 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
             // Parts of every file are numbered in one run, as they sit in the ZIP.
             firstPart: entries.length + 1,
             author: meta.author,
+            pageNumbers: store.get().pageNumbers ?? undefined,
           },
           { signal },
         );
@@ -344,6 +346,7 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
             options: {
               title,
               author,
+              pageNumbers: state.pageNumbers ?? undefined,
               compress: compression(),
               password: outputPassword(state),
               removeRestrictions: state.removeRestrictions,
@@ -396,6 +399,7 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
     onOutput: (output) => store.update((s) => setOutput(s, output)),
     onView: (view) => store.update((s) => setView(s, view)),
     onShrink: (level) => store.update((s) => setShrink(s, level)),
+    onPageNumbers: (position) => store.update((s) => setPageNumbers(s, position)),
     onProtect: (protect) => store.update((s) => setProtect(s, protect)),
     onPassword: (password) => store.update((s) => setPassword(s, password)),
     onRemoveRestrictions: (remove) => store.update((s) => setRemoveRestrictions(s, remove)),

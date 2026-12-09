@@ -4,6 +4,7 @@ import { dedupeStreams } from './dedupe';
 import { dropStandardFonts } from './fonts';
 import { PdfError } from './errors';
 import { writeXmp } from './xmp';
+import { addPageNumbers, type PageNumberPosition } from './page-numbers';
 import { pruneUnreachable } from './objects';
 import { ALL_ALLOWED, toEncryptPermissions, type PdfPermissions } from './permissions';
 import { sanitizePages, type SanitizeReport } from './sanitize';
@@ -34,6 +35,8 @@ export interface FinishOptions {
   readonly title?: string | undefined;
   /** Author stored in the document's metadata; none when empty. */
   readonly author?: string | undefined;
+  /** Number the pages from 1 at this spot. */
+  readonly pageNumbers?: PageNumberPosition | undefined;
   /** Make the file smaller: drop built-in fonts, and re-encode large images with `encodeImage`. */
   readonly compress?: ImageCompression | undefined;
   /** Supplied by the worker, which has a canvas; without it images are left as they are. */
@@ -59,9 +62,10 @@ function randomOwnerPassword(): string {
  */
 export async function finishDocument(
   output: PDFDocument,
-  { title, author, compress, encodeImage, password, restrictions }: FinishOptions = {},
+  { title, author, pageNumbers, compress, encodeImage, password, restrictions }: FinishOptions = {},
 ): Promise<{ bytes: Uint8Array; report: SanitizeReport }> {
   const report = sanitizePages(output);
+  if (pageNumbers) addPageNumbers(output, pageNumbers);
   output.setProducer('pdf.jakub.page');
   output.setCreator('pdf.jakub.page');
   if (title) output.setTitle(title);
