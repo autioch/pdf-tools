@@ -33,14 +33,6 @@ Visitor-facing text follows the `english-copy` skill.
 
 ### Now: Ready, in this order
 
-- **F22 Protect the result with a password · P1 · Ready** — an output option "Protect with a
-  password": a password field with a show toggle and a note that a lost password can't be
-  recovered. Encrypt with AES-256 via `@cantoo/pdf-lib` `encrypt({ userPassword,
-ownerPassword })` (owner password random, never shown; all permissions allowed unless F36
-  says otherwise). Applies to the merged file and to every PDF in a split ZIP. Empty password →
-  the merge button stays enabled but the option is treated as off, with a hint. Tests: unit
-  (encrypted output opens only with the password), E2E (save, reopen in our tool asks for the
-  password).
 - **F36 Keep a file's print/copy/edit restrictions · P2 · Ready** (D10 (c)) — when a source opens
   without a password but carries an owner password with restrictions, the result gets the same
   restrictions (encrypted with a random owner password nobody sees, empty user password;

@@ -10,7 +10,13 @@ import {
 import type { OcrLanguage } from '@lib/ocr';
 import type { ImageFit } from '@lib/pdf';
 import { formatBytes, pluralize } from '@shared';
-import { createDateFormatter, describeFile, describeRemoved, looksScanned } from './describe';
+import {
+  createDateFormatter,
+  describeFile,
+  describeRemoved,
+  looksScanned,
+  passwordHint,
+} from './describe';
 import { renderDetails } from './file-card';
 import { createPageGrid, turnImage, type PageGrid } from './page-grid';
 import { estimateText, shrinkAdvice } from './estimate';
@@ -58,6 +64,10 @@ export interface MergeViewHandlers {
   onView(view: ListView): void;
   /** "Make it smaller" turned off (null) or set to a level. */
   onShrink(level: ShrinkLevel | null): void;
+  /** "Protect with a password" ticked or not. */
+  onProtect(protect: boolean): void;
+  /** The password for the result changed. */
+  onPassword(password: string): void;
   /** Draw one page (1-based) of a file for the page grid. */
   onPageImage(id: string, page: number): Promise<ImageBitmap | null>;
   /** A file's page grid was closed. */
@@ -139,6 +149,11 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     shrinkLevel: ref(root, 'shrink-level', HTMLSelectElement),
     shrinkHint: ref(root, 'shrink-hint', HTMLElement),
     shrinkAdvice: ref(root, 'shrink-advice', HTMLElement),
+    protect: ref(root, 'protect', HTMLInputElement),
+    passwordRow: ref(root, 'password-row', HTMLElement),
+    password: ref(root, 'password', HTMLInputElement),
+    showPassword: ref(root, 'show-password', HTMLInputElement),
+    passwordHint: ref(root, 'password-hint', HTMLElement),
     filename: ref(root, 'filename', HTMLInputElement),
     merge: ref(root, 'merge', HTMLButtonElement),
     status: ref(root, 'status', HTMLElement),
@@ -208,11 +223,24 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     handlers.onShrink(el.shrink.checked && isShrinkLevel(level) ? level : null);
   };
 
+  const onProtectChange = () => {
+    handlers.onProtect(el.protect.checked);
+    // The field shows up in the same render; the next thing to do is type the password.
+    if (el.protect.checked) el.password.focus();
+  };
+  const onPasswordInput = () => handlers.onPassword(el.password.value);
+  const onShowPassword = () => {
+    el.password.type = el.showPassword.checked ? 'text' : 'password';
+  };
+
   el.input.addEventListener('change', onInputChange);
   el.output.addEventListener('change', onOutputChange);
   el.view.addEventListener('change', onViewChange);
   el.shrink.addEventListener('change', onShrinkChange);
   el.shrinkLevel.addEventListener('change', onShrinkChange);
+  el.protect.addEventListener('change', onProtectChange);
+  el.password.addEventListener('input', onPasswordInput);
+  el.showPassword.addEventListener('change', onShowPassword);
   el.form.addEventListener('submit', onSubmit);
   el.cancel.addEventListener('click', onCancel);
   el.clear.addEventListener('click', onClear);
@@ -535,7 +563,12 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
         const size = sizes
           ? ` (${formatBytes(sizes.after)}${sizes.after < sizes.before ? `, down from ${formatBytes(sizes.before)}` : ''})`
           : '';
-        return [`Done! ${state.phase.filename} is in your downloads${size}.`, removed]
+        const locked = state.phase.locked
+          ? state.output === 'split'
+            ? 'Each PDF in it opens with your password.'
+            : 'It opens with your password.'
+          : null;
+        return [`Done! ${state.phase.filename} is in your downloads${size}.`, locked, removed]
           .filter(Boolean)
           .join(' ');
       }
@@ -585,6 +618,15 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
       el.shrinkHint.hidden = advice === null && state.shrink === null;
       el.shrinkLevel.disabled = merging;
       if (state.shrink) el.shrinkLevel.value = state.shrink;
+      el.protect.checked = state.protect;
+      el.protect.disabled = merging;
+      el.passwordRow.hidden = !state.protect;
+      el.password.disabled = merging;
+      el.showPassword.disabled = merging;
+      // Writing the same value back would move the caret while typing.
+      if (el.password.value !== state.password) el.password.value = state.password;
+      el.passwordHint.hidden = !state.protect;
+      el.passwordHint.textContent = passwordHint(state.password, splitting);
       for (const radio of el.output.querySelectorAll('input')) {
         radio.checked = radio.value === state.output;
         radio.disabled = merging;
@@ -615,6 +657,9 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
       el.view.removeEventListener('change', onViewChange);
       el.shrink.removeEventListener('change', onShrinkChange);
       el.shrinkLevel.removeEventListener('change', onShrinkChange);
+      el.protect.removeEventListener('change', onProtectChange);
+      el.password.removeEventListener('input', onPasswordInput);
+      el.showPassword.removeEventListener('change', onShowPassword);
       el.form.removeEventListener('submit', onSubmit);
       el.cancel.removeEventListener('click', onCancel);
       el.clear.removeEventListener('click', onClear);

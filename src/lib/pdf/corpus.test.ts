@@ -3,7 +3,7 @@ import { mergePdfs, splitPdf, type Rotation } from './index';
 import { CORPUS, readCorpus, type CorpusFile } from './testing/corpus';
 import { nodeEncoder } from './testing/encoder';
 import { pixelDifference, readFacts, renderPage, type PdfFacts } from './testing/pdfjs';
-import { qpdfEncrypt, qpdfProblems } from './testing/qpdf';
+import { qpdfCheck, qpdfEncrypt, qpdfProblems } from './testing/qpdf';
 
 // Real files from other programs, checked with code that isn't ours (qpdf, pdf.js): the output
 // must be valid, look the same and keep what the reader sees, and gain nothing we didn't ask for.
@@ -16,17 +16,19 @@ interface Expect {
   readonly tolerance?: number;
   /** The output holds the whole file, so the outline and fields must all be there. */
   readonly whole?: boolean;
+  /** The output is encrypted with this password. */
+  readonly password?: string;
 }
 
 async function expectFaithful(
   entry: CorpusFile,
   source: PdfFacts,
   output: Uint8Array,
-  { pages, turn = 0, tolerance = 0.005, whole = false }: Expect,
+  { pages, turn = 0, tolerance = 0.005, whole = false, password }: Expect,
 ) {
-  expect(await qpdfProblems(output, entry.inherited), 'qpdf --check').toEqual([]);
+  expect(await qpdfProblems(output, entry.inherited, password), 'qpdf --check').toEqual([]);
 
-  const facts = await readFacts(output);
+  const facts = await readFacts(output, password);
   expect(facts.warnings.filter((warning) => !source.warnings.includes(warning))).toEqual([]);
   expect(facts.pages).toHaveLength(pages.length);
   for (const [at, from] of pages.entries()) {
@@ -64,7 +66,7 @@ async function expectFaithful(
       password: entry.password,
       annotations,
     });
-    const got = await renderPage(output, at, { annotations });
+    const got = await renderPage(output, at, { annotations, password });
     expect(pixelDifference(want, got), `page ${at + 1} looks different`).toBeLessThanOrEqual(
       tolerance,
     );
@@ -114,6 +116,26 @@ describe.each(CORPUS)('$file', (entry) => {
     );
     await expectFaithful(entry, facts, bytes, { pages: all(facts), whole: true, tolerance: 0.02 });
   });
+});
+
+describe('protected with a password', () => {
+  it.each(['nested_outline.pdf', 'cmykjpeg.pdf', 'form_two_pages.pdf'])(
+    '%s opens with the password in qpdf and pdf.js, and nowhere without it',
+    async (file) => {
+      const entry = CORPUS.find((item) => item.file === file) ?? { file };
+      const facts = await readFacts(readCorpus(file));
+      const { bytes } = await mergePdfs([{ name: file, bytes: readCorpus(file) }], {
+        password: 'zażółć 1',
+      });
+      await expectFaithful(entry, facts, bytes, {
+        pages: all(facts),
+        whole: true,
+        password: 'zażółć 1',
+      });
+      await expect(readFacts(bytes)).rejects.toThrow(/password/i);
+      expect((await qpdfCheck(bytes)).code).not.toBe(0);
+    },
+  );
 });
 
 describe('encrypted by another program', () => {

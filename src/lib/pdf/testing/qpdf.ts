@@ -46,18 +46,31 @@ async function run(bytes: Uint8Array, args: string[]): Promise<{ code: number; o
 }
 
 /** `qpdf --check`: exit code 0 means no errors or warnings, 3 warnings only, 2 errors. */
-export function qpdfCheck(bytes: Uint8Array): Promise<{ code: number; output: string }> {
-  return run(bytes, ['--check', '/in.pdf']);
+export function qpdfCheck(
+  bytes: Uint8Array,
+  password?: string,
+): Promise<{ code: number; output: string }> {
+  return run(bytes, [
+    '--check',
+    ...(password === undefined ? [] : [`--password=${password}`]),
+    '/in.pdf',
+  ]);
 }
 
-const STATUS = /^(checking |PDF Version|File is |No syntax or stream|errors that qpdf cannot)/;
+// What --check prints about a healthy file, encrypted or not; anything else is a problem.
+const STATUS =
+  /^(checking |PDF Version|File is |No syntax or stream|errors that qpdf cannot|[RPV] = |User password|Supplied password|\w+ encryption method:|[\w ]+: (not )?allowed$)/;
 
 /**
  * What `qpdf --check` found wrong in `bytes`, one line each; empty for a clean file. Lines that
  * match `ignore` (problems the source already had) are left out.
  */
-export async function qpdfProblems(bytes: Uint8Array, ignore?: RegExp): Promise<string[]> {
-  const { code, output } = await qpdfCheck(bytes);
+export async function qpdfProblems(
+  bytes: Uint8Array,
+  ignore?: RegExp,
+  password?: string,
+): Promise<string[]> {
+  const { code, output } = await qpdfCheck(bytes, password);
   const found = output.split('\n').filter((line) => line.trim() !== '' && !STATUS.test(line));
   if (code !== 0 && found.length === 0) return [`qpdf exited with ${code}`];
   return found.filter((line) => !ignore?.test(line));
