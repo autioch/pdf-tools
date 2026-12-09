@@ -33,10 +33,6 @@ Visitor-facing text follows the `english-copy` skill.
 
 ### Now: Ready, in this order
 
-- **Q9 Supply-chain checks in CI · P2 · Ready** — R4's dependency layer. `npm audit signatures`,
-  `lockfile-lint` (only `registry.npmjs.org`, https), OSV-Scanner (`google/osv-scanner-action`)
-  on PRs and weekly, CodeQL for JavaScript/TypeScript (free on public repos). Pin actions by
-  SHA. Fail on high/critical; document how to accept a false positive.
 - **Q10 Markup and link checks · P3 · Ready** — validate `dist/**/*.html` with the Nu HTML
   checker (`vnu-jar`, needs Java: run it in the `verify` job, not the Playwright container) and
   check links in `dist/` (internal ones offline; external ones weekly, not on every PR).

@@ -1,0 +1,6 @@
+# Build output, copied vendor files and test PDFs aren't our source.
+paths-ignore:
+  - dist
+  - public/pdfjs
+  - public/ocr
+  - e2e/corpus
