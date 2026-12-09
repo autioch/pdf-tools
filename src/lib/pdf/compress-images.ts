@@ -99,22 +99,46 @@ function channels(dict: PDFDict): 1 | 3 | undefined {
   return undefined;
 }
 
+interface Box {
+  readonly width: number;
+  readonly height: number;
+}
+
+const bigger = (a: Box | undefined, b: Box): Box => ({
+  width: Math.max(a?.width ?? 0, b.width),
+  height: Math.max(a?.height ?? 0, b.height),
+});
+
 /** The biggest page each image is drawn on, in points; images in nested forms get the biggest page. */
-function pageSizes(doc: PDFDocument): { byImage: Map<string, number>; largest: number } {
-  const byImage = new Map<string, number>();
-  let largest = 0;
+function pageSizes(doc: PDFDocument): { byImage: Map<string, Box>; largest: Box } {
+  const byImage = new Map<string, Box>();
+  let largest: Box = { width: 0, height: 0 };
   for (const page of doc.getPages()) {
-    const side = Math.max(page.getWidth(), page.getHeight());
-    largest = Math.max(largest, side);
+    const box = { width: page.getWidth(), height: page.getHeight() };
+    largest = bigger(largest, box);
     const xObjects = page.node.Resources()?.lookup(PDFName.of('XObject'));
     if (!(xObjects instanceof PDFDict)) continue;
     for (const [, value] of xObjects.entries()) {
       if (!(value instanceof PDFRef)) continue;
       const key = value.toString();
-      byImage.set(key, Math.max(byImage.get(key) ?? 0, side));
+      byImage.set(key, bigger(byImage.get(key), box));
     }
   }
   return { byImage, largest };
+}
+
+/**
+ * Longest side to scale an image down to, so neither of its sides falls under `dpi` pixels per
+ * inch of the page's matching side. Taking the side that needs more keeps a long strip (say
+ * 40000 × 512 px across a page) from losing its short side, which scaling by the longest side
+ * alone would squash to a few pixels. Assumes the image is drawn upright, as nearly all are.
+ */
+export function targetSide(image: Box, page: Box, dpi: number): number {
+  const scale = Math.min(
+    1,
+    Math.max(((page.width / 72) * dpi) / image.width, ((page.height / 72) * dpi) / image.height),
+  );
+  return Math.max(1, Math.round(Math.max(image.width, image.height) * scale));
 }
 
 /** What to send to the encoder for this stream, or undefined to leave it as it is. */
@@ -145,8 +169,8 @@ function encodeInput(
 }
 
 /**
- * Re-encode large RGB and gray images as JPEG at `quality`, scaled down so no image has more
- * than `dpi` pixels per inch of the page it's on. Keeps an image unless the new copy is at least
+ * Re-encode large RGB and gray images as JPEG at `quality`, scaled down to about `dpi` pixels
+ * per inch of the page they're on (see {@link targetSide}). Keeps an image unless the new copy is at least
  * 10% smaller. Returns how many images were replaced.
  */
 export async function compressImages(
@@ -167,8 +191,8 @@ export async function compressImages(
     if (!input) continue;
     const width = lookupNumber(object.dict, 'Width') ?? 0;
     const height = lookupNumber(object.dict, 'Height') ?? 0;
-    const pageSide = byImage.get(ref.toString()) ?? largest;
-    const maxSide = Math.max(1, Math.round((pageSide / 72) * dpi));
+    const page = byImage.get(ref.toString()) ?? largest;
+    const maxSide = targetSide({ width, height }, page, dpi);
     const result = await encode({ ...input, width, height, maxSide, quality });
     if (!result || result.bytes.length > object.contents.length * MIN_SAVING) continue;
 

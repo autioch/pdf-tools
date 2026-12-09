@@ -1,6 +1,7 @@
 import { PDFDocument, PDFName, PDFNumber, PDFRawStream } from '@cantoo/pdf-lib';
 import { describe, expect, it, vi } from 'vitest';
 import { mergePdfs, splitPdf, type ImageEncoder } from './index';
+import { targetSide } from './compress-images';
 import { makeJpegHeader, makePng } from './test-utils';
 
 /** A one-page PDF showing `image` across the page. */
@@ -86,6 +87,19 @@ describe('image compression', () => {
     expect(image?.contents.length).toBe(1_000);
   });
 
+  it.each([
+    // A4 portrait scan at 300 dpi: halved, as before.
+    [{ width: 2480, height: 3508 }, { width: 595, height: 842 }, 1754],
+    // A photo on a landscape page.
+    [{ width: 4000, height: 3000 }, { width: 842, height: 595 }, 1754],
+    // A strip across a short page keeps 150 dpi on its short side too.
+    [{ width: 40_000, height: 512 }, { width: 500, height: 125 }, 20_345],
+    // Already under the limit: left at its size.
+    [{ width: 200, height: 200 }, { width: 300, height: 300 }, 200],
+  ])('scales a %o image on a %o page to %i px', (image, page, side) => {
+    expect(targetSide(image, page, 150)).toBe(side);
+  });
+
   it('sends raw RGB samples from a Flate image', async () => {
     const doc = await PDFDocument.create();
     // Noise, so Flate can't shrink it under the 50 KB threshold.
@@ -109,7 +123,7 @@ describe('image compression', () => {
       encodeImage,
     });
     expect(encodeImage).toHaveBeenCalledWith(
-      expect.objectContaining({ format: 'rgb', width: 200, height: 200, maxSide: 625 }),
+      expect.objectContaining({ format: 'rgb', width: 200, height: 200, maxSide: 200 }),
     );
     const call = vi.mocked(encodeImage).mock.calls[0]?.[0];
     expect(call?.data).toEqual(pixels);
