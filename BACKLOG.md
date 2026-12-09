@@ -33,10 +33,6 @@ Visitor-facing text follows the `english-copy` skill.
 
 ### Now: Ready, in this order
 
-- **A1 `llms.txt` · P3 · Ready** — `public/llms.txt`: what the site does, what it can't do, that
-  files never leave the device, that there's no API (an agent must use the page like a person),
-  links to the licence list and the repository. Keep `robots.txt` open. A test checks the file is
-  served as `text/plain`.
 - **F22 Protect the result with a password · P1 · Ready** — an output option "Protect with a
   password": a password field with a show toggle and a note that a lost password can't be
   recovered. Encrypt with AES-256 via `@cantoo/pdf-lib` `encrypt({ userPassword,
