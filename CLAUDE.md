@@ -49,6 +49,27 @@ from `netlify.toml`**, and fail on any console error (CSP violations included) o
 the origin. Without `npx playwright install`, point at an existing Chromium with
 `PLAYWRIGHT_CHROMIUM_PATH=/path/to/chrome`.
 
+## Workstyle
+
+- **Short, concise, direct.** Cut filler; don't sugar-coat.
+- **Vet every request** against industry standards, security and common sense; push back hard
+  when it fails. The owner relies on this: it's the job, not a courtesy. When a request is wrong,
+  unsafe, or has a clearly better option, lead with the objection, the evidence and the better
+  option, then wait. "Don't build this" is a valid outcome. Bluntness must be earned by
+  evidence, not opinion. If it passes, proceed.
+- **Decide vs. ask, by reversibility × blast radius.** Don't stop on every unknown. Reversible,
+  low-blast (naming, layout, a local refactor): pick the sensible default, act, note it. Always
+  ask when it's irreversible or high-blast: deleting or overwriting user data, security,
+  anything leaving the machine (push, deploy, send, publish), or money. A recurring ask becomes
+  a codified default or an automated check, not a standing prompt. Codified defaults so far:
+  D1 (Ready items and small changes: push, merge and deploy without asking, with CI and preview
+  checks as the gate).
+- **Ask with options.** When you do stop, offer multiple choice with your recommendation first,
+  and record the answer where the work lives (`BACKLOG.md`, `docs/research.md`), not only in
+  chat.
+- **Durable rules live in the repo, not memory.** A convention that must hold across sessions
+  belongs in tracked markdown, never only in agent memory.
+
 ## Workflow
 
 The maintainer gives direction and feedback **in chat** (not via PR reviews). Plans and ideas live

@@ -16,6 +16,24 @@ no HSTS preload (it would cover all of `jakub.page`, takes months to undo, and `
 HTTPS-only in browsers); F19 shows an estimate only; the table view (F16) has the controls
 too; R3's results go to an unlisted `/research` page.
 
+Answered on 2026-12-09:
+
+- D1 stays the codified default under the new workstyle rule ("always ask before push/deploy"
+  applies outside Ready items and small changes).
+- **D10** files with owner-only passwords: **(c)**, keep the restrictions in the result by
+  default, with a checkbox to remove them (only for files the visitor may change). → F36.
+- **D11** releases and self-hosting: **no**. S7, S8 and C10 dropped; R2's findings stay below
+  for reference.
+- **D12** features: the basics: password (F22), D10 checkbox (F36), fit pages to one size (F27),
+  page numbers (F23), title and author (F24), drop anywhere (F21). The rest stays proposed.
+- **D13** Word to PDF: **don't build**; when an Office file is dropped, explain how to save it
+  as PDF. → F35.
+- **D14** cryptographic signing: **not now**; revisit when `@libpdf/core` matures.
+- **D15** on-device AI and WebMCP: not now. `llms.txt` yes (A1).
+- Repo security settings (secret scanning, push protection, Dependabot security updates):
+  approved, but the GitHub proxy refuses settings writes from the agent. → Q12, for the
+  maintainer.
+
 - **D1 Autonomous loop** (accepted). Treat `Ready` items as approved plans: implement, open the PR, get CI
   green, verify the preview, merge, verify production, report briefly in chat, take the next
   item. Stop and ask only for `Decision` items or a real blocker. Needs a matching change to the
@@ -271,3 +289,190 @@ nothing links to it (an E2E test checks the last two). Every row links to its so
   https://securityheaders.com/?q=pdf.jakub.page&followRedirects=on
 - Nothing to fix. The headers come from `netlify.toml` and the E2E server uses the same file,
   so a change that breaks the CSP fails the tests.
+
+## Research batch 2 (2026-12-09)
+
+The maintainer's questions from 2026-12-09, one section each. Library comparison in its own
+file: [pdf-libraries.md](pdf-libraries.md).
+
+### Test files: do we need real PDFs and expected outputs?
+
+- Today: fixtures are generated in code (`lib/pdf/test-utils.ts`), so they're small, legal and
+  exact, but they only contain what we thought to put in. Real files break in ways we don't
+  imagine (broken xref tables, odd fonts, JBIG2 scans, incremental updates, huge pages).
+- **Expected outputs ("golden files") aren't worth it**: our output bytes change with every
+  library update (object order, compression) while staying correct, so byte diffs fail for
+  nothing. Check **properties** instead:
+  1. an independent parser accepts the result: `qpdf --check` (via `@neslinesli93/qpdf-wasm`,
+     dev only) and pdf.js loads it without warnings;
+  2. the facts match: page count, page sizes and rotation, text per page (pdf.js text
+     extraction), fonts still embedded, form fields, links, outline, no JavaScript or actions;
+  3. pages look the same: render each page before and after with pdf.js and compare pixels
+     (small tolerance). This catches lost images, fonts and rotation.
+- **Comparing with other tools isn't needed**: an independent validator (qpdf) plus the render
+  comparison already tells us the file is valid and unchanged. veraPDF would matter only if we
+  promise PDF/A.
+- **Real files**: a small corpus of public, licence-clear files (pdf.js's test corpus is
+  Apache-2.0; the PDF Association and veraPDF corpora are CC-BY), listed with source and licence
+  in `e2e/corpus/README.md`. Commit only small ones (a few MB in total); download larger ones in
+  CI by URL and checksum. Never personal files. → Q8.
+
+### Drop files anywhere on the page
+
+- Today only the dashed box accepts drops; dropping elsewhere makes the browser open the file
+  and leave the page. Fix: listen for `dragover`/`drop` on `document`, show a full-page overlay
+  while dragging, and always `preventDefault` so a missed drop never navigates away. Keyboard
+  and click flows stay as they are. Must not fight the list's drag-to-reorder (it uses pointer
+  events, not HTML drag and drop, so no clash). → F21.
+
+### How AI can use the site
+
+Two separate questions:
+
+1. **AI agents using the site for someone.** Agents that drive a browser can already use it.
+   Helping them:
+   - `llms.txt` (a plain description of what the site does and its limits) and good semantic
+     HTML; both cheap. Our accessible names already help agents too.
+   - **WebMCP** (`document.modelContext`, before Chrome 150 `navigator.modelContext`) lets a page
+     offer tools (e.g. "merge these files") to the browser's agent. It's in a Chrome origin trial
+     since Chrome 149 (May 2026), only Gemini in Chrome uses it, the API moved once already, and
+     using it needs an origin-trial token. Too early; check again in mid-2027.
+     [Chrome 149 overview](https://dev.to/thousand_miles_ai/webmcp-in-chrome-149-web-pages-get-a-tool-api-for-ai-agents-bfi).
+   - An AI that only has the files (a chatbot) can't use the site: there is no API, by design.
+2. **AI features inside the site.** Only on-device AI fits the privacy promise. Chrome's
+   Summarizer API is stable since Chrome 138 and the Prompt API since 148 (Gemini Nano, or Phi in
+   Edge), but desktop only, with a one-time model download and 22 GB free disk. Possible
+   features: a summary of a file, suggested file names, "what is this document". Works only for
+   part of the visitors and must fall back silently.
+   [Chrome built-in AI](https://developer.chrome.com/docs/ai/built-in-apis).
+   Cloud AI is out: it would send file contents away. → A1 (llms.txt), D15 (on-device AI).
+
+### Which checks we have, and which are missing
+
+| Area           | Have                                                                                                            | Missing                                                                                                                                     |
+| -------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Code quality   | Prettier, ESLint with module boundaries, `astro check` (strictest TS), unit tests                               | coverage report (optional)                                                                                                                  |
+| Behaviour      | E2E in Chromium, Firefox, WebKit; mobile viewport; offline                                                      | real-file corpus and output validation (Q8)                                                                                                 |
+| Performance    | bundle budgets; Lighthouse CI (perf ≥ 0.95)                                                                     | —                                                                                                                                           |
+| Accessibility  | axe in E2E (serious/critical fail); Lighthouse a11y = 1; keyboard tests                                         | manual screen-reader pass (with the redesign)                                                                                               |
+| Web security   | CSP and headers from one file, tested in E2E; console-error and outside-request guards; Observatory A+ (manual) | header check in CI (assert the deployed preview's headers), CodeQL, **secret scanning and Dependabot security updates are off on the repo** |
+| Supply chain   | lockfile, Dependabot weekly, licence file                                                                       | `npm audit signatures`, OSV-Scanner on PRs, review of new transitive packages (R4 folded into Q9)                                           |
+| PDF security   | scripts, launch and submit actions, attachments removed (D9); encrypted files handled                           | malicious-file corpus (Q8); output check that nothing new appears (R4 → Q8)                                                                 |
+| Markup and SEO | Lighthouse SEO/best practices                                                                                   | HTML validation (Nu validator, `vnu-jar` in CI), link check; `llms.txt` (A1)                                                                |
+| UI/UX          | —                                                                                                               | visual regression (Q5, after the redesign), fresh-eyes review (X3)                                                                          |
+
+"AI ready" scanners mostly check `llms.txt`, `robots.txt` rules for AI crawlers, structured
+data and semantic HTML; A1 covers that.
+
+### What can go wrong when working with PDFs
+
+Already handled: encrypted files, field-name clashes when merging forms (renamed `f2.total`),
+outlines and tagged structure carried over, page rotation, scripts and risky actions removed,
+attachments dropped, size warnings (D8). Still to watch:
+
+- **Broken files**: bad xref tables, wrong offsets, truncated downloads. pdf.js repairs a lot,
+  pdf-lib less; a file that renders may still fail to merge. Error messages must name the file
+  (they do); a "repair" path via qpdf-wasm is possible.
+- **Huge or hostile files**: decompression bombs, deep object nesting, thousands of pages, giant
+  images. Workers protect the page; memory can still run out. The size limits (D8) and a page
+  limit for thumbnails help.
+- **Page boxes**: MediaBox vs CropBox vs `/Rotate` and `/UserUnit`; inherited attributes from the
+  page tree. Getting these wrong shifts or crops pages in the result.
+- **Fonts**: missing fonts (not embedded) render differently elsewhere; subset fonts with the same
+  name in different files must not be merged as one (our dedupe compares bytes, which is safe).
+- **Colour**: CMYK and ICC-based images; JPEG 2000 and JBIG2 scans; re-encoding them in "Make it
+  smaller" must keep colours right.
+- **Interactive parts lost on merge**: named destinations, page labels, optional content
+  (layers), form calculations (JavaScript, removed on purpose), XFA forms (never carried).
+- **Digital signatures**: any change invalidates them. We should warn when a signed file is
+  added (not done yet → part of F33).
+- **PDF/A and PDF/UA**: merging keeps neither guaranteed. Don't claim them.
+- **Metadata leaks**: old XMP metadata, document IDs, edit history from incremental saves. We
+  write a new file, so old revisions go; check that old XMP doesn't survive (Q8).
+- **Text extraction**: ligatures, missing ToUnicode maps; matters for OCR detection and excerpts.
+- **Images**: EXIF orientation (handled: rotated JPEGs are redrawn upright), HEIC only where the browser decodes it,
+  transparency in PNG.
+
+### What files can go into a PDF
+
+| Input                        | Today                                 | Possible                                        | Notes                                                                                       |
+| ---------------------------- | ------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| PDF                          | yes                                   |                                                 |                                                                                             |
+| JPEG, PNG, WebP              | yes                                   |                                                 | WebP is re-encoded by the browser.                                                          |
+| HEIC/HEIF                    | where the browser decodes it (Safari) |                                                 | A WASM decoder would cost ~1 MB; not worth it now.                                          |
+| GIF, BMP, AVIF               | no                                    | yes, cheap: the browser decodes them            | Draw to a canvas, embed as PNG/JPEG. GIF: first frame.                                      |
+| TIFF (multi-page scans)      | no                                    | yes, with a small decoder (`utif`, MIT, ~30 KB) | Common from office scanners and fax; one page per TIFF frame.                               |
+| SVG                          | no                                    | risky                                           | pdf-lib can draw SVG, but SVG can reference outside files; rasterising via canvas is safer. |
+| Plain text / Markdown        | no                                    | yes                                             | Lay out with an embedded font (Polish letters need a real font, ~100 KB+).                  |
+| Word, Excel, PowerPoint, ODF | no                                    | not well (see below)                            |                                                                                             |
+| HTML, e-mail                 | no                                    | no                                              | The browser's own Print → Save as PDF does it better.                                       |
+
+→ F34 (GIF, BMP, AVIF, TIFF), text later if asked.
+
+### Auditing the finished PDF in the browser
+
+- After saving, run our own inspector on the result in the worker and show a short report:
+  pages, size, page sizes, fonts embedded or not, text searchable (per page), forms, links,
+  bookmarks kept, encryption, metadata written, "no scripts or attachments". Plus a warning
+  when a source file was digitally signed (signature no longer valid).
+- Add an independent check: pdf.js loads the result and reports warnings; optionally
+  `qpdf --check` via WASM (443 KB, lazy) for a structural verdict.
+- "Open the result" (a `blob:` URL in a new tab, the browser's viewer) lets people look before
+  sending it on. Navigation isn't limited by our CSP; the blob stays on the device. → F33.
+
+### Word to PDF
+
+- No good in-browser option exists. LibreOffice in WebAssembly (ZetaOffice) needs about
+  32 MB of engine plus 15 MB of data in its best published build, and is meant to load from their
+  CDN, which our CSP forbids; self-hosting means tens of MB per visitor.
+  [ZetaOffice talk, SFSCON 2024](https://sfscon.it/wp-content/uploads/2024/11/17307577791742024-11-08-Moritz-Duge-Allotropia-LibreOffice-JavaScript-WebWidget-SFSCON-2024.pdf).
+- `mammoth` (BSD-2) turns DOCX into simple HTML: headings, lists, tables, images, but no page
+  layout, headers, footers or exact fonts. Printing that to PDF looks nothing like the original.
+- Everyone who has a .docx has a program that saves PDF: Word ("Save as → PDF"), LibreOffice,
+  Google Docs ("Download → PDF"), Pages, and phones' share sheets ("Print → Save as PDF").
+- **Recommendation: don't build it.** When someone drops a Word, Excel or PowerPoint file, say
+  how to save it as PDF in their program, then add the PDF. → D13.
+
+### "Sign with Adobe", signatures and stamps
+
+- **Acrobat Sign** (and every "request signatures" service: DocuSign, Smallpdf Sign) uploads the
+  file to the vendor's cloud and e-mails signers. It always leaves the device, so it can't be
+  part of this site. A link out is possible but sends people to the opposite of our promise.
+- **Image signature or stamp** (a picture of a signature or a company stamp placed on a page):
+  fully local, easy for the PDF part (pdf-lib draws a PNG with transparency at a position and
+  size). The work is the placement UI: click a page, drag and resize the image, keyboard
+  alternative (page number, position presets, size). Legally it's a simple electronic signature
+  at best; we must not call it a "digital signature". → F28.
+- **Cryptographic signature** (PAdES, what Adobe Reader shows as "signed by …"): needs the
+  signer's certificate and private key. In the browser that means loading a `.p12`/`.pfx` file
+  and its password into page memory: technically possible (`@libpdf/core` signs with WebCrypto),
+  but vendors warn it exposes the key, and qualified signatures (eIDAS, Polish "podpis
+  kwalifikowany") need a smart card or a remote signing service, which a browser page can't
+  reach. → D14, recommended: not now.
+
+### Password and encryption
+
+- In PDF they're the same thing. Setting a **user password** (needed to open) encrypts the
+  content with a key derived from that password: AES-256 in current PDF. Without the password
+  the file is unreadable, by anyone.
+- An **owner password** alone (no user password) also encrypts the file, but with an empty user
+  password, so anyone can open it; it only stores permission flags (print, copy, edit) that
+  programs may honour (R1, D10).
+- `@cantoo/pdf-lib` encrypts with AES-256 by default (`encrypt({ userPassword, ownerPassword,
+permissions })`; RC4 only if forced). So "add a password" = one option on the output: a
+  password field (twice, or a show toggle), AES-256, and a note that a lost password can't be
+  recovered. → F22.
+
+### One page size for all pages
+
+- A PDF page has a physical size in points (1/72 inch), separate from image resolution. A 100
+  dpi and a 300 dpi scan of an A4 sheet should both be A4 pages (595 × 842 pt); the 300 dpi one
+  just holds a sharper image. So scaling to one size doesn't touch DPI.
+- Where it helps: scanners or phone apps that write the wrong page size (e.g. a 300 dpi image
+  placed at 72 dpi gives a 2480 × 3508 pt page, 3.5 times A4), mixed A4/Letter/photo sizes,
+  receipts. Fit = scale each page's content to fit the target (A4 or Letter), keep the aspect
+  ratio, centre it, keep portrait/landscape per page (or rotate to match).
+- Implementation: embed each source page as a form XObject on a new page of the target size
+  (pdf-lib `embedPage` + `drawPage` with a scale), which keeps text and vectors sharp. Images
+  stay as they are; lowering their resolution is "Make it smaller". Links and form fields need
+  their rectangles transformed too, or are flattened. → F27.
