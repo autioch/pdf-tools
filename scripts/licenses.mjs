@@ -16,6 +16,12 @@ export const ROOTS = [
   '@tesseract.js-data/pol',
 ];
 
+/**
+ * pdf-lib dependencies replaced by our own shims in the build (src/lib/pdf/shims/, see
+ * docs/pdf-libraries.md). astro.config.mjs aliases them, so none of their code ships.
+ */
+export const SHIMMED = ['html-entities', 'culori', 'node-html-better-parser'];
+
 /** Files the site serves that aren't npm code, with where their notice comes from. */
 const ASSETS = [
   ['pdf.js standard fonts (Foxit)', 'pdfjs-dist/standard_fonts/LICENSE_FOXIT'],
@@ -45,7 +51,8 @@ async function readPackage(name) {
 }
 
 /**
- * The roots and every package they depend on (not dev or peer dependencies), sorted by name.
+ * The roots and every package they depend on (not dev or peer dependencies, not shimmed),
+ * sorted by name.
  * Packages hoisted to the top of node_modules only: the lockfile has no nested copies of these.
  */
 export async function collectPackages(roots = ROOTS) {
@@ -53,7 +60,7 @@ export async function collectPackages(roots = ROOTS) {
   const queue = [...roots];
   while (queue.length > 0) {
     const name = queue.shift();
-    if (name === undefined || seen.has(name)) continue;
+    if (name === undefined || seen.has(name) || SHIMMED.includes(name)) continue;
     const pkg = await readPackage(name);
     seen.set(name, pkg);
     queue.push(...Object.keys(pkg.json.dependencies ?? {}));

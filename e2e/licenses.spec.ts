@@ -16,8 +16,12 @@ test('the footer links to the licenses of everything the site ships', async ({ p
   const shipped = Object.keys(pkg.dependencies).filter(
     (name) => !/^(astro|tailwindcss|@tailwindcss\/)/.test(name),
   );
-  for (const name of [...shipped, 'tesseract.js-core', 'fflate', 'culori']) {
+  for (const name of [...shipped, 'tesseract.js-core', 'fflate']) {
     expect(text, name).toContain(`\n${name} `);
+  }
+  // Replaced by our shims in the build, so none of their code ships.
+  for (const name of ['culori', 'html-entities', 'node-html-better-parser']) {
+    expect(text, name).not.toContain(`\n${name} `);
   }
   for (const asset of ['Foxit', 'Liberation Sans', 'OpenJPEG', 'JBIG2', 'QCMS', 'Leptonica']) {
     expect(text, asset).toContain(asset);

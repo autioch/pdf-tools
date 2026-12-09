@@ -1,7 +1,8 @@
 // @ts-check
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
-import { licenses } from './scripts/licenses.mjs';
+import { licenses, SHIMMED } from './scripts/licenses.mjs';
 import { serviceWorker } from './scripts/service-worker.mjs';
 
 export default defineConfig({
@@ -14,6 +15,15 @@ export default defineConfig({
   },
   vite: {
     plugins: [tailwindcss()],
+    resolve: {
+      // pdf-lib's SVG, XFA and XMP helpers pull in about a fifth of the PDF worker; small shims
+      // cover what we use (docs/pdf-libraries.md, L2). Only bare imports match, so the shim
+      // tests can still load the real packages.
+      alias: SHIMMED.map((name) => ({
+        find: new RegExp(`^${name}$`),
+        replacement: fileURLToPath(new URL(`./src/lib/pdf/shims/${name}.ts`, import.meta.url)),
+      })),
+    },
     build: {
       assetsInlineLimit: 0,
       rollupOptions: {

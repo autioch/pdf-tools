@@ -8,7 +8,7 @@ Versions, licences and dates from `npm view`; bundle numbers measured on our bui
 
 | Package           | Role                       | Licence    | Where                 | Cost (gzip)                                |
 | ----------------- | -------------------------- | ---------- | --------------------- | ------------------------------------------ |
-| `@cantoo/pdf-lib` | read, edit, write, encrypt | MIT        | PDF worker            | ~249 KB worker total (budget 260)          |
+| `@cantoo/pdf-lib` | read, edit, write, encrypt | MIT        | PDF worker            | ~204 KB worker total (budget 260)          |
 | `pdfjs-dist`      | render pages, thumbnails   | Apache-2.0 | render worker         | ~500 KB with its own worker (budget 550)   |
 | `tesseract.js`    | OCR                        | Apache-2.0 | lazy client + `/ocr/` | 7 KB client; ~1 MB engine + ~3 MB/language |
 
@@ -33,7 +33,9 @@ them. We use only a sliver of each. Options, cheapest first:
    to hex/rgb strings or throwing for anything else, and a parser stub that throws (SVG/HTML
    drawing, which we never call). Estimated saving 25–30 KB gzip. Risk: the shims must match the
    real behaviour on our paths; unit tests for metadata, forms and colours plus the E2E suite
-   cover them. → item L2 in `BACKLOG.md`.
+   cover them. **Done (L2, 2026-12-09):** shims in `src/lib/pdf/shims/`, aliased in
+   `astro.config.mjs`, also left out of `licenses.txt`. The worker went from 248.7 KB to
+   204.4 KB gzip (−44.3 KB, more than estimated).
 2. Upstream a change making SVG support a separate entry point. Better long term, slower.
 3. Use the original `pdf-lib`: smaller, but unmaintained since 2021 and no decryption (D2).
 
@@ -67,6 +69,6 @@ them. We use only a sliver of each. Options, cheapest first:
 ## Conclusions
 
 - Keep the current three. No licence or maintenance problem.
-- Do L2 (shim the SVG packages) to win back ~10% of the worker budget.
+- L2 done: the SVG packages are shimmed, the worker is 44 KB gzip smaller.
 - Consider `qpdf-wasm` as a dev-only validator in tests (R5 test corpus).
 - Spike `@libpdf/core` only if we decide on cryptographic signing (D14).
