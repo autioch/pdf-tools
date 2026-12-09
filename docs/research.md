@@ -238,3 +238,19 @@ offer. Sources are listed at the end of each point.
 - **Proxy**: the site only ever requests its own origin, so a proxy rule allowing
   `pdf.jakub.page` (GET only) is all it needs. A company that wants to pin a version should
   self-host a release; a public website can't be pinned to a version from outside.
+
+## R3 Competitors and browser abilities (2026-12-09)
+
+The comparison table lives on the unlisted page `/research/` (`src/pages/research.astro`):
+`noindex, nofollow` in a meta tag and an `X-Robots-Tag` header, no canonical link, no script,
+nothing links to it (an E2E test checks the last two). Every row links to its sources.
+
+- Every popular web tool (Acrobat online, iLovePDF, Smallpdf, PDF24, Sejda) uploads files and
+  deletes them after 1–2 hours. Only desktop apps, the browsers' own viewers, self-hosted
+  Stirling PDF and this site keep files on the device.
+- Free web tiers ration use: Smallpdf about 2 tasks a day, Sejda 3 an hour with 50 MB / 200
+  pages, iLovePDF per-tool size caps. PDF24 has no limits and EU servers, but uploads; its
+  offline app is Windows only.
+- Browsers now fill forms, annotate and sign; Firefox's viewer also reorders, deletes and
+  exports pages. Merging separate files, splitting, shrinking and OCR still need a tool.
+- Features worth adding, as proposals: see D12 in `BACKLOG.md` and the second table on the page.

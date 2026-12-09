@@ -6,9 +6,13 @@ import SiteFooter from '@components/SiteFooter.astro';
 interface Props {
   title: string;
   description: string;
+  /** For unlisted pages: tells search engines to skip it and leaves out the footer's script. */
+  unlisted?: boolean;
+  /** Room for wide tables. */
+  wide?: boolean;
 }
 
-const { title, description } = Astro.props;
+const { title, description, unlisted = false, wide = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
@@ -19,7 +23,11 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {unlisted ? (
+      <meta name="robots" content="noindex, nofollow" />
+    ) : (
+      <link rel="canonical" href={canonical} />
+    )}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -31,9 +39,14 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   </head>
   <body class="flex min-h-dvh flex-col bg-white font-sans text-neutral-900 antialiased">
     <SiteHeader />
-    <main class="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:py-16">
+    <main
+      class:list={[
+        'mx-auto w-full flex-1 px-4 py-10 sm:py-16',
+        wide ? 'max-w-screen-2xl' : 'max-w-3xl',
+      ]}
+    >
       <slot />
     </main>
-    <SiteFooter />
+    {!unlisted && <SiteFooter />}
   </body>
 </html>
