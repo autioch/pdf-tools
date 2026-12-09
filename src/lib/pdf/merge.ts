@@ -5,6 +5,7 @@ import { PdfError } from './errors';
 import { loadDocument } from './load';
 import { strictest, type PdfPermissions } from './permissions';
 import type { PageNumberPosition } from './page-numbers';
+import type { PageSize } from './page-size';
 import type { SanitizeReport } from './sanitize';
 import { readStructure, writeStructure, type SourceStructure } from './structure';
 import type { PdfSource } from './types';
@@ -24,6 +25,8 @@ export interface MergeOptions {
   readonly title?: string | undefined;
   /** Author stored in the output's metadata; none when empty. */
   readonly author?: string | undefined;
+  /** Fit every page of the result to this paper size, keeping its orientation. */
+  readonly pageSize?: PageSize | undefined;
   /** Number the result's pages from 1 at this spot. */
   readonly pageNumbers?: PageNumberPosition | undefined;
   /** Re-encode large images to make the file smaller (in the worker only). */
@@ -93,6 +96,7 @@ export async function mergePdfs(
   return finishDocument(output, {
     title: options.title,
     author: options.author,
+    pageSize: options.pageSize,
     pageNumbers: options.pageNumbers,
     compress: options.compress,
     password: options.password,

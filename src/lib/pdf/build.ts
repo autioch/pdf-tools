@@ -5,6 +5,7 @@ import { dropStandardFonts } from './fonts';
 import { PdfError } from './errors';
 import { writeXmp } from './xmp';
 import { addPageNumbers, type PageNumberPosition } from './page-numbers';
+import { fitPages, type PageSize } from './page-size';
 import { pruneUnreachable } from './objects';
 import { ALL_ALLOWED, toEncryptPermissions, type PdfPermissions } from './permissions';
 import { sanitizePages, type SanitizeReport } from './sanitize';
@@ -35,6 +36,8 @@ export interface FinishOptions {
   readonly title?: string | undefined;
   /** Author stored in the document's metadata; none when empty. */
   readonly author?: string | undefined;
+  /** Fit every page to this paper size. */
+  readonly pageSize?: PageSize | undefined;
   /** Number the pages from 1 at this spot. */
   readonly pageNumbers?: PageNumberPosition | undefined;
   /** Make the file smaller: drop built-in fonts, and re-encode large images with `encodeImage`. */
@@ -62,9 +65,20 @@ function randomOwnerPassword(): string {
  */
 export async function finishDocument(
   output: PDFDocument,
-  { title, author, pageNumbers, compress, encodeImage, password, restrictions }: FinishOptions = {},
+  {
+    title,
+    author,
+    pageSize,
+    pageNumbers,
+    compress,
+    encodeImage,
+    password,
+    restrictions,
+  }: FinishOptions = {},
 ): Promise<{ bytes: Uint8Array; report: SanitizeReport }> {
   const report = sanitizePages(output);
+  // Before the numbers, so they sit on the new paper, not on the scaled content.
+  if (pageSize) fitPages(output, pageSize);
   if (pageNumbers) addPageNumbers(output, pageNumbers);
   output.setProducer('pdf.jakub.page');
   output.setCreator('pdf.jakub.page');

@@ -25,6 +25,7 @@ export { inspectPdf } from './inspect';
 export type { PdfFont } from './fonts';
 export type { PdfPermissions } from './permissions';
 export type { PageNumberPosition } from './page-numbers';
+export type { PageSize } from './page-size';
 export { isOutOfMemory, PdfError, type PdfErrorCode } from './errors';
 export type {
   PdfSource,

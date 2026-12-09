@@ -14,7 +14,8 @@
 - Opens password-protected PDFs when the visitor types the password.
 - Protects the result with a password (AES-256) if the visitor sets one. A file whose owner
   limits printing, copying or editing passes those limits on, unless the visitor removes them.
-- Sets the title and author of the result, and can number its pages.
+- Sets the title and author of the result, can number its pages, and can fit every page to
+  A4 or Letter.
 - Makes files smaller by re-encoding large photos and scans.
 - Makes scanned pages searchable with text recognition (English and Polish), on the device.
 - Shows file details: page count and sizes, title and author, which program made the file, and
