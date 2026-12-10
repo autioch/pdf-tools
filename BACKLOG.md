@@ -40,13 +40,6 @@ Visitor-facing text follows the `english-copy` skill.
 
 ### Now (continued): approved 2026-12-10, in this order
 
-- **F33 Result report · P2 · Ready** — after saving, the worker inspects the result and the done
-  panel lists: pages, size, embedded fonts (and any not embedded), whether the text is searchable,
-  form fields, links, bookmarks, encryption and restrictions, title and author, and "no scripts
-  or attachments". A warning when a source was digitally signed: the signature doesn't carry over.
-  The view code is lazy-loaded (main-thread budget). "Open the result" in a new tab only if the
-  CSP allows the `blob:` navigation; otherwise left out and noted. Tests: unit (report from
-  generated files), E2E (report shown after a merge, signed-source warning).
 - **F30 Flatten forms and notes · P3 · Ready** — output option "Flatten forms and notes": field
   values and annotations (except links) become part of the page, so they can't be changed and
   print the same everywhere. Fields without an appearance get one generated first; annotations

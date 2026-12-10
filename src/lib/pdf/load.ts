@@ -13,8 +13,21 @@ export interface LoadedDocument {
   readonly restrictions: PdfPermissions | null;
 }
 
-const open = (bytes: Uint8Array, password?: string) =>
-  PDFDocument.load(bytes, { updateMetadata: false, ...(password !== undefined && { password }) });
+async function open(bytes: Uint8Array, password?: string): Promise<PDFDocument> {
+  const doc = await PDFDocument.load(bytes, {
+    updateMetadata: false,
+    ...(password !== undefined && { password }),
+  });
+  if (password !== undefined && !doc.context.trailerInfo.Info) {
+    // pdf-lib decrypts the cross-reference stream too (it is never encrypted), which garbles
+    // it and loses the document info: the title and author would read as missing. The info
+    // object itself decrypts fine, so take its reference from an undecrypted read.
+    const raw = await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
+    const info = raw.context.trailerInfo.Info;
+    if (info) doc.context.trailerInfo.Info = info;
+  }
+  return doc;
+}
 
 /** Load a PDF, translating library errors into {@link PdfError}. Internal to this module. */
 export async function loadDocument(

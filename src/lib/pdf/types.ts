@@ -63,6 +63,8 @@ export interface PdfFeatures {
   readonly attachments: boolean;
   /** Actions that open other programs or files, send form data, or play media. */
   readonly riskyActions: boolean;
+  /** A digital signature (or a document timestamp). It can't carry over to a new file. */
+  readonly signed: boolean;
 }
 
 export interface PdfInfo {

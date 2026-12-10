@@ -48,7 +48,9 @@ import {
   setOcr,
   setPages,
   setPhase,
+  setReport,
   setProgress,
+  signedNames,
   unlockItem,
   type MergeItem,
   type ReadyItem,
@@ -316,6 +318,7 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
           sizes: sizes(ready, zip.length),
           locked: outputPassword(store.get()) !== undefined,
           restricted: keepsRestrictions(store.get()),
+          signed: signedNames(ready),
         }),
       );
     }, 'Splitting didn’t work. Try again, or try fewer files at a time.');
@@ -371,16 +374,24 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
           },
         );
         saveBytes(bytes as Uint8Array<ArrayBuffer>, filename, 'application/pdf');
+        const password = outputPassword(state);
         store.update((s) =>
           setPhase(s, {
             kind: 'done',
             filename,
             removed: report,
             sizes: sizes(ready, bytes.length),
-            locked: outputPassword(state) !== undefined,
+            locked: password !== undefined,
             restricted: keepsRestrictions(state),
+            signed: signedNames(ready),
           }),
         );
+        // The download holds its own copy, so these bytes can go to the worker to be read back.
+        pdf
+          .run('report', { name: filename, bytes, password })
+          .then((summary) => store.update((s) => setReport(s, filename, summary)))
+          // Without a report the done message stands on its own.
+          .catch(() => undefined);
       },
       ready.length === 1
         ? 'Couldn’t make the new PDF. Try again, or try a different page selection.'

@@ -147,6 +147,7 @@ describe('inspectPdf', () => {
       javascript: false,
       attachments: false,
       riskyActions: false,
+      signed: false,
     });
 
     const rich = await inspect(async (doc) => {
@@ -173,6 +174,7 @@ describe('inspectPdf', () => {
       javascript: true,
       attachments: true,
       riskyActions: false,
+      signed: false,
     });
   });
 

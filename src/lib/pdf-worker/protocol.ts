@@ -7,6 +7,7 @@ import type {
   MergeSource,
   PdfErrorCode,
   PdfInfo,
+  PdfReport,
   PdfSource,
   SplitInput,
   SplitResult,
@@ -23,6 +24,7 @@ export interface TiffSource {
 /** Requests the worker understands, keyed by operation, with the progress each one reports. */
 export interface Operations {
   inspect: { input: PdfSource; output: PdfInfo; progress: never };
+  report: { input: PdfSource; output: PdfReport; progress: never };
   merge: {
     input: { sources: MergeSource[]; options?: MergeOptions };
     output: MergeResult;

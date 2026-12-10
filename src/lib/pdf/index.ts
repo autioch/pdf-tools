@@ -22,6 +22,7 @@ export { splitPdf, type SplitInput, type SplitResult } from './split';
 export { addTextLayers, type TextLayer, type TextLayerInput } from './text-layer';
 export { removedAnything, type SanitizeReport } from './sanitize';
 export { inspectPdf } from './inspect';
+export { reportPdf, type PdfReport } from './report';
 export type { PdfFont } from './fonts';
 export type { PdfPermissions } from './permissions';
 export type { PageNumberPosition } from './page-numbers';

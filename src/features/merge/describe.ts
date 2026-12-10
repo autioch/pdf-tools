@@ -204,6 +204,20 @@ export function createDateFormatter(locale?: string): (date: Date) => string {
 const joinOr = (items: readonly string[]): string =>
   items.length < 2 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} or ${items.at(-1) ?? ''}`;
 
+/**
+ * A warning about signed sources, or null. Copying pages changes the bytes a signature covers,
+ * so no tool can keep it valid.
+ */
+export function describeSigned(names: readonly string[]): string | null {
+  const quoted = names.map((name) => `“${name}”`);
+  if (quoted.length === 0) return null;
+  const who =
+    quoted.length === 1
+      ? `${quoted[0] ?? ''} was`
+      : `${quoted.slice(0, -1).join(', ')} and ${quoted.at(-1) ?? ''} were`;
+  return `${who} digitally signed. Signatures don’t carry over, so what you saved isn’t signed.`;
+}
+
 /** What a file's owner forbids, as a phrase: "copying text, editing or adding comments". */
 export function describeLimits(limits: PdfPermissions): string {
   const forbidden = [

@@ -216,6 +216,16 @@ import { TABLE_COLUMNS } from './file-columns';
     class="min-h-6 text-sm text-neutral-600 data-[tone=error]:text-red-600"
   ></p>
 
+  {/* No region role: Firefox 159 crashes the tab when axe names a landmark by aria-labelledby
+       pointing at this heading. The heading alone marks the part well enough. */}
+  <div data-ref="report" class="text-sm" hidden>
+    <h2 class="font-medium">What’s in the new file</h2>
+    <dl
+      data-ref="report-list"
+      class="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 [&>dd]:break-words"
+    ></dl>
+  </div>
+
   <div data-ref="progress-row" class="flex items-center gap-3" hidden>
     <progress
       data-ref="progress"
