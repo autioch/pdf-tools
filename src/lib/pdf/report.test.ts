@@ -1,7 +1,7 @@
 import { PDFDict, PDFDocument, PDFName, PDFString, StandardFonts } from '@cantoo/pdf-lib';
 import { describe, expect, it } from 'vitest';
-import { inspectPdf, reportPdf } from './index';
-import { makeEncryptedPdf, makeLimitedPdf, makePng } from './test-utils';
+import { inspectPdf, mergePdfs, reportPdf } from './index';
+import { makeEncryptedPdf, makeLimitedPdf, makePdf, makePng } from './test-utils';
 
 const fontDicts = (doc: PDFDocument) =>
   doc.context
@@ -94,6 +94,20 @@ describe('reportPdf', () => {
     const limited = await reportPdf({ name: 'limited.pdf', bytes: await makeLimitedPdf() });
     expect(limited.locked).toBe(false);
     expect(limited.restrictions).toMatchObject({ copying: false, modifying: false });
+  });
+});
+
+describe('reading encrypted files', () => {
+  it('reads the title and author of a file that needs a password', async () => {
+    const { bytes } = await mergePdfs([{ name: 'a.pdf', bytes: await makePdf(1) }], {
+      title: 'Hello',
+      author: 'Ann',
+      password: 'secret',
+    });
+    const report = await reportPdf({ name: 'out.pdf', bytes, password: 'secret' });
+    expect(report).toMatchObject({ title: 'Hello', author: 'Ann', locked: true });
+    const info = await inspectPdf({ name: 'out.pdf', bytes, password: 'secret' });
+    expect(info.metadata).toMatchObject({ title: 'Hello', author: 'Ann' });
   });
 });
 
