@@ -41,6 +41,18 @@ Answered on 2026-12-10, after the Ready list was done:
 - **D17** proposed features made Ready: F33 result report, F26 remove blank pages, F30 flatten
   forms and notes, F34 more image formats. T2 browser support now as well. Order: T2, F34, F33,
   F30, F26, then the content pages.
+- **D18** options in the interface: a growing number of options is accepted while features are
+  still being added. Once the feature set is complete, decide what stays visible and what folds
+  away, the way the file cards already fold their details (X3/X1). Each option adds code too
+  (state, view, protocol, tests), but in small, separate pieces. Automatic safety steps
+  (removing scripts, attachments and launch actions) stay without an option.
+- **D19** shrinking images: the visitor chooses. With "Make it smaller" on, a second option
+  keeps diagrams and screenshots sharp: images with few colors are scaled down and stored
+  lossless instead of as JPEG. → F37. Background in R4 below.
+- **D20** memory: send files to the worker one at a time and free each one after its pages
+  are copied. Ready, after F26. → T4.
+- **D21** a privacy line under the heading: yes, but only claims the code guarantees. No "100%",
+  no "no limits" (1 GB cap, device memory), no slogan fragments. → C10.
 
 - **D1 Autonomous loop** (accepted). Treat `Ready` items as approved plans: implement, open the PR, get CI
   green, verify the preview, merge, verify production, report briefly in chat, take the next
@@ -484,3 +496,30 @@ permissions })`; RC4 only if forced). So "add a password" = one option on the ou
   (pdf-lib `embedPage` + `drawPage` with a scale), which keeps text and vectors sharp. Images
   stay as they are; lowering their resolution is "Make it smaller". Links and form fields need
   their rectangles transformed too, or are flattened. → F27.
+
+## R4 Image formats in PDF and what shrinking does (2026-12-10)
+
+**What PDF can hold** (ISO 32000-2, 7.4 and 8.9): an image is raw samples behind a stream
+filter. The image filters are DCTDecode (JPEG), JPXDecode (JPEG 2000, PDF 1.5+), JBIG2Decode (1-bit,
+PDF 1.4+) and CCITTFaxDecode (1-bit fax G3/G4). FlateDecode (zlib, lossless; with PNG
+predictors it's in effect PNG without the file wrapper), LZWDecode and RunLengthDecode are
+general filters that also carry images. PNG, GIF, WebP, AVIF, HEIC and TIFF can't be embedded as
+they are: we decode them and store JPEG or Flate (PNG files: pdf-lib unpacks them into Flate
+samples, plus an SMask for transparency). Transparency is a separate soft-mask image (SMask).
+
+**What "Make it smaller" does today** (`src/lib/pdf/compress-images.ts`): only 8-bit RGB or gray
+images of at least 50 KB, stored as JPEG or as plain Flate, without a soft mask, an image mask
+or a Decode array. They are scaled down to the chosen dpi of the page they're on and saved as
+JPEG. The original stays if the new copy isn't at least 10% smaller. CMYK, indexed, 1-bit,
+JBIG2, CCITT, JPEG 2000 and see-through images are left alone.
+
+**Does the format change matter?** JPEG to JPEG: no, that is just a stronger recompression.
+Flate to JPEG: yes, for images that aren't photos. JPEG blurs and rings around sharp edges, so
+screenshots, charts, diagrams and scanned text kept as 8-bit gray come out with smudges around
+letters and lines. The same pixel count stored losslessly is often smaller than JPEG when the
+image has large flat areas and few colors. For photos JPEG is the right choice. → F37 (D19):
+an option to keep such images lossless and only scale them down.
+
+**Not planned**: writing JPEG 2000 (no encoder in browsers, poor support in older viewers) and
+JBIG2 (the lossy mode is the Xerox number-swapping risk; the lossless encoder would be a large
+WebAssembly dependency).
