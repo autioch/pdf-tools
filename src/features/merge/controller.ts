@@ -388,7 +388,7 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
         );
         // The download holds its own copy, so these bytes can go to the worker to be read back.
         pdf
-          .run('report', { name: filename, bytes: bytes.slice(), password })
+          .run('report', { name: filename, bytes, password })
           .then((summary) => store.update((s) => setReport(s, filename, summary)))
           // Without a report the done message stands on its own.
           .catch(() => undefined);
