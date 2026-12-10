@@ -11,6 +11,7 @@ const MODULES = new URL('../node_modules/', import.meta.url);
 export const ROOTS = [
   '@cantoo/pdf-lib',
   'pdfjs-dist',
+  'utif',
   'tesseract.js',
   '@tesseract.js-data/eng',
   '@tesseract.js-data/pol',

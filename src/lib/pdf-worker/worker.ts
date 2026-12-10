@@ -10,6 +10,7 @@ import {
 } from '@lib/pdf';
 import { encodeImage } from './image-encoder';
 import { OUT_OF_MEMORY } from './messages';
+import { tiffPages } from './tiff-pages';
 import type {
   OperationName,
   Operations,
@@ -32,6 +33,18 @@ const handlers: {
   merge: ({ sources, options }, progress) => mergePdfs(sources, options, progress, { encodeImage }),
   split: (input) => splitPdf(input, { encodeImage }),
   image: (input) => imageToPdf(input),
+  tiff: async ({ name, bytes, fit }) => {
+    let images;
+    try {
+      images = await tiffPages(bytes);
+    } catch (error) {
+      if (isOutOfMemory(error)) throw error;
+      throw new PdfError('invalid', `Couldn’t read the TIFF image “${name}”.`, name, {
+        cause: error,
+      });
+    }
+    return imageToPdf({ name, images, fit });
+  },
   textLayer: (input) => addTextLayers(input),
 };
 

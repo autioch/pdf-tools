@@ -67,6 +67,7 @@ interface Metadata {
 const undecodable = (kind: FileKind): string => {
   if (kind === 'heic') return 'This browser can’t read HEIC images. Convert them to JPEG first.';
   if (kind === 'webp') return 'This browser can’t read WebP images. Convert them to JPEG first.';
+  if (kind === 'avif') return 'This browser can’t read AVIF images. Convert them to JPEG first.';
   return 'Couldn’t read this image.';
 };
 
@@ -156,15 +157,15 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
     }
   };
 
-  /** Turn an image into a one-page PDF, kept in memory as a Blob. */
+  /** Turn an image into a PDF (a page for each page of a TIFF), kept in memory as a Blob. */
   const convertImage = async (item: MergeItem, kind: Exclude<FileKind, 'pdf' | 'unknown'>) => {
-    const image = await prepareImage(item.file, kind);
-    const bytes = await pdf.run('image', {
-      name: item.file.name,
-      bytes: image.bytes,
-      kind: image.kind,
-      fit: item.fit ?? 'a4',
-    });
+    const name = item.file.name;
+    const fit = item.fit ?? 'a4';
+    // Browsers can't decode TIFF, so the worker does it, with a decoder it loads on first use.
+    const bytes =
+      kind === 'tiff'
+        ? await pdf.run('tiff', { name, bytes: await readBytes(item.file), fit })
+        : await pdf.run('image', { name, images: [await prepareImage(item.file, kind)], fit });
     return new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'application/pdf' });
   };
 

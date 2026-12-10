@@ -6,8 +6,8 @@
 
 ## What it does
 
-- Merges several PDFs and images (JPEG, PNG, WebP, and HEIC where the browser can read it) into
-  one PDF, in the order the visitor sets.
+- Merges several PDFs and images (JPEG, PNG, WebP, GIF, BMP, multi-page TIFF, and HEIC or AVIF
+  where the browser can read them) into one PDF, in the order the visitor sets.
 - Keeps only some pages of a file, or all but some, in any order, and turns single pages.
 - Splits a file into separate PDFs (every page, every N pages, or by page ranges), saved as a
   ZIP.
