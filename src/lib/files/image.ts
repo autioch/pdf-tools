@@ -59,7 +59,8 @@ function readOrientation(view: DataView, start: number, length: number): number 
 
 /**
  * Get an image ready to go into a PDF. JPEG and PNG pass through untouched, unless a JPEG is
- * stored sideways; other formats (WebP, HEIC) are decoded by the browser and saved as JPEG.
+ * stored sideways; other formats (WebP, HEIC, AVIF, GIF, BMP) are decoded by the browser and
+ * saved as JPEG. A GIF gives its first frame.
  * Throws {@link ImageDecodeError} when the browser can't decode the image.
  */
 export async function prepareImage(file: Blob, kind: FileKind): Promise<EmbeddableImage> {

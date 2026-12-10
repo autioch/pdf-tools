@@ -40,12 +40,6 @@ Visitor-facing text follows the `english-copy` skill.
 
 ### Now (continued): approved 2026-12-10, in this order
 
-- **F34 More image formats · P3 · Ready** — detect GIF, BMP, AVIF and TIFF by magic bytes. GIF
-  (first frame), BMP and AVIF go through the browser's decoder like the formats we have (AVIF,
-  like HEIC, only where the browser reads it; otherwise the same "can't read" card). TIFF: every
-  page becomes a PDF page, decoded with `utif` (MIT, no dependencies) loaded lazily only when a
-  TIFF is added; licence added to `scripts/licenses.mjs`. Extend the file input's `accept`. Tests:
-  unit (detection, TIFF pages), E2E (a GIF and a two-page TIFF merged).
 - **F33 Result report · P2 · Ready** — after saving, the worker inspects the result and the done
   panel lists: pages, size, embedded fonts (and any not embedded), whether the text is searchable,
   form fields, links, bookmarks, encryption and restrictions, title and author, and "no scripts

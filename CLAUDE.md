@@ -1,7 +1,7 @@
 # PDF Tools — pdf.jakub.page
 
 Privacy-first PDF utilities that run **entirely in the browser**. No uploads, no server-side
-processing, no analytics, no ads. Currently: merging PDFs and images (JPEG, PNG, WebP, HEIC where the browser reads it),
+processing, no analytics, no ads. Currently: merging PDFs and images (JPEG, PNG, WebP, GIF, BMP, TIFF; HEIC and AVIF where the browser reads them),
 splitting them into separate files (ZIP), choosing and rotating pages, opening
 password-protected files, making files smaller, making scans searchable (OCR), working offline once loaded.
 
@@ -130,6 +130,8 @@ src/
     ocr/                            Text recognition with tesseract.js (lazy). The ONLY place that
                                     imports `tesseract.js`; its worker, engine and language data
                                     are self-hosted under /ocr/.
+    tiff/                           TIFF decoding (utif), loaded by the PDF worker only when a TIFF
+                                    file is added. The ONLY place that imports `utif`.
     offline/                        Service worker (built to /sw.js by scripts/service-worker.mjs,
                                     no imports) and its idle-time registration.
     dom/                            Generic DOM helpers: typed `data-ref` lookup, templates,
@@ -174,7 +176,7 @@ Allowed dependencies: `pages → layouts/components → features → lib → sha
   tags): use the `english-copy` skill (`.claude/skills/english-copy/SKILL.md`) when writing or
   changing any of it. It must not read as AI-written or as marketing.
 - **Bundle budgets** (gzip, enforced by `npm run size` in `verify`/CI): main-thread JS ≤ 20 KB
-  total, CSS ≤ 10 KB total, each worker ≤ 260 KB, the page renderer (our worker + pdf.js's) ≤ 550 KB. Keep heavy code in workers and lazy-loaded.
+  total, CSS ≤ 10 KB total, each worker ≤ 260 KB, the lazy TIFF decoder ≤ 40 KB, the page renderer (our worker + pdf.js's) ≤ 550 KB. Keep heavy code in workers and lazy-loaded.
   Raise a budget only with a reason in the PR description.
 - **Small files, one responsibility each.** Prefer pure functions; isolate side effects at the
   edges (controller, `lib/files`, `lib/dom`).

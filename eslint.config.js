@@ -34,6 +34,10 @@ const rules = {
     group: ['tesseract.js', 'tesseract.js/*'],
     message: 'tesseract.js may only be used inside src/lib/ocr.',
   },
+  utif: {
+    group: ['utif'],
+    message: 'utif may only be used inside src/lib/tiff.',
+  },
   heavyPdf: {
     group: ['@lib/pdf'],
     allowTypeImports: true,
@@ -66,29 +70,44 @@ export default defineConfig(
     languageOptions: { globals: { ...globals.browser } },
     rules: {
       '@typescript-eslint/consistent-type-imports': 'error',
-      ...restrict('deepImport', 'tesseract', 'pdfLib', 'pdfJs', 'heavyPdf'),
+      ...restrict('deepImport', 'utif', 'tesseract', 'pdfLib', 'pdfJs', 'heavyPdf'),
     },
   },
   {
     files: ['src/shared/**'],
-    rules: restrict('deepImport', 'tesseract', 'pdfLib', 'pdfJs', 'notLib', 'notFeatures'),
+    rules: restrict('deepImport', 'utif', 'tesseract', 'pdfLib', 'pdfJs', 'notLib', 'notFeatures'),
   },
   {
     files: ['src/lib/**'],
-    rules: restrict('deepImport', 'tesseract', 'pdfLib', 'pdfJs', 'heavyPdf', 'notFeatures'),
+    rules: restrict(
+      'deepImport',
+      'utif',
+      'tesseract',
+      'pdfLib',
+      'pdfJs',
+      'heavyPdf',
+      'notFeatures',
+    ),
   },
-  { files: ['src/lib/pdf/**'], rules: restrict('deepImport', 'tesseract', 'pdfJs', 'notFeatures') },
+  {
+    files: ['src/lib/pdf/**'],
+    rules: restrict('deepImport', 'utif', 'tesseract', 'pdfJs', 'notFeatures'),
+  },
   {
     files: ['src/lib/pdf-render/**'],
-    rules: restrict('deepImport', 'tesseract', 'pdfLib', 'heavyPdf', 'notFeatures'),
+    rules: restrict('deepImport', 'utif', 'tesseract', 'pdfLib', 'heavyPdf', 'notFeatures'),
   },
   {
     files: ['src/lib/ocr/**'],
-    rules: restrict('deepImport', 'pdfLib', 'pdfJs', 'heavyPdf', 'notFeatures'),
+    rules: restrict('deepImport', 'utif', 'pdfLib', 'pdfJs', 'heavyPdf', 'notFeatures'),
   },
   {
     files: ['src/lib/pdf-worker/worker.ts'],
-    rules: restrict('deepImport', 'tesseract', 'pdfLib', 'pdfJs', 'notFeatures'),
+    rules: restrict('deepImport', 'utif', 'tesseract', 'pdfLib', 'pdfJs', 'notFeatures'),
+  },
+  {
+    files: ['src/lib/tiff/**'],
+    rules: restrict('deepImport', 'tesseract', 'pdfLib', 'pdfJs', 'heavyPdf', 'notFeatures'),
   },
   {
     files: ['*.config.{js,mjs,ts}', 'scripts/**', 'e2e/**'],
@@ -100,6 +119,6 @@ export default defineConfig(
   {
     files: ['src/lib/pdf/testing/**', 'src/lib/pdf/corpus.test.ts'],
     languageOptions: { globals: { ...globals.node } },
-    rules: restrict('deepImport', 'tesseract', 'notFeatures'),
+    rules: restrict('deepImport', 'utif', 'tesseract', 'notFeatures'),
   },
 );

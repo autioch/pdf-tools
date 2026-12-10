@@ -59,7 +59,18 @@ describe('detectKind', () => {
     ['heic', bytes(0, 0, 0, 24, 'ftypheic')],
     ['heic', bytes(0, 0, 0, 24, 'ftypmif1')],
     ['unknown', bytes(0, 0, 0, 24, 'ftypisom')],
-    ['unknown', encode('GIF89a')],
+    ['avif', bytes(0, 0, 0, 24, 'ftypavif', 0, 0, 0, 0, 'mif1miaf')],
+    ['avif', bytes(0, 0, 0, 24, 'ftypmif1', 0, 0, 0, 0, 'avifmiaf')],
+    ['heic', bytes(0, 0, 0, 24, 'ftypmif1', 0, 0, 0, 0, 'heicmiaf')],
+    // A compatible brand past the end of the box belongs to the next box.
+    ['heic', bytes(0, 0, 0, 16, 'ftypmif1', 0, 0, 0, 0, 'avif')],
+    ['gif', encode('GIF89a')],
+    ['gif', encode('GIF87a')],
+    ['tiff', bytes('II*', 0, 8, 0, 0, 0)],
+    ['tiff', bytes('MM', 0, '*', 0, 0, 0, 8)],
+    ['bmp', bytes('BM', 0, 0, 0, 0, 0, 0, 0, 0, 54, 0, 0, 0, 40, 0, 0, 0)],
+    ['bmp', bytes('BM', 0, 0, 0, 0, 0, 0, 0, 0, 26, 0, 0, 0, 12, 0, 0, 0)],
+    ['unknown', encode('BMW owners manual, page 1')],
     ['unknown', new Uint8Array()],
   ] as const)('%s', (kind, input) => {
     expect(detectKind(input)).toBe(kind);

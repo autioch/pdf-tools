@@ -1,4 +1,5 @@
 import type {
+  ImageFit,
   ImageSource,
   MergeOptions,
   MergeProgress,
@@ -12,6 +13,13 @@ import type {
   TextLayerInput,
 } from '@lib/pdf';
 
+/** A TIFF file to turn into a PDF, one page per page of the file. */
+export interface TiffSource {
+  readonly name: string;
+  readonly bytes: Uint8Array;
+  readonly fit: ImageFit;
+}
+
 /** Requests the worker understands, keyed by operation, with the progress each one reports. */
 export interface Operations {
   inspect: { input: PdfSource; output: PdfInfo; progress: never };
@@ -22,6 +30,7 @@ export interface Operations {
   };
   split: { input: SplitInput; output: SplitResult; progress: never };
   image: { input: ImageSource; output: Uint8Array; progress: never };
+  tiff: { input: TiffSource; output: Uint8Array; progress: never };
   textLayer: { input: TextLayerInput; output: Uint8Array; progress: never };
 }
 
