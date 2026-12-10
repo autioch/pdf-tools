@@ -13,6 +13,7 @@ import { createTextRecognizer, type OcrLanguage, type TextRecognizer } from '@li
 import type { SanitizeReport } from '@lib/pdf';
 import { createPageRenderer, type PageRenderer } from '@lib/pdf-render';
 import { createPdfWorker, PdfWorkerError, type PdfWorkerClient } from '@lib/pdf-worker';
+import { missingFeatures, ref } from '@lib/dom';
 import { createId, createStore, errorMessage } from '@shared';
 import {
   addItems,
@@ -93,6 +94,11 @@ const OCR_DPI = 300;
 
 /** Wire state, view and PDF services together on a `[data-merge]` root element. */
 export function mountMerge(root: HTMLElement, services: Partial<MergeServices> = {}): MergeTool {
+  // Without these the tool would fail on the first file; say so up front instead.
+  if (missingFeatures().length > 0) {
+    ref(root, 'unsupported', HTMLElement).hidden = false;
+    return { destroy() {} };
+  }
   const {
     inspector: pdf = createPdfWorker(),
     merger = createPdfWorker(),

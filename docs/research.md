@@ -34,6 +34,14 @@ Answered on 2026-12-09:
   approved, but the GitHub proxy refuses settings writes from the agent. → Q12, for the
   maintainer.
 
+Answered on 2026-12-10, after the Ready list was done:
+
+- **D16** content pages (D6) start now, as Ready, in the order B1, B2, S6, B4, C1 with C3, C2,
+  C6, C4, C5, C9, C8; plain markup, design later (X1).
+- **D17** proposed features made Ready: F33 result report, F26 remove blank pages, F30 flatten
+  forms and notes, F34 more image formats. T2 browser support now as well. Order: T2, F34, F33,
+  F30, F26, then the content pages.
+
 - **D1 Autonomous loop** (accepted). Treat `Ready` items as approved plans: implement, open the PR, get CI
   green, verify the preview, merge, verify production, report briefly in chat, take the next
   item. Stop and ask only for `Decision` items or a real blocker. Needs a matching change to the
