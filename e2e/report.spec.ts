@@ -35,7 +35,7 @@ test('reports what’s in the merged file, and that signatures don’t carry ove
   await expect(page.getByRole('status')).toContainText(
     '“deal.pdf” was digitally signed. Signatures don’t carry over',
   );
-  const report = page.getByRole('region', { name: 'What’s in the new file' });
+  const report = page.getByRole('heading', { name: 'What’s in the new file' }).locator('..');
   await expect(report).toBeVisible();
   const value = (label: string) =>
     report
