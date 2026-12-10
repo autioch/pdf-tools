@@ -38,22 +38,39 @@ Visitor-facing text follows the `english-copy` skill.
   security updates on, Secret Protection (secret scanning) on with push protection. Free for a
   public repository.
 
+### Now (continued): approved 2026-12-10, in this order
+
+- **F34 More image formats · P3 · Ready** — detect GIF, BMP, AVIF and TIFF by magic bytes. GIF
+  (first frame), BMP and AVIF go through the browser's decoder like the formats we have (AVIF,
+  like HEIC, only where the browser reads it; otherwise the same "can't read" card). TIFF: every
+  page becomes a PDF page, decoded with `utif` (MIT, no dependencies) loaded lazily only when a
+  TIFF is added; licence added to `scripts/licenses.mjs`. Extend the file input's `accept`. Tests:
+  unit (detection, TIFF pages), E2E (a GIF and a two-page TIFF merged).
+- **F33 Result report · P2 · Ready** — after saving, the worker inspects the result and the done
+  panel lists: pages, size, embedded fonts (and any not embedded), whether the text is searchable,
+  form fields, links, bookmarks, encryption and restrictions, title and author, and "no scripts
+  or attachments". A warning when a source was digitally signed: the signature doesn't carry over.
+  The view code is lazy-loaded (main-thread budget). "Open the result" in a new tab only if the
+  CSP allows the `blob:` navigation; otherwise left out and noted. Tests: unit (report from
+  generated files), E2E (report shown after a merge, signed-source warning).
+- **F30 Flatten forms and notes · P3 · Ready** — output option "Flatten forms and notes": field
+  values and annotations (except links) become part of the page, so they can't be changed and
+  print the same everywhere. Fields without an appearance get one generated first; annotations
+  are drawn from their appearance streams, then removed. Tests: unit and corpus (fields gone,
+  page renders the same within tolerance), E2E.
+- **F26 Remove blank pages · P3 · Ready** — after thumbnails, the renderer checks each page of
+  files up to 200 pages at low resolution; a page whose ink covers under 0.5% of its area counts
+  as blank. The card says "Pages 3 and 7 look blank." with a button "Leave them out", which sets
+  the page selection to exclude them; nothing changes without the click. Tests: unit (the ink
+  measure), E2E (a file with a blank page, button updates the selection).
+
 ### Later: proposed features (not chosen yet)
 
-- **F33 Result report · P2 · Proposed** — after saving, inspect the result in the worker and
-  show: pages, size, fonts embedded, searchable text, forms, links, bookmarks, encryption,
-  metadata, "no scripts or attachments"; warn when a source was digitally signed (the signature
-  no longer holds); "Open the result" in a new tab (`blob:` URL).
-- **F34 More image formats · P3 · Proposed** — GIF (first frame), BMP and AVIF through the
-  browser's decoder; multi-page TIFF with a small decoder (`utif`, MIT).
 - **F25 Pages as images · P3 · Proposed** — export chosen pages as JPEG/PNG in a ZIP (pdf.js
   renders, our ZIP writer packs).
-- **F26 Remove blank pages · P3 · Proposed** — detect from rendered thumbnails, suggest, the
-  visitor confirms.
 - **F28 Signature or stamp image · P2 · Proposed** — place a PNG on a page (click, drag, resize,
   keyboard presets). Not a digital signature, and the copy must say so. Needs a placement UI.
 - **F29 Text watermark · P3 · Proposed**
-- **F30 Flatten forms and notes · P3 · Proposed**
 - **F31 Split by size or by bookmarks · P3 · Proposed**
 - **F32 Redact · P3 · Proposed** — real removal of text and images; easy to get wrong, needs
   careful tests (PDFium WASM is a candidate engine).
@@ -66,38 +83,39 @@ Visitor-facing text follows the `english-copy` skill.
 - **D14 Cryptographic signing (PAdES) · Later** — not now (2026-12-09); revisit when
   `@libpdf/core` is stable.
 
-### Later: site basics and content pages (D6)
+### Next: site basics and content pages (D6, Ready since 2026-12-10)
 
-All copy goes through the `english-copy` skill. Each page uses `BaseLayout`, has its own title
+Order: B1, B2, S6, B4, C1 with C3, C2, C6, C4, C5, C9, C8. Plain markup in the current style;
+the design comes with X1. All copy goes through the `english-copy` skill. Each page uses `BaseLayout`, has its own title
 and description, and is linked from B1. Facts need sources linked inline.
 
-- **B1 Navigation and footer links · P1** — header: site name (home link) plus "About" and
+- **B1 Navigation and footer links · P1 · Ready** — header: site name (home link) plus "About" and
   "Privacy". Footer: Privacy, About, FAQ, Tips, Licences, Source code. The active page gets
   `aria-current="page"`. On mobile the links wrap; no hamburger menu.
-- **B2 404 page · P1 · Depends B1** — `src/pages/404.astro` in the same layout: one short line
+- **B2 404 page · P1 · Ready · Depends B1** — `src/pages/404.astro` in the same layout: one short line
   ("There’s nothing at this address.") and a link to the home page.
-- **B4 SEO · P2 · Depends B1** — `@astrojs/sitemap`, a canonical link, unique titles and
+- **B4 SEO · P2 · Ready · Depends B1** — `@astrojs/sitemap`, a canonical link, unique titles and
   descriptions per page, a `WebApplication` JSON-LD block (data, not executed, so the CSP allows
   it), an Open Graph image (1200×630 PNG rendered from an SVG by a script and committed).
-- **S6 `/.well-known/security.txt` · P2 · Depends B1** — `Contact:` pointing at the repo's GitHub
+- **S6 `/.well-known/security.txt` · P2 · Ready · Depends B1** — `Contact:` pointing at the repo's GitHub
   security advisories page, `Expires:` one year ahead, `Preferred-Languages: en, pl`,
   `Canonical:`. Add an item to renew `Expires`.
-- **C1 Privacy · P1** — what happens to files (read in the browser, processed in a worker, never
+- **C1 Privacy · P1 · Ready** — what happens to files (read in the browser, processed in a worker, never
   sent; the CSP `connect-src 'self'` enforces it); what Netlify logs (IP, user agent, URL, time;
   no file contents); no cookies or analytics; what the offline cache stores; a "Last updated"
   date.
-- **C2 About · P1** — who makes it, why (distrust of upload sites), how it works in plain words,
+- **C2 About · P1 · Ready** — who makes it, why (distrust of upload sites), how it works in plain words,
   what it doesn't do (no cloud, no accounts), MIT licence.
-- **C3 Check it yourself · P1** (a section on Privacy) — DevTools Network tab steps for Chrome,
+- **C3 Check it yourself · P1 · Ready** (a section on Privacy) — DevTools Network tab steps for Chrome,
   Firefox and Safari; load the page, go offline, merge; the source code link.
-- **C4 Tips · P2** — remove a password you know, shrink a PDF, scan to PDF on a phone, merge on a
+- **C4 Tips · P2 · Ready** — remove a password you know, shrink a PDF, scan to PDF on a phone, merge on a
   phone. A note that we don't help with passwords you don't own.
-- **C5 PDF facts · P2** — history (Adobe 1993, ISO 32000-1:2008, ISO 32000-2:2020), what's inside
+- **C5 PDF facts · P2 · Ready** — history (Adobe 1993, ISO 32000-1:2008, ISO 32000-2:2020), what's inside
   a PDF, why PDFs can run scripts, PDF/A. Sources: ISO, Adobe, PDF Association.
-- **C6 FAQ · P2** — Is it free? Limits? Password-protected files? Offline? Which browsers
+- **C6 FAQ · P2 · Ready** — Is it free? Limits? Password-protected files? Offline? Which browsers
   (E2E runs in Chromium, Firefox and WebKit)?
-- **C8 Changelog · P3** — a hand-kept `CHANGELOG.md` rendered on `/changelog`.
-- **C9 How each feature works · P2** — collects every question the maintainer asks about how
+- **C8 Changelog · P3 · Ready** — a hand-kept `CHANGELOG.md` rendered on `/changelog`.
+- **C9 How each feature works · P2 · Ready** — collects every question the maintainer asks about how
   PDF and our features work, answered in plain words. So far: what "Other" in the size bar is
   (structure, metadata, annotations and forms, bookmarks, colour profiles, attachments, space
   left by edits; see F20); why some files have a password that only limits editing (bank
@@ -125,8 +143,5 @@ and description, and is linked from B1. Facts need sources linked inline.
 - **Q5 Visual regression · P3 · Depends X1** — Playwright `toHaveScreenshot` for the empty, list,
   error and done states, Chromium only (light theme only, X2). Baselines generated in CI (Linux
   fonts) and uploaded as an artifact; update them in the PR.
-- **T2 Browser support · P3** — feature-detect `Worker`, module workers, `OffscreenCanvas` and
-  `createImageBitmap`. If something is missing, show "This browser is too old for this tool. Try
-  a current version of Chrome, Firefox, Safari or Edge." State support on the FAQ.
 - **B6 Polish version · P3 · Depends D7, content pages** — `/pl/` routes with Astro i18n,
   strings in dictionaries, a Polish copy skill (port `polish-copy` from the tinctures repo).
