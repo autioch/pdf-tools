@@ -8,7 +8,12 @@ declare module 'utif' {
     height?: number;
     data?: Uint8Array;
   }
+  /** pdf.js's JPEG decoder, minified; `B` is its `colorTransform` option (-1: decide). */
+  interface JpegDecoder {
+    B: number;
+  }
   interface Utif {
+    JpegDecoder: new () => JpegDecoder;
     decode(buffer: ArrayBufferLike): Ifd[];
     decodeImage(buffer: ArrayBufferLike, ifd: Ifd, ifds?: Ifd[]): void;
     toRGBA8(ifd: Ifd): Uint8Array<ArrayBuffer>;

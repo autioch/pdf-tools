@@ -15,6 +15,8 @@ export interface TiffPage {
 
 /** NewSubfileType bit for a smaller copy of another page (a preview), not a page of its own. */
 const REDUCED_IMAGE = 1;
+const JPEG = 7;
+const RGB = 2;
 const INCH = 2;
 const CENTIMETER = 3;
 
@@ -31,6 +33,30 @@ function readDpi(ifd: Ifd): number | undefined {
   if (unit === INCH) return resolution;
   if (unit === CENTIMETER) return resolution * 2.54;
   return undefined;
+}
+
+/**
+ * Decode one page. JPEG data in a TIFF can hold RGB or YCbCr, and the TIFF says which; the
+ * bundled JPEG decoder guesses YCbCr unless told otherwise, which turns RGB pages (ImageMagick
+ * and Pillow write these) into the wrong colors. So for those it is told not to convert.
+ */
+function decodePage(buffer: ArrayBuffer, ifd: Ifd, ifds: Ifd[]): void {
+  if (firstNumber(ifd, 't259') !== JPEG || firstNumber(ifd, 't262') !== RGB) {
+    UTIF.decodeImage(buffer, ifd, ifds);
+    return;
+  }
+  const Decoder = UTIF.JpegDecoder;
+  UTIF.JpegDecoder = class extends Decoder {
+    constructor() {
+      super();
+      this.B = 0;
+    }
+  };
+  try {
+    UTIF.decodeImage(buffer, ifd, ifds);
+  } finally {
+    UTIF.JpegDecoder = Decoder;
+  }
 }
 
 /** More pages than any real scan; a guard against files that claim millions. */
@@ -70,7 +96,7 @@ export function* decodeTiff(bytes: Uint8Array): Generator<TiffPage, void, undefi
   for (const ifd of ifds) {
     if (((firstNumber(ifd, 't254') ?? 0) & REDUCED_IMAGE) !== 0) continue;
     if (firstNumber(ifd, 't256') === undefined) continue;
-    UTIF.decodeImage(buffer, ifd, ifds);
+    decodePage(buffer, ifd, ifds);
     const { width, height } = ifd;
     if (!width || !height) continue;
     const rgba = UTIF.toRGBA8(ifd);
