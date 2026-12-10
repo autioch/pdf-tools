@@ -31,11 +31,27 @@ function hasBookmarks(doc: PDFDocument): boolean {
   return outlines?.has(name('First')) ?? false;
 }
 
-type ScannedContent = Pick<PdfFeatures, 'javascript' | 'attachments' | 'riskyActions' | 'links'>;
+type ScannedContent = Pick<
+  PdfFeatures,
+  'javascript' | 'attachments' | 'riskyActions' | 'links' | 'signed'
+>;
+
+/** A signature value: a signature dictionary, or a signature field that holds one. */
+const isSignature = (dict: PDFDict): boolean => {
+  const type = dict.get(name('Type'));
+  if (type === name('Sig') || type === name('DocTimeStamp')) return true;
+  return dict.get(name('FT')) === name('Sig') && dict.has(name('V'));
+};
 
 /** Scan every dictionary for web links, and for the kinds of active content the merge removes. */
 function scanContent(doc: PDFDocument): ScannedContent {
-  const found = { javascript: false, attachments: false, riskyActions: false, links: 0 };
+  const found = {
+    javascript: false,
+    attachments: false,
+    riskyActions: false,
+    links: 0,
+    signed: false,
+  };
   const isWebLink = (dict: PDFDict) => {
     if (dict.get(name('Subtype')) !== name('Link')) return false;
     const action = dict.lookupMaybe(name('A'), PDFDict);
@@ -47,6 +63,7 @@ function scanContent(doc: PDFDocument): ScannedContent {
   };
   const visit = (dict: PDFDict) => {
     if (isWebLink(dict)) found.links += 1;
+    if (isSignature(dict)) found.signed = true;
     const kind = knownRiskyActionKind(dict) ?? riskyAnnotationKind(dict);
     if (kind === 'scripts') found.javascript = true;
     else if (kind === 'attachments') found.attachments = true;
@@ -61,6 +78,7 @@ function scanContent(doc: PDFDocument): ScannedContent {
   return found;
 }
 
+/** What a PDF holds beyond its pages: forms, links, bookmarks, active content, signatures. */
 export function detectFeatures(doc: PDFDocument): PdfFeatures {
   return {
     formFields: countFormFields(doc),

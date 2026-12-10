@@ -1,4 +1,4 @@
-import type { PdfInfo } from '@lib/pdf';
+import type { PdfInfo, PdfReport } from '@lib/pdf';
 import { describe, expect, it } from 'vitest';
 import {
   addItems,
@@ -35,6 +35,7 @@ import {
   setItemStatus,
   setPages,
   setPhase,
+  setReport,
   setProgress,
   rotatePage,
   totalPages,
@@ -442,5 +443,16 @@ describe('list view', () => {
     const switched = setView(merging, 'table');
     expect(switched.items).toBe(merging.items);
     expect(switched.phase).toBe(merging.phase);
+  });
+});
+
+describe('setReport', () => {
+  const report = { pageCount: 1 } as PdfReport;
+  it('adds the report only to the save it belongs to', () => {
+    const done = setPhase(initialState, { kind: 'done', filename: 'a.pdf' });
+    const next = setReport(done, 'a.pdf', report);
+    expect(next.phase).toMatchObject({ kind: 'done', filename: 'a.pdf', report });
+    expect(setReport(done, 'b.pdf', report)).toBe(done);
+    expect(setReport(initialState, 'a.pdf', report)).toBe(initialState);
   });
 });

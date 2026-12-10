@@ -8,6 +8,7 @@ import {
   describeRemoved,
   passwordHint,
   describeLimits,
+  describeSigned,
 } from './describe';
 
 const info = (overrides: Partial<PdfInfo> = {}): PdfInfo => ({
@@ -43,6 +44,7 @@ const info = (overrides: Partial<PdfInfo> = {}): PdfInfo => ({
     javascript: false,
     attachments: false,
     riskyActions: false,
+    signed: false,
   },
   excerpt: 'Hello world',
   fonts: [],
@@ -104,6 +106,7 @@ describe('describeFile', () => {
           javascript: true,
           attachments: true,
           riskyActions: true,
+          signed: false,
         },
       }),
       file,
@@ -265,5 +268,15 @@ describe('describeLimits', () => {
       'copying text or editing',
     );
     expect(describeLimits({ ...all, contentAccessibility: false })).toBe('some uses of its text');
+  });
+});
+
+describe('describeSigned', () => {
+  it('names signed files, or says nothing', () => {
+    expect(describeSigned([])).toBeNull();
+    expect(describeSigned(['deal.pdf'])).toMatch(/^“deal\.pdf” was digitally signed\. /);
+    expect(describeSigned(['a.pdf', 'b.pdf', 'c.pdf'])).toMatch(
+      /^“a\.pdf”, “b\.pdf” and “c\.pdf” were digitally signed\. /,
+    );
   });
 });

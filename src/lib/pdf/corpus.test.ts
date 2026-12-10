@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mergePdfs, splitPdf, type Rotation } from './index';
+import { mergePdfs, reportPdf, splitPdf, type Rotation } from './index';
 import { CORPUS, readCorpus, type CorpusFile } from './testing/corpus';
 import { nodeEncoder } from './testing/encoder';
 import { pixelDifference, placedText, readFacts, renderPage, type PdfFacts } from './testing/pdfjs';
@@ -90,6 +90,20 @@ describe.each(CORPUS)('$file', (entry) => {
     const { bytes } = await mergePdfs([source()], { title, author });
     await expectFaithful(entry, facts, bytes, { pages: all(facts), whole: true });
     expect((await readFacts(bytes)).xmp).toEqual({ title, author });
+  });
+
+  it('reports on the merged file what pdf.js finds in it', async () => {
+    const { bytes } = await mergePdfs([source()], { title: 'Report' });
+    const facts = await readFacts(bytes);
+    const report = await reportPdf({ name: 'out.pdf', bytes });
+    expect(report.pageCount).toBe(facts.pages.length);
+    // Every page pdf.js reads text on needs a font; a font alone may only draw a page number.
+    const withText = facts.pages.filter((page) => page.text.trim() !== '').length;
+    expect(report.textPages).toBeGreaterThanOrEqual(withText);
+    expect(report.formFields > 0).toBe(facts.fields.length > 0);
+    expect(report.bookmarks).toBe(facts.outline.length > 0);
+    expect(report).toMatchObject({ scripts: false, attachments: false, locked: false });
+    expect(report.title).toBe('Report');
   });
 
   it('splits into one valid file per page', async () => {

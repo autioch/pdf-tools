@@ -61,6 +61,35 @@ export function listFonts(doc: PDFDocument): PdfFont[] {
   return fonts.sort((a, b) => b.bytes - a.bytes);
 }
 
+const baseFont = (font: PDFDict): string => {
+  const value = font.lookup(PDFName.of('BaseFont'));
+  return value instanceof PDFName ? value.decodeText().replace(SUBSET_TAG, '') : 'Unnamed font';
+};
+
+/**
+ * Fonts the file uses but doesn't carry, so each viewer draws the text with a font of its own,
+ * which can look different or miss characters. The 14 standard fonts are left out: every viewer
+ * has them. Type 3 fonts draw their glyphs inside the file, so they count as carried.
+ */
+export function listUnembeddedFonts(doc: PDFDocument): string[] {
+  const missing = new Set<string>();
+  for (const [, object] of indirectObjects(doc.context)) {
+    const font = dictOf(object);
+    if (font?.get(PDFName.of('Type')) !== PDFName.of('Font')) continue;
+    const subtype = font.get(PDFName.of('Subtype'));
+    // A composite font's glyphs live in its descendant, which is listed on its own.
+    if (subtype === PDFName.of('Type3') || subtype === PDFName.of('Type0')) continue;
+    const name = baseFont(font);
+    if (STANDARD_FONTS.has(name)) continue;
+    const descriptor = font.lookup(PDFName.of('FontDescriptor'));
+    const embedded =
+      descriptor instanceof PDFDict &&
+      FONT_FILE_KEYS.some((key) => descriptor.has(PDFName.of(key)));
+    if (!embedded) missing.add(name);
+  }
+  return [...missing].sort();
+}
+
 /**
  * Drop full embedded copies of the 14 standard fonts from simple (Type1) fonts: viewers have
  * them built in. Subsets and other font types stay, since their glyphs or encodings may differ.

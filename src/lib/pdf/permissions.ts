@@ -78,22 +78,33 @@ export function strictest(a: PdfPermissions, b: PdfPermissions): PdfPermissions 
   };
 }
 
+/** Whether a file is encrypted, and the limits it sets (null when none). */
+export interface EncryptionInfo {
+  readonly encrypted: boolean;
+  readonly restrictions: PdfPermissions | null;
+}
+
 /**
- * The limits an encrypted file sets, or null when it sets none. Reads the encryption dictionary
- * without decrypting anything: it's stored in the clear, and pdf-lib drops it once it decrypts.
+ * Read the encryption dictionary without decrypting anything: it's stored in the clear, and
+ * pdf-lib drops it once it decrypts.
  */
-export async function readRestrictions(bytes: Uint8Array): Promise<PdfPermissions | null> {
+export async function readEncryption(bytes: Uint8Array): Promise<EncryptionInfo> {
   const doc = await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
   const encrypt = doc.context.lookup(doc.context.trailerInfo.Encrypt);
-  if (!(encrypt instanceof PDFDict)) return null;
+  if (!(encrypt instanceof PDFDict)) return { encrypted: false, restrictions: null };
   const p = encrypt.lookup(PDFName.of('P'));
   const revision = encrypt.lookup(PDFName.of('R'));
-  if (!(p instanceof PDFNumber)) return null;
+  if (!(p instanceof PDFNumber)) return { encrypted: true, restrictions: null };
   const permissions = fromBits(
     p.asNumber(),
     revision instanceof PDFNumber ? revision.asNumber() : 2,
   );
-  return allAllowed(permissions) ? null : permissions;
+  return { encrypted: true, restrictions: allAllowed(permissions) ? null : permissions };
+}
+
+/** The limits an encrypted file sets, or null when it sets none. */
+export async function readRestrictions(bytes: Uint8Array): Promise<PdfPermissions | null> {
+  return (await readEncryption(bytes)).restrictions;
 }
 
 /** In the shape `PDFDocument.encrypt` takes. */

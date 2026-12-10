@@ -6,6 +6,7 @@ import {
   isOutOfMemory,
   mergePdfs,
   PdfError,
+  reportPdf,
   splitPdf,
 } from '@lib/pdf';
 import { encodeImage } from './image-encoder';
@@ -30,6 +31,7 @@ const handlers: {
   ) => Promise<Operations[K]['output']>;
 } = {
   inspect: (input) => inspectPdf(input),
+  report: (input) => reportPdf(input),
   merge: ({ sources, options }, progress) => mergePdfs(sources, options, progress, { encodeImage }),
   split: (input) => splitPdf(input, { encodeImage }),
   image: (input) => imageToPdf(input),

@@ -8,12 +8,13 @@ import {
   slot,
 } from '@lib/dom';
 import type { OcrLanguage } from '@lib/ocr';
-import type { ImageFit, PageNumberPosition, PageSize } from '@lib/pdf';
+import type { ImageFit, PageNumberPosition, PageSize, PdfReport } from '@lib/pdf';
 import { formatBytes, pluralize } from '@shared';
 import {
   createDateFormatter,
   describeFile,
   describeRemoved,
+  describeSigned,
   looksScanned,
   passwordHint,
 } from './describe';
@@ -172,6 +173,8 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     author: ref(root, 'author', HTMLInputElement),
     merge: ref(root, 'merge', HTMLButtonElement),
     status: ref(root, 'status', HTMLElement),
+    report: ref(root, 'report', HTMLElement),
+    reportList: ref(root, 'report-list', HTMLElement),
     progressRow: ref(root, 'progress-row', HTMLElement),
     progress: ref(root, 'progress', HTMLProgressElement),
     cancel: ref(root, 'cancel', HTMLButtonElement),
@@ -563,6 +566,16 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     el.progress.value = progress ? progress.done / (progress.total + 1) : 0;
   };
 
+  /** The report shown last, so a render without changes leaves the list alone. */
+  let shownReport: PdfReport | undefined;
+  const renderReport = (state: MergeState) => {
+    const report = state.phase.kind === 'done' ? state.phase.report : undefined;
+    el.report.hidden = !report;
+    if (!report || report === shownReport) return;
+    shownReport = report;
+    void import('./report-view').then(({ showReport }) => showReport(el.reportList, report));
+  };
+
   const statusText = (state: MergeState): string => {
     const ready = readyItems(state).length;
     switch (state.phase.kind) {
@@ -611,6 +624,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
           locked,
           restricted,
           removed,
+          describeSigned(state.phase.signed ?? []),
         ]
           .filter(Boolean)
           .join(' ');
@@ -695,6 +709,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
       el.clear.disabled = merging;
       el.input.disabled = merging;
       el.status.textContent = statusText(state);
+      renderReport(state);
       renderProgress(state.phase);
       el.status.dataset['tone'] = state.phase.kind === 'failed' ? 'error' : 'info';
     },

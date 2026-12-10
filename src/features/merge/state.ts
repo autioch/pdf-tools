@@ -6,6 +6,7 @@ import type {
   PageNumberPosition,
   PageSize,
   PdfInfo,
+  PdfReport,
   Rotation,
   SanitizeReport,
 } from '@lib/pdf';
@@ -85,6 +86,10 @@ export type Phase =
       readonly locked?: boolean;
       /** It kept limits on printing, copying… from files that had them. */
       readonly restricted?: boolean;
+      /** Names of digitally signed sources: their signatures don't carry over. */
+      readonly signed?: readonly string[];
+      /** What the saved PDF holds, read back after saving; a ZIP gets none. */
+      readonly report?: PdfReport;
     }
   | { readonly kind: 'canceled' }
   | { readonly kind: 'failed'; readonly message: string };
@@ -325,6 +330,13 @@ export function setPhase(state: MergeState, phase: Phase): MergeState {
   return { ...state, phase };
 }
 
+/** The report on a saved file, ignored unless that file is still the one shown as done. */
+export function setReport(state: MergeState, filename: string, report: PdfReport): MergeState {
+  const { phase } = state;
+  if (phase.kind !== 'done' || phase.filename !== filename) return state;
+  return setPhase(state, { ...phase, report });
+}
+
 /** Progress that arrives after the merge ended (canceled, failed) is ignored. */
 export function setProgress(state: MergeState, progress: MergeProgress | OcrProgress): MergeState {
   return state.phase.kind === 'merging' ? setPhase(state, { kind: 'merging', progress }) : state;
@@ -345,6 +357,10 @@ export type ReadyItem = Extract<MergeItem, { status: 'ready' }>;
 
 export const readyItems = (state: MergeState): ReadyItem[] =>
   state.items.filter((item): item is ReadyItem => item.status === 'ready');
+
+/** Names of the files that carry a digital signature. */
+export const signedNames = (items: readonly ReadyItem[]): string[] =>
+  items.filter((item) => item.info.features.signed).map((item) => item.file.name);
 
 export const isChecking = (state: MergeState): boolean =>
   state.items.some((item) => item.status === 'checking');
