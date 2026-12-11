@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
+import ContentSection from '@components/ContentSection.astro';
 import { REPO_URL } from '@components/site-links';
 
 const UPDATED = '2026-12-11';
@@ -23,10 +24,7 @@ const updatedText = new Date(`${UPDATED}T00:00:00Z`).toLocaleDateString('en-US',
       </p>
     </header>
 
-    <section class="space-y-3" aria-labelledby="files">
-      <h2 id="files" class="text-xl font-semibold text-neutral-900">
-        Your files
-      </h2>
+    <ContentSection id="files" title="Your files">
       <p>
         When you add a file, your browser reads it from your device. The merging, splitting,
         shrinking and text recognition all run in a background thread of the same browser tab (a Web
@@ -39,12 +37,9 @@ const updatedText = new Date(`${UPDATED}T00:00:00Z`).toLocaleDateString('en-US',
         makes go to pdf.jakub.page, for the site’s own code, fonts and the text recognition engine,
         and none of them carries your files.
       </p>
-    </section>
+    </ContentSection>
 
-    <section class="space-y-3" aria-labelledby="host">
-      <h2 id="host" class="text-xl font-semibold text-neutral-900">
-        What the host sees
-      </h2>
+    <ContentSection id="host" title="What the host sees">
       <p>
         The site is hosted on Netlify. Like any web server, Netlify receives each request for the
         site’s pages and files, which includes your IP address, your browser’s user agent, the
@@ -56,30 +51,24 @@ const updatedText = new Date(`${UPDATED}T00:00:00Z`).toLocaleDateString('en-US',
         </a>{' '}
         has the details.
       </p>
-    </section>
+    </ContentSection>
 
-    <section class="space-y-3" aria-labelledby="tracking">
-      <h2 id="tracking" class="text-xl font-semibold text-neutral-900">
-        No cookies or analytics
-      </h2>
+    <ContentSection id="tracking" title="No cookies or analytics">
       <p>
         The site sets no cookies and has no analytics, ads, trackers or third-party scripts. It
         doesn’t use local storage either, so it doesn’t remember your files or your settings between
         visits.
       </p>
-    </section>
+    </ContentSection>
 
-    <section class="space-y-3" aria-labelledby="offline">
-      <h2 id="offline" class="text-xl font-semibold text-neutral-900">
-        The offline copy
-      </h2>
+    <ContentSection id="offline" title="The offline copy">
       <p>
         So the page works without an internet connection, your browser keeps a copy of the site’s
         own files in its cache: the page, its code, the fonts used to show PDF pages and, once you
         use it, the text recognition engine. Your files are never put in that cache. You can remove
         the copy by clearing this site’s data in your browser’s settings.
       </p>
-    </section>
+    </ContentSection>
 
     <section class="space-y-4" aria-labelledby="check-it-yourself">
       <h2 id="check-it-yourself" class="text-xl font-semibold text-neutral-900">

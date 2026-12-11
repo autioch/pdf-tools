@@ -64,6 +64,12 @@ Visitor-facing text follows the `english-copy` skill.
   write it; qpdf WASM (`--linearize`, 443 KB, see `docs/research.md`) can, loaded only when
   asked. Proposal: an opt-in "Optimize for web viewing" output option, off by default. Low value
   for this site’s visitors.
+- **T5 One worker-messaging helper · P3 · Proposed** — from the cleanup pass (`npm run tidy`):
+  `lib/pdf-render/client.ts` and `lib/pdf-worker/client.ts` repeat the same request bookkeeping
+  (ids, pending map, crash handling), and the two workers the same message loop. A small shared
+  helper would hold it once. They differ in the start-up message, abort and error types, so it
+  needs a careful API; no visitor-facing change. Then drop its two entries from
+  `scripts/tidy-accepted.json`.
 - **F15 Drag page tiles into order · P3 · Later** — left out of F5: "Keep the order I type" allows
   repeats, so one tile can't stand for one position in the result. Needs a design where the grid
   shows the output sequence (one tile per copy) next to the source pages. Then `bindSortable` on

@@ -22,9 +22,9 @@ export type FactKey =
   | 'modified'
   | 'interactive';
 
-export type SizePartKey = 'images' | 'fonts' | 'content' | 'attachments' | 'metadata' | 'other';
+type SizePartKey = 'images' | 'fonts' | 'content' | 'attachments' | 'metadata' | 'other';
 
-export interface SizePart {
+interface SizePart {
   readonly key: SizePartKey;
   readonly label: string;
   readonly bytes: number;
@@ -32,7 +32,7 @@ export interface SizePart {
   readonly share: number;
 }
 
-export interface Notice {
+interface Notice {
   readonly tone: 'warning' | 'info';
   readonly text: string;
 }

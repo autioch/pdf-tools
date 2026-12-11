@@ -4,7 +4,7 @@ import { loadDocument } from './load';
 import type { PdfSource } from './types';
 
 /** Recognized text for one page: a one-page PDF of invisible text, as OCR engines write it. */
-export interface TextLayer {
+interface TextLayer {
   /** 0-based page index in the source. */
   readonly page: number;
   /** Its page has the size of the page as shown (rotation applied); only the scale may differ. */

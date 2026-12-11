@@ -11,17 +11,15 @@ export {
   type MergeResult,
   type Rotation,
   type MergeSource,
-  type WorkerTools,
 } from './merge';
 export {
-  type EncodedImage,
   type ImageCompression,
   type ImageEncodeRequest,
   type ImageEncoder,
 } from './compress-images';
 export { imageToPdf, type ImageFit, type ImageSource, type PageImage } from './image';
 export { splitPdf, type SplitInput, type SplitResult } from './split';
-export { addTextLayers, type TextLayer, type TextLayerInput } from './text-layer';
+export { addTextLayers, type TextLayerInput } from './text-layer';
 export type { SanitizeReport } from './sanitize';
 export { inspectPdf } from './inspect';
 export { reportPdf, type PdfReport } from './report';
@@ -30,11 +28,4 @@ export type { PdfPermissions } from './permissions';
 export type { PageNumberPosition } from './page-numbers';
 export type { PageSize } from './page-size';
 export { isOutOfMemory, PdfError, type PdfErrorCode } from './errors';
-export type {
-  PdfSource,
-  PdfInfo,
-  PdfMetadata,
-  PdfPageSize,
-  PdfSizeBreakdown,
-  PdfFeatures,
-} from './types';
+export type { PdfSource, PdfInfo, PdfPageSize, PdfSizeBreakdown } from './types';

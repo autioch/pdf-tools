@@ -1,0 +1,17 @@
+---
+/** A titled section of a content page: the heading names the section for screen readers. */
+interface Props {
+  /** Anchor id of the heading; the section is labelled by it. */
+  id: string;
+  title: string;
+}
+
+const { id, title } = Astro.props;
+---
+
+<section class="space-y-3" aria-labelledby={id}>
+  <h2 id={id} class="text-xl font-semibold text-neutral-900">
+    {title}
+  </h2>
+  <slot />
+</section>
