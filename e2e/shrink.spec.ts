@@ -1,6 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
-import { PDFDocument } from '@cantoo/pdf-lib';
+import { randomBytes } from 'node:crypto';
+import { deflateSync } from 'node:zlib';
+import { PDFDocument, PDFName, PDFRawStream } from '@cantoo/pdf-lib';
 import { expect, readPdf, test } from './fixtures';
 
 test.beforeEach(async ({ page }) => {
@@ -91,4 +93,58 @@ test('estimates the size and says how much there is to shrink', async ({ page })
   await expect(page.locator('[data-ref="shrink-hint"]')).toHaveText(
     'Mostly text and fonts, so this won’t change much. Shrinks large photos and scans. Text and drawings stay sharp.',
   );
+});
+
+/** A page with a chart-like image: 1200 px square, 64 flat colors scattered so it's large. */
+async function chartPdf(): Promise<Buffer> {
+  const pixels = new Uint8Array(1200 * 1200 * 3);
+  const picks = randomBytes(1200 * 1200);
+  for (let pixel = 0; pixel < 1200 * 1200; pixel++) {
+    const shade = (picks[pixel] ?? 0) % 64;
+    pixels.set([shade * 4, 255 - shade * 4, 128], pixel * 3);
+  }
+  const doc = await PDFDocument.create();
+  const image = doc.context.register(
+    doc.context.stream(deflateSync(pixels), {
+      Type: 'XObject',
+      Subtype: 'Image',
+      Width: 1200,
+      Height: 1200,
+      ColorSpace: 'DeviceRGB',
+      BitsPerComponent: 8,
+      Filter: 'FlateDecode',
+    }),
+  );
+  doc.addPage([300, 300]).node.setXObject(PDFName.of('Im0'), image);
+  return Buffer.from(await doc.save());
+}
+
+const imageFilters = async (bytes: Uint8Array) =>
+  (await PDFDocument.load(bytes)).context
+    .enumerateIndirectObjects()
+    .map(([, object]) => object)
+    .filter((object): object is PDFRawStream => object instanceof PDFRawStream)
+    .filter((object) => object.dict.get(PDFName.of('Subtype')) === PDFName.of('Image'))
+    .map((object) => object.dict.get(PDFName.of('Filter'))?.toString());
+
+test('keeps a chart lossless when shrinking, unless told otherwise', async ({ page }) => {
+  const original = await chartPdf();
+  await page
+    .locator('[data-ref="input"]')
+    .setInputFiles({ name: 'chart.pdf', mimeType: 'application/pdf', buffer: original });
+  await page.getByLabel('Make it smaller').check();
+  const sharp = page.getByRole('checkbox', { name: 'Keep diagrams and screenshots sharp' });
+  await expect(sharp).toBeChecked();
+  const save = async () => {
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Save PDF' }).click(),
+    ]);
+    return readFile(await download.path());
+  };
+  const sharpFile = await save();
+  expect(await imageFilters(sharpFile)).toEqual(['/FlateDecode']);
+  expect(sharpFile.length).toBeLessThan(original.length / 2);
+  await sharp.uncheck();
+  expect(await imageFilters(await save())).toEqual(['/DCTDecode']);
 });

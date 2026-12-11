@@ -40,13 +40,6 @@ Visitor-facing text follows the `english-copy` skill.
 
 ### Then: approved 2026-12-10 (second batch), in this order
 
-- **F37 Keep diagrams sharp when shrinking · P2 · Ready** (D19, R4) — under "Make it smaller", a
-  checkbox "Keep diagrams and screenshots sharp", on by default. With it on, an image that
-  qualifies for shrinking and has at most 256 distinct colors (counted on the decoded samples,
-  stopping at 257) is scaled down to the target dpi and stored as Flate, not JPEG; photos still
-  become JPEG. The 10% saving rule still applies. Off: today's behavior. Tests: unit (a flat
-  two-color image stays Flate and loses no pixels; a noisy one becomes JPEG), corpus (pages look
-  the same within tolerance), E2E (the option is saved in the output).
 - **T4 Merge without holding every file at once · P2 · Ready** (D20) — the worker protocol gets
   a merge session: `mergeStart` (options), `mergeAdd` (one source, transferred), `mergeFinish`
   (returns the result). The controller reads and sends one file at a time, and the worker drops

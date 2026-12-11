@@ -185,7 +185,7 @@ describe.each(CORPUS)('$file', (entry) => {
     const facts = await readFacts(readCorpus(entry.file), entry.password);
     const { bytes } = await mergePdfs(
       [source()],
-      { compress: { quality: 0.75, dpi: 150 } },
+      { compress: { quality: 0.75, dpi: 150, keepSharp: true } },
       undefined,
       { encodeImage: nodeEncoder },
     );

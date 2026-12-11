@@ -33,6 +33,7 @@ import {
   rotatePage,
   setOutput,
   setShrink,
+  setKeepSharp,
   setPageNumbers,
   setPageSize,
   setFlatten,
@@ -218,7 +219,7 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
 
   const compression = () => {
     const level = store.get().shrink;
-    return level ? SHRINK[level] : undefined;
+    return level ? { ...SHRINK[level], keepSharp: store.get().keepSharp } : undefined;
   };
 
   /**
@@ -453,6 +454,7 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
     onOutput: (output) => store.update((s) => setOutput(s, output)),
     onView: (view) => store.update((s) => setView(s, view)),
     onShrink: (level) => store.update((s) => setShrink(s, level)),
+    onKeepSharp: (keep) => store.update((s) => setKeepSharp(s, keep)),
     onPageSize: (size) => store.update((s) => setPageSize(s, size)),
     onPageNumbers: (position) => store.update((s) => setPageNumbers(s, position)),
     onFlatten: (flatten) => store.update((s) => setFlatten(s, flatten)),

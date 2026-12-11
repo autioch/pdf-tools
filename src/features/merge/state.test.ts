@@ -16,6 +16,7 @@ import {
   setPageSize,
   setProtect,
   setFlatten,
+  setKeepSharp,
   setPassword,
   outputPassword,
   setImageFit,
@@ -408,6 +409,17 @@ describe('blank pages', () => {
     const state = withItems(item('a', 2));
     expect(setBlankPages(state, 'a', [1, 2])).toBe(state);
     expect(setBlankPages(state, 'a', [])).toBe(state);
+  });
+});
+
+describe('keep diagrams sharp', () => {
+  it('is on by default; changing it clears an old result, but not while merging', () => {
+    const done = setPhase(withItems(item('a')), { kind: 'done', filename: 'm.pdf' });
+    expect(done.keepSharp).toBe(true);
+    const off = setKeepSharp(done, false);
+    expect(off).toMatchObject({ keepSharp: false, phase: { kind: 'idle' } });
+    expect(setKeepSharp(off, false)).toBe(off);
+    expect(setKeepSharp(setPhase(off, { kind: 'merging' }), true).keepSharp).toBe(false);
   });
 });
 

@@ -1,7 +1,9 @@
-import { PDFDocument, PDFName, PDFNumber, PDFRawStream } from '@cantoo/pdf-lib';
+import { decodePDFRawStream, PDFDocument, PDFName, PDFNumber, PDFRawStream } from '@cantoo/pdf-lib';
+import { deflateSync } from 'node:zlib';
 import { describe, expect, it, vi } from 'vitest';
 import { mergePdfs, splitPdf, type ImageEncoder } from './index';
-import { targetSide } from './compress-images';
+import { nodeEncoder } from './testing/encoder';
+import { hasFewColors, targetSide } from './compress-images';
 import { makeJpegHeader, makePng } from './test-utils';
 
 /** A one-page PDF showing `image` across the page. */
@@ -41,7 +43,7 @@ const fakeEncoder = (size = 1_000): ImageEncoder =>
     const [w, h] = [Math.round(width * scale), Math.round(height * scale)];
     const bytes = new Uint8Array(size);
     bytes.set(makeJpegHeader(w, h));
-    return { bytes, width: w, height: h };
+    return { bytes, width: w, height: h, format: 'jpeg' as const };
   });
 
 describe('repeated streams', () => {
@@ -162,5 +164,119 @@ describe('image compression', () => {
     const { files } = await splitPdf({ source, parts: [[0]], compress }, { encodeImage });
     expect(encodeImage).toHaveBeenCalledOnce();
     expect((await images(files[0] ?? new Uint8Array()))[0]?.contents.length).toBe(1_000);
+  });
+});
+
+/** RGB samples picking at random from `colors` shades, so Flate can't squeeze them small. */
+function speckled(width: number, height: number, colors: number): Uint8Array {
+  const pixels = new Uint8Array(width * height * 3);
+  const picks = new Uint8Array(width * height);
+  for (let at = 0; at < picks.length; at += 65_536) {
+    crypto.getRandomValues(picks.subarray(at, at + 65_536));
+  }
+  for (let pixel = 0; pixel < picks.length; pixel++) {
+    const shade = (picks[pixel] ?? 0) % colors;
+    pixels.set([shade, 255 - shade, (shade * 7) & 0xff], pixel * 3);
+  }
+  return pixels;
+}
+
+/** A one-page PDF drawing a raw RGB image stored with `contents` and `extra` entries. */
+async function pdfWithRawImage(
+  width: number,
+  height: number,
+  contents: Uint8Array,
+  extra: Record<string, unknown> = {},
+  page = 300,
+) {
+  const doc = await PDFDocument.create();
+  const image = doc.context.register(
+    doc.context.stream(contents, {
+      Type: 'XObject',
+      Subtype: 'Image',
+      Width: width,
+      Height: height,
+      ColorSpace: 'DeviceRGB',
+      BitsPerComponent: 8,
+      Filter: 'FlateDecode',
+      ...extra,
+    }),
+  );
+  doc.addPage([page, page]).node.setXObject(PDFName.of('Im0'), image);
+  return doc.save();
+}
+
+describe('keeping diagrams sharp', () => {
+  const sharp = { quality: 0.7, dpi: 150, keepSharp: true };
+  const shrink = (bytes: Uint8Array, compress: typeof sharp) =>
+    mergePdfs([{ name: 'a.pdf', bytes }], { compress }, undefined, { encodeImage: nodeEncoder });
+
+  it('counts colors up to the limit', () => {
+    expect(hasFewColors(speckled(64, 64, 200), 3)).toBe(true);
+    expect(hasFewColors(speckled(64, 64, 256), 3)).toBe(true);
+    expect(hasFewColors(crypto.getRandomValues(new Uint8Array(64 * 64 * 3)), 3)).toBe(false);
+    expect(
+      hasFewColors(
+        Uint8Array.from({ length: 256 }, (_, i) => i),
+        1,
+      ),
+    ).toBe(true);
+  });
+
+  it('scales an image with few colors but stores it with Flate, not JPEG', async () => {
+    const pixels = speckled(1200, 1200, 200);
+    const bytes = await pdfWithRawImage(1200, 1200, deflateSync(pixels));
+    const [image] = await images((await shrink(bytes, sharp)).bytes);
+    expect(image?.dict.lookup(PDFName.of('Filter'))).toBe(PDFName.of('FlateDecode'));
+    expect(image?.dict.lookup(PDFName.of('Width'))).toEqual(PDFNumber.of(625));
+
+    const [jpeg] = await images((await shrink(bytes, { ...sharp, keepSharp: false })).bytes);
+    expect(jpeg?.dict.lookup(PDFName.of('Filter'))).toBe(PDFName.of('DCTDecode'));
+  });
+
+  it('still turns a photo into JPEG', async () => {
+    const pixels = new Uint8Array(1200 * 1200 * 3);
+    for (let at = 0; at < pixels.length; at += 65_536) {
+      crypto.getRandomValues(pixels.subarray(at, at + 65_536));
+    }
+    const bytes = await pdfWithRawImage(1200, 1200, deflateSync(pixels));
+    const [image] = await images((await shrink(bytes, sharp)).bytes);
+    expect(image?.dict.lookup(PDFName.of('Filter'))).toBe(PDFName.of('DCTDecode'));
+  });
+
+  it('keeps every pixel of an image that needs no scaling', async () => {
+    // Stored without compression, so Flate alone makes it over 10% smaller.
+    const pixels = speckled(400, 400, 4);
+    const bytes = await pdfWithRawImage(400, 400, deflateSync(pixels, { level: 0 }));
+    const [image] = await images((await shrink(bytes, sharp)).bytes);
+    expect(image?.dict.lookup(PDFName.of('Width'))).toEqual(PDFNumber.of(400));
+    expect(image && decodePDFRawStream(image).decode()).toEqual(pixels);
+  });
+
+  it('reads images stored with PNG row filters', async () => {
+    const pixels = speckled(300, 300, 256);
+    const rows = new Uint8Array(301 * 300 * 3 + 300).fill(0);
+    for (let row = 0; row < 300; row++) {
+      // Filter type 1 (Sub): each sample minus the one to its left.
+      const at = row * (300 * 3 + 1);
+      rows[at] = 1;
+      for (let x = 0; x < 900; x++) {
+        const left = x >= 3 ? (pixels[row * 900 + x - 3] ?? 0) : 0;
+        rows[at + 1 + x] = ((pixels[row * 900 + x] ?? 0) - left) & 0xff;
+      }
+    }
+    const bytes = await pdfWithRawImage(300, 300, deflateSync(rows), {
+      DecodeParms: { Predictor: 11, Colors: 3, BitsPerComponent: 8, Columns: 300 },
+    });
+    const encodeImage = fakeEncoder();
+    await mergePdfs(
+      [{ name: 'a.pdf', bytes }],
+      { compress: { quality: 0.7, dpi: 150 } },
+      undefined,
+      {
+        encodeImage,
+      },
+    );
+    expect(vi.mocked(encodeImage).mock.calls[0]?.[0].data).toEqual(pixels);
   });
 });

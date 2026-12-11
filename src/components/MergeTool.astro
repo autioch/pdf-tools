@@ -113,6 +113,10 @@ import { TABLE_COLUMNS } from './file-columns';
           <option value="screen">Good for screens</option>
           <option value="smallest">Smallest</option>
         </select>
+        <label data-ref="keep-sharp-row" class="flex items-center gap-1.5" hidden>
+          <input data-ref="keep-sharp" type="checkbox" class="size-4 accent-accent-600" />
+          Keep diagrams and screenshots sharp
+        </label>
         <p data-ref="shrink-hint" class="basis-full text-xs text-neutral-500" hidden>
           <span data-ref="shrink-advice"></span>
           Shrinks large photos and scans. Text and drawings stay sharp.
