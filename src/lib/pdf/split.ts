@@ -28,6 +28,8 @@ export interface SplitInput {
   readonly author?: MergeOptions['author'];
   /** Fit every page of each part to this paper size. */
   readonly pageSize?: MergeOptions['pageSize'];
+  /** Add or trim margins on every part's pages. */
+  readonly margins?: MergeOptions['margins'];
   /** Number each part's pages from 1 at this spot. */
   readonly pageNumbers?: MergeOptions['pageNumbers'];
   /** Lay this text over every part's pages. */
@@ -59,6 +61,7 @@ export async function splitPdf(
     firstPart = 1,
     author,
     pageSize,
+    margins,
     pageNumbers,
     watermark,
     flatten,
@@ -83,6 +86,7 @@ export async function splitPdf(
       title: title ? `${title} (part ${firstPart + index})` : undefined,
       author,
       pageSize,
+      margins,
       pageNumbers,
       watermark,
       drawText,

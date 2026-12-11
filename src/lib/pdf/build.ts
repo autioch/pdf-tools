@@ -15,6 +15,7 @@ import { writeXmp } from './xmp';
 import { addPageNumbers, type PageNumberPosition } from './page-numbers';
 import { addWatermark, type TextDrawer, type Watermark } from './watermark';
 import { fitPages, type PageSize } from './page-size';
+import { applyMargins, type Margins } from './margins';
 import { shownPage } from './page-space';
 import { pruneUnreachable } from './objects';
 import { ALL_ALLOWED, toEncryptPermissions, type PdfPermissions } from './permissions';
@@ -84,6 +85,8 @@ export interface FinishOptions {
   readonly author?: string | undefined;
   /** Fit every page to this paper size. */
   readonly pageSize?: PageSize | undefined;
+  /** Add a white margin to every page, or trim its edges. */
+  readonly margins?: Margins | undefined;
   /** Number the pages from 1 at this spot. */
   readonly pageNumbers?: PageNumberPosition | undefined;
   /** Lay this text over every page; needs `drawText`. */
@@ -121,6 +124,7 @@ export async function finishDocument(
     title,
     author,
     pageSize,
+    margins,
     pageNumbers,
     watermark,
     drawText,
@@ -137,8 +141,11 @@ export async function finishDocument(
   if (flatten) flattenAnnotations(output);
   // After both, which remove annotations the tag tree may still point at.
   pruneTagLinks(output);
-  // Before the numbers, so they sit on the new paper, not on the scaled content.
+  // Trimmed edges first, so fitting scales what's left up to the paper; a margin last, so
+  // it's the same width on any paper. All before the numbers, which sit on the paper.
+  if (margins?.mode === 'trim') applyMargins(output, margins);
   if (pageSize) fitPages(output, pageSize);
+  if (margins?.mode === 'add') applyMargins(output, margins);
   // Under the numbers, so they stay readable on a strong watermark.
   if (watermark && drawText) await addWatermark(output, watermark, drawText);
   if (pageNumbers) addPageNumbers(output, pageNumbers);

@@ -27,9 +27,6 @@ what the site doesn’t do: `src/pages/not-supported.astro`.
 
 In this order. The maintainer approved merging each once CI and the preview pass (D1).
 
-- **F41 Margins · P3 · Ready** — an output option: add a white margin to every page, in mm, all
-  sides or each side. The page keeps its size and the content shrinks to fit (maintainer). Also
-  trim a margin (the crop box); the hint says the trimmed content stays in the file.
 - **F44 Compare PDFs · P3 · Ready** — a fourth output mode, "Compare", on the tool page
   (maintainer): any number of files, each compared with the first. It switches the list to the
   table, files as rows, and adds the columns "Text vs. first file" (same, or the pages that

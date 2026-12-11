@@ -187,6 +187,31 @@ describe.each(CORPUS)('$file', (entry) => {
     );
   });
 
+  it('adds a margin to every page, keeping its size, text, links and tags', async () => {
+    const facts = await readFacts(readCorpus(entry.file), entry.password);
+    const margins = { mode: 'add', top: 36, right: 36, bottom: 36, left: 36 } as const;
+    const { bytes } = await mergePdfs([source()], { margins });
+    expect(await qpdfProblems(bytes, entry.inherited), 'qpdf --check').toEqual([]);
+    const result = await readFacts(bytes);
+    expect(result.warnings.filter((warning) => !facts.warnings.includes(warning))).toEqual([]);
+    const kept = ({
+      width,
+      height,
+      rotate,
+      text,
+      annotations,
+      roles,
+    }: PdfFacts['pages'][number]) => ({
+      width: Math.round(width),
+      height: Math.round(height),
+      rotate,
+      text,
+      annotations,
+      roles,
+    });
+    expect(result.pages.map(kept)).toEqual(facts.pages.map(kept));
+  });
+
   it('flattens fields and notes into pages that look the same', async () => {
     const original = readCorpus(entry.file);
     const facts = await readFacts(original, entry.password);

@@ -6,6 +6,7 @@ and test changes are left out; the full list is in the
 
 ## 2026-12-11
 
+- Margins: add a white margin around every page, all sides or each side in mm, or trim the edges. Pages keep their size.
 - Tags for screen readers stay when you pick or reorder pages, or merge tagged files, as long as every file has them.
 - A file tagged for screen readers keeps its tags when you save it on its own with all its pages in order, even with page numbers, a watermark or a new page size.
 - The result keeps the language set in your files, when they agree, so screen readers read it in the right voice.

@@ -21,6 +21,8 @@
   with its white background removed. It isn’t a digital signature.
 - Lays a text watermark over every page (across it or along the bottom), if the visitor
   types one. It marks the pages; a PDF editor can remove it.
+- Adds a white margin around every page (the page keeps its size, its content shrinks), or
+  trims the edges by setting the crop box, in millimeters per side.
 - Sets the title and author of the result, can number its pages, and can fit every page to
   A4 or Letter.
 - Makes files smaller by re-encoding large photos and scans. Diagrams and screenshots with
