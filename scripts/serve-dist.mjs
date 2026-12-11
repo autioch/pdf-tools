@@ -36,7 +36,13 @@ createServer((req, res) => {
   let file = normalize(join(root, pathname));
   if (!file.startsWith(root)) return res.writeHead(403).end();
   if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
-  if (!existsSync(file)) return res.writeHead(404).end();
+  if (!existsSync(file)) {
+    // Netlify answers a missing path with 404.html and status 404.
+    const notFound = join(root, '404.html');
+    if (!existsSync(notFound)) return res.writeHead(404).end();
+    res.writeHead(404, { ...headers, 'Content-Type': types['.html'] });
+    return createReadStream(notFound).pipe(res);
+  }
   res.writeHead(200, {
     ...headers,
     'Content-Type': types[extname(file)] ?? 'application/octet-stream',

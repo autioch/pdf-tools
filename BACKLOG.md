@@ -25,7 +25,7 @@ Visitor-facing text follows the `english-copy` skill.
 ## Open decisions
 
 - **D6 Content pages as separate routes**: accepted, but parked until the features are complete.
-  Affects B1, B2, B4, C1–C9.
+  Affects B4, C1–C9.
 - **D7 Name, logo and redesign brief**: at the very end. Until then keep "PDF Tools". Needed
   before T1, T3 and X1.
 
@@ -59,14 +59,12 @@ Visitor-facing text follows the `english-copy` skill.
 
 ### Next: site basics and content pages (D6, Ready since 2026-12-10)
 
-Order: B2, S6, B4, C1 with C3, C2, C6, C4, C5, C9, C8. Plain markup in the current style;
+Order: S6, B4, C1 with C3, C2, C6, C4, C5, C9, C8. Plain markup in the current style;
 the design comes with X1. All copy goes through the `english-copy` skill. Each page uses `BaseLayout`, has its own title
 and description, and adds itself to `SITE_LINKS` in `src/components/site-links.ts` (B1's
 navigation): Privacy and About with `header: true`, all of them in the footer, in the order
 Privacy, About, FAQ, Tips, then Licenses and Source code. Facts need sources linked inline.
 
-- **B2 404 page · P1 · Ready · Depends B1** — `src/pages/404.astro` in the same layout: one short line
-  ("There’s nothing at this address.") and a link to the home page.
 - **B4 SEO · P2 · Ready · Depends B1** — `@astrojs/sitemap`, a canonical link, unique titles and
   descriptions per page, a `WebApplication` JSON-LD block (data, not executed, so the CSP allows
   it), an Open Graph image (1200×630 PNG rendered from an SVG by a script and committed).
