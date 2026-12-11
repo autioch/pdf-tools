@@ -17,6 +17,7 @@ import {
   describeRemoved,
   describeSigned,
   looksScanned,
+  pageSizeHint,
   passwordHint,
 } from './describe';
 import { renderDetails } from './file-card';
@@ -169,6 +170,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     shrinkHint: ref(root, 'shrink-hint', HTMLElement),
     shrinkAdvice: ref(root, 'shrink-advice', HTMLElement),
     pageSize: ref(root, 'page-size', HTMLSelectElement),
+    pageSizeHint: ref(root, 'page-size-hint', HTMLElement),
     numbers: ref(root, 'numbers', HTMLInputElement),
     numbersAt: ref(root, 'numbers-at', HTMLSelectElement),
     flatten: ref(root, 'flatten', HTMLInputElement),
@@ -712,6 +714,12 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
       if (state.shrink) el.shrinkLevel.value = state.shrink;
       el.pageSize.value = state.pageSize ?? '';
       el.pageSize.disabled = merging;
+      const sizeHint =
+        state.pageSize === null
+          ? pageSizeHint(readyItems(state).map((i) => i.info.pageSizes))
+          : null;
+      el.pageSizeHint.hidden = sizeHint === null;
+      el.pageSizeHint.textContent = sizeHint ?? '';
       el.numbers.checked = state.pageNumbers !== null;
       el.numbers.disabled = merging;
       el.numbersAt.hidden = state.pageNumbers === null;

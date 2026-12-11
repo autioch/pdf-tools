@@ -5,6 +5,7 @@ import {
   describeFile,
   describeFonts,
   describePageSizes,
+  pageSizeHint,
   describeRemoved,
   passwordHint,
   describeLimits,
@@ -287,6 +288,50 @@ describe('describeSigned', () => {
     expect(describeSigned(['deal.pdf'])).toMatch(/^“deal\.pdf” was digitally signed\. /);
     expect(describeSigned(['a.pdf', 'b.pdf', 'c.pdf'])).toMatch(
       /^“a\.pdf”, “b\.pdf” and “c\.pdf” were digitally signed\. /,
+    );
+  });
+});
+
+describe('pageSizeHint', () => {
+  const a4 = {
+    name: 'A4',
+    orientation: 'portrait',
+    widthMm: 210,
+    heightMm: 297,
+    count: 2,
+  } as const;
+  const odd = {
+    name: null,
+    orientation: 'portrait',
+    widthMm: 299,
+    heightMm: 412,
+    count: 1,
+  } as const;
+  const letter = { ...a4, name: 'Letter', widthMm: 216, heightMm: 279 } as const;
+
+  it('stays quiet when every page is one standard size', () => {
+    expect(pageSizeHint([[a4], [a4]])).toBeNull();
+    expect(pageSizeHint([])).toBeNull();
+  });
+
+  it('names a single non-standard size', () => {
+    expect(pageSizeHint([[odd], [odd]])).toBe(
+      'Pages keep their size, 299 × 412 mm. Choose A4 or Letter to change it.',
+    );
+  });
+
+  it('lists several sizes across files, at most three', () => {
+    expect(pageSizeHint([[odd], [a4]])).toBe(
+      'Pages keep their own sizes: 299 × 412 mm, A4. Choose A4 or Letter to make them match.',
+    );
+    const tiny = { ...odd, widthMm: 100, heightMm: 100, orientation: 'square' } as const;
+    expect(
+      pageSizeHint([
+        [odd, a4],
+        [letter, tiny],
+      ]),
+    ).toBe(
+      'Pages keep their own sizes: 299 × 412 mm, A4, Letter and 1 more. Choose A4 or Letter to make them match.',
     );
   });
 });
