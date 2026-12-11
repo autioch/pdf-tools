@@ -1,0 +1,19 @@
+# Accepted findings: see docs/supply-chain.md, "Accepting a false positive".
+
+# css-what 7.0.0 comes only through astro > svgo. Astro loads svgo only when `svgOptimizer` is
+# set in astro.config.mjs, which we don't, so it never runs in our build and nothing reaches the
+# parser. svgo 4.1.0 (latest) pins css-what ^7; the fix is in 8.1.0. Look again when svgo moves.
+[[IgnoredVulns]]
+id = "GHSA-2xp8-p559-r942"
+ignoreUntil = 2027-03-11
+reason = "css-what via astro > svgo; svgo never runs (no svgOptimizer configured)."
+
+[[IgnoredVulns]]
+id = "GHSA-4x64-245j-54h4"
+ignoreUntil = 2027-03-11
+reason = "css-what via astro > svgo; svgo never runs (no svgOptimizer configured)."
+
+[[IgnoredVulns]]
+id = "GHSA-9j36-46c5-8qff"
+ignoreUntil = 2027-03-11
+reason = "css-what via astro > svgo; svgo never runs (no svgOptimizer configured)."
