@@ -27,14 +27,12 @@ what the site doesn’t do: `src/pages/not-supported.astro`.
 
 In this order. The maintainer approved merging each once CI and the preview pass (D1).
 
-- **F45 Accessibility tags · P2 · Ready** — today every output drops the tag tree
-  (`/StructTreeRoot`), `/MarkInfo` and the language (`/Lang`), so a tagged source comes out
-  untagged, and neither the file report nor the corpus check notices. One PR per step, smallest
-  first: report "Tagged: yes/no" on the file card and in the result check; keep `/Lang` and
-  `/MarkInfo`; keep the tag tree when the output is one source's pages in order; merge tag
-  trees across files (remapping `/ParentTree` and `/StructParents`, the large part), checked
-  with pdf.js's structure tree on corpus files. No PDF/UA claim either way (see
-  `/not-supported/`).
+- **F45 Accessibility tags · P2 · Ready** — every output drops the tag tree (`/StructTreeRoot`),
+  `/MarkInfo` and the language (`/Lang`); the file card and the result report say so. One PR
+  per step, smallest first: keep `/Lang` and `/MarkInfo`; keep the tag tree when the output is
+  one source's pages in order; merge tag trees across files (remapping `/ParentTree` and
+  `/StructParents`, the large part), checked with pdf.js's structure tree on corpus files. No
+  PDF/UA claim either way (see `/not-supported/`).
 - **F41 Margins · P3 · Ready** — an output option: add a white margin to every page, in mm, all
   sides or each side. The page keeps its size and the content shrinks to fit (maintainer). Also
   trim a margin (the crop box); the hint says the trimmed content stays in the file.

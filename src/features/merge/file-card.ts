@@ -14,6 +14,7 @@ const FACT_KEYS: readonly FactKey[] = [
   'created',
   'modified',
   'interactive',
+  'accessibility',
 ];
 
 function renderNotices(card: HTMLElement, details: FileDetails): void {

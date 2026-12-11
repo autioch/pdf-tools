@@ -28,11 +28,12 @@
 - Can flatten forms and notes: filled-in fields, comments and stamps become part of the page,
   so they print the same everywhere and can’t be changed. Links stay.
 - Makes scanned pages searchable with text recognition (English and Polish), on the device.
-- Shows file details: page count and sizes, title and author, which program made the file, and
-  what takes up its space.
+- Shows file details: page count and sizes, title and author, which program made the file,
+  whether it’s tagged for screen readers and its language, and what takes up its space.
 - Leaves out scripts, launch and submit actions and attachments from the result.
 - After saving, lists what the new file holds: pages, size, fonts (and any it doesn’t carry),
-  pages with searchable text, form fields, links, bookmarks, password and limits. It warns when
+  pages with searchable text, form fields, links, bookmarks, tags and language, password and
+  limits. It warns when
   a source was digitally signed, since signatures don’t carry over.
 - Works offline once loaded, and can be installed as an app.
 

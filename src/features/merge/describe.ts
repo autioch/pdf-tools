@@ -20,7 +20,8 @@ export type FactKey =
   | 'version'
   | 'created'
   | 'modified'
-  | 'interactive';
+  | 'interactive'
+  | 'accessibility';
 
 type SizePartKey = 'images' | 'fonts' | 'content' | 'attachments' | 'metadata' | 'other';
 
@@ -161,6 +162,12 @@ function notices(info: PdfInfo, unlocked: boolean): Notice[] {
       text: 'Has attached files. They won’t be in the merged file.',
     });
   }
+  if (features.tagged) {
+    list.push({
+      tone: 'info',
+      text: 'Has tags that tell screen readers the reading order and headings. The merged file won’t keep them.',
+    });
+  }
   if (looksScanned(info)) {
     list.push({
       tone: 'info',
@@ -178,6 +185,24 @@ function describeInteractive({ formFields, links, bookmarks }: PdfInfo['features
     bookmarks ? 'bookmarks' : null,
   ].filter(Boolean);
   return parts.length > 0 ? parts.join(', ') : 'None';
+}
+
+/** "en-US" → "American English"; a tag the browser doesn't know is shown as written. */
+function languageName(tag: string): string {
+  try {
+    return new Intl.DisplayNames(['en'], { type: 'language' }).of(tag) ?? tag;
+  } catch {
+    return tag;
+  }
+}
+
+/** Whether screen readers get tags (reading order, headings) and the language to read in. */
+export function describeAccessibility({
+  tagged,
+  language,
+}: Pick<PdfInfo['features'], 'tagged' | 'language'>): string {
+  const tags = tagged ? 'Tagged' : 'Not tagged';
+  return language ? `${tags}, ${languageName(language)}` : tags;
 }
 
 export function describeFile(
@@ -206,6 +231,7 @@ export function describeFile(
       created: date(metadata.created),
       modified: date(metadata.modified),
       interactive: describeInteractive(info.features),
+      accessibility: describeAccessibility(info.features),
     },
     sizeParts: sizeParts(info.size),
     fonts: describeFonts(info.fonts),

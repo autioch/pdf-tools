@@ -26,6 +26,21 @@ function countFormFields(doc: PDFDocument): number {
   return count;
 }
 
+/** A structure tree with at least one element. An empty one tells a screen reader nothing. */
+function isTagged(doc: PDFDocument): boolean {
+  const root = doc.catalog.lookupMaybe(name('StructTreeRoot'), PDFDict);
+  return root?.has(name('K')) ?? false;
+}
+
+function readLanguage(doc: PDFDocument): string | null {
+  try {
+    return doc.getLanguage()?.trim() || null;
+  } catch {
+    // A malformed /Lang must not hide everything else the file has.
+    return null;
+  }
+}
+
 function hasBookmarks(doc: PDFDocument): boolean {
   const outlines = doc.catalog.lookupMaybe(name('Outlines'), PDFDict);
   return outlines?.has(name('First')) ?? false;
@@ -78,11 +93,16 @@ function scanContent(doc: PDFDocument): ScannedContent {
   return found;
 }
 
-/** What a PDF holds beyond its pages: forms, links, bookmarks, active content, signatures. */
+/**
+ * What a PDF holds beyond its pages: forms, links, bookmarks, active content, signatures,
+ * accessibility tags and language.
+ */
 export function detectFeatures(doc: PDFDocument): PdfFeatures {
   return {
     formFields: countFormFields(doc),
     bookmarks: hasBookmarks(doc),
+    tagged: isTagged(doc),
+    language: readLanguage(doc),
     ...scanContent(doc),
   };
 }

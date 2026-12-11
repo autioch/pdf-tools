@@ -16,6 +16,7 @@ export const FACTS = [
   { key: 'created', label: 'Created' },
   { key: 'modified', label: 'Modified' },
   { key: 'interactive', label: 'Interactive', wide: true },
+  { key: 'accessibility', label: 'Accessibility', wide: true },
 ] as const;
 
 /** Parts of the size bar. `optional` parts are listed only when the file has them. */
