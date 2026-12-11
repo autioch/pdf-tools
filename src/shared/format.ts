@@ -13,6 +13,9 @@ export function formatBytes(bytes: number): string {
   return `${value.toFixed(digits).replace(/\.0$/, '')} ${UNITS[unit]}`;
 }
 
+/** A file name without its last extension (`photo.jpg` → `photo`); may be empty (`.pdf`). */
+export const stripExtension = (name: string): string => name.replace(/\.[^.]+$/, '');
+
 /** `"1 page"` / `"3 pages"`. */
 export function pluralize(count: number, singular: string, plural = `${singular}s`): string {
   return `${count} ${count === 1 ? singular : plural}`;

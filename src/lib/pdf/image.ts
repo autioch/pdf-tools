@@ -1,5 +1,6 @@
 import { PDFDocument } from '@cantoo/pdf-lib';
 import { PdfError } from './errors';
+import { stripExtension } from '@shared';
 
 /** How an image sits on its page. */
 export type ImageFit = 'a4' | 'image';
@@ -33,7 +34,7 @@ const SCREEN_DPI = 96;
 export async function imageToPdf({ name, images, fit }: ImageSource): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   for (const image of images) await addImagePage(doc, name, image, fit);
-  doc.setTitle(name.replace(/\.[^.]+$/, ''));
+  doc.setTitle(stripExtension(name));
   doc.setProducer('pdf.jakub.page');
   doc.setCreator('pdf.jakub.page');
   return doc.save();

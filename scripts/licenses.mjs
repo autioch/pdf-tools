@@ -8,7 +8,7 @@ import { readdirSync } from 'node:fs';
 const MODULES = new URL('../node_modules/', import.meta.url);
 
 /** The packages the browser code is built from. Their dependencies are added by walking them. */
-export const ROOTS = [
+const ROOTS = [
   '@cantoo/pdf-lib',
   'pdfjs-dist',
   'utif',
@@ -56,7 +56,7 @@ async function readPackage(name) {
  * sorted by name.
  * Packages hoisted to the top of node_modules only: the lockfile has no nested copies of these.
  */
-export async function collectPackages(roots = ROOTS) {
+async function collectPackages(roots = ROOTS) {
   const seen = new Map();
   const queue = [...roots];
   while (queue.length > 0) {
@@ -72,7 +72,7 @@ export async function collectPackages(roots = ROOTS) {
 const RULE = '-'.repeat(72);
 
 /** The whole file: our licence, then each package, then the assets. */
-export async function renderLicenses(packages) {
+async function renderLicenses(packages) {
   const own = (await readFile(new URL('../LICENSE', import.meta.url), 'utf8')).trim();
   const sections = [
     `Licenses of the software in pdf.jakub.page\n\nThe site itself (https://github.com/autioch/pdf-tools):\n\n${own}`,

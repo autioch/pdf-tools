@@ -29,7 +29,7 @@ Visitor-facing text follows the `english-copy` skill.
 
 ## Items
 
-### Now: Ready, in this order
+### Now: waiting on the maintainer or a date
 
 - **Q12 Turn on GitHub security features · P1 · Maintainer** — the agent can't change repository
   settings. Settings → Advanced Security (or "Code security"): Dependabot alerts on, Dependabot
@@ -63,7 +63,7 @@ Visitor-facing text follows the `english-copy` skill.
   makes no difference, and any later edit that appends to the file undoes it. pdf-lib can’t
   write it; qpdf WASM (`--linearize`, 443 KB, see `docs/research.md`) can, loaded only when
   asked. Proposal: an opt-in "Optimize for web viewing" output option, off by default. Low value
-  for this site’s visitors, so after the content pages.
+  for this site’s visitors.
 - **F15 Drag page tiles into order · P3 · Later** — left out of F5: "Keep the order I type" allows
   repeats, so one tile can't stand for one position in the result. Needs a design where the grid
   shows the output sequence (one tile per copy) next to the source pages. Then `bindSortable` on

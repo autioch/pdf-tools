@@ -7,7 +7,7 @@ import type { DocumentInitParameters } from 'pdfjs-dist/types/src/display/api';
  * Scripting needs a viewer-side sandbox we never create, so documents' JavaScript can't run.
  * pdf.js 6 no longer compiles fonts or functions with `eval`, and our CSP would block it anyway.
  */
-export const SAFE_OPTIONS = {
+const SAFE_OPTIONS = {
   enableXfa: false,
   disableFontFace: true,
   useSystemFonts: false,
@@ -20,7 +20,7 @@ export const SAFE_OPTIONS = {
 } as const satisfies DocumentInitParameters;
 
 /** Where the self-hosted pdf.js assets (copied by `scripts/copy-pdfjs-assets.mjs`) live. */
-export const ASSETS_PATH = '/pdfjs/';
+const ASSETS_PATH = '/pdfjs/';
 
 /**
  * Options for `getDocument`. pdf.js needs absolute asset URLs; relative ones fail to load the
