@@ -82,5 +82,9 @@
   {
     "key": "Code: the same 4+ statements: src/features/merge/stamp-image.ts & src/lib/pdf-worker/image-encoder.ts",
     "reason": "Both scale a picture on an OffscreenCanvas, one in the PDF worker and one on the main thread; four lines don't justify a shared module across that boundary."
+  },
+  {
+    "key": "budget: main-thread JS (total)",
+    "reason": "Raised to 23 KB with the maintainer’s OK; new features load lazily rather than raise it again."
   }
 ]
