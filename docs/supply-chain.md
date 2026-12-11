@@ -33,6 +33,10 @@ Write down why, where the work lives, with a date to look again.
 - **CodeQL**: dismiss the alert in Security > Code scanning as "False positive" or "Used in
   tests" with a comment saying why. For a pattern that keeps coming back, exclude the query or
   path in `.github/codeql.yml` with a comment instead.
+- **npm audit signatures**: never skip or allow-list it. `EMISSINGSIGNATUREKEY` on a package that
+  verifies locally is a stale key list from the registry's CDN (seen after npm's key rotation on
+  2026-12-09); CI retries once after 30 s. If it fails twice, check
+  `https://registry.npmjs.org/-/npm/v1/keys` before anything else.
 - **npm audit** (runtime): don't silence it. Update or replace the package; if no fix exists and
   the code path is unreachable, record the decision in `docs/research.md` and add an `overrides`
   entry only once a fixed version exists.
