@@ -14,6 +14,12 @@ const parts = (result: ReturnType<typeof resolveParts>) => (result.ok ? result.p
 describe('resolveParts', () => {
   it('puts every kept page in its own PDF', () => {
     expect(parts(resolveParts(EVERY_PAGE, [3, 1], 4))).toEqual([[3], [1]]);
+    // A blank page on its own would be an empty PDF; in groups it stays.
+    expect(parts(resolveParts(EVERY_PAGE, [3, 0, 1], 4))).toEqual([[3], [1]]);
+    expect(parts(resolveParts(split({ mode: 'every', every: '2' }), [3, 0, 1], 4))).toEqual([
+      [3, 0],
+      [1],
+    ]);
   });
 
   it('cuts kept pages into runs of N, the last one shorter', () => {

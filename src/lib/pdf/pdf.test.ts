@@ -62,9 +62,29 @@ describe('mergePdfs', () => {
     expect(doc.getPages().map((page) => page.getRotation().angle)).toEqual([90, 0, 90]);
   });
 
+  it('adds blank pages sized like the page before them, or the first page when they lead', async () => {
+    const source = await PDFDocument.load(await makePdf(3)); // widths 100–102, height 200
+    source.getPage(2).setRotation(degrees(90));
+    const { bytes: merged } = await mergePdfs([
+      { name: 'a.pdf', bytes: await source.save(), pages: [-1, 1, -1, 2, -1, -1] },
+    ]);
+    const doc = await PDFDocument.load(merged);
+    const sizes = doc.getPages().map((page) => [page.getWidth(), page.getHeight()]);
+    // The rotated page shows 200 × 102, and so do the blank pages after it.
+    expect(sizes).toEqual([
+      [100, 200],
+      [101, 200],
+      [101, 200],
+      [102, 200],
+      [200, 102],
+      [200, 102],
+    ]);
+    expect(doc.getPages().map((page) => page.getRotation().angle)).toEqual([0, 0, 0, 90, 0, 0]);
+  });
+
   it('rejects empty or out-of-range page lists', async () => {
     const a = await makePdf(2);
-    for (const pages of [[], [2], [-1], [0.5]]) {
+    for (const pages of [[], [2], [-2], [0.5]]) {
       await expect(mergePdfs([{ name: 'a.pdf', bytes: a.slice(), pages }])).rejects.toMatchObject({
         code: 'invalid-pages',
         source: 'a.pdf',

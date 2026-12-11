@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatPageRanges, parsePageRanges } from './page-ranges';
+import { BLANK, formatPageRanges, parsePageRanges } from './page-ranges';
 
 const pages = (text: string, count = 12) => {
   const result = parsePageRanges(text, count);
@@ -50,6 +50,15 @@ describe('parsePageRanges with keepOrder', () => {
   it('still reports mistakes', () => {
     expect(ordered('3, 11')).toEqual({ ok: false, error: { kind: 'out-of-range', page: 11 } });
   });
+
+  it('reads “blank” as a blank page only when asked', () => {
+    const options = { keepOrder: true, blank: true };
+    expect(parsePageRanges('1-2, Blank, blank 3', 5, options)).toEqual({
+      ok: true,
+      pages: [1, 2, BLANK, BLANK, 3],
+    });
+    expect(ordered('1, blank')).toEqual({ ok: false, error: { kind: 'syntax', part: 'blank' } });
+  });
 });
 
 describe('formatPageRanges', () => {
@@ -61,5 +70,9 @@ describe('formatPageRanges', () => {
     expect(formatPageRanges([1, 2, 3, 7, 9, 10])).toBe('1–3, 7, 9–10');
     expect(formatPageRanges([4])).toBe('4');
     expect(formatPageRanges([])).toBe('');
+  });
+
+  it('writes blank pages as “blank”, never inside a range', () => {
+    expect(formatPageRanges([BLANK, 1, 2, BLANK, 3])).toBe('blank, 1–2, blank, 3');
   });
 });

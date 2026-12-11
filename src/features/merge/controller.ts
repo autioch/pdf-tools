@@ -462,7 +462,8 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
             name: item.file.name,
             bytes,
             password,
-            // canMerge guarantees a valid selection; the worker uses zero-based indices.
+            // canMerge guarantees a valid selection. The worker uses zero-based indices, so a
+            // blank page (0) becomes -1, which is what the worker reads as blank.
             pages:
               item.pages.mode === 'all' || !pages.ok
                 ? undefined

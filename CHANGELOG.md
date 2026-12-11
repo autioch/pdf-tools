@@ -6,6 +6,7 @@ and test changes are left out; the full list is in the
 
 ## 2026-12-11
 
+- Add a blank page: with “Keep the order I type”, type “blank” where it should go, like 1–3, blank, 4.
 - “Not supported” now covers editing text, writing or drawing on pages, filling in forms, drawn signatures, splitting where a word appears, and saving as Word, Excel or PowerPoint.
 - While the text reader downloads for the first time, the status says so instead of showing page 1.
 - Add a signature or stamp: put a picture of it on the last page, or any page, with a preview.

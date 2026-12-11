@@ -266,6 +266,21 @@ test('keeps pages in the order typed when asked', async ({ page }) => {
   expect((await readPdf(await readFile(await download.path()))).widths).toEqual([102, 100, 102]);
 });
 
+test('adds a blank page where “blank” is typed', async ({ page }) => {
+  await input(page).setInputFiles([await pdfFile('a.pdf', 3)]);
+  await page.getByLabel('Pages to use: a.pdf').selectOption('only');
+  await page.getByLabel('Keep the order I type: a.pdf').check();
+  await expect(page.getByText('“blank” adds an empty page')).toBeVisible();
+  await page.getByLabel('Page numbers: a.pdf').fill('2, blank, 1');
+  await expect(page.getByText('3 pages, in this order: 2, blank, 1')).toBeVisible();
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Save PDF' }).click(),
+  ]);
+  // The blank page takes the size of the page before it.
+  expect((await readPdf(await readFile(await download.path()))).widths).toEqual([101, 101, 100]);
+});
+
 test('rotates pages picked in the page grid', async ({ page }) => {
   await input(page).setInputFiles([await pdfFile('a.pdf', 3)]);
   await page.getByRole('button', { name: 'Show pages: a.pdf' }).click();

@@ -27,10 +27,6 @@ what the site doesn’t do: `src/pages/not-supported.astro`.
 
 In this order. The maintainer approved merging each once CI and the preview pass (D1).
 
-- **F42 Insert blank pages · P2 · Ready** — the word `blank` in a file's page order (`1-3, blank,
-  4-`) adds a blank page sized like the page before it (the file's first page when it leads).
-  Works for a blank page between files too: put it at the end of one file's order. The page
-  order hint names it.
 - **F45 Accessibility tags · P2 · Ready** — today every output drops the tag tree
   (`/StructTreeRoot`), `/MarkInfo` and the language (`/Lang`), so a tagged source comes out
   untagged, and neither the file report nor the corpus check notices. One PR per step, smallest
