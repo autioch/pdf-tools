@@ -430,6 +430,16 @@ test('fits every page to the chosen paper size', async ({ page }) => {
   );
 });
 
+test('says which page sizes the result keeps until a paper size is chosen', async ({ page }) => {
+  await input(page).setInputFiles([await pdfFile('a.pdf', 1)]);
+  const select = page.getByLabel('Page size', { exact: true });
+  await expect(select).toHaveAccessibleDescription(
+    'Pages keep their size, 35 × 71 mm. Choose A4 or Letter to change it.',
+  );
+  await select.selectOption('A4');
+  await expect(page.getByText('Pages keep their size')).toBeHidden();
+});
+
 test('opens a password-protected file with its password', async ({ page }) => {
   await input(page).setInputFiles([
     {

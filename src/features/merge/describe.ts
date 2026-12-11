@@ -76,6 +76,25 @@ export function describePageSizes(sizes: readonly PdfPageSize[]): string | null 
   return `Mixed: ${sizes.map((s) => `${s.count}× ${pageSizeLabel(s)}`).join(', ')}`;
 }
 
+/** Sizes named in the page-size hint before the rest are counted. */
+const MAX_HINT_SIZES = 3;
+
+/**
+ * The hint under "Page size" when it's "Keep as is": the sizes the result will have, unless
+ * every page is one standard size. Null when there's nothing worth pointing out.
+ */
+export function pageSizeHint(files: readonly (readonly PdfPageSize[])[]): string | null {
+  const sizes = files.flat();
+  const labels = [...new Set(sizes.map(pageSizeLabel))];
+  const [only] = sizes;
+  if (labels.length === 0 || (labels.length === 1 && only?.name)) return null;
+  const rest = labels.length - MAX_HINT_SIZES;
+  const named = labels.slice(0, MAX_HINT_SIZES).join(', ') + (rest > 0 ? ` and ${rest} more` : '');
+  return labels.length === 1
+    ? `Pages keep their size, ${named}. Choose A4 or Letter to change it.`
+    : `Pages keep their own sizes: ${named}. Choose A4 or Letter to make them match.`;
+}
+
 /** Fonts listed by name before the rest are counted. */
 const MAX_FONTS = 5;
 

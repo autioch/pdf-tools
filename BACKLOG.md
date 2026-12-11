@@ -23,19 +23,32 @@ what the site doesn’t do: `src/pages/not-supported.astro`.
   `public/.well-known/security.txt` one year ahead; `e2e/security-txt.spec.ts` fails 30 days
   before it runs out.
 
-## Proposed
+## Ready, in this order
 
-- **F25 Pages as images · P3** — export chosen pages as JPEG or PNG in a ZIP.
-- **F28 Signature or stamp image · P2** — place a PNG on a page (click, drag, resize, keyboard
-  presets). Not a digital signature, and the copy says so.
-- **F29 Text watermark · P3**
-- **F38 Show each file’s page size · P3** — the result keeps the sources’ page size unless "Page
-  size" is set, but the card doesn’t show it, so a non-A4 file goes unnoticed. Show "848 × 1168
-  pt", "A4" or "Letter" when it matches, "mixed sizes" when pages differ. UI change: plan first.
-- **T5 One worker-messaging helper · P3** — the two worker clients (`lib/pdf-render`,
-  `lib/pdf-worker`) and their workers repeat the request bookkeeping. They differ in start-up,
-  abort and error types, so the shared API needs care. Then drop its entries from
-  `scripts/tidy-accepted.json`.
+Specs agreed with the maintainer; their UI changes are approved.
+
+- **F38 Page size hint · P3** — the file card already shows each file’s page size. When
+  "Page size" is "Keep as is" and the pages of the ready files aren’t all one standard size, a
+  hint under the option says so: "Pages keep their size, 299 × 412 mm. Choose A4 or Letter to
+  change it." or, for several sizes, "Pages keep their own sizes: 299 × 412 mm, A4. Choose A4 or
+  Letter to make them match." No hint when every page is the same standard size.
+- **F25 Pages as images · P3** — a third output beside "One PDF" and "Separate PDFs in a ZIP": the chosen
+  pages of every file saved as images. Format JPEG (default) or PNG; resolution 72, 150
+  (default) or 300 dpi. pdf.js draws one page at a time in the render worker, within its pixel
+  cap. One page saves as an image file, more go into a ZIP (`report-p3.jpg`). PNG pages have a
+  white background. No new dependencies.
+- **F29 Text watermark · P3** — output option "Add a watermark": the text, where (across the
+  page diagonally, default, or along the bottom) and how strong (light, default, or strong).
+  The PDF worker draws the text with the system sans-serif font on an `OffscreenCanvas` and
+  stores it as one transparent PNG used on every page, so any language works without a font
+  file. The copy doesn’t promise protection: a watermark can be removed in an editor.
+- **F28 Signature or stamp image · P2** — on a file card, "Add a signature or stamp": a PNG
+  (transparency kept) or JPEG, with "Remove white background" for a photo of a signature on
+  paper. Which pages: last (default), first, every page, or a number. Where: preset spots
+  (bottom right default, bottom left, bottom center, top right) and a size slider, with a
+  preview of the page and a box showing the spot. The image becomes part of the page. Copy says
+  it isn’t a digital signature. Tests cover rotated pages and pages whose crop box doesn’t start
+  at 0,0. Dragging the box comes later, if wanted.
 
 ## Last: review, identity and design
 
@@ -47,5 +60,9 @@ what the site doesn’t do: `src/pages/not-supported.astro`.
 - **T1 Site name and logo · P2** — header, title template, manifest, OG image, favicon.
 - **X1 Redesign · P2** — visual identity, layout for several tools and content pages, empty
   states, motion. Starts from the maintainer’s brief.
+- **T5 One worker-messaging helper · P3** — with the UI/UX phase (maintainer). A
+  `@lib/worker-rpc` module: the client (request ids, pending calls, abort, crash) and the
+  worker's message loop once; the start-up message, error type and transferred buffers are
+  options. Then drop its entries from `scripts/tidy-accepted.json`.
 - **Q5 Visual regression · P3 · after X1** — `toHaveScreenshot` for the empty, list, error and
   done states, Chromium only; baselines generated in CI.
