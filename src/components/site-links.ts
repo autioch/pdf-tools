@@ -14,6 +14,7 @@ export const REPO_URL = 'https://github.com/autioch/pdf-tools';
  */
 export const SITE_LINKS: readonly SiteLink[] = [
   { href: '/privacy/', label: 'Privacy', header: true },
+  { href: '/about/', label: 'About', header: true },
   { href: '/licenses.txt', label: 'Licenses' },
   { href: REPO_URL, label: 'Source code' },
 ];

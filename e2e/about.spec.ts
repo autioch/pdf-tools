@@ -1,0 +1,21 @@
+import { expect, expectAccessible, test } from './fixtures';
+
+test('the about page says who makes the site, why and how', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'About' }).click();
+  await expect(page).toHaveTitle('About · PDF Tools');
+  await expect(page.getByRole('link', { name: 'Jakub' })).toHaveAttribute(
+    'href',
+    'https://github.com/autioch',
+  );
+  for (const name of ['Why it exists', 'How it works', 'What it doesn’t do', 'Open source']) {
+    await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
+  }
+  await page.getByRole('link', { name: 'privacy page' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Privacy' })).toBeVisible();
+});
+
+test('the about page is accessible', async ({ page }) => {
+  await page.goto('/about/');
+  await expectAccessible(page);
+});

@@ -1,5 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from './fixtures';
+import { expect, expectAccessible, test } from './fixtures';
 
 test('the research notes are unlisted, script-free and accessible', async ({ page }) => {
   await page.goto('/research/');
@@ -9,8 +8,7 @@ test('the research notes are unlisted, script-free and accessible', async ({ pag
   await expect(page.locator('script')).toHaveCount(0);
   await expect(page.getByRole('rowheader', { name: /PDF24 Tools/ })).toBeVisible();
 
-  const { violations } = await new AxeBuilder({ page }).analyze();
-  expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
+  await expectAccessible(page);
 });
 
 test('nothing links to the research notes', async ({ page }) => {

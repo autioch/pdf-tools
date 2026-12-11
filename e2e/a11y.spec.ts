@@ -1,27 +1,10 @@
-import AxeBuilder from '@axe-core/playwright';
-import type { Page } from '@playwright/test';
-import { expect, pdfFile, test } from './fixtures';
-
-/** Fail on serious or critical issues; minor ones are reviewed by hand. */
-async function expectAccessible(page: Page, state: string) {
-  const { violations } = await new AxeBuilder({ page }).analyze();
-  const blocking = violations
-    .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-    .map(
-      (v) =>
-        `${state}: ${v.id} ${v.help}\n` +
-        v.nodes.map((n) => `  ${n.target.join(' ')}: ${n.failureSummary ?? ''}`).join('\n'),
-    );
-  expect(blocking).toEqual([]);
-}
+import { expect, expectAccessible, pdfFile, test } from './fixtures';
 
 for (const colorScheme of ['light', 'dark'] as const) {
   test.describe(`${colorScheme} mode`, () => {
     test.use({ colorScheme });
 
     test('every state of the merge tool is accessible', async ({ page }) => {
-      // About eight axe runs: on CI's Firefox they can take longer than the default timeout.
-      test.slow();
       await page.goto('/');
       await expectAccessible(page, 'empty');
 
