@@ -31,7 +31,7 @@ test('the sitemap lists the listed pages only, and robots.txt points at it', asy
     pages.push(...[...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, loc]) => loc ?? ''));
   }
   expect(pages).toContain('https://pdf.jakub.page/');
-  expect(pages.filter((url) => /404|research/.test(url))).toEqual([]);
+  expect(pages.filter((url) => /404/.test(url))).toEqual([]);
 
   // Every page in it is a real page that may be indexed.
   for (const url of pages) {

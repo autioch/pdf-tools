@@ -51,6 +51,22 @@ import ContentSection from '@components/ContentSection.astro';
     <ContentSection id="edits" title="Changes it won’t make">
       <ul class="list-disc space-y-2 pl-5">
         <li>
+          Editing the text already on a page. A PDF keeps each line in a fixed spot, not as
+          paragraphs, so changed text can’t move the rest along, and the file often lacks the
+          letters the new words need. Change the file you made the PDF from and save it as PDF
+          again.
+        </li>
+        <li>
+          Typing notes, drawing, highlighting or filling in forms. The site sorts out pages and
+          files; it doesn’t write on them. Your browser’s own PDF viewer can usually fill in forms,
+          and Firefox and Edge can add text and drawings.
+        </li>
+        <li>
+          Splitting where a word appears, such as at every “Invoice”. It depends on the text being
+          readable and in the same place on every page, which fails quietly on scans and unusual
+          layouts. Split by page ranges, which you can check.
+        </li>
+        <li>
           Redacting (blacking out) text or pictures. Done wrong, the hidden text stays in the file
           under the black box, and a mistake leaks exactly what you meant to hide. Doing it right
           needs a much larger PDF engine.
@@ -93,6 +109,10 @@ import ContentSection from '@components/ContentSection.astro';
           Digital signatures with a certificate (the kind a PDF reader shows as “signed by”). The
           page would need your private key in its memory, and qualified signatures need a smart card
           or a signing service that a web page can’t reach.
+        </li>
+        <li>
+          Drawing a signature with a mouse or finger. It rarely looks like the one you write. Sign a
+          sheet of paper, take a photo and add that picture.
         </li>
         <li>
           Dragging the picture to any spot. It goes bottom right, bottom left, bottom center or top

@@ -126,7 +126,7 @@ src/
                               controller.ts (store ↔ view ↔ workers), index.ts (mountMerge).
   components/  @components    Astro markup with data-ref/data-action hooks; mount scripts.
   layouts/     @layouts       Page shells.
-  pages/                      Routes: the tool on /, content pages, unlisted /research.
+  pages/                      Routes: the tool on /, content pages.
   styles/global.css           Tailwind entry, @theme tokens, small @utility classes.
 ```
 

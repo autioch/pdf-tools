@@ -13,7 +13,7 @@ export default defineConfig({
     serviceWorker(),
     licenses(),
     // Unlisted pages (noindex) stay out of the sitemap.
-    sitemap({ filter: (page) => !/\/(404|research)\/?$/.test(new URL(page).pathname) }),
+    sitemap({ filter: (page) => !/\/404\/?$/.test(new URL(page).pathname) }),
   ],
   build: {
     // Keep CSS/JS as external files so a strict CSP (no 'unsafe-inline') works.
