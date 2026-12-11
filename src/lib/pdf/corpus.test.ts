@@ -163,6 +163,24 @@ describe.each(CORPUS)('$file', (entry) => {
     );
   });
 
+  it('flattens fields and notes into pages that look the same', async () => {
+    const original = readCorpus(entry.file);
+    const facts = await readFacts(original, entry.password);
+    const { bytes } = await mergePdfs([source()], { flatten: true });
+    expect(await qpdfProblems(bytes, entry.inherited), 'qpdf --check').toEqual([]);
+    const flat = await readFacts(bytes);
+    expect(flat.warnings.filter((warning) => !facts.warnings.includes(warning))).toEqual([]);
+    expect(flat.fields).toEqual([]);
+    for (const [index, page] of flat.pages.entries()) {
+      expect(page.annotations.filter((subtype) => subtype !== 'Link')).toEqual([]);
+      const want = await renderPage(original, index, { password: entry.password });
+      const got = await renderPage(bytes, index);
+      expect(pixelDifference(want, got), `page ${index + 1} looks different`).toBeLessThanOrEqual(
+        0.02,
+      );
+    }
+  });
+
   it('shrinks images without changing how pages look', async () => {
     const facts = await readFacts(readCorpus(entry.file), entry.password);
     const { bytes } = await mergePdfs(

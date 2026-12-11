@@ -15,6 +15,7 @@ import {
   setPageNumbers,
   setPageSize,
   setProtect,
+  setFlatten,
   setPassword,
   outputPassword,
   setImageFit,
@@ -377,6 +378,17 @@ describe('page numbers', () => {
     expect(next).toMatchObject({ pageNumbers: 'top-right', phase: { kind: 'idle' } });
     expect(setPageNumbers(next, 'top-right')).toBe(next);
     expect(setPageNumbers(setPhase(next, { kind: 'merging' }), null).pageNumbers).toBe('top-right');
+  });
+});
+
+describe('flatten forms and notes', () => {
+  it('is off by default; changing it clears an old result, but not while merging', () => {
+    const done = setPhase(withItems(item('a')), { kind: 'done', filename: 'm.pdf' });
+    expect(done.flatten).toBe(false);
+    const next = setFlatten(done, true);
+    expect(next).toMatchObject({ flatten: true, phase: { kind: 'idle' } });
+    expect(setFlatten(next, true)).toBe(next);
+    expect(setFlatten(setPhase(next, { kind: 'merging' }), false).flatten).toBe(true);
   });
 });
 
