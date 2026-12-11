@@ -13,6 +13,7 @@ import {
   OCR_LANGUAGES,
   createTextRecognizer,
   languageFor,
+  languagesOnDevice,
   type OcrLanguage,
   type TextRecognizer,
 } from '@lib/ocr';
@@ -252,15 +253,17 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
     if (!language) return { bytes, password: item.password };
     const pages = ocrPages(item, store.get().output);
     store.update((s) => setProgress(s, { stage: 'ocr-setup', name: item.file.name }));
+    const { name } = OCR_LANGUAGES[language];
+    const needsInternet = `Reading ${name} text needs the internet the first time, to download it. Connect and try again; after that it works offline.`;
+    // Offline, a language that isn't kept can't load: say so before the engine tries.
+    if (!navigator.onLine && !(await languagesOnDevice()).has(language)) {
+      throw new Error(needsInternet);
+    }
     try {
       await recognizer.prepare(language, signal);
     } catch (error) {
-      if (signal.aborted || navigator.onLine) throw error;
-      const { name } = OCR_LANGUAGES[language];
-      throw new Error(
-        `Reading ${name} text needs the internet the first time, to download it. Connect and try again; after that it works offline.`,
-        { cause: error },
-      );
+      if (signal.aborted || (await languagesOnDevice()).has(language)) throw error;
+      throw new Error(needsInternet, { cause: error });
     }
     const id = `${item.id}:ocr`;
     await renderer.open(id, await readBytes(pdfBlob(item)), item.password);
