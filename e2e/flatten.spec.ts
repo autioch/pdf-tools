@@ -25,7 +25,7 @@ test('flattens a filled-in form so its fields become part of the page', async ({
   await page.getByRole('checkbox', { name: 'Flatten forms and notes' }).check();
   const [download] = await Promise.all([
     page.waitForEvent('download'),
-    page.getByRole('button', { name: 'Merge PDFs' }).click(),
+    page.getByRole('button', { name: 'Save PDF' }).click(),
   ]);
 
   const report = page.getByRole('heading', { name: 'What’s in the new file' }).locator('..');

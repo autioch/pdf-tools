@@ -17,6 +17,8 @@
 - Sets the title and author of the result, can number its pages, and can fit every page to
   A4 or Letter.
 - Makes files smaller by re-encoding large photos and scans.
+- Can flatten forms and notes: filled-in fields, comments and stamps become part of the page,
+  so they print the same everywhere and can’t be changed. Links stay.
 - Makes scanned pages searchable with text recognition (English and Polish), on the device.
 - Shows file details: page count and sizes, title and author, which program made the file, and
   what takes up its space.

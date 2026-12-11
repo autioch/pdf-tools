@@ -40,11 +40,6 @@ Visitor-facing text follows the `english-copy` skill.
 
 ### Now (continued): approved 2026-12-10, in this order
 
-- **F30 Flatten forms and notes · P3 · Ready** — output option "Flatten forms and notes": field
-  values and annotations (except links) become part of the page, so they can't be changed and
-  print the same everywhere. Fields without an appearance get one generated first; annotations
-  are drawn from their appearance streams, then removed. Tests: unit and corpus (fields gone,
-  page renders the same within tolerance), E2E.
 - **F26 Remove blank pages · P3 · Ready** — after thumbnails, the renderer checks each page of
   files up to 200 pages at low resolution; a page whose ink covers under 0.5% of its area counts
   as blank. The card says "Pages 3 and 7 look blank." with a button "Leave them out", which sets

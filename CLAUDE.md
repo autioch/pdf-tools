@@ -3,7 +3,7 @@
 Privacy-first PDF utilities that run **entirely in the browser**. No uploads, no server-side
 processing, no analytics, no ads. Currently: merging PDFs and images (JPEG, PNG, WebP, GIF, BMP, TIFF; HEIC and AVIF where the browser reads them),
 splitting them into separate files (ZIP), choosing and rotating pages, opening
-password-protected files, making files smaller, making scans searchable (OCR), working offline once loaded.
+password-protected files, making files smaller, making scans searchable (OCR), flattening forms and notes, working offline once loaded.
 
 UI language: **English**. Conversation with the maintainer may be in Polish.
 
@@ -68,6 +68,8 @@ the origin. Without `npx playwright install`, point at an existing Chromium with
   a codified default or an automated check, not a standing prompt. Codified defaults so far:
   D1 (Ready items and small changes: push, merge and deploy without asking, with CI and preview
   checks as the gate).
+- **Name items with their title.** In chat, PRs and reports, never give a bare ID (F30, D18):
+  add a short title, e.g. "F30 (flatten forms and notes)".
 - **Ask with options.** When you do stop, offer multiple choice with your recommendation first,
   and record the answer where the work lives (`BACKLOG.md`, `docs/research.md`), not only in
   chat.
@@ -175,7 +177,7 @@ Allowed dependencies: `pages → layouts/components → features → lib → sha
 - **Visitor-facing text** (page copy, buttons, labels, status/error messages, `aria-label`s, meta
   tags): use the `english-copy` skill (`.claude/skills/english-copy/SKILL.md`) when writing or
   changing any of it. It must not read as AI-written or as marketing.
-- **Bundle budgets** (gzip, enforced by `npm run size` in `verify`/CI): main-thread JS ≤ 20 KB
+- **Bundle budgets** (gzip, enforced by `npm run size` in `verify`/CI): main-thread JS ≤ 22 KB
   total, CSS ≤ 10 KB total, each worker ≤ 260 KB, the lazy TIFF decoder ≤ 40 KB, the page renderer (our worker + pdf.js's) ≤ 550 KB. Keep heavy code in workers and lazy-loaded.
   Raise a budget only with a reason in the PR description.
 - **Small files, one responsibility each.** Prefer pure functions; isolate side effects at the

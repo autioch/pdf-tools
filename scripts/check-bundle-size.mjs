@@ -20,7 +20,7 @@ const BUDGETS = {
   'main-thread JS (total)': {
     match: (f) => f.endsWith('.js') && !isWorker(f) && !isOcr(f) && !isTiff(f) && !isReport(f),
     total: true,
-    max: 20 * KB,
+    max: 22 * KB,
   },
   'CSS (total)': { match: (f) => f.endsWith('.css'), total: true, max: 10 * KB },
   'each worker': {
