@@ -2,7 +2,6 @@ import type {
   ImageFit,
   ImageSource,
   MergeOptions,
-  MergeProgress,
   MergeResult,
   MergeSource,
   PdfErrorCode,
@@ -21,19 +20,22 @@ export interface TiffSource {
   readonly fit: ImageFit;
 }
 
-/** Requests the worker understands, keyed by operation, with the progress each one reports. */
+/** Requests the worker understands, keyed by operation. */
 export interface Operations {
-  inspect: { input: PdfSource; output: PdfInfo; progress: never };
-  report: { input: PdfSource; output: PdfReport; progress: never };
-  merge: {
-    input: { sources: MergeSource[]; options?: MergeOptions };
-    output: MergeResult;
-    progress: MergeProgress;
-  };
-  split: { input: SplitInput; output: SplitResult; progress: never };
-  image: { input: ImageSource; output: Uint8Array; progress: never };
-  tiff: { input: TiffSource; output: Uint8Array; progress: never };
-  textLayer: { input: TextLayerInput; output: Uint8Array; progress: never };
+  inspect: { input: PdfSource; output: PdfInfo };
+  report: { input: PdfSource; output: PdfReport };
+  /**
+   * A merge in three steps, so the main thread sends one file at a time and the worker frees
+   * each after copying its pages: start (drops any merge left unfinished), add each source in
+   * order, then finish, which saves. Only one merge runs per worker.
+   */
+  mergeStart: { input: { options?: MergeOptions }; output: undefined };
+  mergeAdd: { input: MergeSource; output: undefined };
+  mergeFinish: { input: Record<string, never>; output: MergeResult };
+  split: { input: SplitInput; output: SplitResult };
+  image: { input: ImageSource; output: Uint8Array };
+  tiff: { input: TiffSource; output: Uint8Array };
+  textLayer: { input: TextLayerInput; output: Uint8Array };
 }
 
 export type OperationName = keyof Operations;
@@ -50,12 +52,6 @@ export interface SerializedError {
   readonly source?: string | undefined;
 }
 
-/** Sent any number of times before the final response for the same `id`. */
-export interface ProgressMessage {
-  readonly id: number;
-  readonly progress: unknown;
-}
-
 export type Response =
   | { readonly id: number; readonly ok: true; readonly output: unknown }
   | { readonly id: number; readonly ok: false; readonly error: SerializedError };
@@ -65,4 +61,4 @@ export interface ReadyMessage {
   readonly ready: true;
 }
 
-export type WorkerMessage = Response | ProgressMessage | ReadyMessage;
+export type WorkerMessage = Response | ReadyMessage;

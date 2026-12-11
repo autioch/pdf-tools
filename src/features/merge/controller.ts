@@ -365,28 +365,10 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
     const filename = toFilename(rawName.trim() || defaultName(state), 'pdf', 'merged');
     await save(
       async (signal) => {
-        const sources = [];
-        for (const item of ready) {
-          const pages = itemPages(item);
-          const { bytes, password } = await sourceBytes(item, signal);
-          sources.push({
-            name: item.file.name,
-            bytes,
-            password,
-            // canMerge guarantees a valid selection; the worker uses zero-based indices.
-            pages:
-              item.pages.mode === 'all' || !pages.ok
-                ? undefined
-                : pages.pages.map((page) => page - 1),
-            rotations: zeroBasedRotations(item),
-          });
-        }
         const title = rawTitle.trim() || filename.replace(/\.pdf$/i, '');
-        signal.throwIfAborted();
-        const { bytes, report } = await merger.run(
-          'merge',
+        await merger.run(
+          'mergeStart',
           {
-            sources,
             options: {
               title,
               author,
@@ -398,11 +380,31 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
               removeRestrictions: state.removeRestrictions,
             },
           },
-          {
-            signal,
-            onProgress: (progress) => store.update((s) => setProgress(s, progress)),
-          },
+          { signal },
         );
+        // One file at a time: its bytes go to the worker and are freed there once its pages are
+        // copied, so neither side ever holds every file at once.
+        for (const [done, item] of ready.entries()) {
+          store.update((s) => setProgress(s, { stage: 'reading', done, total: ready.length }));
+          const pages = itemPages(item);
+          const { bytes, password } = await sourceBytes(item, signal);
+          const source = {
+            name: item.file.name,
+            bytes,
+            password,
+            // canMerge guarantees a valid selection; the worker uses zero-based indices.
+            pages:
+              item.pages.mode === 'all' || !pages.ok
+                ? undefined
+                : pages.pages.map((page) => page - 1),
+            rotations: zeroBasedRotations(item),
+          };
+          await merger.run('mergeAdd', source, { signal });
+        }
+        store.update((s) =>
+          setProgress(s, { stage: 'saving', done: ready.length, total: ready.length }),
+        );
+        const { bytes, report } = await merger.run('mergeFinish', {}, { signal });
         saveBytes(bytes as Uint8Array<ArrayBuffer>, filename, 'application/pdf');
         const password = outputPassword(state);
         store.update((s) =>

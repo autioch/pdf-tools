@@ -23,9 +23,7 @@ export class PdfWorkerError extends Error {
   }
 }
 
-export interface RunOptions<K extends OperationName> {
-  /** Called with each progress update the operation reports. */
-  readonly onProgress?: (progress: Operations[K]['progress']) => void;
+export interface RunOptions {
   /**
    * Aborting stops the worker mid-job: the call rejects with an `AbortError` `DOMException`,
    * and so does every other call still running on this client. The next call starts a fresh
@@ -39,7 +37,7 @@ export interface PdfWorkerClient {
   run<K extends OperationName>(
     op: K,
     input: Operations[K]['input'],
-    options?: RunOptions<K>,
+    options?: RunOptions,
   ): Promise<Operations[K]['output']>;
   terminate(): void;
 }
@@ -47,7 +45,6 @@ export interface PdfWorkerClient {
 interface Pending {
   resolve: (value: unknown) => void;
   reject: (reason: unknown) => void;
-  progress?: ((value: never) => void) | undefined;
 }
 
 function collectTransfers(input: unknown): Transferable[] {
@@ -92,10 +89,6 @@ export function createPdfWorker(
       if ('ready' in response) return;
       const entry = pending.get(response.id);
       if (!entry) return;
-      if ('progress' in response) {
-        entry.progress?.(response.progress as never);
-        return;
-      }
       pending.delete(response.id);
       if (response.ok) entry.resolve(response.output);
       else entry.reject(new PdfWorkerError(response.error));
@@ -112,7 +105,7 @@ export function createPdfWorker(
   };
 
   return {
-    run(op, input, { onProgress, signal } = {}) {
+    run(op, input, { signal } = {}) {
       const id = nextId++;
       const request: Request = { id, op, input };
       return new Promise((resolve, reject) => {
@@ -129,7 +122,6 @@ export function createPdfWorker(
         pending.set(id, {
           resolve: settle(resolve as (value: unknown) => void),
           reject: settle(reject),
-          progress: onProgress,
         });
         ensureWorker().postMessage(request, collectTransfers(input));
       });

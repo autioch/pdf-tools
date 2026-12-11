@@ -60,6 +60,65 @@ export interface MergeResult {
   readonly report: SanitizeReport;
 }
 
+/** A merge fed one source at a time, so only one source is held in memory at once. */
+export interface MergeSession {
+  /** Copy the chosen pages of `source`; its bytes and document can be freed once this resolves. */
+  add(source: MergeSource): Promise<void>;
+  /** Write bookmarks and forms, finish the output and save it. The session ends here. */
+  finish(): Promise<MergeResult>;
+}
+
+/**
+ * Start a merge into a new PDF without active content. Sources are added in order with
+ * {@link MergeSession.add}. Throws {@link PdfError} when a source can't be read or a page list
+ * is empty or points outside its document, and from `finish` when nothing was added.
+ */
+export async function startMerge(
+  options: MergeOptions = {},
+  { encodeImage }: WorkerTools = {},
+): Promise<MergeSession> {
+  const output = await PDFDocument.create();
+  const structure: SourceStructure[] = [];
+  let restrictions: PdfPermissions | null = null;
+  let finished = false;
+  const open = () => {
+    if (finished) throw new Error('This merge has already been saved.');
+  };
+  return {
+    async add(source) {
+      open();
+      const loaded = await loadDocument(source.bytes, source.name, source.password);
+      const { doc } = loaded;
+      if (loaded.restrictions) {
+        restrictions = restrictions
+          ? strictest(restrictions, loaded.restrictions)
+          : loaded.restrictions;
+      }
+      const indices = pickPages(source, doc.getPageCount());
+      const pages = await appendPages(output, doc, indices, source.rotations);
+      // Plain data and refs into the output only: nothing here keeps the source alive.
+      structure.push(readStructure(source.name, doc, output, indices, pages));
+    },
+    async finish() {
+      open();
+      finished = true;
+      if (structure.length === 0) throw new PdfError('empty-input', 'No files to merge.');
+      writeStructure(output, structure);
+      return finishDocument(output, {
+        title: options.title,
+        author: options.author,
+        pageSize: options.pageSize,
+        pageNumbers: options.pageNumbers,
+        flatten: options.flatten,
+        compress: options.compress,
+        password: options.password,
+        restrictions: options.removeRestrictions ? null : restrictions,
+        encodeImage,
+      });
+    },
+  };
+}
+
 /**
  * Concatenate the pages of `sources`, in order, into a single new PDF without active content.
  * `onProgress` is called before each source is read and once more before saving.
@@ -70,42 +129,19 @@ export async function mergePdfs(
   sources: readonly MergeSource[],
   options: MergeOptions = {},
   onProgress: (progress: MergeProgress) => void = () => undefined,
-  { encodeImage }: WorkerTools = {},
+  tools: WorkerTools = {},
 ): Promise<MergeResult> {
   if (sources.length === 0) {
     throw new PdfError('empty-input', 'No files to merge.');
   }
-
   const total = sources.length;
-  const output = await PDFDocument.create();
-  const structure: SourceStructure[] = [];
-  let restrictions: PdfPermissions | null = null;
+  const session = await startMerge(options, tools);
   for (const [done, source] of sources.entries()) {
     onProgress({ stage: 'reading', done, total });
-    const loaded = await loadDocument(source.bytes, source.name, source.password);
-    const { doc } = loaded;
-    if (loaded.restrictions) {
-      restrictions = restrictions
-        ? strictest(restrictions, loaded.restrictions)
-        : loaded.restrictions;
-    }
-    const indices = pickPages(source, doc.getPageCount());
-    const pages = await appendPages(output, doc, indices, source.rotations);
-    structure.push(readStructure(source.name, doc, output, indices, pages));
+    await session.add(source);
   }
-  writeStructure(output, structure);
   onProgress({ stage: 'saving', done: total, total });
-  return finishDocument(output, {
-    title: options.title,
-    author: options.author,
-    pageSize: options.pageSize,
-    pageNumbers: options.pageNumbers,
-    flatten: options.flatten,
-    compress: options.compress,
-    password: options.password,
-    restrictions: options.removeRestrictions ? null : restrictions,
-    encodeImage,
-  });
+  return session.finish();
 }
 
 function pickPages(source: MergeSource, pageCount: number): number[] {
