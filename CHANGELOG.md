@@ -6,6 +6,7 @@ and test changes are left out; the full list is in the
 
 ## 2026-12-11
 
+- Add a watermark: your text across every page or along the bottom, in any language.
 - Save pages as images: choose “Pages as images” to get JPEG or PNG files, one per page.
 - Under “Page size”, a note says which page sizes the result keeps, when they aren’t all one standard size such as A4.
 - A page that lists what the site doesn’t do, and why: “Not supported” in the footer.

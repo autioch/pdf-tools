@@ -16,6 +16,8 @@
 - Opens password-protected PDFs when the visitor types the password.
 - Protects the result with a password (AES-256) if the visitor sets one. A file whose owner
   limits printing, copying or editing passes those limits on, unless the visitor removes them.
+- Lays a text watermark over every page (across it or along the bottom), if the visitor
+  types one. It marks the pages; a PDF editor can remove it.
 - Sets the title and author of the result, can number its pages, and can fit every page to
   A4 or Letter.
 - Makes files smaller by re-encoding large photos and scans. Diagrams and screenshots with

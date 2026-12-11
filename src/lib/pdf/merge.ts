@@ -7,6 +7,7 @@ import {
   type Rotation,
 } from './build';
 import type { ImageEncoder } from './compress-images';
+import type { TextDrawer } from './watermark';
 import { PdfError } from './errors';
 import { loadDocument } from './load';
 import { strictest, type PdfPermissions } from './permissions';
@@ -27,7 +28,14 @@ export interface MergeSource extends PdfSource {
 /** The finishing options a merge passes on (see {@link FinishOptions}), plus its own. */
 export interface MergeOptions extends Pick<
   FinishOptions,
-  'title' | 'author' | 'pageSize' | 'pageNumbers' | 'flatten' | 'compress' | 'password'
+  | 'title'
+  | 'author'
+  | 'pageSize'
+  | 'pageNumbers'
+  | 'watermark'
+  | 'flatten'
+  | 'compress'
+  | 'password'
 > {
   /**
    * Leave out the limits (printing, copying…) that sources opened without a password carry.
@@ -39,6 +47,7 @@ export interface MergeOptions extends Pick<
 /** What only the worker can supply: functions don't cross `postMessage`. */
 export interface WorkerTools {
   readonly encodeImage?: ImageEncoder | undefined;
+  readonly drawText?: TextDrawer | undefined;
 }
 
 /** How far a merge has got: `done` of `total` sources read, then the output being saved. */
@@ -69,7 +78,7 @@ export interface MergeSession {
  */
 export async function startMerge(
   options: MergeOptions = {},
-  { encodeImage }: WorkerTools = {},
+  { encodeImage, drawText }: WorkerTools = {},
 ): Promise<MergeSession> {
   const output = await PDFDocument.create();
   const structure: SourceStructure[] = [];
@@ -103,6 +112,8 @@ export async function startMerge(
         author: options.author,
         pageSize: options.pageSize,
         pageNumbers: options.pageNumbers,
+        watermark: options.watermark,
+        drawText,
         flatten: options.flatten,
         compress: options.compress,
         password: options.password,

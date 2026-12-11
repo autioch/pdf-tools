@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mergePdfs, reportPdf, splitPdf, type Rotation } from './index';
+import { makePng } from './test-utils';
 import { CORPUS, readCorpus, type CorpusFile } from './testing/corpus';
 import { nodeEncoder } from './testing/encoder';
 import { pixelDifference, placedText, readFacts, renderPage, type PdfFacts } from './testing/pdfjs';
@@ -136,6 +137,20 @@ describe.each(CORPUS)('$file', (entry) => {
       expect(number, `number on page ${index + 1}`).toMatchObject({ upright: true });
       expect(number?.bottom).toBeCloseTo(24, 0);
     }
+  });
+
+  it('lays a watermark over every page, keeping its text and annotations', async () => {
+    const facts = await readFacts(readCorpus(entry.file), entry.password);
+    const { bytes } = await mergePdfs(
+      [source()],
+      { watermark: { text: 'Draft', position: 'diagonal', strength: 'light' } },
+      undefined,
+      { drawText: async () => makePng(40, 10, 0x40) },
+    );
+    expect(await qpdfProblems(bytes, entry.inherited), 'qpdf --check').toEqual([]);
+    const marked = await readFacts(bytes);
+    const kept = ({ text, annotations }: PdfFacts['pages'][number]) => ({ text, annotations });
+    expect(marked.pages.map(kept)).toEqual(facts.pages.map(kept));
   });
 
   it('fits every page to A4, keeping its text, links and fields', async () => {

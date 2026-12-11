@@ -11,6 +11,7 @@ import {
   type MergeSession,
 } from '@lib/pdf';
 import { encodeImage } from './image-encoder';
+import { drawText } from './text-drawer';
 import { OUT_OF_MEMORY } from './messages';
 import { tiffPages } from './tiff-pages';
 import type {
@@ -38,7 +39,7 @@ const handlers: {
   inspect: (input) => inspectPdf(input),
   report: (input) => reportPdf(input),
   mergeStart: async ({ options }) => {
-    session = await startMerge(options, { encodeImage });
+    session = await startMerge(options, { encodeImage, drawText });
     return undefined;
   },
   mergeAdd: async (source) => {
@@ -50,7 +51,7 @@ const handlers: {
     session = undefined;
     return finishing.finish();
   },
-  split: (input) => splitPdf(input, { encodeImage }),
+  split: (input) => splitPdf(input, { encodeImage, drawText }),
   image: (input) => imageToPdf(input),
   tiff: async ({ name, bytes, fit }) => {
     let images;
