@@ -15,10 +15,10 @@ what the site doesn’t do: `src/pages/not-supported.astro`.
 
 ## Waiting on the maintainer
 
-- **Q12 Turn on GitHub security features · P1 · Maintainer** — the agent can't change repository
-  settings. Settings → Advanced Security: Dependabot alerts and security updates, secret
-  scanning with push protection, and Private vulnerability reporting (`security.txt` and
-  `SECURITY.md` send reports there).
+- **Q12 Fix the required checks · P1 · Maintainer** — the agent can't change repository
+  settings. Settings → Rules → Rulesets → `main` → Require status checks to pass: remove
+  `e2e (chromium)`, `e2e (firefox)` and `e2e (webkit)` (a docs-only PR skips them and can never
+  merge); add `e2e-result`, `codeql (actions)` and `osv-pr / osv-scan` (source GitHub Actions).
 
 ## Last: review, identity and design
 
