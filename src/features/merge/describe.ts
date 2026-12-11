@@ -165,7 +165,7 @@ function notices(info: PdfInfo, unlocked: boolean): Notice[] {
   if (features.tagged) {
     list.push({
       tone: 'info',
-      text: 'Has tags that tell screen readers the reading order and headings. The merged file won’t keep them.',
+      text: 'Has tags that tell screen readers the reading order and headings. They’re kept when you save this file on its own with all its pages in order; merging or picking pages drops them.',
     });
   }
   if (looksScanned(info)) {

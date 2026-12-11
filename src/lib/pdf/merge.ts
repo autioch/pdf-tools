@@ -122,6 +122,7 @@ export async function startMerge(
         compress: options.compress,
         password: options.password,
         restrictions: options.removeRestrictions ? null : restrictions,
+        mixed: structure.length > 1,
         encodeImage,
       });
     },

@@ -34,6 +34,7 @@ Unchanged.
 | `signed_verified.pdf`          | not stated                   | digital signature (the field is dropped: it can't stay valid) |
 | `file_url_link.pdf`            | not stated                   | `file://` link                                                |
 | `bad-PageLabels.pdf`           | not stated                   | broken page labels                                            |
+| `structure_simple.pdf`         | Skia/PDF m89 (Chrome)        | tagged: headings and paragraphs in a tag tree                 |
 
 The tests also encrypt `nested_outline.pdf` with qpdf (AES-256 and RC4-128) to open files
 encrypted by another program.
