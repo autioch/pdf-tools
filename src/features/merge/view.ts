@@ -695,8 +695,10 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     el.progressRow.hidden = !merging;
     if (!merging) return;
     const { progress } = phase;
+    // How long a download takes is unknown: a bar without a value moves to say it's working.
+    if (progress?.stage === 'ocr-setup') el.progress.removeAttribute('value');
     // One step per source plus one for saving.
-    el.progress.value = progress ? progress.done / (progress.total + 1) : 0;
+    else el.progress.value = progress ? progress.done / (progress.total + 1) : 0;
   };
 
   /** The report shown last, so a render without changes leaves the list alone. */
@@ -721,6 +723,9 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     switch (state.phase.kind) {
       case 'merging': {
         const { progress } = state.phase;
+        if (progress?.stage === 'ocr-setup') {
+          return 'Getting the text reader ready (about 4 MB the first time)…';
+        }
         if (progress?.stage === 'ocr') {
           return `Reading the text of “${progress.name}”, page ${progress.done + 1} of ${progress.total}…`;
         }

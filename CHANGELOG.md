@@ -6,6 +6,7 @@ and test changes are left out; the full list is in the
 
 ## 2026-12-11
 
+- While the text reader downloads for the first time, the status says so instead of showing page 1.
 - Add a signature or stamp: put a picture of it on the last page, or any page, with a preview.
 - Add a watermark: your text across every page or along the bottom, in any language.
 - Save pages as images: choose “Pages as images” to get JPEG or PNG files, one per page.

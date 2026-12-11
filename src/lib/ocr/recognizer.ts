@@ -5,6 +5,11 @@ export type OcrLanguage = 'eng' | 'pol';
 
 export interface TextRecognizer {
   /**
+   * Load the engine and `language`'s data, if not loaded yet: the first time, a download of a
+   * few megabytes. Rejects with an `AbortError` when `signal` aborts.
+   */
+  prepare(language: OcrLanguage, signal?: AbortSignal): Promise<void>;
+  /**
    * Read the text in `image`, a page drawn at `dpi`, and return it as a one-page PDF of
    * invisible text the size of the image. Rejects with an `AbortError` when `signal` aborts.
    */
@@ -80,22 +85,27 @@ export function createTextRecognizer(base = '/ocr/'): TextRecognizer {
     return new Uint8Array(data.pdf);
   };
 
+  /** Run `job`, ending it early when `signal` aborts. */
+  const abortable = <T>(job: () => Promise<T>, signal?: AbortSignal): Promise<T> => {
+    if (!signal) return job();
+    signal.throwIfAborted();
+    return new Promise((resolve, reject) => {
+      // tesseract.js can't stop a single job, so stopping means ending the engine.
+      const abort = () => {
+        terminate();
+        reject(signal.reason as Error);
+      };
+      signal.addEventListener('abort', abort, { once: true });
+      job()
+        .then(resolve, reject)
+        .finally(() => signal.removeEventListener('abort', abort));
+    });
+  };
+
   return {
-    textLayer(image, dpi, language, signal) {
-      if (!signal) return recognize(image, dpi, language);
-      signal.throwIfAborted();
-      return new Promise((resolve, reject) => {
-        // tesseract.js can't stop a single job, so stopping means ending the engine.
-        const abort = () => {
-          terminate();
-          reject(signal.reason as Error);
-        };
-        signal.addEventListener('abort', abort, { once: true });
-        recognize(image, dpi, language)
-          .then(resolve, reject)
-          .finally(() => signal.removeEventListener('abort', abort));
-      });
-    },
+    prepare: (language, signal) => abortable(async () => void (await ready(language)), signal),
+    textLayer: (image, dpi, language, signal) =>
+      abortable(() => recognize(image, dpi, language), signal),
     terminate,
   };
 }

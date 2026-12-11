@@ -102,6 +102,12 @@ export const isPageNumberPosition = (value: string): value is PageNumberPosition
   value === 'bottom-center' || value === 'bottom-right' || value === 'top-right';
 
 /** Reading the text of page `done + 1` of the `total` pages to read in file `name`. */
+/** Loading the text reader for file `name`: the first time, a download of a few megabytes. */
+export interface OcrSetup {
+  readonly stage: 'ocr-setup';
+  readonly name: string;
+}
+
 export interface OcrProgress {
   readonly stage: 'ocr';
   readonly name: string;
@@ -111,7 +117,7 @@ export interface OcrProgress {
 
 export type Phase =
   | { readonly kind: 'idle' }
-  | { readonly kind: 'merging'; readonly progress?: MergeProgress | OcrProgress }
+  | { readonly kind: 'merging'; readonly progress?: MergeProgress | OcrProgress | OcrSetup }
   | {
       readonly kind: 'done';
       readonly filename: string;
@@ -497,7 +503,10 @@ export function setReport(state: MergeState, filename: string, report: PdfReport
 }
 
 /** Progress that arrives after the merge ended (canceled, failed) is ignored. */
-export function setProgress(state: MergeState, progress: MergeProgress | OcrProgress): MergeState {
+export function setProgress(
+  state: MergeState,
+  progress: MergeProgress | OcrProgress | OcrSetup,
+): MergeState {
   return state.phase.kind === 'merging' ? setPhase(state, { kind: 'merging', progress }) : state;
 }
 
