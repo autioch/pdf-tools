@@ -1,6 +1,7 @@
 // @ts-check
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
+import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import { licenses, SHIMMED } from './scripts/licenses.mjs';
 import { serviceWorker } from './scripts/service-worker.mjs';
@@ -8,7 +9,12 @@ import { serviceWorker } from './scripts/service-worker.mjs';
 export default defineConfig({
   site: 'https://pdf.jakub.page',
   output: 'static',
-  integrations: [serviceWorker(), licenses()],
+  integrations: [
+    serviceWorker(),
+    licenses(),
+    // Unlisted pages (noindex) stay out of the sitemap.
+    sitemap({ filter: (page) => !/\/(404|research)\/?$/.test(new URL(page).pathname) }),
+  ],
   build: {
     // Keep CSS/JS as external files so a strict CSP (no 'unsafe-inline') works.
     inlineStylesheets: 'never',

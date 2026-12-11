@@ -1,12 +1,14 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
 import MergeTool from '@components/MergeTool.astro';
+import { jsonLd, WEB_APPLICATION } from '@components/structured-data';
 ---
 
 <BaseLayout
   title="Merge PDF files privately, right in your browser"
   description="Combine several PDFs into one file, or keep only the pages you need. It’s free, with no ads or sign-up, and your files never leave your device: everything runs in your browser."
 >
+  <script slot="head" type="application/ld+json" is:inline set:html={jsonLd(WEB_APPLICATION)} />
   <div class="mb-10 space-y-3">
     <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Merge PDF files</h1>
     <p class="text-neutral-600">
