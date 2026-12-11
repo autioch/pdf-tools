@@ -286,3 +286,23 @@ it('merges the whole corpus into one valid file', async () => {
   expect(facts.pages).toHaveLength(counts.reduce((sum, count) => sum + count, 0));
   expect(await qpdfProblems(bytes, /JPEG data is corrupt/)).toEqual([]);
 });
+
+it('keeps the tags of tagged files merged together, each in a part', async () => {
+  const tagged = ['structure_simple.pdf', 'annotation-button-widget.pdf'];
+  const { bytes } = await mergePdfs(
+    tagged.map((file) => ({ name: file, bytes: readCorpus(file) })),
+  );
+  expect(await qpdfProblems(bytes)).toEqual([]);
+  const merged = (await readFacts(bytes)).pages.flatMap((page) => page.roles);
+  const sources = await Promise.all(tagged.map(async (file) => readFacts(readCorpus(file))));
+  // Each file's elements, now under a part of the one document.
+  const expected = sources.flatMap((facts) => [
+    'Document',
+    'Document > Part',
+    ...facts.pages
+      .flatMap((page) => page.roles)
+      .filter((role) => role !== 'Document')
+      .map((role) => role.replace(/^Document > /, 'Document > Part > ')),
+  ]);
+  expect(merged).toEqual(expected);
+});

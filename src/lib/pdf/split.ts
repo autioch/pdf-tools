@@ -6,6 +6,7 @@ import { loadDocument } from './load';
 import type { MergeOptions, MergeSource, WorkerTools } from './merge';
 import type { SanitizeReport } from './sanitize';
 import { readStructure, writeStructure } from './structure';
+import { createTagBuilder } from './tags';
 
 /** One file cut into several new PDFs. */
 export interface SplitInput {
@@ -72,7 +73,10 @@ export async function splitPdf(
   let report: SanitizeReport = { scripts: 0, launches: 0, submits: 0, attachments: 0, other: 0 };
   for (const [index, part] of parts.entries()) {
     const output = await PDFDocument.create();
-    const pages = await appendPages(output, doc, part, source.rotations);
+    const { pages, copy } = await appendPages(output, doc, part, source.rotations);
+    const tags = createTagBuilder(output);
+    tags.add(source.name, doc, part, pages, copy);
+    tags.finish();
     if (source.stamp) await addStamp(output, source.stamp, part, pages);
     writeStructure(output, [readStructure(source.name, doc, output, part, pages)]);
     const result = await finishDocument(output, {
