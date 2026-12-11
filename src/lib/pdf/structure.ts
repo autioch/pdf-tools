@@ -1,13 +1,15 @@
 import type { PDFDocument, PDFPage, PDFRef } from '@cantoo/pdf-lib';
 import { collectForm, writeForm, type CopiedForm } from './forms';
+import { readLanguage } from './metadata';
 import { readOutline, writeOutline, type OutlineEntry } from './outline';
 
-/** What one source brings to the output besides its pages: bookmarks and form fields. */
+/** What one source brings to the output besides its pages: bookmarks, form fields, language. */
 export interface SourceStructure {
   readonly name: string;
   readonly firstPage: PDFRef | undefined;
   readonly outline: readonly OutlineEntry[];
   readonly form: CopiedForm;
+  readonly language: string | null;
 }
 
 /**
@@ -34,12 +36,14 @@ export function readStructure(
     firstPage: pages[0]?.ref,
     outline: readOutline(doc, map),
     form: collectForm(doc, output, pages),
+    language: readLanguage(doc),
   };
 }
 
 /**
- * Write the bookmarks and form fields of every source into `output`. With several sources,
- * each file gets a top-level bookmark holding its own; with one, its bookmarks stay as they were.
+ * Write the bookmarks, form fields and shared language of every source into `output`. With
+ * several sources, each file gets a top-level bookmark holding its own; with one, its bookmarks
+ * stay as they were.
  */
 export function writeStructure(output: PDFDocument, sources: readonly SourceStructure[]): void {
   const [only] = sources;
@@ -60,4 +64,10 @@ export function writeStructure(output: PDFDocument, sources: readonly SourceStru
     output,
     sources.map((source) => source.form),
   );
+  // A screen reader reads the whole file in this language, so it's set only when the sources
+  // that name one agree. Sources without one (images, scans) don't change the answer.
+  const languages = new Set(sources.map((source) => source.language?.toLowerCase()));
+  languages.delete(undefined);
+  const named = sources.find((source) => source.language)?.language;
+  if (languages.size === 1 && named) output.setLanguage(named);
 }

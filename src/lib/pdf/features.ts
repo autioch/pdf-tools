@@ -1,4 +1,5 @@
 import { PDFArray, PDFDict, PDFString, PDFHexString, type PDFDocument } from '@cantoo/pdf-lib';
+import { readLanguage } from './metadata';
 import { indirectObjects, name, walkDicts } from './objects';
 import { knownRiskyActionKind, riskyAnnotationKind } from './sanitize';
 import type { PdfFeatures } from './types';
@@ -30,15 +31,6 @@ function countFormFields(doc: PDFDocument): number {
 function isTagged(doc: PDFDocument): boolean {
   const root = doc.catalog.lookupMaybe(name('StructTreeRoot'), PDFDict);
   return root?.has(name('K')) ?? false;
-}
-
-function readLanguage(doc: PDFDocument): string | null {
-  try {
-    return doc.getLanguage()?.trim() || null;
-  } catch {
-    // A malformed /Lang must not hide everything else the file has.
-    return null;
-  }
 }
 
 function hasBookmarks(doc: PDFDocument): boolean {

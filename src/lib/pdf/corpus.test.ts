@@ -104,6 +104,10 @@ describe.each(CORPUS)('$file', (entry) => {
     expect(report.formFields > 0).toBe(facts.fields.length > 0);
     expect(report.bookmarks).toBe(facts.outline.length > 0);
     expect(report.tagged).toBe(facts.pages.some((page) => page.roles.length > 0));
+    // The output keeps the source's language.
+    const original = await readFacts(readCorpus(entry.file), entry.password);
+    expect(report.language ?? undefined).toBe(original.language ?? undefined);
+    expect(facts.language).toBe(original.language);
     expect(report).toMatchObject({ scripts: false, attachments: false, locked: false });
     expect(report.title).toBe('Report');
   });
