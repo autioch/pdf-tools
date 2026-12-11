@@ -22,7 +22,7 @@ export {
 export { imageToPdf, type ImageFit, type ImageSource, type PageImage } from './image';
 export { splitPdf, type SplitInput, type SplitResult } from './split';
 export { addTextLayers, type TextLayer, type TextLayerInput } from './text-layer';
-export { removedAnything, type SanitizeReport } from './sanitize';
+export type { SanitizeReport } from './sanitize';
 export { inspectPdf } from './inspect';
 export { reportPdf, type PdfReport } from './report';
 export type { PdfFont } from './fonts';

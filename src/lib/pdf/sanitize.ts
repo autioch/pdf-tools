@@ -40,7 +40,7 @@ const nameValue = (value: PDFObject | undefined): string | undefined =>
   value instanceof PDFName ? value.decodeText() : undefined;
 
 /** The kind of a single action dictionary, or undefined when it is safe to keep. */
-export function riskyActionKind(action: PDFDict): Kind | undefined {
+function riskyActionKind(action: PDFDict): Kind | undefined {
   const type = nameValue(action.get(name('S')));
   if (type === undefined) return action.has(name('JS')) ? 'scripts' : undefined;
   if (SAFE_ACTIONS.has(type)) return undefined;
@@ -153,7 +153,3 @@ export function sanitizePages(doc: PDFDocument): SanitizeReport {
   }
   return { ...tally.counts };
 }
-
-/** True if a report lists anything removed. */
-export const removedAnything = (report: SanitizeReport): boolean =>
-  Object.values(report).some((count) => count > 0);

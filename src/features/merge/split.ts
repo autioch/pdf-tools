@@ -1,6 +1,6 @@
 /** How each file is cut into separate PDFs. Pure: no DOM, unit-tested. */
 import type { SanitizeReport } from '@lib/pdf';
-import { formatPageRanges, parsePageRanges, pluralize } from '@shared';
+import { formatPageRanges, parsePageRanges, pluralize, stripExtension } from '@shared';
 import { rangeErrorText } from './pages';
 
 export type SplitMode = 'each' | 'every' | 'ranges';
@@ -104,7 +104,7 @@ const MAX_LABEL = 40;
 /** `report.pdf` + pages 1–3 → `report-p1-3.pdf`; long lists become `report-part4.pdf`. Any
  * extension is dropped, so `photo.jpg` gives `photo-p1.pdf`. */
 export function partFilename(fileName: string, pages: readonly number[], index: number): string {
-  const base = fileName.replace(/\.[^.]+$/, '') || 'file';
+  const base = stripExtension(fileName) || 'file';
   const label = formatPageRanges(pages).replaceAll('–', '-').replaceAll(', ', '_');
   return label.length <= MAX_LABEL ? `${base}-p${label}.pdf` : `${base}-part${index + 1}.pdf`;
 }

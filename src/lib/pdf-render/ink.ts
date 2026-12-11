@@ -51,7 +51,7 @@ const INK_CONTRAST = 48;
  * single word ("Example", a signature line) covers about 0.08–0.3% of an A4 page, scanner
  * noise and a page number in the margin nothing, so the line sits well under the smallest word.
  */
-export const BLANK_INK = 0.0002;
+const BLANK_INK = 0.0002;
 
 /** True when a page drawn as RGBA pixels has next to no ink on it. */
 export const looksBlank = (data: Uint8ClampedArray, width: number, height: number): boolean =>

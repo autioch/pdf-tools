@@ -11,6 +11,7 @@ import type {
   SanitizeReport,
 } from '@lib/pdf';
 import type { OcrLanguage } from '@lib/ocr';
+import { stripExtension } from '@shared';
 import {
   includedPages,
   resolvePages,
@@ -297,9 +298,6 @@ export function setOcr(state: MergeState, id: string, language: OcrLanguage | nu
 export const pdfBlob = (item: MergeItem): Blob =>
   (item.status === 'ready' && item.converted) || item.file;
 
-/** A file name without its extension (`photo.jpg` → `photo`). */
-export const baseName = (name: string): string => name.replace(/\.[^.]+$/, '') || name;
-
 export function setKeepSharp(state: MergeState, keepSharp: boolean): MergeState {
   if (state.keepSharp === keepSharp || state.phase.kind === 'merging') return state;
   return { ...state, keepSharp, phase: IDLE };
@@ -504,7 +502,7 @@ export const canMerge = (state: MergeState): boolean =>
 export function defaultName(state: MergeState): string {
   const ready = readyItems(state);
   const only = ready.length === 1 ? ready[0] : undefined;
-  const base = only && baseName(only.file.name);
+  const base = only && (stripExtension(only.file.name) || only.file.name);
   if (state.output === 'split') return base ? `${base}-split` : 'split';
   return base ? `${base}-edited` : 'merged';
 }

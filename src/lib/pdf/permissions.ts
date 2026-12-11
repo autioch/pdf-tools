@@ -55,7 +55,7 @@ export function fromBits(p: number, revision: number): PdfPermissions {
   };
 }
 
-export const allAllowed = (permissions: PdfPermissions): boolean =>
+const allAllowed = (permissions: PdfPermissions): boolean =>
   (Object.keys(ALL_ALLOWED) as (keyof PdfPermissions)[]).every(
     (key) => permissions[key] === ALL_ALLOWED[key],
   );

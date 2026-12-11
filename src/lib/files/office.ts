@@ -23,7 +23,7 @@ const startsWith = (bytes: Uint8Array, signature: readonly number[]): boolean =>
  * `word/document.xml` and the like is Office Open XML (.docx, .xlsx, .pptx); one that starts
  * with an uncompressed `mimetype` entry naming OpenDocument is ODF (.odt, .ods, .odp).
  */
-export function detectOffice(head: Uint8Array, tail: Uint8Array): OfficeKind | null {
+function detectOffice(head: Uint8Array, tail: Uint8Array): OfficeKind | null {
   if (startsWith(head, OLE_SIGNATURE)) return 'office';
   if (!startsWith(head, ZIP_SIGNATURE)) return null;
   // Names are ASCII here; latin1 keeps every byte as one character.
