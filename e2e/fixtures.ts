@@ -60,8 +60,16 @@ export const test = base.extend<{ guard: undefined }>({
   guard: [
     async ({ page, baseURL }, use) => {
       const problems: string[] = [];
+      // Chromium logs a page served with status 404 as a console error; the 404 page is one.
+      const missingPages = new Set<string>();
+      page.on('response', (response) => {
+        if (response.status() === 404 && response.request().resourceType() === 'document') {
+          missingPages.add(response.url());
+        }
+      });
       page.on('console', (msg) => {
-        if (msg.type() === 'error') problems.push(`console: ${msg.text()}`);
+        if (msg.type() !== 'error' || missingPages.has(msg.location().url)) return;
+        problems.push(`console: ${msg.text()}`);
       });
       page.on('pageerror', (error) => problems.push(`pageerror: ${error.message}`));
       page.on('request', (request) => {
