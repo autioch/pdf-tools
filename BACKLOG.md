@@ -38,17 +38,6 @@ Visitor-facing text follows the `english-copy` skill.
   security updates on, Secret Protection (secret scanning) on with push protection. Free for a
   public repository.
 
-### Then: approved 2026-12-10 (second batch), in this order
-
-- **T4 Merge without holding every file at once · P2 · Ready** (D20) — the worker protocol gets
-  a merge session: `mergeStart` (options), `mergeAdd` (one source, transferred), `mergeFinish`
-  (returns the result). The controller reads and sends one file at a time, and the worker drops
-  each source's bytes and document after copying its pages (structure info kept as plain data,
-  not document references). Cancel ends the session. Peak memory goes from about
-  `2 × sum of inputs + output` to about `largest input + output`. Tests: unit (the session gives
-  the same output as `mergePdfs`), a Node test that merges large generated files and checks
-  `process.memoryUsage().arrayBuffers` stays under a bound, E2E (existing merge flows).
-
 ### Later: proposed features (not chosen yet)
 
 - **F25 Pages as images · P3 · Proposed** — export chosen pages as JPEG/PNG in a ZIP (pdf.js

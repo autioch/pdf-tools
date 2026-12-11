@@ -209,7 +209,10 @@ Allowed dependencies: `pages → layouts/components → features → lib → sha
 - Encrypted PDFs are rejected (`PdfError` code `encrypted`) unless the password is given
   (`PDFDocument.load(bytes, { password })`).
 - Byte buffers sent to the worker are **transferred** (detached) — re-read from the `File` if you
-  need the bytes again. The merge flow keeps `File` references, not bytes, to save memory.
+  need the bytes again. The merge flow keeps `File` references, not bytes, to save memory, and
+  sends files one at a time (`mergeStart`, `mergeAdd`, `mergeFinish`): never collect every
+  file's bytes before sending. `merge-session.test.ts` checks the memory bound (needs
+  `--expose-gc`, set in `vitest.config.ts`).
 - pdf.js fetches its standard fonts and image decoders at run time from `/pdfjs/`.
   `scripts/copy-pdfjs-assets.mjs` copies them into `public/pdfjs/` (git-ignored) before
   `dev` and `build`.

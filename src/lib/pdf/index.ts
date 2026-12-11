@@ -4,7 +4,9 @@
  */
 export {
   mergePdfs,
+  startMerge,
   type MergeOptions,
+  type MergeSession,
   type MergeProgress,
   type MergeResult,
   type Rotation,

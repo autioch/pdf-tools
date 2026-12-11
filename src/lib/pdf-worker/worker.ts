@@ -4,10 +4,11 @@ import {
   imageToPdf,
   inspectPdf,
   isOutOfMemory,
-  mergePdfs,
   PdfError,
   reportPdf,
   splitPdf,
+  startMerge,
+  type MergeSession,
 } from '@lib/pdf';
 import { encodeImage } from './image-encoder';
 import { OUT_OF_MEMORY } from './messages';
@@ -15,7 +16,6 @@ import { tiffPages } from './tiff-pages';
 import type {
   OperationName,
   Operations,
-  ProgressMessage,
   ReadyMessage,
   Request,
   Response,
@@ -24,15 +24,32 @@ import type {
 
 declare const self: DedicatedWorkerGlobalScope;
 
+/** The merge being fed one source at a time, if any. */
+let session: MergeSession | undefined;
+
+const currentMerge = (): MergeSession => {
+  if (!session) throw new Error('No merge in progress.');
+  return session;
+};
+
 const handlers: {
-  [K in OperationName]: (
-    input: Operations[K]['input'],
-    progress: (value: Operations[K]['progress']) => void,
-  ) => Promise<Operations[K]['output']>;
+  [K in OperationName]: (input: Operations[K]['input']) => Promise<Operations[K]['output']>;
 } = {
   inspect: (input) => inspectPdf(input),
   report: (input) => reportPdf(input),
-  merge: ({ sources, options }, progress) => mergePdfs(sources, options, progress, { encodeImage }),
+  mergeStart: async ({ options }) => {
+    session = await startMerge(options, { encodeImage });
+    return undefined;
+  },
+  mergeAdd: async (source) => {
+    await currentMerge().add(source);
+    return undefined;
+  },
+  mergeFinish: async () => {
+    const finishing = currentMerge();
+    session = undefined;
+    return finishing.finish();
+  },
   split: (input) => splitPdf(input, { encodeImage }),
   image: (input) => imageToPdf(input),
   tiff: async ({ name, bytes, fit }) => {
@@ -76,15 +93,8 @@ self.addEventListener('message', async (event: MessageEvent<Request>) => {
   let response: Response;
   let transfer: Transferable[] = [];
   try {
-    const handler = handlers[op] as (
-      input: unknown,
-      progress: (value: unknown) => void,
-    ) => Promise<unknown>;
-    const progress = (value: unknown) => {
-      const message: ProgressMessage = { id, progress: value };
-      self.postMessage(message);
-    };
-    const output = await handler(input, progress);
+    const handler = handlers[op] as (input: unknown) => Promise<unknown>;
+    const output = await handler(input);
     transfer = outputBuffers(output);
     response = { id, ok: true, output };
   } catch (error) {
