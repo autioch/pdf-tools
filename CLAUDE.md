@@ -146,8 +146,9 @@ down to `lib/` or `shared/`.
   changelog headings. Link the file that owns a rule instead of repeating it. No decoration: bold
   only for the term an item defines, tables only for real tables. `npm run tidy` flags drift.
 - **Visitor-facing text:** the `english-copy` skill, always.
-- **Bundle budgets** (gzip, `npm run size`): main-thread JS ≤ 22 KB, CSS ≤ 10 KB, each worker ≤
-  260 KB, TIFF decoder ≤ 40 KB, page renderer ≤ 550 KB. Raise one only with a reason in the PR.
+- **Bundle budgets** (gzip, `npm run size`) are set in `scripts/check-bundle-size.mjs`. Code a
+  visitor may never use loads lazily and gets its own budget. Raise one only with a reason in
+  the PR.
 - **Small files, one job each.** Pure functions; side effects at the edges (controller,
   `lib/files`, `lib/dom`). Export only what another module uses (knip); exports for unit tests
   are fine.

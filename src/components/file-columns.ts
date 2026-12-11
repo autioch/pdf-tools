@@ -36,6 +36,7 @@ export const TABLE_COLUMNS: readonly { readonly label: string; readonly hidden?:
   { label: 'Pages to use' },
   { label: 'How to split' },
   { label: 'Searchable text' },
+  { label: 'Signature or stamp' },
   ...FACTS.map(({ label }) => ({ label })),
   { label: 'What takes up space' },
   { label: 'Remove', hidden: true },

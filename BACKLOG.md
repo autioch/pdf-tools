@@ -23,17 +23,10 @@ what the site doesn’t do: `src/pages/not-supported.astro`.
   `public/.well-known/security.txt` one year ahead; `e2e/security-txt.spec.ts` fails 30 days
   before it runs out.
 
-## Ready, in this order
+## Proposed
 
-Specs agreed with the maintainer; their UI changes are approved.
-
-- **F28 Signature or stamp image · P2** — on a file card, "Add a signature or stamp": a PNG
-  (transparency kept) or JPEG, with "Remove white background" for a photo of a signature on
-  paper. Which pages: last (default), first, every page, or a number. Where: preset spots
-  (bottom right default, bottom left, bottom center, top right) and a size slider, with a
-  preview of the page and a box showing the spot. The image becomes part of the page. Copy says
-  it isn’t a digital signature. Tests cover rotated pages and pages whose crop box doesn’t start
-  at 0,0. Dragging the box comes later, if wanted.
+- **F40 Drag the signature into place · P3 · Proposed** — on the signature preview, drag the
+  box to any spot instead of the four preset ones, with the arrow keys doing the same.
 
 ## Last: review, identity and design
 

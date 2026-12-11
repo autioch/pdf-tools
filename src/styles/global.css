@@ -58,8 +58,8 @@
 .file-list {
   --col-order: 7rem;
   --col-remove: 2.5rem;
-  --file-columns: 2rem 16rem var(--col-order) 17rem 15rem 12rem 4.5rem 8rem 6rem 10rem 12rem 10rem
-    10rem 5rem 10rem 10rem 10rem 16rem var(--col-remove);
+  --file-columns: 2rem 16rem var(--col-order) 17rem 15rem 12rem 16rem 4.5rem 8rem 6rem 10rem 12rem
+    10rem 10rem 5rem 10rem 10rem 10rem 16rem var(--col-remove);
 }
 
 @media (pointer: coarse) {
@@ -130,6 +130,7 @@
 
     /* The header names the size column; the long explanations stay on the cards. */
     & [data-slot='thumb'],
+    & [data-slot='stamp-preview-box'],
     & [data-col='size'] > p {
       display: none;
     }
@@ -184,43 +185,46 @@
   & [data-col='ocr'] {
     grid-column: 6;
   }
-  & [data-col='fact-pages'] {
+  & [data-col='stamp'] {
     grid-column: 7;
   }
-  & [data-col='fact-pageSize'] {
+  & [data-col='fact-pages'] {
     grid-column: 8;
   }
-  & [data-col='fact-fileSize'] {
+  & [data-col='fact-pageSize'] {
     grid-column: 9;
   }
-  & [data-col='fact-fileSaved'] {
+  & [data-col='fact-fileSize'] {
     grid-column: 10;
   }
-  & [data-col='fact-title'] {
+  & [data-col='fact-fileSaved'] {
     grid-column: 11;
   }
-  & [data-col='fact-author'] {
+  & [data-col='fact-title'] {
     grid-column: 12;
   }
-  & [data-col='fact-madeWith'] {
+  & [data-col='fact-author'] {
     grid-column: 13;
   }
-  & [data-col='fact-version'] {
+  & [data-col='fact-madeWith'] {
     grid-column: 14;
   }
-  & [data-col='fact-created'] {
+  & [data-col='fact-version'] {
     grid-column: 15;
   }
-  & [data-col='fact-modified'] {
+  & [data-col='fact-created'] {
     grid-column: 16;
   }
-  & [data-col='fact-interactive'] {
+  & [data-col='fact-modified'] {
     grid-column: 17;
   }
-  & [data-col='size'] {
+  & [data-col='fact-interactive'] {
     grid-column: 18;
   }
-  & [data-col='remove'] {
+  & [data-col='size'] {
     grid-column: 19;
+  }
+  & [data-col='remove'] {
+    grid-column: 20;
   }
 }

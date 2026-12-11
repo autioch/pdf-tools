@@ -26,6 +26,7 @@ export { reportPdf, type PdfReport } from './report';
 export type { PdfFont } from './fonts';
 export type { PdfPermissions } from './permissions';
 export type { PageNumberPosition } from './page-numbers';
+export type { Stamp } from './stamp';
 export type { TextDrawer, Watermark, WatermarkPosition, WatermarkStrength } from './watermark';
 export type { PageSize } from './page-size';
 export { isOutOfMemory, PdfError, type PdfErrorCode } from './errors';

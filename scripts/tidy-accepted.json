@@ -78,5 +78,9 @@
   {
     "key": "Markup: the same 3-element structure <header class=\"space-y-3\">: src/pages/how-it-works.astro & src/pages/not-supported.astro",
     "reason": "A content page’s intro: a heading and a paragraph of prose."
+  },
+  {
+    "key": "Code: the same 4+ statements: src/features/merge/stamp-image.ts & src/lib/pdf-worker/image-encoder.ts",
+    "reason": "Both scale a picture on an OffscreenCanvas, one in the PDF worker and one on the main thread; four lines don't justify a shared module across that boundary."
   }
 ]
