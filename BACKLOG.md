@@ -13,15 +13,12 @@ what the site doesn’t do: `src/pages/not-supported.astro`.
   Findings become new items.
 - Bigger than written? Split it here first.
 
-## Waiting on the maintainer or a date
+## Waiting on the maintainer
 
 - **Q12 Turn on GitHub security features · P1 · Maintainer** — the agent can't change repository
   settings. Settings → Advanced Security: Dependabot alerts and security updates, secret
   scanning with push protection, and Private vulnerability reporting (`security.txt` and
   `SECURITY.md` send reports there).
-- **S7 Renew security.txt · P3 · 2027-11-11** — set `Expires` in
-  `public/.well-known/security.txt` one year ahead; `e2e/security-txt.spec.ts` fails 30 days
-  before it runs out.
 
 ## Last: review, identity and design
 
