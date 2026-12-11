@@ -1,5 +1,5 @@
 /// <reference lib="webworker" />
-// Built on its own to /sw.js by `scripts/service-worker.mjs`, which fills in the two constants
+// Built on its own to /sw.js by `scripts/service-worker.mjs`, which fills in the constants
 // below. It must stay a classic script with no imports: module service workers aren't
 // supported everywhere yet.
 
@@ -8,10 +8,16 @@ declare const self: ServiceWorkerGlobalScope;
 declare const PRECACHE: readonly string[];
 /** Changes with every build whose files or response headers differ. */
 declare const VERSION: string;
+/** Changes only when the files under /pdfjs/ or /ocr/, or the response headers, change. */
+declare const ASSETS_VERSION: string;
 
 const CACHE = `pdf-tools-${VERSION}`;
-/** Fetched on first use and kept: pdf.js fonts and decoders, later the OCR engine. */
-const RUNTIME_PREFIXES = ['/_astro/', '/pdfjs/', '/ocr/'];
+/**
+ * pdf.js fonts and decoders, and the OCR engine and languages: fetched on first use and kept
+ * apart, so an update of the page doesn't throw away languages kept for offline use.
+ */
+const ASSETS = `pdf-tools-assets-${ASSETS_VERSION}`;
+const ASSET_PREFIXES = ['/pdfjs/', '/ocr/'];
 
 // Makes this file a module for the type checker; the build drops it.
 export {};
@@ -35,7 +41,9 @@ self.addEventListener('activate', (event) => {
     caches
       .keys()
       .then((keys) =>
-        Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))),
+        Promise.all(
+          keys.filter((key) => key !== CACHE && key !== ASSETS).map((key) => caches.delete(key)),
+        ),
       )
       .then(() => self.clients.claim()),
   );
@@ -55,12 +63,12 @@ async function networkFirst(request: Request): Promise<Response> {
   }
 }
 
-async function cacheFirst(request: Request, keep: boolean): Promise<Response> {
-  const cache = await caches.open(CACHE);
-  const cached = await cache.match(request);
+/** A cached response; otherwise fetched, and kept when `keep` names a cache. */
+async function cacheFirst(request: Request, keep: string | null): Promise<Response> {
+  const cached = await caches.match(request);
   if (cached) return cached;
   const response = await fetch(keep ? fresh(request.url) : request);
-  if (keep && response.ok) await cache.put(request, response.clone());
+  if (keep && response.ok) await (await caches.open(keep)).put(request, response.clone());
   return response;
 }
 
@@ -71,7 +79,9 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate') {
     event.respondWith(networkFirst(request));
   } else {
-    const keep = RUNTIME_PREFIXES.some((prefix) => url.pathname.startsWith(prefix));
+    const asset = ASSET_PREFIXES.some((prefix) => url.pathname.startsWith(prefix));
+    // Lazy chunks are precached; one requested before that finishes is kept all the same.
+    const keep = asset ? ASSETS : url.pathname.startsWith('/_astro/') ? CACHE : null;
     event.respondWith(cacheFirst(request, keep));
   }
 });

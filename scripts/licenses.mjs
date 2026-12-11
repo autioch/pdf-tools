@@ -14,7 +14,10 @@ const ROOTS = [
   'utif',
   'tesseract.js',
   '@tesseract.js-data/eng',
+  '@tesseract.js-data/fra',
+  '@tesseract.js-data/deu',
   '@tesseract.js-data/pol',
+  '@tesseract.js-data/spa',
 ];
 
 /**

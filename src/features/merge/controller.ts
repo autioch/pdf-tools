@@ -9,7 +9,13 @@ import {
   toFilename,
   type FileKind,
 } from '@lib/files';
-import { createTextRecognizer, type OcrLanguage, type TextRecognizer } from '@lib/ocr';
+import {
+  OCR_LANGUAGES,
+  createTextRecognizer,
+  languageFor,
+  type OcrLanguage,
+  type TextRecognizer,
+} from '@lib/ocr';
 import type { SanitizeReport } from '@lib/pdf';
 import { createPageRenderer, type PageRenderer } from '@lib/pdf-render';
 import { createPdfWorker, PdfWorkerError, type PdfWorkerClient } from '@lib/pdf-worker';
@@ -130,7 +136,7 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
     recognizer = createTextRecognizer(),
   } = services;
   /** The language picked last, or the browser's if it is one we can read. */
-  let ocrLanguage: OcrLanguage = navigator.language.toLowerCase().startsWith('pl') ? 'pol' : 'eng';
+  let ocrLanguage: OcrLanguage = languageFor(navigator.language);
   const store = createStore(initialState);
   let queue = Promise.resolve();
   let thumbnails = Promise.resolve();
@@ -246,7 +252,16 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
     if (!language) return { bytes, password: item.password };
     const pages = ocrPages(item, store.get().output);
     store.update((s) => setProgress(s, { stage: 'ocr-setup', name: item.file.name }));
-    await recognizer.prepare(language, signal);
+    try {
+      await recognizer.prepare(language, signal);
+    } catch (error) {
+      if (signal.aborted || navigator.onLine) throw error;
+      const { name } = OCR_LANGUAGES[language];
+      throw new Error(
+        `Reading ${name} text needs the internet the first time, to download it. Connect and try again; after that it works offline.`,
+        { cause: error },
+      );
+    }
     const id = `${item.id}:ocr`;
     await renderer.open(id, await readBytes(pdfBlob(item)), item.password);
     try {

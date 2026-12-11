@@ -6,6 +6,7 @@ and test changes are left out; the full list is in the
 
 ## 2026-12-11
 
+- Text recognition reads French, German and Spanish too. “Text recognition offline” in the footer shows which languages are on your device and keeps the others for use without internet; the installed app keeps English and your browser’s language by itself.
 - Save as text: “Text (.txt)” saves the words of the chosen pages, line by line, with columns kept apart. Scans give their text when “Make the text searchable” is on.
 - Duplicate a file’s card with its page choice and other settings, for example to use pages 1–3 of a file, then another file, then pages 4–6 of the first.
 - Compare PDFs: choose “Compare with the first file” to see, for each file, which pages have different text or look different, and save a report with the changes marked in red.

@@ -8,10 +8,6 @@
     "reason": "Move up, move down and duplicate: buttons with different actions and icons."
   },
   {
-    "key": "Markup: the same 3-element structure <select class=\"field py-1.5\">: src/components/MergeFileCard.astro",
-    "reason": "Two selects with their own options and labels; a component would only hide the markup."
-  },
-  {
     "key": "Markup: the same 3-element structure <label class=\"flex flex-1 flex-col gap-1 text-sm\">: src/components/MergeTool.astro",
     "reason": "Title and author fields side by side; two labels, not a pattern."
   },
@@ -77,7 +73,7 @@
   },
   {
     "key": "budget: main-thread JS (total)",
-    "reason": "26 KB: raised to 23 with the maintainer’s OK, then by the page order’s “blank” (F42), the margin fields (F41) and the cells and status of “Compare” (F44). The comparing itself loads lazily."
+    "reason": "28 KB: raised to 23 with the maintainer’s OK, then by the page order’s “blank” (F42), the margin fields (F41), the cells and status of “Compare” (F44) and a chunk the tool and footer share (F47). Whole output modes load lazily."
   },
   {
     "key": "Code: the same 4+ statements: src/lib/pdf/page-size.ts & src/lib/pdf/tags.ts",

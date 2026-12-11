@@ -62,7 +62,7 @@ test('makes a scan searchable', async ({ page }) => {
     (async () => {
       await page.getByRole('button', { name: 'Save PDF' }).click();
       await expect(page.getByRole('status')).toHaveText(
-        'Getting the text reader ready (about 4 MB the first time)…',
+        'Getting the text reader ready (up to 4 MB the first time)…',
       );
       await expect(page.getByRole('progressbar', { name: 'Progress' })).not.toHaveAttribute(
         'value',
@@ -139,4 +139,21 @@ test('saves the text it reads from a scan as a text file', async ({ page }) => {
   ]);
   const text = await readFile(await download.path(), 'utf8');
   expect(text).toMatch(/INVOICE NUMBER 4821\n+Total due: 1250 dollars\n$/);
+});
+
+test('says a language not on this device needs the internet once', async ({ page, context }) => {
+  await page.goto('/');
+  await expect(page.getByText('Works offline:')).toBeVisible({ timeout: 15_000 });
+  const pdf = await scannedPdf(await scanImage(page));
+  await context.setOffline(true);
+  await page
+    .locator('[data-ref="input"]')
+    .setInputFiles([{ name: 'scan.pdf', mimeType: 'application/pdf', buffer: pdf }]);
+  const card = rows(page).first();
+  await card.getByRole('checkbox', { name: 'Make the text searchable: scan.pdf' }).check();
+  await card.getByRole('combobox', { name: 'Language of the text: scan.pdf' }).selectOption('spa');
+  await page.getByRole('button', { name: 'Save PDF' }).click();
+  await expect(page.getByRole('status').first()).toHaveText(
+    'Reading Spanish text needs the internet the first time, to download it. Connect and try again; after that it works offline.',
+  );
 });

@@ -43,8 +43,11 @@ maintainer's choice; the rest are defaults the maintainer accepted. Work still t
 - **D3 pdf.js renders pages** in its own lazy worker (budget 550 KB), loaded with the first file.
 - **D4 `'wasm-unsafe-eval'` in the CSP.** OCR and qpdf are WebAssembly. It allows compiling
   WebAssembly only, not JS `eval`.
-- **D5 OCR downloads on first use**: about 1 MB engine plus 3 MB per language, cached.
-  Languages: English and Polish.
+- **D5 OCR downloads on first use**: about 1 MB engine plus 0.7–3 MB per language, each
+  language on its own. Languages: English, French, German, Polish and Spanish. The service
+  worker keeps them in a cache that outlives page updates; the footer downloads one or all for
+  offline use, and the installed app fetches English and the browser's language by itself
+  (maintainer).
 - **D8 Size limits**: warn above 300 MB in total, refuse a single file over 1 GB. Browsers can't
   reliably hold more in one buffer.
 - **D9 Links survive, active content doesn't.** Plain web links (`/URI`) are kept; scripts,

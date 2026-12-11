@@ -21,7 +21,7 @@ interface InstallPromptEvent extends Event {
 const isPromptEvent = (event: Event): event is InstallPromptEvent =>
   'prompt' in event && typeof event.prompt === 'function';
 
-function runsInstalled(): boolean {
+export function runsInstalled(): boolean {
   // Safari on iOS reports the home-screen app through its own flag.
   const standalone = (navigator as Navigator & { standalone?: boolean }).standalone === true;
   return standalone || matchMedia('(display-mode: standalone)').matches;

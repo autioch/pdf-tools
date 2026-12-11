@@ -41,6 +41,39 @@ import { isCurrent, REPO_URL, SITE_LINKS } from './site-links';
     <p data-ref="offline" hidden>
       Works offline: once this page has loaded, you can use it without an internet connection.
     </p>
+    <details data-ref="ocr-offline" hidden>
+      <summary class="footer-link inline-block cursor-pointer pointer-coarse:min-h-11 pointer-coarse:py-3">
+        Text recognition offline
+      </summary>
+      <div class="mt-2 space-y-2">
+        <p>
+          Reading the text in scans downloads its engine (about 1 MB) and each language the first
+          time. Keep them on this device to read scans without internet.
+        </p>
+        <ul data-ref="ocr-languages" class="space-y-1"></ul>
+        <template data-ref="ocr-language">
+          <li class="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span data-slot="name" class="min-w-16 font-medium text-neutral-700"></span>
+            <span data-slot="state" class="min-w-24 tabular-nums"></span>
+            <button
+              data-ref="keep"
+              type="button"
+              class="rounded-md px-2 py-0.5 font-medium text-accent-700 hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:outline-none disabled:opacity-50"
+            >
+              Keep for offline use
+            </button>
+          </li>
+        </template>
+        <button
+          data-ref="ocr-keep-all"
+          type="button"
+          class="rounded-md border border-neutral-300 px-3 py-1 font-medium text-neutral-700 hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:outline-none disabled:opacity-50"
+        >
+          Keep all for offline use
+        </button>
+        <p data-ref="ocr-status" role="status"></p>
+      </div>
+    </details>
     <p data-ref="install-row" class="flex flex-wrap items-center gap-x-3 gap-y-1" hidden>
       <button
         data-ref="install"
@@ -58,12 +91,24 @@ import { isCurrent, REPO_URL, SITE_LINKS } from './site-links';
 </footer>
 
 <script>
-  import { registerOffline, watchInstall } from '@lib/offline';
+  import { registerOffline, runsInstalled, watchInstall } from '@lib/offline';
 
   // No service worker in dev: it would serve stale files while editing.
   if (import.meta.env.PROD) {
     registerOffline(() => {
       document.querySelector<HTMLElement>('[data-ref="offline"]')?.removeAttribute('hidden');
+      const ocr = document.querySelector<HTMLDetailsElement>('details[data-ref="ocr-offline"]');
+      if (!ocr) return;
+      ocr.hidden = false;
+      // Loaded only when someone opens the section, or in the installed app.
+      ocr.addEventListener(
+        'toggle',
+        () => void import('@features/ocr-offline').then((module) => module.mountOcrOffline(ocr)),
+        { once: true },
+      );
+      if (runsInstalled() && navigator.onLine) {
+        void import('@features/ocr-offline').then((module) => module.keepInBackground());
+      }
     });
   }
 

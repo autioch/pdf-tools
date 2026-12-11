@@ -23,17 +23,6 @@ what the site doesn’t do: `src/pages/not-supported.astro`.
   `public/.well-known/security.txt` one year ahead; `e2e/security-txt.spec.ts` fails 30 days
   before it runs out.
 
-## Ready
-
-In this order. The maintainer approved merging each once CI and the preview pass (D1).
-
-- **F47 More OCR languages, kept offline on request · P3 · Ready** — add German, French and
-  Spanish to English and Polish, each downloaded on first use (D5). The language list shows
-  which are on this device and the size of the rest; "Keep for offline use" downloads one or
-  all. The installed app downloads English and the browser's language in the background.
-  Offline with a missing language: a message saying it needs the internet once, not an error
-  (maintainer).
-
 ## Last: review, identity and design
 
 - **D7 Name, logo and redesign brief** — the maintainer’s input. Needed before T1, T3 and X1.
