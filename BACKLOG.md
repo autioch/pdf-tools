@@ -59,13 +59,12 @@ Visitor-facing text follows the `english-copy` skill.
 
 ### Next: site basics and content pages (D6, Ready since 2026-12-10)
 
-Order: B1, B2, S6, B4, C1 with C3, C2, C6, C4, C5, C9, C8. Plain markup in the current style;
+Order: B2, S6, B4, C1 with C3, C2, C6, C4, C5, C9, C8. Plain markup in the current style;
 the design comes with X1. All copy goes through the `english-copy` skill. Each page uses `BaseLayout`, has its own title
-and description, and is linked from B1. Facts need sources linked inline.
+and description, and adds itself to `SITE_LINKS` in `src/components/site-links.ts` (B1's
+navigation): Privacy and About with `header: true`, all of them in the footer, in the order
+Privacy, About, FAQ, Tips, then Licenses and Source code. Facts need sources linked inline.
 
-- **B1 Navigation and footer links · P1 · Ready** — header: site name (home link) plus "About" and
-  "Privacy". Footer: Privacy, About, FAQ, Tips, Licences, Source code. The active page gets
-  `aria-current="page"`. On mobile the links wrap; no hamburger menu.
 - **B2 404 page · P1 · Ready · Depends B1** — `src/pages/404.astro` in the same layout: one short line
   ("There’s nothing at this address.") and a link to the home page.
 - **B4 SEO · P2 · Ready · Depends B1** — `@astrojs/sitemap`, a canonical link, unique titles and
