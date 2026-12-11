@@ -36,7 +36,12 @@ Visitor-facing text follows the `english-copy` skill.
 - **Q12 Turn on GitHub security features · P1 · Maintainer** — the agent can't change repository
   settings. Settings → Advanced Security (or "Code security"): Dependabot alerts on, Dependabot
   security updates on, Secret Protection (secret scanning) on with push protection. Free for a
-  public repository.
+  public repository. Also turn on Private vulnerability reporting (Security → Advisories, or
+  Settings → Advanced Security): `/.well-known/security.txt` and `SECURITY.md` send reports to
+  its "Report a vulnerability" page.
+- **S7 Renew security.txt · P3 · Waiting until 2027-11-11** — set `Expires` in
+  `public/.well-known/security.txt` one year ahead. `e2e/security-txt.spec.ts` fails from
+  30 days before it runs out.
 
 ### Later: proposed features (not chosen yet)
 
@@ -59,7 +64,7 @@ Visitor-facing text follows the `english-copy` skill.
 
 ### Next: site basics and content pages (D6, Ready since 2026-12-10)
 
-Order: S6, B4, C1 with C3, C2, C6, C4, C5, C9, C8. Plain markup in the current style;
+Order: B4, C1 with C3, C2, C6, C4, C5, C9, C8. Plain markup in the current style;
 the design comes with X1. All copy goes through the `english-copy` skill. Each page uses `BaseLayout`, has its own title
 and description, and adds itself to `SITE_LINKS` in `src/components/site-links.ts` (B1's
 navigation): Privacy and About with `header: true`, all of them in the footer, in the order
@@ -68,9 +73,6 @@ Privacy, About, FAQ, Tips, then Licenses and Source code. Facts need sources lin
 - **B4 SEO · P2 · Ready · Depends B1** — `@astrojs/sitemap`, a canonical link, unique titles and
   descriptions per page, a `WebApplication` JSON-LD block (data, not executed, so the CSP allows
   it), an Open Graph image (1200×630 PNG rendered from an SVG by a script and committed).
-- **S6 `/.well-known/security.txt` · P2 · Ready · Depends B1** — `Contact:` pointing at the repo's GitHub
-  security advisories page, `Expires:` one year ahead, `Preferred-Languages: en, pl`,
-  `Canonical:`. Add an item to renew `Expires`.
 - **C1 Privacy · P1 · Ready** — what happens to files (read in the browser, processed in a worker, never
   sent; the CSP `connect-src 'self'` enforces it); what Netlify logs (IP, user agent, URL, time;
   no file contents); no cookies or analytics; what the offline cache stores; a "Last updated"

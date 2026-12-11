@@ -1,0 +1,5 @@
+Contact: https://github.com/autioch/pdf-tools/security/advisories/new
+Expires: 2027-12-11T00:00:00.000Z
+Preferred-Languages: en, pl
+Canonical: https://pdf.jakub.page/.well-known/security.txt
+Policy: https://github.com/autioch/pdf-tools/blob/main/SECURITY.md
