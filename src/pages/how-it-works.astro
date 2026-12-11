@@ -141,6 +141,17 @@ import ContentSection from '@components/ContentSection.astro';
       </p>
     </ContentSection>
 
+    <ContentSection id="compare" title="Comparing files">
+      <p>
+        “Compare with the first file” pairs the chosen pages of each file with those of the first:
+        first with first, second with second. For each pair it reads the text, leaving out spaces
+        and line breaks, and draws both pages to compare them pixel by pixel. A page counts as
+        looking different when its size differs or any part of it clearly changes color, so re-saved
+        photos can show up as changes. The report puts each page that differs next to the first
+        file’s, with the changes marked red.
+      </p>
+    </ContentSection>
+
     <ContentSection id="margins" title="Margins">
       <p>
         “Add a white margin” keeps each page its size and shrinks what’s on it to leave the margin

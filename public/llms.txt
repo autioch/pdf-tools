@@ -21,6 +21,9 @@
   with its white background removed. It isn’t a digital signature.
 - Lays a text watermark over every page (across it or along the bottom), if the visitor
   types one. It marks the pages; a PDF editor can remove it.
+- Compares each file with the first, page by page: whether the text differs and whether the
+  pages look different (drawn and compared pixel by pixel). Saves a PDF report with each page
+  that differs next to the first file's, the changes marked red.
 - Adds a white margin around every page (the page keeps its size, its content shrinks), or
   trims the edges by setting the crop box, in millimeters per side.
 - Sets the title and author of the result, can number its pages, and can fit every page to

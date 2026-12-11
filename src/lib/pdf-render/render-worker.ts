@@ -6,9 +6,11 @@ import {
   type PDFDocumentProxy,
 } from 'pdfjs-dist';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+import { changedPixels, comparableText, markChanges } from './differences';
 import { looksBlank } from './ink';
 import { documentOptions } from './options';
 import { NoFilterFactory, OffscreenCanvasFactory } from './worker-factories';
+import type { LabeledPage, PageRef } from './protocol';
 import type {
   RenderOperationName,
   RenderOperations,
@@ -43,6 +45,89 @@ const openDocument = (id: string): Promise<PDFDocumentProxy> => {
   if (!task) throw new Error(`No open document “${id}”.`);
   return task.promise;
 };
+
+/**
+ * Draw a page on white at `scale` (as large as the canvas limit allows), turned `rotation`
+ * degrees on top of its own rotation.
+ */
+async function drawOnWhite({ id, page: pageNumber }: PageRef, scale: number, rotation = 0) {
+  const page = await (await openDocument(id)).getPage(pageNumber);
+  try {
+    const unscaled = page.getViewport({ scale: 1 });
+    const viewport = page.getViewport({
+      scale: fittingScale(unscaled.width, unscaled.height, scale),
+      rotation: (page.rotate + rotation) % 360,
+    });
+    const canvas = new OffscreenCanvas(Math.ceil(viewport.width), Math.ceil(viewport.height));
+    await page.render({
+      canvas: canvas as unknown as HTMLCanvasElement,
+      viewport,
+      background: '#ffffff',
+    }).promise;
+    return canvas;
+  } finally {
+    page.cleanup();
+  }
+}
+
+/** A page drawn on white, with its pixels. */
+async function drawPage(page: PageRef, scale: number) {
+  const canvas = await drawOnWhite(page, scale);
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('No 2D canvas.');
+  return { canvas, pixels: context.getImageData(0, 0, canvas.width, canvas.height) };
+}
+
+/** Space around and between the pages of a comparison, and the label's height, in points. */
+const GAP = 16;
+const LABEL = 22;
+/** Gray behind the pages, so white paper stands out; labels in near-black. */
+const BACKDROP = '#e5e5e5';
+const INK = '#171717';
+
+/** Two pages side by side under their labels, with what changed on `b` marked red. */
+async function drawComparison(a: LabeledPage, b: LabeledPage, scale: number) {
+  const [left, right] = await Promise.all([
+    a.page && drawPage(a.page, scale),
+    b.page && drawPage(b.page, scale),
+  ]);
+  if (left && right && left.canvas.width === right.canvas.width) {
+    if (left.canvas.height === right.canvas.height) {
+      const changed = changedPixels(left.pixels.data, right.pixels.data);
+      markChanges(right.pixels.data, right.canvas.width, right.canvas.height, changed);
+    }
+  }
+  const gap = Math.round(GAP * scale);
+  const label = Math.round(LABEL * scale);
+  // An empty side takes the other page's size, so the layout stays the same.
+  const leftSize = left ?? right;
+  const rightSize = right ?? left;
+  const width = (leftSize?.canvas.width ?? 0) + (rightSize?.canvas.width ?? 0) + 3 * gap;
+  const height = Math.max(leftSize?.canvas.height ?? 0, rightSize?.canvas.height ?? 0);
+  const canvas = new OffscreenCanvas(width, height + label + 2 * gap);
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('No 2D canvas.');
+  context.fillStyle = BACKDROP;
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.fillStyle = INK;
+  context.font = `${Math.round(12 * scale)}px sans-serif`;
+  context.textBaseline = 'top';
+  const sides = [
+    { side: a, drawn: left, x: gap, width: leftSize?.canvas.width ?? 0 },
+    {
+      side: b,
+      drawn: right,
+      x: 2 * gap + (leftSize?.canvas.width ?? 0),
+      width: rightSize?.canvas.width ?? 0,
+    },
+  ];
+  for (const { side, drawn, x, width: room } of sides) {
+    context.fillText(side.label, x, gap, room);
+    if (drawn) context.putImageData(drawn.pixels, x, gap + label);
+  }
+  const blob = await canvas.convertToBlob({ type: 'image/jpeg', quality: JPEG_QUALITY });
+  return new Uint8Array(await blob.arrayBuffer());
+}
 
 const handlers: {
   [K in RenderOperationName]: (
@@ -81,26 +166,28 @@ const handlers: {
       page.cleanup();
     }
   },
-  async image({ id, page: pageNumber, scale, rotation, type }) {
+  async image({ id, page, scale, rotation, type }) {
+    const canvas = await drawOnWhite({ id, page }, scale, rotation);
+    const blob = await canvas.convertToBlob({ type, quality: JPEG_QUALITY });
+    return new Uint8Array(await blob.arrayBuffer());
+  },
+  async text({ id, page: pageNumber }) {
     const page = await (await openDocument(id)).getPage(pageNumber);
     try {
-      const unscaled = page.getViewport({ scale: 1 });
-      const viewport = page.getViewport({
-        scale: fittingScale(unscaled.width, unscaled.height, scale),
-        rotation: (page.rotate + rotation) % 360,
-      });
-      const canvas = new OffscreenCanvas(Math.ceil(viewport.width), Math.ceil(viewport.height));
-      await page.render({
-        canvas: canvas as unknown as HTMLCanvasElement,
-        viewport,
-        background: '#ffffff',
-      }).promise;
-      const blob = await canvas.convertToBlob({ type, quality: JPEG_QUALITY });
-      return new Uint8Array(await blob.arrayBuffer());
+      const { items } = await page.getTextContent();
+      return comparableText(items.map((item) => ('str' in item ? item.str : '')).join(''));
     } finally {
       page.cleanup();
     }
   },
+  async difference({ a, b, scale }) {
+    const left = await drawPage(a, scale);
+    const right = await drawPage(b, scale);
+    const sameSize =
+      left.canvas.width === right.canvas.width && left.canvas.height === right.canvas.height;
+    return sameSize ? changedPixels(left.pixels.data, right.pixels.data).length : null;
+  },
+  comparison: ({ a, b, scale }) => drawComparison(a, b, scale),
   async blankPages({ id }) {
     const doc = await openDocument(id);
     const blank: number[] = [];

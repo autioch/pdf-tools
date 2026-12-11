@@ -79,7 +79,9 @@ import { TABLE_COLUMNS } from './file-columns';
     <div data-ref="list-box" data-view="cards" class="file-list">
       <div data-ref="list-head" class="file-list-head" aria-hidden="true">
         {TABLE_COLUMNS.map((column) => (
-          <span class:list={{ 'sr-only': column.hidden }}>{column.label}</span>
+          <span data-head={column.key} class:list={{ 'sr-only': column.hidden }}>
+            {column.label}
+          </span>
         ))}
       </div>
       <ol data-ref="list" aria-label="Files to merge, in order" class="space-y-3"></ol>
@@ -106,6 +108,10 @@ import { TABLE_COLUMNS } from './file-columns';
         <label class="flex items-center gap-1.5">
           <input type="radio" name="output" value="images" class="size-4 accent-accent-600" />
           Pages as images
+        </label>
+        <label class="flex items-center gap-1.5">
+          <input type="radio" name="output" value="compare" class="size-4 accent-accent-600" />
+          Compare with the first file
         </label>
       </fieldset>
       <div

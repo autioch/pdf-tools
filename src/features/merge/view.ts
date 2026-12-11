@@ -62,9 +62,11 @@ import {
   isPageSize,
   type Phase,
   type MarginPatch,
+  isOutputMode,
   marginsProblem,
 } from './state';
 import { SIDES, isMarginMode, marginHint } from './margins';
+import { compareStatus, syncCompareCells } from './compare-view';
 
 export interface MergeViewHandlers {
   onAdd(files: File[]): void;
@@ -306,7 +308,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
   };
   const onOutputChange = (event: Event) => {
     const { value } = event.target as HTMLInputElement;
-    if (value === 'merge' || value === 'split' || value === 'images') handlers.onOutput(value);
+    if (isOutputMode(value)) handlers.onOutput(value);
   };
   const onImageFormatChange = () => {
     const format = el.imageFormat.value;
@@ -560,7 +562,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
 
     const ocrRow = slot(row, 'ocr');
     // Saved images are pictures of the pages: there is no text layer to add.
-    ocrRow.hidden = output === 'images' || !looksScanned(item.info);
+    ocrRow.hidden = output === 'images' || output === 'compare' || !looksScanned(item.info);
     const ocr = ref(row, 'ocr', HTMLInputElement);
     ocr.checked = item.ocr !== undefined;
     ocr.disabled = disabled;
@@ -643,8 +645,9 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     }
     updatePages(row, item, disabled, output);
     syncSplitFields(row, item, output === 'split', disabled);
-    if (stampUi) stampUi.sync(row, item, output !== 'images', disabled);
-    else syncStampAdd(row, item, output !== 'images', disabled);
+    const stamps = output === 'merge' || output === 'split';
+    if (stampUi) stampUi.sync(row, item, stamps, disabled);
+    else syncStampAdd(row, item, stamps, disabled);
     updateUnlock(row, item, disabled);
 
     for (const button of row.querySelectorAll<HTMLButtonElement>('button[data-action]')) {
@@ -738,6 +741,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
 
   const mergeLabel = (state: MergeState, ready: number): string => {
     if (state.output === 'split') return 'Save ZIP';
+    if (state.output === 'compare') return 'Save report';
     if (state.output === 'images')
       return outputExtension(state) === 'zip' ? 'Save images' : 'Save image';
     return ready === 1 ? 'Save PDF' : 'Merge PDFs';
@@ -753,6 +757,10 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
         }
         if (progress?.stage === 'ocr') {
           return `Reading the text of “${progress.name}”, page ${progress.done + 1} of ${progress.total}…`;
+        }
+        if (state.output === 'compare') {
+          if (progress?.stage === 'saving') return 'Saving the report…';
+          return `Drawing page ${(progress?.done ?? 0) + 1} of ${progress?.total ?? 1} for the report…`;
         }
         if (state.output === 'images') {
           if (progress?.stage === 'saving') return 'Packing the ZIP…';
@@ -825,6 +833,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
           return 'That’s a lot of data. Your browser may slow down or run out of memory.';
         }
         if (hasErrors(state)) return 'Files with errors will be skipped.';
+        if (state.output === 'compare') return compareStatus(state);
         if (state.output !== 'merge') return '';
         if (ready === 1) return 'Pick the pages you want to keep, or add more PDFs to merge.';
         return '';
@@ -839,19 +848,24 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
       const splitting = state.output === 'split';
       const images = state.output === 'images';
       renderList(state.items, merging, state.output);
+      for (const item of state.items) {
+        const row = rows.get(item.id);
+        if (row) syncCompareCells(row, item, state);
+      }
 
       const ready = readyItems(state).length;
       const counts = [pluralize(ready, 'file'), pluralize(totalPages(state), 'page')];
       if (splitting) counts.push(pluralize(totalParts(state), 'new PDF'));
       const estimate = estimateSize(state);
       // The estimate is for a PDF; drawn images can be much bigger or smaller.
-      const size = images ? null : estimateText(estimate);
+      const size = images || state.output === 'compare' ? null : estimateText(estimate);
       if (size) counts.push(size);
       el.summary.textContent = counts.join(' · ');
       el.merge.textContent = mergeLabel(state, ready);
       el.filename.placeholder = `${defaultName(state)}.${outputExtension(state)}`;
       el.imageOptions.hidden = !images;
-      el.pdfOptions.hidden = images;
+      el.pdfOptions.hidden = images || state.output === 'compare';
+      el.listBox.dataset['output'] = state.output;
       el.imageFormat.value = state.imageFormat;
       el.imageFormat.disabled = merging;
       el.imageDpi.value = String(state.imageDpi);

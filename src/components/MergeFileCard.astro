@@ -4,7 +4,7 @@
  * through `data-slot` / `data-part` / `data-action` hooks. Facts keep a fixed order and
  * position so cards can be compared at a glance.
  */
-import { FACTS, SIZE_PARTS } from './file-columns';
+import { COMPARE_COLUMNS, FACTS, SIZE_PARTS } from './file-columns';
 
 /** Choices for a signature or stamp, as `[value, label]`. */
 const STAMP_CHOICES = {
@@ -142,6 +142,15 @@ const STAMP_CHOICES = {
           </button>
         </p>
       </div>
+
+      <dl data-slot="compare" class="grid grid-cols-2 gap-x-4 text-sm" hidden>
+        {COMPARE_COLUMNS.map((column) => (
+          <div data-col={column.key} class="min-w-0">
+            <dt class="text-xs text-neutral-500">{column.label}</dt>
+            <dd data-slot={column.key} />
+          </div>
+        ))}
+      </dl>
 
       <div data-slot="ocr" data-col="ocr" class="flex flex-wrap items-center gap-2 text-sm" hidden>
         <label class="flex items-center gap-1.5">

@@ -29,14 +29,28 @@ export const SIZE_PARTS = [
   { key: 'other', label: 'Structure & other', color: 'bg-neutral-300' },
 ] as const;
 
-/** Table header, one entry per column, in the order of `--file-columns`. */
-export const TABLE_COLUMNS: readonly { readonly label: string; readonly hidden?: true }[] = [
+/** The two "Compare" columns, which take the place of "How to split" and "Searchable text". */
+export const COMPARE_COLUMNS = [
+  { key: 'compare-text', label: 'Text vs. first file' },
+  { key: 'compare-looks', label: 'Looks vs. first file' },
+] as const;
+
+/**
+ * Table header, one entry per column, in the order of `--file-columns`. A `key` lets global.css
+ * swap headers for the output mode.
+ */
+export const TABLE_COLUMNS: readonly {
+  readonly label: string;
+  readonly hidden?: true;
+  readonly key?: string;
+}[] = [
   { label: '#' },
   { label: 'File' },
   { label: 'Order' },
   { label: 'Pages to use' },
-  { label: 'How to split' },
-  { label: 'Searchable text' },
+  { label: 'How to split', key: 'split' },
+  { label: 'Searchable text', key: 'ocr' },
+  ...COMPARE_COLUMNS,
   { label: 'Signature or stamp' },
   ...FACTS.map(({ label }) => ({ label })),
   { label: 'What takes up space' },
