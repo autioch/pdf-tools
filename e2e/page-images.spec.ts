@@ -41,6 +41,9 @@ test('saves the chosen pages as JPEG images in a ZIP', async ({ page }) => {
 
 test('saves a single page as one PNG, turned as shown', async ({ page }) => {
   await input(page).setInputFiles([await pdfFile('report.pdf', 1)]);
+  // The options below the list move while the card is checked and its thumbnail drawn, so a
+  // click aimed earlier can land beside the radio (seen in Firefox).
+  await expect(page.locator('canvas[data-slot="thumb"][data-thumb]')).toHaveCount(1);
   await page.getByLabel('Pages as images').check();
   await page.getByLabel('Image type').selectOption('png');
   await page.getByLabel('Resolution').selectOption('72');
