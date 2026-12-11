@@ -211,3 +211,38 @@ describe('form fields', () => {
     expect(names).toEqual([['first'], ['second']]);
   });
 });
+
+describe('document language', () => {
+  const withLanguage = async (language?: string) => {
+    const doc = await PDFDocument.create();
+    doc.addPage([100, 100]);
+    if (language) doc.setLanguage(language);
+    return doc.save();
+  };
+  const languageOf = async (bytes: Uint8Array) => (await PDFDocument.load(bytes)).getLanguage();
+
+  it('keeps the language the files agree on, ignoring files without one', async () => {
+    const { bytes } = await mergePdfs([
+      { name: 'a.pdf', bytes: await withLanguage('pl-PL') },
+      { name: 'b.pdf', bytes: await withLanguage() },
+      { name: 'c.pdf', bytes: await withLanguage('PL-pl') },
+    ]);
+    expect(await languageOf(bytes)).toBe('pl-PL');
+  });
+
+  it('sets none when the files are in different languages', async () => {
+    const { bytes } = await mergePdfs([
+      { name: 'a.pdf', bytes: await withLanguage('pl') },
+      { name: 'b.pdf', bytes: await withLanguage('en') },
+    ]);
+    expect(await languageOf(bytes)).toBeUndefined();
+  });
+
+  it('keeps it in every split part', async () => {
+    const { files } = await splitPdf({
+      source: { name: 'a.pdf', bytes: await withLanguage('de') },
+      parts: [[0]],
+    });
+    expect(await languageOf(files[0] ?? new Uint8Array())).toBe('de');
+  });
+});

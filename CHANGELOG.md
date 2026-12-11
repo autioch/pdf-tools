@@ -6,6 +6,7 @@ and test changes are left out; the full list is in the
 
 ## 2026-12-11
 
+- The result keeps the language set in your files, when they agree, so screen readers read it in the right voice.
 - Each file, and the saved result, says whether it’s tagged for screen readers and which language it’s in. A file with tags says the merged file won’t keep them.
 - Add a blank page: with “Keep the order I type”, type “blank” where it should go, like 1–3, blank, 4.
 - “Not supported” now covers editing text, writing or drawing on pages, filling in forms, drawn signatures, splitting where a word appears, and saving as Word, Excel or PowerPoint.

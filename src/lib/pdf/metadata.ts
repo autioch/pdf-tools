@@ -32,6 +32,9 @@ export function readMetadata(doc: PDFDocument): PdfMetadata {
   };
 }
 
+/** The document's language (`/Lang`), e.g. "en-US"; null when unset or unreadable. */
+export const readLanguage = (doc: PDFDocument): string | null => text(() => doc.getLanguage());
+
 const HEADER = /%PDF-(\d\.\d)/;
 
 /** Version from the file header; the catalog's /Version overrides it when newer. */

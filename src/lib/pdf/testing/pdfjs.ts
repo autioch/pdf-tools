@@ -30,6 +30,8 @@ export interface PdfFacts {
   /** Title and author from the document info, and from the XMP packet as pdf.js parses it. */
   readonly info: { readonly title: unknown; readonly author: unknown };
   readonly xmp: { readonly title: unknown; readonly author: unknown } | null;
+  /** The document's language (`/Lang`), as pdf.js reads it. */
+  readonly language: unknown;
   /** Everything pdf.js warned about while reading every page. */
   readonly warnings: readonly string[];
 }
@@ -162,6 +164,7 @@ export async function readFacts(bytes: Uint8Array, password?: string): Promise<P
         title: (metadata.info as { Title?: string }).Title,
         author: (metadata.info as { Author?: string }).Author,
       },
+      language: (metadata.info as { Language?: string }).Language,
       xmp: metadata.metadata && {
         title: metadata.metadata.get('dc:title') ?? undefined,
         author: (metadata.metadata.get('dc:creator') as string[] | null)?.[0],
