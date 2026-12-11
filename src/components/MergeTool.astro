@@ -171,6 +171,60 @@ import { TABLE_COLUMNS } from './file-columns';
             hidden
           ></p>
         </div>
+        <div data-ref="margins" class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+          <label for="margin-mode" class="font-medium">
+            Margins
+          </label>
+          <select
+            id="margin-mode"
+            data-ref="margin-mode"
+            aria-describedby="margin-hint"
+            class="field py-1.5"
+          >
+            <option value="">Keep as is</option>
+            <option value="add">Add a white margin</option>
+            <option value="trim">Trim the edges</option>
+          </select>
+          <span data-ref="margin-row" class="flex flex-wrap items-center gap-3" hidden>
+            <label data-ref="margin-all-field" class="flex items-center gap-1.5">
+              <input
+                data-ref="margin-all"
+                type="text"
+                inputmode="decimal"
+                aria-label="Margin on every side, in mm"
+                autocomplete="off"
+                class="field w-16 py-1.5"
+              />
+              mm
+            </label>
+            <label class="flex items-center gap-1.5">
+              <input data-ref="margin-each" type="checkbox" class="size-4 accent-accent-600" />
+              Set each side
+            </label>
+          </span>
+          <span data-ref="margin-sides" class="flex basis-full flex-wrap items-center gap-3" hidden>
+            {(['top', 'right', 'bottom', 'left'] as const).map((side) => (
+              <label class="flex items-center gap-1.5 capitalize">
+                {side}
+                <input
+                  data-ref={`margin-${side}`}
+                  type="text"
+                  inputmode="decimal"
+                  aria-label={`${side[0]?.toUpperCase()}${side.slice(1)} margin, in mm`}
+                  autocomplete="off"
+                  class="field w-16 py-1.5"
+                />
+                mm
+              </label>
+            ))}
+          </span>
+          <p
+            id="margin-hint"
+            data-ref="margin-hint"
+            class="basis-full text-xs text-neutral-500 data-[tone=error]:text-red-600"
+            hidden
+          ></p>
+        </div>
         <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
           <label class="flex items-center gap-1.5 font-medium">
             <input data-ref="numbers" type="checkbox" class="size-4 accent-accent-600" />

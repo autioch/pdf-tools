@@ -29,5 +29,6 @@ export type { PageNumberPosition } from './page-numbers';
 export type { Stamp } from './stamp';
 export type { TextDrawer, Watermark, WatermarkPosition, WatermarkStrength } from './watermark';
 export type { PageSize } from './page-size';
+export type { Margins } from './margins';
 export { isOutOfMemory, PdfError, type PdfErrorCode } from './errors';
 export type { PdfSource, PdfInfo, PdfPageSize, PdfSizeBreakdown } from './types';

@@ -61,7 +61,10 @@ import {
   isPageNumberPosition,
   isPageSize,
   type Phase,
+  type MarginPatch,
+  marginsProblem,
 } from './state';
+import { SIDES, isMarginMode, marginHint } from './margins';
 
 export interface MergeViewHandlers {
   onAdd(files: File[]): void;
@@ -99,6 +102,8 @@ export interface MergeViewHandlers {
   onPageNumbers(position: PageNumberPosition | null): void;
   /** Any of the watermark settings changed. */
   onWatermark(patch: WatermarkPatch): void;
+  /** Any of the margin settings changed. */
+  onMargins(patch: MarginPatch): void;
   /** "Flatten forms and notes" ticked or not. */
   onFlatten(flatten: boolean): void;
   /** "Protect with a password" ticked or not. */
@@ -206,6 +211,14 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     watermarkPosition: ref(root, 'watermark-position', HTMLSelectElement),
     watermarkStrength: ref(root, 'watermark-strength', HTMLSelectElement),
     watermarkHint: ref(root, 'watermark-hint', HTMLElement),
+    margins: ref(root, 'margins', HTMLElement),
+    marginMode: ref(root, 'margin-mode', HTMLSelectElement),
+    marginRow: ref(root, 'margin-row', HTMLElement),
+    marginAllField: ref(root, 'margin-all-field', HTMLElement),
+    marginAll: ref(root, 'margin-all', HTMLInputElement),
+    marginEach: ref(root, 'margin-each', HTMLInputElement),
+    marginSides: ref(root, 'margin-sides', HTMLElement),
+    marginHint: ref(root, 'margin-hint', HTMLElement),
     protect: ref(root, 'protect', HTMLInputElement),
     passwordRow: ref(root, 'password-row', HTMLElement),
     password: ref(root, 'password', HTMLInputElement),
@@ -344,6 +357,17 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     el.watermarkPosition,
     el.watermarkStrength,
   ] as const;
+  const marginInputs = SIDES.map((side) => ref(root, `margin-${side}`, HTMLInputElement));
+  const marginFields = [el.marginMode, el.marginAll, el.marginEach, ...marginInputs] as const;
+  const onMarginsChange = () => {
+    const mode = el.marginMode.value;
+    handlers.onMargins({
+      mode: isMarginMode(mode) ? mode : null,
+      all: el.marginAll.value,
+      each: el.marginEach.checked,
+      sides: Object.fromEntries(SIDES.map((side, i) => [side, marginInputs[i]?.value ?? ''])),
+    });
+  };
   const onProtectChange = () => {
     handlers.onProtect(el.protect.checked);
     // The field shows up in the same render; the next thing to do is type the password.
@@ -369,6 +393,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
   for (const field of watermarkFields) field.addEventListener('change', onWatermarkChange);
   el.watermarkText.addEventListener('input', onWatermarkChange);
   el.watermark.addEventListener('change', onWatermarkTick);
+  el.margins.addEventListener('input', onMarginsChange);
   el.keepSharp.addEventListener('change', onKeepSharpChange);
   el.protect.addEventListener('change', onProtectChange);
   el.password.addEventListener('input', onPasswordInput);
@@ -793,6 +818,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
         if (unstamped) {
           return `Check which page gets the signature or stamp in “${unstamped.file.name}”.`;
         }
+        if (marginsProblem(state)) return 'Check the margin width.';
         const locked = firstLocked(state);
         if (locked) return `“${locked.file.name}” needs its password, or it will be skipped.`;
         if (isHeavy(state)) {
@@ -871,6 +897,25 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
         state.watermarkText.trim() === ''
           ? 'Type the text to put on every page.'
           : 'It marks the pages but doesn’t protect them: a PDF editor can remove it.';
+      const { margins } = state;
+      el.marginMode.value = margins.mode ?? '';
+      el.marginRow.hidden = margins.mode === null;
+      el.marginSides.hidden = margins.mode === null || !margins.each;
+      el.marginAllField.hidden = margins.each;
+      el.marginEach.checked = margins.each;
+      // Writing the same value back would move the caret while typing.
+      const typed = [margins.all, ...SIDES.map((side) => margins.sides[side])];
+      [el.marginAll, ...marginInputs].forEach((input, i) => {
+        if (input.value !== typed[i]) input.value = typed[i] ?? '';
+      });
+      for (const field of marginFields) field.disabled = merging;
+      const marginError = marginsProblem(state);
+      el.marginHint.hidden = margins.mode === null;
+      el.marginHint.textContent = marginError ?? (margins.mode ? marginHint(margins.mode) : '');
+      el.marginHint.dataset['tone'] = marginError ? 'error' : 'info';
+      for (const input of [el.marginAll, ...marginInputs]) {
+        input.setAttribute('aria-invalid', String(marginError !== undefined));
+      }
       el.flatten.checked = state.flatten;
       el.flatten.disabled = merging;
       el.protect.checked = state.protect;
@@ -925,6 +970,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
       for (const field of watermarkFields) field.removeEventListener('change', onWatermarkChange);
       el.watermarkText.removeEventListener('input', onWatermarkChange);
       el.watermark.removeEventListener('change', onWatermarkTick);
+      el.margins.removeEventListener('input', onMarginsChange);
       el.keepSharp.removeEventListener('change', onKeepSharpChange);
       el.protect.removeEventListener('change', onProtectChange);
       el.password.removeEventListener('input', onPasswordInput);

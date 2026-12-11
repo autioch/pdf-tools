@@ -25,7 +25,8 @@ const SIZES: Readonly<Record<PageSize, readonly [number, number]>> = {
 /** Pages this close to the target already are the target (rounding in other programs). */
 const TOLERANCE = 1;
 
-interface Fit {
+/** Scale, then shift, in the page's own coordinates. */
+export interface Fit {
   readonly scale: number;
   readonly dx: number;
   readonly dy: number;
@@ -81,28 +82,36 @@ export function fitPages(doc: PDFDocument, size: PageSize): void {
       continue;
     }
     const scale = Math.min(targetWidth / width, targetHeight / height);
-    const fit = {
+    transformContent(doc, page, {
       scale,
       dx: (targetWidth - width * scale) / 2 - x * scale,
       dy: (targetHeight - height * scale) / 2 - y * scale,
-    };
-    page.node.normalize();
-    const start = doc.context.register(
-      doc.context.contentStream([
-        pushGraphicsState(),
-        concatTransformationMatrix(scale, 0, 0, scale, fit.dx, fit.dy),
-        rectangle(x, y, width, height),
-        clip(),
-        endPath(),
-      ]),
-    );
-    const end = doc.context.register(doc.context.contentStream([popGraphicsState()]));
-    page.node.wrapContentStreams(start, end);
+    });
     for (const box of BOXES) page.node.delete(PDFName.of(box));
     // Set both, so a crop box inherited from a parent node can't apply.
     for (const box of ['MediaBox', 'CropBox']) {
       page.node.set(PDFName.of(box), doc.context.obj([0, 0, targetWidth, targetHeight]));
     }
-    moveAnnotations(page, fit);
   }
+}
+
+/**
+ * Scale and shift a page's visible area (its crop box) by `fit`, clipping what was outside
+ * it, and move its annotations along. The page's boxes are left to the caller.
+ */
+export function transformContent(doc: PDFDocument, page: PDFPage, fit: Fit): void {
+  const { x, y, width, height } = page.getCropBox();
+  page.node.normalize();
+  const start = doc.context.register(
+    doc.context.contentStream([
+      pushGraphicsState(),
+      concatTransformationMatrix(fit.scale, 0, 0, fit.scale, fit.dx, fit.dy),
+      rectangle(x, y, width, height),
+      clip(),
+      endPath(),
+    ]),
+  );
+  const end = doc.context.register(doc.context.contentStream([popGraphicsState()]));
+  page.node.wrapContentStreams(start, end);
+  moveAnnotations(page, fit);
 }

@@ -2,6 +2,7 @@
 import type {
   ImageCompression,
   ImageFit,
+  Margins,
   MergeProgress,
   PageNumberPosition,
   PageSize,
@@ -16,6 +17,7 @@ import type {
 import type { OcrLanguage } from '@lib/ocr';
 import { BLANK, stripExtension } from '@shared';
 import { stampTarget, type StampSettings, type StampTarget } from './stamp';
+import { NO_MARGINS, resolveMargins, type MarginSettings } from './margins';
 import {
   includedPages,
   resolvePages,
@@ -148,6 +150,8 @@ export interface MergeState {
   readonly pageSize: PageSize | null;
   /** "Add page numbers": off when null. */
   readonly pageNumbers: PageNumberPosition | null;
+  /** "Margins": add a white margin or trim the edges, as typed. */
+  readonly margins: MarginSettings;
   /** "Add a watermark" is ticked. */
   readonly watermark: boolean;
   /** The watermark's text, where it goes and how strong it is. */
@@ -179,6 +183,7 @@ export const initialState: MergeState = {
   keepSharp: true,
   pageSize: null,
   pageNumbers: null,
+  margins: NO_MARGINS,
   watermark: false,
   watermarkText: '',
   watermarkPosition: 'diagonal',
@@ -401,6 +406,38 @@ export function setPageNumbers(
 ): MergeState {
   if (state.pageNumbers === pageNumbers || state.phase.kind === 'merging') return state;
   return { ...state, pageNumbers, phase: IDLE };
+}
+
+/** Margin settings to change; `sides` merges with the sides already typed. */
+export type MarginPatch = Partial<Omit<MarginSettings, 'sides'>> & {
+  readonly sides?: Partial<MarginSettings['sides']>;
+};
+
+export function setMargins(state: MergeState, patch: MarginPatch): MergeState {
+  if (state.phase.kind === 'merging') return state;
+  const current = state.margins;
+  const sides = { ...current.sides, ...patch.sides };
+  const next = { ...current, ...patch, sides };
+  const same =
+    next.mode === current.mode &&
+    next.all === current.all &&
+    next.each === current.each &&
+    (Object.keys(sides) as (keyof typeof sides)[]).every(
+      (side) => sides[side] === current.sides[side],
+    );
+  return same ? state : { ...state, margins: next, phase: IDLE };
+}
+
+/** The margins for the result; undefined when off, or in images mode, where they don't apply. */
+export function outputMargins(state: MergeState): Margins | undefined {
+  const resolved = resolveMargins(state.margins);
+  return state.output !== 'images' && resolved.ok ? resolved.margins : undefined;
+}
+
+/** Why the typed margins can't be used, or undefined. */
+export function marginsProblem(state: MergeState): string | undefined {
+  const resolved = resolveMargins(state.margins);
+  return state.output === 'images' || resolved.ok ? undefined : resolved.message;
 }
 
 /** Watermark settings to change; `watermark` ticks or unticks it. */
@@ -636,7 +673,8 @@ export const canMerge = (state: MergeState): boolean =>
   readyItems(state).length > 0 &&
   firstInvalidPages(state) === undefined &&
   firstInvalidParts(state) === undefined &&
-  firstInvalidStamp(state) === undefined;
+  firstInvalidStamp(state) === undefined &&
+  marginsProblem(state) === undefined;
 
 /** Output name (without extension) used when the user leaves the field empty. */
 export function defaultName(state: MergeState): string {

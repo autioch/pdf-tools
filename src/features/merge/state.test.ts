@@ -12,6 +12,9 @@ import {
   setOutput,
   setStamp,
   setWatermark,
+  setMargins,
+  outputMargins,
+  marginsProblem,
   outputWatermark,
   setImageDpi,
   setImageFormat,
@@ -583,6 +586,31 @@ describe('watermark', () => {
     expect(setWatermark(initialState, { watermarkStrength: 'strong' }).watermarkStrength).toBe(
       'strong',
     );
+  });
+});
+
+describe('margins', () => {
+  it('are off until a mode is chosen, then apply the typed widths', () => {
+    expect(outputMargins(initialState)).toBeUndefined();
+    const added = setMargins(initialState, { mode: 'add', all: '25,4' });
+    expect(outputMargins(added)).toEqual({ mode: 'add', top: 72, right: 72, bottom: 72, left: 72 });
+    const each = setMargins(added, { each: true, sides: { left: '0' } });
+    expect(outputMargins(each)).toMatchObject({ left: 0, top: 10 * (72 / 25.4) });
+  });
+
+  it('block saving while a width is wrong, except for images', () => {
+    const wrong = setMargins(initialState, { mode: 'trim', all: '101' });
+    expect(marginsProblem(wrong)).toMatch(/from 0 to 100 mm/);
+    expect(canMerge(setMargins(withItems(item('a')), { mode: 'trim', all: 'x' }))).toBe(false);
+    const images = setOutput(wrong, 'images');
+    expect(marginsProblem(images)).toBeUndefined();
+    expect(outputMargins(images)).toBeUndefined();
+  });
+
+  it('keeps the same state for no change, and while merging', () => {
+    expect(setMargins(initialState, { all: '10', sides: { top: '10' } })).toBe(initialState);
+    const merging = setPhase(initialState, { kind: 'merging' });
+    expect(setMargins(merging, { mode: 'add' })).toBe(merging);
   });
 });
 

@@ -35,6 +35,7 @@ export interface MergeOptions extends Pick<
   | 'title'
   | 'author'
   | 'pageSize'
+  | 'margins'
   | 'pageNumbers'
   | 'watermark'
   | 'flatten'
@@ -119,6 +120,7 @@ export async function startMerge(
         title: options.title,
         author: options.author,
         pageSize: options.pageSize,
+        margins: options.margins,
         pageNumbers: options.pageNumbers,
         watermark: options.watermark,
         drawText,

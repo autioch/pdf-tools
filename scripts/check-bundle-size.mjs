@@ -23,9 +23,10 @@ const BUDGETS = {
     match: (f) =>
       f.endsWith('.js') && !isWorker(f) && !isOcr(f) && !isTiff(f) && !isReport(f) && !isStamp(f),
     total: true,
-    // 24 KB: the page order reads "blank"; signature fields and images load lazily. Code for a
-    // whole output mode (compare, text) loads when the mode is chosen.
-    max: 24 * KB,
+    // 25 KB: the page order reads "blank", and the margin fields show from the start; signature
+    // fields and images load lazily. Code for a whole output mode (compare, text) loads when the
+    // mode is chosen.
+    max: 25 * KB,
   },
   'CSS (total)': { match: (f) => f.endsWith('.css'), total: true, max: 10 * KB },
   'each worker': {
