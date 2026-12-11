@@ -27,16 +27,6 @@ what the site doesn’t do: `src/pages/not-supported.astro`.
 
 Specs agreed with the maintainer; their UI changes are approved.
 
-- **F38 Page size hint · P3** — the file card already shows each file’s page size. When
-  "Page size" is "Keep as is" and the pages of the ready files aren’t all one standard size, a
-  hint under the option says so: "Pages keep their size, 299 × 412 mm. Choose A4 or Letter to
-  change it." or, for several sizes, "Pages keep their own sizes: 299 × 412 mm, A4. Choose A4 or
-  Letter to make them match." No hint when every page is the same standard size.
-- **F29 Text watermark · P3** — output option "Add a watermark": the text, where (across the
-  page diagonally, default, or along the bottom) and how strong (light, default, or strong).
-  The PDF worker draws the text with the system sans-serif font on an `OffscreenCanvas` and
-  stores it as one transparent PNG used on every page, so any language works without a font
-  file. The copy doesn’t promise protection: a watermark can be removed in an editor.
 - **F28 Signature or stamp image · P2** — on a file card, "Add a signature or stamp": a PNG
   (transparency kept) or JPEG, with "Remove white background" for a photo of a signature on
   paper. Which pages: last (default), first, every page, or a number. Where: preset spots

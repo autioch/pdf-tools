@@ -15,6 +15,7 @@ test('the how-it-works page is linked from the footer and covers every tool', as
     'Passwords',
     'Making files smaller',
     'Text recognition',
+    'Watermarks',
     'Flattening forms and notes',
     'What “Other” means in a file’s size',
     'Working offline',

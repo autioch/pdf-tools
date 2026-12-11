@@ -28,6 +28,8 @@ export interface SplitInput {
   readonly pageSize?: MergeOptions['pageSize'];
   /** Number each part's pages from 1 at this spot. */
   readonly pageNumbers?: MergeOptions['pageNumbers'];
+  /** Lay this text over every part's pages. */
+  readonly watermark?: MergeOptions['watermark'];
   /** Draw form fields and annotations (except links) into every part's pages. */
   readonly flatten?: MergeOptions['flatten'];
 }
@@ -56,9 +58,10 @@ export async function splitPdf(
     author,
     pageSize,
     pageNumbers,
+    watermark,
     flatten,
   }: SplitInput,
-  { encodeImage }: WorkerTools = {},
+  { encodeImage, drawText }: WorkerTools = {},
 ): Promise<SplitResult> {
   if (parts.length === 0) throw new PdfError('empty-input', 'No pages to save.');
   const { doc, restrictions } = await loadDocument(source.bytes, source.name, source.password);
@@ -75,6 +78,8 @@ export async function splitPdf(
       author,
       pageSize,
       pageNumbers,
+      watermark,
+      drawText,
       flatten,
       compress,
       encodeImage,

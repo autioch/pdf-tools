@@ -9,6 +9,9 @@ import type {
   PdfReport,
   Rotation,
   SanitizeReport,
+  Watermark,
+  WatermarkPosition,
+  WatermarkStrength,
 } from '@lib/pdf';
 import type { OcrLanguage } from '@lib/ocr';
 import { stripExtension } from '@shared';
@@ -86,6 +89,12 @@ export const isShrinkLevel = (value: string): value is ShrinkLevel =>
 export const isPageSize = (value: string): value is PageSize =>
   value === 'a4' || value === 'letter';
 
+export const isWatermarkPosition = (value: string): value is WatermarkPosition =>
+  value === 'diagonal' || value === 'bottom';
+
+export const isWatermarkStrength = (value: string): value is WatermarkStrength =>
+  value === 'light' || value === 'medium' || value === 'strong';
+
 export const isPageNumberPosition = (value: string): value is PageNumberPosition =>
   value === 'bottom-center' || value === 'bottom-right' || value === 'top-right';
 
@@ -130,6 +139,12 @@ export interface MergeState {
   readonly pageSize: PageSize | null;
   /** "Add page numbers": off when null. */
   readonly pageNumbers: PageNumberPosition | null;
+  /** "Add a watermark" is ticked. */
+  readonly watermark: boolean;
+  /** The watermark's text, where it goes and how strong it is. */
+  readonly watermarkText: string;
+  readonly watermarkPosition: WatermarkPosition;
+  readonly watermarkStrength: WatermarkStrength;
   /** "Flatten forms and notes": draw fields and annotations into the pages. */
   readonly flatten: boolean;
   /** "Protect with a password" is ticked. */
@@ -155,6 +170,10 @@ export const initialState: MergeState = {
   keepSharp: true,
   pageSize: null,
   pageNumbers: null,
+  watermark: false,
+  watermarkText: '',
+  watermarkPosition: 'diagonal',
+  watermarkStrength: 'medium',
   flatten: false,
   protect: false,
   password: '',
@@ -340,6 +359,26 @@ export function setPageNumbers(
 ): MergeState {
   if (state.pageNumbers === pageNumbers || state.phase.kind === 'merging') return state;
   return { ...state, pageNumbers, phase: IDLE };
+}
+
+/** Watermark settings to change; `watermark` ticks or unticks it. */
+export type WatermarkPatch = Partial<
+  Pick<MergeState, 'watermark' | 'watermarkText' | 'watermarkPosition' | 'watermarkStrength'>
+>;
+
+export function setWatermark(state: MergeState, patch: WatermarkPatch): MergeState {
+  if (state.phase.kind === 'merging') return state;
+  const changed = (Object.keys(patch) as (keyof typeof patch)[]).some(
+    (key) => patch[key] !== state[key],
+  );
+  return changed ? { ...state, ...patch, phase: IDLE } : state;
+}
+
+/** The watermark to lay over the result, or undefined. Empty text leaves it off. */
+export function outputWatermark(state: MergeState): Watermark | undefined {
+  const text = state.watermarkText.trim();
+  if (!state.watermark || text === '') return undefined;
+  return { text, position: state.watermarkPosition, strength: state.watermarkStrength };
 }
 
 export function setFlatten(state: MergeState, flatten: boolean): MergeState {

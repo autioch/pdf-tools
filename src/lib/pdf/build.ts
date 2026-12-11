@@ -6,6 +6,7 @@ import { PdfError } from './errors';
 import { flattenAnnotations } from './flatten';
 import { writeXmp } from './xmp';
 import { addPageNumbers, type PageNumberPosition } from './page-numbers';
+import { addWatermark, type TextDrawer, type Watermark } from './watermark';
 import { fitPages, type PageSize } from './page-size';
 import { pruneUnreachable } from './objects';
 import { ALL_ALLOWED, toEncryptPermissions, type PdfPermissions } from './permissions';
@@ -41,6 +42,10 @@ export interface FinishOptions {
   readonly pageSize?: PageSize | undefined;
   /** Number the pages from 1 at this spot. */
   readonly pageNumbers?: PageNumberPosition | undefined;
+  /** Lay this text over every page; needs `drawText`. */
+  readonly watermark?: Watermark | undefined;
+  /** Supplied by the worker, which has a canvas; without it no watermark is drawn. */
+  readonly drawText?: TextDrawer | undefined;
   /** Draw form fields and annotations (except links) into the pages and remove them. */
   readonly flatten?: boolean | undefined;
   /** Make the file smaller: drop built-in fonts, and re-encode large images with `encodeImage`. */
@@ -73,6 +78,8 @@ export async function finishDocument(
     author,
     pageSize,
     pageNumbers,
+    watermark,
+    drawText,
     flatten,
     compress,
     encodeImage,
@@ -86,6 +93,8 @@ export async function finishDocument(
   if (flatten) flattenAnnotations(output);
   // Before the numbers, so they sit on the new paper, not on the scaled content.
   if (pageSize) fitPages(output, pageSize);
+  // Under the numbers, so they stay readable on a strong watermark.
+  if (watermark && drawText) await addWatermark(output, watermark, drawText);
   if (pageNumbers) addPageNumbers(output, pageNumbers);
   output.setProducer('pdf.jakub.page');
   output.setCreator('pdf.jakub.page');

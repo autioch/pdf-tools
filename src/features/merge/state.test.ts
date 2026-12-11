@@ -10,6 +10,8 @@ import {
   firstInvalidParts,
   itemParts,
   setOutput,
+  setWatermark,
+  outputWatermark,
   setImageDpi,
   setImageFormat,
   outputExtension,
@@ -552,5 +554,29 @@ describe('pages as images', () => {
     expect(setImageDpi(initialState, 300).imageDpi).toBe(300);
     const merging = setPhase(initialState, { kind: 'merging' });
     expect(setImageFormat(merging, 'png')).toBe(merging);
+  });
+});
+
+describe('watermark', () => {
+  it('is off until ticked and given text', () => {
+    expect(outputWatermark(initialState)).toBeUndefined();
+    const ticked = setWatermark(initialState, { watermark: true });
+    expect(outputWatermark(ticked)).toBeUndefined();
+    const typed = setWatermark(ticked, { watermarkText: '  Draft ' });
+    expect(outputWatermark(typed)).toEqual({
+      text: 'Draft',
+      position: 'diagonal',
+      strength: 'medium',
+    });
+    expect(outputWatermark(setWatermark(typed, { watermark: false }))).toBeUndefined();
+  });
+
+  it('keeps the same state for no change, and while merging', () => {
+    expect(setWatermark(initialState, { watermarkPosition: 'diagonal' })).toBe(initialState);
+    const merging = setPhase(initialState, { kind: 'merging' });
+    expect(setWatermark(merging, { watermark: true })).toBe(merging);
+    expect(setWatermark(initialState, { watermarkStrength: 'strong' }).watermarkStrength).toBe(
+      'strong',
+    );
   });
 });

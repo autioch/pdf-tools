@@ -47,6 +47,9 @@ import {
   type ListView,
   type OutputMode,
   type ShrinkLevel,
+  type WatermarkPatch,
+  isWatermarkPosition,
+  isWatermarkStrength,
   type ImageDpi,
   type ImageFormat,
   isImageDpi,
@@ -86,6 +89,8 @@ export interface MergeViewHandlers {
   onKeepSharp(keep: boolean): void;
   onPageSize(size: PageSize | null): void;
   onPageNumbers(position: PageNumberPosition | null): void;
+  /** Any of the watermark settings changed. */
+  onWatermark(patch: WatermarkPatch): void;
   /** "Flatten forms and notes" ticked or not. */
   onFlatten(flatten: boolean): void;
   /** "Protect with a password" ticked or not. */
@@ -187,6 +192,12 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     numbers: ref(root, 'numbers', HTMLInputElement),
     numbersAt: ref(root, 'numbers-at', HTMLSelectElement),
     flatten: ref(root, 'flatten', HTMLInputElement),
+    watermark: ref(root, 'watermark', HTMLInputElement),
+    watermarkRow: ref(root, 'watermark-row', HTMLElement),
+    watermarkText: ref(root, 'watermark-text', HTMLInputElement),
+    watermarkPosition: ref(root, 'watermark-position', HTMLSelectElement),
+    watermarkStrength: ref(root, 'watermark-strength', HTMLSelectElement),
+    watermarkHint: ref(root, 'watermark-hint', HTMLElement),
     protect: ref(root, 'protect', HTMLInputElement),
     passwordRow: ref(root, 'password-row', HTMLElement),
     password: ref(root, 'password', HTMLInputElement),
@@ -291,6 +302,26 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
 
   const onKeepSharpChange = () => handlers.onKeepSharp(el.keepSharp.checked);
   const onFlattenChange = () => handlers.onFlatten(el.flatten.checked);
+  const onWatermarkChange = () => {
+    const position = el.watermarkPosition.value;
+    const strength = el.watermarkStrength.value;
+    handlers.onWatermark({
+      watermark: el.watermark.checked,
+      watermarkText: el.watermarkText.value,
+      ...(isWatermarkPosition(position) && { watermarkPosition: position }),
+      ...(isWatermarkStrength(strength) && { watermarkStrength: strength }),
+    });
+  };
+  const onWatermarkTick = () => {
+    // The field shows up in the same render; the next thing to do is type the text.
+    if (el.watermark.checked && el.watermarkText.value === '') el.watermarkText.focus();
+  };
+  const watermarkFields = [
+    el.watermark,
+    el.watermarkText,
+    el.watermarkPosition,
+    el.watermarkStrength,
+  ] as const;
   const onProtectChange = () => {
     handlers.onProtect(el.protect.checked);
     // The field shows up in the same render; the next thing to do is type the password.
@@ -313,6 +344,9 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
   el.numbersAt.addEventListener('change', onNumbersChange);
   el.shrinkLevel.addEventListener('change', onShrinkChange);
   el.flatten.addEventListener('change', onFlattenChange);
+  for (const field of watermarkFields) field.addEventListener('change', onWatermarkChange);
+  el.watermarkText.addEventListener('input', onWatermarkChange);
+  el.watermark.addEventListener('change', onWatermarkTick);
   el.keepSharp.addEventListener('change', onKeepSharpChange);
   el.protect.addEventListener('change', onProtectChange);
   el.password.addEventListener('input', onPasswordInput);
@@ -776,6 +810,20 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
       el.numbersAt.hidden = state.pageNumbers === null;
       el.numbersAt.disabled = merging;
       if (state.pageNumbers) el.numbersAt.value = state.pageNumbers;
+      el.watermark.checked = state.watermark;
+      el.watermarkRow.hidden = !state.watermark;
+      // Writing the same value back would move the caret while typing.
+      if (el.watermarkText.value !== state.watermarkText) {
+        el.watermarkText.value = state.watermarkText;
+      }
+      el.watermarkPosition.value = state.watermarkPosition;
+      el.watermarkStrength.value = state.watermarkStrength;
+      for (const field of watermarkFields) field.disabled = merging;
+      el.watermarkHint.hidden = !state.watermark;
+      el.watermarkHint.textContent =
+        state.watermarkText.trim() === ''
+          ? 'Type the text to put on every page.'
+          : 'It marks the pages but doesn’t protect them: a PDF editor can remove it.';
       el.flatten.checked = state.flatten;
       el.flatten.disabled = merging;
       el.protect.checked = state.protect;
@@ -827,6 +875,9 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
       el.numbersAt.removeEventListener('change', onNumbersChange);
       el.shrinkLevel.removeEventListener('change', onShrinkChange);
       el.flatten.removeEventListener('change', onFlattenChange);
+      for (const field of watermarkFields) field.removeEventListener('change', onWatermarkChange);
+      el.watermarkText.removeEventListener('input', onWatermarkChange);
+      el.watermark.removeEventListener('change', onWatermarkTick);
       el.keepSharp.removeEventListener('change', onKeepSharpChange);
       el.protect.removeEventListener('change', onProtectChange);
       el.password.removeEventListener('input', onPasswordInput);

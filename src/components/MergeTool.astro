@@ -187,6 +187,48 @@ import { TABLE_COLUMNS } from './file-columns';
             <option value="top-right">Top right</option>
           </select>
         </div>
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+          <label class="flex items-center gap-1.5 font-medium">
+            <input data-ref="watermark" type="checkbox" class="size-4 accent-accent-600" />
+            Add a watermark
+          </label>
+          <span data-ref="watermark-row" class="flex flex-wrap items-center gap-3" hidden>
+            <input
+              data-ref="watermark-text"
+              type="text"
+              aria-label="Watermark text"
+              aria-describedby="watermark-hint"
+              maxlength="100"
+              autocomplete="off"
+              class="field py-1.5"
+            />
+            <select
+              data-ref="watermark-position"
+              aria-label="Where to put the watermark"
+              class="field py-1.5"
+            >
+              <option value="diagonal">Across the page</option>
+              <option value="bottom">Along the bottom</option>
+            </select>
+            <select
+              data-ref="watermark-strength"
+              aria-label="How strong the watermark is"
+              class="field py-1.5"
+            >
+              <option value="light">Light</option>
+              <option value="medium" selected>
+                Medium
+              </option>
+              <option value="strong">Strong</option>
+            </select>
+          </span>
+          <p
+            id="watermark-hint"
+            data-ref="watermark-hint"
+            class="basis-full text-xs text-neutral-500"
+            hidden
+          ></p>
+        </div>
         <label class="flex items-center gap-1.5 text-sm font-medium">
           <input data-ref="flatten" type="checkbox" class="size-4 accent-accent-600" />
           Flatten forms and notes
