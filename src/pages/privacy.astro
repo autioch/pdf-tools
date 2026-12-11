@@ -1,0 +1,123 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { REPO_URL } from '@components/site-links';
+
+const UPDATED = '2026-12-11';
+const updatedText = new Date(`${UPDATED}T00:00:00Z`).toLocaleDateString('en-US', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+---
+
+<BaseLayout
+  title="Privacy · PDF Tools"
+  description="Your files are read and processed in your browser and never sent anywhere. What the host sees, what the offline copy keeps, and how to check it yourself."
+>
+  <article class="space-y-10 text-neutral-700">
+    <header class="space-y-3">
+      <h1 class="text-3xl font-bold tracking-tight text-neutral-900 sm:text-4xl">Privacy</h1>
+      <p>
+        Last updated <time datetime={UPDATED}>{updatedText}</time>.
+      </p>
+    </header>
+
+    <section class="space-y-3" aria-labelledby="files">
+      <h2 id="files" class="text-xl font-semibold text-neutral-900">
+        Your files
+      </h2>
+      <p>
+        When you add a file, your browser reads it from your device. The merging, splitting,
+        shrinking and text recognition all run in a background thread of the same browser tab (a Web
+        Worker). The result is built there and saved straight to your device.
+      </p>
+      <p>
+        Your files and their names are never sent anywhere. That isn’t only a promise: the page is
+        served with a Content Security Policy that includes <code>connect-src 'self'</code>, so the
+        browser itself blocks the page from sending data to any other server. The only requests it
+        makes go to pdf.jakub.page, for the site’s own code, fonts and the text recognition engine,
+        and none of them carries your files.
+      </p>
+    </section>
+
+    <section class="space-y-3" aria-labelledby="host">
+      <h2 id="host" class="text-xl font-semibold text-neutral-900">
+        What the host sees
+      </h2>
+      <p>
+        The site is hosted on Netlify. Like any web server, Netlify receives each request for the
+        site’s pages and files, which includes your IP address, your browser’s user agent, the
+        address requested and the time, and it may keep these in its logs. Your files are never part
+        of a request, so Netlify never sees them. Netlify handles this data on the site owner’s
+        behalf; its{' '}
+        <a class="footer-link" href="https://www.netlify.com/privacy/">
+          privacy statement
+        </a>{' '}
+        has the details.
+      </p>
+    </section>
+
+    <section class="space-y-3" aria-labelledby="tracking">
+      <h2 id="tracking" class="text-xl font-semibold text-neutral-900">
+        No cookies or analytics
+      </h2>
+      <p>
+        The site sets no cookies and has no analytics, ads, trackers or third-party scripts. It
+        doesn’t use local storage either, so it doesn’t remember your files or your settings between
+        visits.
+      </p>
+    </section>
+
+    <section class="space-y-3" aria-labelledby="offline">
+      <h2 id="offline" class="text-xl font-semibold text-neutral-900">
+        The offline copy
+      </h2>
+      <p>
+        So the page works without an internet connection, your browser keeps a copy of the site’s
+        own files in its cache: the page, its code, the fonts used to show PDF pages and, once you
+        use it, the text recognition engine. Your files are never put in that cache. You can remove
+        the copy by clearing this site’s data in your browser’s settings.
+      </p>
+    </section>
+
+    <section class="space-y-4" aria-labelledby="check-it-yourself">
+      <h2 id="check-it-yourself" class="text-xl font-semibold text-neutral-900">
+        Check it yourself
+      </h2>
+      <p>
+        You don’t have to take our word for it. Every browser can show you each request a page
+        makes.
+      </p>
+      <ol class="list-decimal space-y-2 pl-5">
+        <li>
+          Open the developer tools and switch to the Network tab:
+          <ul class="mt-2 list-disc space-y-1 pl-5">
+            <li>Chrome and Edge: press F12, or Ctrl+Shift+I (Cmd+Option+I on a Mac).</li>
+            <li>Firefox: press F12, or Ctrl+Shift+E (Cmd+Option+E on a Mac).</li>
+            <li>
+              Safari: turn on “Show features for web developers” in Settings, Advanced, then press
+              Cmd+Option+I.
+            </li>
+          </ul>
+        </li>
+        <li>Reload the page, then add a few files and merge them.</li>
+        <li>
+          Look down the list of requests. Every one goes to pdf.jakub.page, and none of them sends
+          your files: you’ll see the page’s own files being loaded, nothing being uploaded.
+        </li>
+      </ol>
+      <p>
+        For a stronger test, go offline. Load the page, then turn on airplane mode or switch off
+        Wi-Fi, add your files and merge them. It still works, because nothing needs a server.
+      </p>
+      <p>
+        The code is open source: you can{' '}
+        <a class="footer-link" href={REPO_URL}>
+          read it on GitHub
+        </a>
+        , including the security headers in <code>netlify.toml</code>.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

@@ -1,9 +1,9 @@
 import { expect, test } from './fixtures';
 
-test('the footer links to the licenses and the source code', async ({ page }) => {
+test('the footer links to every page, the licenses and the source code', async ({ page }) => {
   await page.goto('/');
   const nav = page.getByRole('navigation', { name: 'Site' });
-  await expect(nav.getByRole('link')).toHaveText(['Licenses', 'Source code']);
+  await expect(nav.getByRole('link')).toHaveText(['Privacy', 'Licenses', 'Source code']);
   await expect(nav.getByRole('link', { name: 'Licenses' })).toHaveAttribute(
     'href',
     '/licenses.txt',
@@ -12,4 +12,17 @@ test('the footer links to the licenses and the source code', async ({ page }) =>
     'href',
     'https://github.com/autioch/pdf-tools',
   );
+});
+
+test('the header links to the privacy page, marked as current there', async ({ page }) => {
+  await page.goto('/');
+  const main = page.getByRole('navigation', { name: 'Main' });
+  await main.getByRole('link', { name: 'Privacy' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Privacy' })).toBeVisible();
+  await expect(
+    page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Privacy' }),
+  ).toHaveAttribute('aria-current', 'page');
+  await expect(
+    page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name: 'Privacy' }),
+  ).toHaveAttribute('aria-current', 'page');
 });
