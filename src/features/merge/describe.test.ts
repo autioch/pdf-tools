@@ -9,6 +9,7 @@ import {
   passwordHint,
   describeLimits,
   describeSigned,
+  describeBlank,
 } from './describe';
 
 const info = (overrides: Partial<PdfInfo> = {}): PdfInfo => ({
@@ -268,6 +269,15 @@ describe('describeLimits', () => {
       'copying text or editing',
     );
     expect(describeLimits({ ...all, contentAccessibility: false })).toBe('some uses of its text');
+  });
+});
+
+describe('describeBlank', () => {
+  it('lists the pages that look blank, joining runs', () => {
+    expect(describeBlank([])).toBeNull();
+    expect(describeBlank([3])).toBe('Page 3 looks blank.');
+    expect(describeBlank([3, 7])).toBe('Pages 3 and 7 look blank.');
+    expect(describeBlank([2, 3, 4, 9, 12])).toBe('Pages 2–4, 9 and 12 look blank.');
   });
 });
 

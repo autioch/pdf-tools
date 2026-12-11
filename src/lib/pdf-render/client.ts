@@ -12,6 +12,8 @@ export interface PageRenderer {
   render(id: string, page: number, width: number): Promise<ImageBitmap>;
   /** Draw page `page` (1-based) of an open document at `scale` device pixels per PDF point. */
   renderAtScale(id: string, page: number, scale: number): Promise<ImageBitmap>;
+  /** The pages (1-based) of an open document that have next to no ink on them. */
+  blankPages(id: string): Promise<number[]>;
   /** Forget a document and free its memory. */
   release(id: string): void;
   terminate(): void;
@@ -78,6 +80,7 @@ export function createPageRenderer(
       ),
     render: (id, page, width) => call('render', { id, page, width }),
     renderAtScale: (id, page, scale) => call('render', { id, page, width: 0, scale }),
+    blankPages: (id) => call('blankPages', { id }),
     release(id) {
       if (worker) void call('release', { id }).catch(() => undefined);
     },

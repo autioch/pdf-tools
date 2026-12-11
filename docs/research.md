@@ -56,6 +56,11 @@ Answered on 2026-12-10, after the Ready list was done:
   is true and is said plainly: free to use as often as you like. → C10.
 - **D22** the main-thread budget may grow by a few KB when a feature needs it (2026-12-11),
   with the reason in the PR.
+- **D23** F26 (remove blank pages) counts a page as blank under 0.02% ink, not the 0.5% in its
+  spec (2026-12-11, agent's default, reversible). Measured on pages drawn 150 px wide with the
+  edge bands left out: a page holding one word ("Example", a scanned "pdf.js") has 0.1–0.3%,
+  "Signed: Ann" 0.08%, a page number or scanner noise 0%. At 0.5% those pages would be offered
+  for removal.
 
 - **D1 Autonomous loop** (accepted). Treat `Ready` items as approved plans: implement, open the PR, get CI
   green, verify the preview, merge, verify production, report briefly in chat, take the next

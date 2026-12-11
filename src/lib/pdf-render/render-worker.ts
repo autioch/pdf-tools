@@ -6,6 +6,7 @@ import {
   type PDFDocumentProxy,
 } from 'pdfjs-dist';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+import { looksBlank } from './ink';
 import { documentOptions } from './options';
 import { NoFilterFactory, OffscreenCanvasFactory } from './worker-factories';
 import type {
@@ -21,6 +22,9 @@ declare const self: DedicatedWorkerGlobalScope;
 // fine: we are already off the main thread. Importing pdf.worker directly would take over
 // `onmessage`.
 GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+
+/** Device pixels: enough to see a word, few enough to check 200 pages in a few seconds. */
+const BLANK_CHECK_WIDTH = 150;
 
 /** About an A3 page at 300 dpi; well inside every browser's canvas limit. */
 const MAX_PIXELS = 20_000_000;
@@ -68,6 +72,27 @@ const handlers: {
     } finally {
       page.cleanup();
     }
+  },
+  async blankPages({ id }) {
+    const doc = await openDocument(id);
+    const blank: number[] = [];
+    for (let number = 1; number <= doc.numPages; number++) {
+      const page = await doc.getPage(number);
+      try {
+        const viewport = page.getViewport({
+          scale: BLANK_CHECK_WIDTH / page.getViewport({ scale: 1 }).width,
+        });
+        const canvas = new OffscreenCanvas(Math.ceil(viewport.width), Math.ceil(viewport.height));
+        await page.render({ canvas: canvas as unknown as HTMLCanvasElement, viewport }).promise;
+        const context = canvas.getContext('2d');
+        if (!context) continue;
+        const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+        if (looksBlank(data, canvas.width, canvas.height)) blank.push(number);
+      } finally {
+        page.cleanup();
+      }
+    }
+    return blank;
   },
   async release({ id }) {
     const task = documents.get(id);

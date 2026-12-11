@@ -48,6 +48,8 @@ import {
   setItemStatus,
   setOcr,
   setPages,
+  setBlankPages,
+  leaveOutBlank,
   setPhase,
   setReport,
   setProgress,
@@ -89,6 +91,9 @@ export interface MergeServices {
   readonly recognizer: TextRecognizer;
 }
 
+/** Longer files aren't checked for blank pages: drawing every page would take too long. */
+const BLANK_CHECK_PAGES = 200;
+
 /** Device pixels: the thumbnail is shown 64 CSS pixels wide, sharp on 2× screens. */
 const THUMBNAIL_WIDTH = 128;
 /** Device pixels for a page-grid tile (about 80 CSS pixels wide). */
@@ -114,6 +119,7 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
   const store = createStore(initialState);
   let queue = Promise.resolve();
   let thumbnails = Promise.resolve();
+  let blankChecks = Promise.resolve();
   /** Documents open in the renderer while their page grid is shown, by item id. */
   const pageDocuments = new Map<string, Promise<unknown>>();
   // The thumbnail opens and releases its own copy, so a grid never loses its document midway.
@@ -141,6 +147,11 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
       store.update((s) => setItemStatus(s, item.id, { status: 'ready', info, converted }));
       // Thumbnails queue separately, so drawing them never holds up checking the next file.
       thumbnails = thumbnails.then(() => thumbnail(item));
+      // After the thumbnails queued so far: they're what the visitor sees first.
+      if (!converted && info.pageCount > 1 && info.pageCount <= BLANK_CHECK_PAGES) {
+        const after = thumbnails;
+        blankChecks = blankChecks.then(() => after).then(() => checkBlank(item));
+      }
     } catch (error) {
       if (error instanceof ImageDecodeError) {
         const message = undecodable(error.kind);
@@ -182,6 +193,21 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
       view.showThumbnail(item.id, null);
     } finally {
       renderer.release(item.id);
+    }
+  };
+
+  const checkBlank = async (checked: MergeItem) => {
+    const item = store.get().items.find((candidate) => candidate.id === checked.id);
+    if (item?.status !== 'ready') return;
+    const id = `${item.id}:blank`;
+    try {
+      await renderer.open(id, await readBytes(pdfBlob(item)), item.password);
+      const blank = await renderer.blankPages(id);
+      store.update((s) => setBlankPages(s, item.id, blank));
+    } catch {
+      // Only a suggestion: a file that won't draw simply gets none.
+    } finally {
+      renderer.release(id);
     }
   };
 
@@ -422,6 +448,7 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
     onMove: (id, delta) => store.update((s) => moveItem(s, id, delta)),
     onMoveTo: (id, index) => store.update((s) => moveItemTo(s, id, index)),
     onPages: (id, pages) => store.update((s) => setPages(s, id, pages)),
+    onLeaveOutBlank: (id) => store.update((s) => leaveOutBlank(s, id)),
     onSplit: (id, value) => store.update((s) => setSplit(s, id, value)),
     onOutput: (output) => store.update((s) => setOutput(s, output)),
     onView: (view) => store.update((s) => setView(s, view)),
