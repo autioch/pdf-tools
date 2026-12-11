@@ -120,3 +120,23 @@ test.describe('in a Polish browser', () => {
     ).toHaveValue('pol');
   });
 });
+
+test('saves the text it reads from a scan as a text file', async ({ page }) => {
+  test.slow(); // The OCR engine and language data are a few MB, and reading a page takes seconds.
+  await page.goto('/');
+  const pdf = await scannedPdf(await scanImage(page));
+  await page
+    .locator('[data-ref="input"]')
+    .setInputFiles([{ name: 'scan.pdf', mimeType: 'application/pdf', buffer: pdf }]);
+  await page.getByLabel('Text (.txt)').check();
+  await rows(page)
+    .first()
+    .getByRole('checkbox', { name: 'Make the text searchable: scan.pdf' })
+    .check();
+  const [download] = await Promise.all([
+    page.waitForEvent('download', { timeout: 60_000 }),
+    page.getByRole('button', { name: 'Save text' }).click(),
+  ]);
+  const text = await readFile(await download.path(), 'utf8');
+  expect(text).toMatch(/INVOICE NUMBER 4821\n+Total due: 1250 dollars\n$/);
+});

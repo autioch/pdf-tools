@@ -23,6 +23,8 @@ export interface PageRenderer {
     page: number,
     options: { dpi: number; rotation: number; format: 'jpeg' | 'png' },
   ): Promise<Uint8Array>;
+  /** A page's text as plain text, in lines, with the page turned `rotation` degrees. */
+  layoutText(id: string, page: number, rotation: number): Promise<string>;
   /** A page's text, without whitespace, for comparing. */
   pageText(id: string, page: number): Promise<string>;
   /** How many pixels differ between two pages drawn at `dpi`; null for pages of different sizes. */
@@ -101,6 +103,7 @@ export function createPageRenderer(
       call('image', { id, page, scale: dpi / 72, rotation, type: `image/${format}` }),
     blankPages: (id) => call('blankPages', { id }),
     pageText: (id, page) => call('text', { id, page }),
+    layoutText: (id, page, rotation) => call('layout', { id, page, rotation }),
     difference: (a, b, dpi) => call('difference', { a, b, scale: dpi / 72 }),
     comparison: (a, b, dpi) => call('comparison', { a, b, scale: dpi / 72 }),
     release(id) {

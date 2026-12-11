@@ -25,6 +25,9 @@
 - Compares each file with the first, page by page: whether the text differs and whether the
   pages look different (drawn and compared pixel by pixel). Saves a PDF report with each page
   that differs next to the first file's, the changes marked red.
+- Saves the text of the chosen pages as one plain-text (.txt) file: lines as on the page, spaces
+  for gaps and columns, a blank line between paragraphs, a form feed between pages. Pages read
+  with text recognition give the text it found.
 - Adds a white margin around every page (the page keeps its size, its content shrinks), or
   trims the edges by setting the crop box, in millimeters per side.
 - Sets the title and author of the result, can number its pages, and can fit every page to
