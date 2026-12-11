@@ -18,10 +18,9 @@ Findings from OSV-Scanner and CodeQL show up under the repository's Security tab
 ## Accepting a false positive
 
 Only after reading the advisory or finding and confirming our code can't reach the problem.
-Write down why, where the work lives, with a date to look again.
+Write down why, with a date to look again.
 
-- **OSV-Scanner**: add the ID to `osv-scanner.toml` at the repository root (create it the first
-  time) with a reason and an expiry, so it comes back:
+- **OSV-Scanner**: add the ID to `osv-scanner.toml` at the repository root with a reason and an expiry, so it comes back:
 
   ```toml
   [[IgnoredVulns]]
@@ -34,11 +33,11 @@ Write down why, where the work lives, with a date to look again.
   tests" with a comment saying why. For a pattern that keeps coming back, exclude the query or
   path in `.github/codeql.yml` with a comment instead.
 - **npm audit signatures**: never skip or allow-list it. `EMISSINGSIGNATUREKEY` on a package that
-  verifies locally is a stale key list from the registry's CDN (seen after npm's key rotation on
-  2026-12-09); CI retries once after 30 s. If it fails twice, check
+  verifies locally is a stale key list on the registry's CDN after a key rotation; CI retries
+  once after 30 s. If it fails twice, check
   `https://registry.npmjs.org/-/npm/v1/keys` before anything else.
 - **npm audit** (runtime): don't silence it. Update or replace the package; if no fix exists and
-  the code path is unreachable, record the decision in `docs/research.md` and add an `overrides`
+  the code path is unreachable, record the decision in `docs/decisions.md` and add an `overrides`
   entry only once a fixed version exists.
 
 ## Adding a GitHub Action

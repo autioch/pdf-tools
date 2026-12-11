@@ -14,7 +14,7 @@ These are the only binary fixtures in the repository; everything else is generat
 All files come from the pdf.js repository's test folder,
 `https://github.com/mozilla/pdf.js/tree/master/test/pdfs/` (a file's URL is that folder plus its
 name), where they're distributed under the Apache License 2.0 (copy in `LICENSE-pdfjs.txt`).
-Downloaded 2026-12-09, unchanged.
+Unchanged.
 
 | File                           | Producer (as the file says)  | What it exercises                                             |
 | ------------------------------ | ---------------------------- | ------------------------------------------------------------- |

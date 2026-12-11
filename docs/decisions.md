@@ -1,0 +1,92 @@
+# Decisions
+
+The rules the code and the site follow, each with its reason. "(maintainer)" marks the
+maintainer's choice; the rest are defaults the maintainer accepted. Work still to do lives in
+`BACKLOG.md`; libraries in [pdf-libraries.md](pdf-libraries.md).
+
+## Product
+
+- **Tools on one page, content on separate routes.** Add files, set options, get the result
+  file. Each new tool is an option on that page (maintainer).
+- **Options stay visible while features are added.** Which ones stay visible and which fold
+  away is decided in the UI/UX phase (X1, X3) (maintainer, D18). Automatic safety steps
+  (removing scripts, attachments, launch actions) have no option.
+- **Claims only the code guarantees.** No "100%", no slogans. "No limits" means the number of
+  uses: free to use as often as you like (maintainer, D21).
+- **Word, Excel and PowerPoint: explain, don't convert** (maintainer, D13). LibreOffice in
+  WebAssembly is tens of MB per visitor and expects its own CDN; `mammoth` loses the layout.
+  Everyone with such a file has a program that saves PDF.
+- **No cryptographic signing (PAdES)** (maintainer, D14). It needs the signer's private key in
+  page memory, and qualified signatures need a smart card or a remote service a page can't
+  reach. An image of a signature or stamp is fine (F28), but is never called a digital signature.
+- **No on-device AI or WebMCP** (maintainer, D15). On-device AI is desktop Chrome only with a
+  large model download; WebMCP is an origin trial (A2). Cloud AI would send file contents away.
+- **No releases, SBOM or self-hosting package** (maintainer, D11).
+- **No HSTS preload** (maintainer). It would cover all of `jakub.page`, takes months to undo,
+  and `.page` is HTTPS-only in browsers already.
+- **D7 Name and logo** wait until the end (see `BACKLOG.md`). Until then "PDF Tools". Never
+  "Adobe", "Acrobat" or the PDF logo: Adobe's guidelines forbid its marks in product names. A
+  name that doesn't start with "PDF" is the safer choice.
+
+## Process
+
+- **D1 Ready items and small changes ship without asking**: CI and the preview check are the
+  gate (maintainer). How: `CLAUDE.md` § Workflow.
+- **The main-thread budget may grow by a few KB** when a feature needs it, with the reason in
+  the PR (maintainer, D22).
+
+## PDF handling
+
+- **D2 `@cantoo/pdf-lib`**, the maintained pdf-lib fork: it decrypts with a known password and
+  encrypts; the original has had no fixes since 2021. Hence the 260 KB worker budget.
+- **D3 pdf.js renders pages** in its own lazy worker (budget 550 KB), loaded with the first file.
+- **D4 `'wasm-unsafe-eval'` in the CSP.** OCR and qpdf are WebAssembly. It allows compiling
+  WebAssembly only, not JS `eval`.
+- **D5 OCR downloads on first use**: about 1 MB engine plus 3 MB per language, cached.
+  Languages: English and Polish.
+- **D8 Size limits**: warn above 300 MB in total, refuse a single file over 1 GB. Browsers can't
+  reliably hold more in one buffer.
+- **D9 Links survive, active content doesn't.** Plain web links (`/URI`) are kept; scripts,
+  launch actions, form submission, attachments and page open/close actions are removed.
+- **D10 Owner-password limits are kept by default**, with a checkbox to remove them (maintainer).
+  Such a file opens without a password; the limits are flags readers choose to honour. Most
+  tools drop them, but EU law (InfoSoc art. 6) may treat them as a protection measure, and a
+  tool that silently removes them is the risky case. The visitor's own files are the normal
+  case, so removing stays one click away.
+- **D19 Shrinking keeps diagrams sharp** (maintainer). JPEG smudges sharp edges, so with "Keep
+  diagrams and screenshots sharp" on, a Flate image with at most 256 colors is scaled down and
+  stays lossless; more colors become JPEG. A screenshot with smoothed text has thousands of
+  colors and counts as a photo; revisit if that shows as smudged text.
+- **D20 Files go to the worker one at a time** and are freed once their pages are copied, so
+  memory stays bounded (`CLAUDE.md` § Gotchas).
+- **D23 A page is blank under 0.02% ink.** Measured on pages drawn 150 px wide without the edge
+  bands: one word is 0.1–0.3%, "Signed: Ann" 0.08%, a page number or scanner noise 0%. A higher
+  threshold would offer pages with a single word for removal.
+- **Fitting pages to one size** embeds each page as a form XObject, so text and vectors stay
+  sharp. Page size is physical (points), separate from image resolution: fitting never changes
+  dpi.
+- **Not written**: JPEG 2000 (no browser encoder, weak support in older viewers), JBIG2 (lossy
+  mode swaps digits; the lossless encoder is a large WebAssembly dependency), PDF 2.0-only
+  features (Adobe's royalty-free patent licence covers ISO 32000-1, PDF 1.7, only).
+- **Not read**: HEIC and AVIF only where the browser decodes them (a decoder costs about 1 MB);
+  SVG not at all (it can reference outside files).
+- **Never claimed**: PDF/A or PDF/UA conformance of the result; merging guarantees neither.
+
+## Testing
+
+- **Properties, not golden files.** Output bytes change with every library update while staying
+  correct. Tests check that qpdf and pdf.js accept the result, that the facts match (pages, sizes,
+  text, outline, fields) and that rendered pages match the source.
+- **Real files** in `e2e/corpus/`: small, public, licence-clear, never personal.
+
+## Licences
+
+- Everything shipped allows use on a public site, and none is copyleft for our code. Minified
+  bundles lose their notices, so `scripts/licenses.mjs` writes `/licenses.txt`.
+- The OCR language data is credited as Apache-2.0 (`tessdata_best`), whatever its npm package says.
+
+## Competitors
+
+The comparison is on the unlisted page `/research/` (`src/pages/research.astro`), with sources.
+Popular web tools upload files and ration free use; only desktop apps, browsers' own viewers,
+self-hosted Stirling PDF and this site keep files on the device.

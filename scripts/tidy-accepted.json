@@ -66,5 +66,13 @@
   {
     "key": "long file: scripts/check-dupes.mjs",
     "reason": "Four checks in one script, shared with tinctures; keep it in step rather than split it."
+  },
+  {
+    "key": "doc wording: .claude/skills/english-copy/SKILL.md \"coming soon\"",
+    "reason": "Listed there as a phrase visitor text must avoid."
+  },
+  {
+    "key": "doc wording: docs/supply-chain.md \"2027-03-01\"",
+    "reason": "The date in an example osv-scanner.toml entry."
   }
 ]
