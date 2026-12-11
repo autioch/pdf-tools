@@ -13,3 +13,7 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # One PR a week for all action bumps; each still pinned by SHA.
+    groups:
+      actions:
+        patterns: ['*']

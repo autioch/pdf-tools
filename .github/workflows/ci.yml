@@ -34,8 +34,8 @@ jobs:
       # The Nu HTML Checker needs Java, which this runner has and the Playwright image doesn't.
       - run: npm run html
 
-  # Browser tests and Lighthouse can't be affected by Markdown or docs/; verify still checks
-  # their formatting.
+  # Browser tests and Lighthouse can't be affected by Markdown or docs/, except CHANGELOG.md,
+  # which is rendered on /changelog.
   changes:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -51,7 +51,8 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         # An unknown base (a new branch, a force push) makes git diff fail: test everything.
         run: |
-          if git diff --quiet "$BASE" HEAD -- . ':!*.md' ':!docs/'; then
+          if git diff --quiet "$BASE" HEAD -- . ':!*.md' ':!docs/' &&
+            git diff --quiet "$BASE" HEAD -- CHANGELOG.md; then
             echo code=false >> "$GITHUB_OUTPUT"
           else
             echo code=true >> "$GITHUB_OUTPUT"

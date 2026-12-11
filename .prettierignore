@@ -5,3 +5,5 @@ package-lock.json
 public/pdfjs
 public/ocr
 .lighthouseci
+# Markdown is prose for people and agents: Prettier rewrapping it only adds diff noise.
+*.md

@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { test as base, expect, type Page } from '@playwright/test';
+import { test as base, expect, type Page, type Request } from '@playwright/test';
 import { PDFDocument } from '@cantoo/pdf-lib';
 
 /** Build a PDF with `pageCount` pages; page N has width 100 + N so order is verifiable. */
@@ -59,8 +59,14 @@ export const pdfFile = async (name: string, pages: number) => ({
  */
 export const test = base.extend<{ guard: undefined }>({
   guard: [
-    async ({ page, baseURL }, use) => {
+    async ({ page, baseURL }, use, testInfo) => {
       const problems: string[] = [];
+      // WebKit in CI sometimes never fires `load` (2026-12-11). On a failure, list the requests
+      // that never finished, so the log says what the page was waiting for.
+      const pending = new Map<Request, string>();
+      page.on('request', (request) => pending.set(request, `${request.method()} ${request.url()}`));
+      page.on('requestfinished', (request) => pending.delete(request));
+      page.on('requestfailed', (request) => pending.delete(request));
       // Chromium logs a page served with status 404 as a console error; the 404 page is one.
       const missingPages = new Set<string>();
       page.on('response', (response) => {
@@ -84,6 +90,11 @@ export const test = base.extend<{ guard: undefined }>({
         }
       });
       await use(undefined);
+      if (testInfo.status !== testInfo.expectedStatus && pending.size > 0) {
+        console.log(
+          `Unfinished requests in "${testInfo.title}":\n  ${[...pending.values()].join('\n  ')}`,
+        );
+      }
       expect(problems).toEqual([]);
     },
     { auto: true },

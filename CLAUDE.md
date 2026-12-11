@@ -41,7 +41,8 @@ npm run lighthouse   # Lighthouse CI against dist/ (after build; CHROME_PATH=...
 
 CI (`.github/workflows/ci.yml`) runs `npm run verify`, the E2E suite (Chromium, Firefox, WebKit)
 and Lighthouse (`lighthouserc.json`: performance ≥ 0.95, accessibility 1, best practices and SEO
-≥ 0.95) on every PR; E2E and Lighthouse are skipped when only Markdown or `docs/` changed, and
+≥ 0.95) on every PR; E2E and Lighthouse are skipped when only Markdown (other than
+`CHANGELOG.md`) or `docs/` changed, and
 a new push cancels the PR's older run. `.github/workflows/security.yml` runs CodeQL and
 OSV-Scanner on PRs, main and weekly; `docs/supply-chain.md` lists every supply-chain check and
 how to accept a false positive. E2E runs in Playwright's Docker image, tagged with the
@@ -102,6 +103,22 @@ working before any merge; after merging, verify production at https://pdf.jakub.
 - **Dependabot PRs** (weekly, npm and GitHub Actions): small changes; merge when CI is green and
   the preview works. Major version bumps get a look at the changelog first.
 - When unsure which category a change falls into, treat it as a feature.
+
+### Shipping a PR (agent)
+
+Keep the loop fast and quiet; CI is the full gate, so don't repeat it locally.
+
+1. Before pushing: `npm run verify`, plus only the E2E specs the change touches (Chromium). CI
+   runs every spec in three browsers in about 2 minutes. `npm run html` locally only for new
+   pages or markup-heavy changes (CI runs it anyway). Markdown isn't formatted by Prettier.
+2. Open the PR, then run `scripts/pr/wait.sh <n> [path] [text]` in the background and read its
+   one-line verdict when it finishes. Don't subscribe to PR activity: the script covers preview,
+   checks, flaky retries and merge state, and the extra events are noise. If the session subscribes
+   on its own, unsubscribe.
+3. `READY` → `scripts/pr/merge.sh <n> [path] [text]` (squash, restart the branch from main,
+   wait for production). `NOT READY` → read the failing job's log and fix the root cause.
+4. Report once per item, when it's merged and verified: a few lines, with the item title and PR
+   link. No interim "waiting for CI" messages.
 - Keep questions batched and few; prefer a sensible default plus a note over blocking.
 
 **Product shape for now:** a single-page app. The visitor opens the page, adds files, sets what
