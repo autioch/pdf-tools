@@ -61,10 +61,18 @@ export type MergeItem = {
 } & ItemStatus;
 
 /** One PDF from all files, separate PDFs packed in a ZIP, or the pages saved as images. */
-export type OutputMode = 'merge' | 'split' | 'images' | 'compare';
+export type OutputMode = 'merge' | 'split' | 'images' | 'compare' | 'text';
 
 export const isOutputMode = (value: string): value is OutputMode =>
-  value === 'merge' || value === 'split' || value === 'images' || value === 'compare';
+  value === 'merge' ||
+  value === 'split' ||
+  value === 'images' ||
+  value === 'compare' ||
+  value === 'text';
+
+/** Modes that save PDFs, where the PDF options (margins, stamps, password…) apply. */
+const savesPdf = (state: MergeState): boolean =>
+  state.output === 'merge' || state.output === 'split';
 
 /** File type of pages saved as images. */
 export type ImageFormat = 'jpeg' | 'png';
@@ -136,6 +144,8 @@ export type Phase =
       readonly restricted?: boolean;
       /** Names of digitally signed sources: their signatures don't carry over. */
       readonly signed?: readonly string[];
+      /** One more sentence from the mode that saved, such as pages a text file found empty. */
+      readonly note?: string | null;
       /** What the saved PDF holds, read back after saving; a ZIP gets none. */
       readonly report?: PdfReport;
     }
@@ -448,13 +458,13 @@ export function setMargins(state: MergeState, patch: MarginPatch): MergeState {
 /** The margins for the result; undefined when off, or in images mode, where they don't apply. */
 export function outputMargins(state: MergeState): Margins | undefined {
   const resolved = resolveMargins(state.margins);
-  return state.output !== 'images' && resolved.ok ? resolved.margins : undefined;
+  return savesPdf(state) && resolved.ok ? resolved.margins : undefined;
 }
 
 /** Why the typed margins can't be used, or undefined. */
 export function marginsProblem(state: MergeState): string | undefined {
   const resolved = resolveMargins(state.margins);
-  return state.output === 'images' || resolved.ok ? undefined : resolved.message;
+  return !savesPdf(state) || resolved.ok ? undefined : resolved.message;
 }
 
 /** Watermark settings to change; `watermark` ticks or unticks it. */
@@ -597,7 +607,8 @@ export const itemPages = (item: ReadyItem): ResolvedPages =>
   resolvePages(item.pages, item.info.pageCount);
 
 /** The file's own pages an item uses, in output order: no blank pages; none when not valid. */
-function filePages(item: ReadyItem): number[] {
+/** The file's chosen pages (1-based), without the blank pages that "blank" adds. */
+export function filePages(item: ReadyItem): number[] {
   const pages = itemPages(item);
   return pages.ok ? pages.pages.filter((page) => page !== BLANK) : [];
 }
@@ -680,7 +691,7 @@ export const pageImageName = ({ item, page }: PageImage, format: ImageFormat): s
 
 /** The first file whose signature or stamp has no page to go on, if any. */
 export const firstInvalidStamp = (state: MergeState): ReadyItem | undefined =>
-  state.output === 'images'
+  !savesPdf(state)
     ? undefined
     : readyItems(state).find((item) => itemPages(item).ok && itemStamp(item)?.ok === false);
 
@@ -746,6 +757,7 @@ export function defaultName(state: MergeState): string {
   const base = only && (stripExtension(only.file.name) || only.file.name);
   if (state.output === 'split') return base ? `${base}-split` : 'split';
   if (state.output === 'compare') return 'comparison';
+  if (state.output === 'text') return base ?? 'text';
   if (state.output === 'images') {
     const images = pageImages(state);
     const [first] = images;
@@ -759,6 +771,7 @@ export function defaultName(state: MergeState): string {
 export function outputExtension(state: MergeState): string {
   if (state.output === 'split') return 'zip';
   if (state.output === 'merge' || state.output === 'compare') return 'pdf';
+  if (state.output === 'text') return 'txt';
   return pageImages(state).length === 1 ? imageExtension(state.imageFormat) : 'zip';
 }
 

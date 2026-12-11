@@ -566,7 +566,11 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
 
     const ocrRow = slot(row, 'ocr');
     // Saved images are pictures of the pages: there is no text layer to add.
-    ocrRow.hidden = output === 'images' || output === 'compare' || !looksScanned(item.info);
+    // A text file needs text on the page, so every file may read its pictures.
+    ocrRow.hidden =
+      output === 'images' ||
+      output === 'compare' ||
+      (output !== 'text' && !looksScanned(item.info));
     const ocr = ref(row, 'ocr', HTMLInputElement);
     ocr.checked = item.ocr !== undefined;
     ocr.disabled = disabled;
@@ -747,6 +751,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
   const mergeLabel = (state: MergeState, ready: number): string => {
     if (state.output === 'split') return 'Save ZIP';
     if (state.output === 'compare') return 'Save report';
+    if (state.output === 'text') return 'Save text';
     if (state.output === 'images')
       return outputExtension(state) === 'zip' ? 'Save images' : 'Save image';
     return ready === 1 ? 'Save PDF' : 'Merge PDFs';
@@ -762,6 +767,9 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
         }
         if (progress?.stage === 'ocr') {
           return `Reading the text of “${progress.name}”, page ${progress.done + 1} of ${progress.total}…`;
+        }
+        if (state.output === 'text') {
+          return `Reading the text of file ${(progress?.done ?? 0) + 1} of ${progress?.total ?? 1}…`;
         }
         if (state.output === 'compare') {
           if (progress?.stage === 'saving') return 'Saving the report…';
@@ -815,6 +823,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
           restricted,
           removed,
           describeSigned(state.phase.signed ?? []),
+          state.phase.note,
         ]
           .filter(Boolean)
           .join(' ');
@@ -863,13 +872,14 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
       if (splitting) counts.push(pluralize(totalParts(state), 'new PDF'));
       const estimate = estimateSize(state);
       // The estimate is for a PDF; drawn images can be much bigger or smaller.
-      const size = images || state.output === 'compare' ? null : estimateText(estimate);
+      const size =
+        state.output === 'merge' || state.output === 'split' ? estimateText(estimate) : null;
       if (size) counts.push(size);
       el.summary.textContent = counts.join(' · ');
       el.merge.textContent = mergeLabel(state, ready);
       el.filename.placeholder = `${defaultName(state)}.${outputExtension(state)}`;
       el.imageOptions.hidden = !images;
-      el.pdfOptions.hidden = images || state.output === 'compare';
+      el.pdfOptions.hidden = images || state.output === 'compare' || state.output === 'text';
       el.listBox.dataset['output'] = state.output;
       el.imageFormat.value = state.imageFormat;
       el.imageFormat.disabled = merging;

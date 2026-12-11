@@ -152,6 +152,16 @@ import ContentSection from '@components/ContentSection.astro';
       </p>
     </ContentSection>
 
+    <ContentSection id="text" title="Saving as text">
+      <p>
+        A PDF stores where each piece of text sits, not lines, spaces or tabs. “Text (.txt)”
+        rebuilds them: pieces on the same baseline make a line, wide gaps become spaces so columns
+        stay apart, and a larger gap between lines becomes a blank line. A form feed character
+        separates the pages, as text tools expect. Scans have no text until “Make the text
+        searchable” reads it, so the status names the pages that came out empty.
+      </p>
+    </ContentSection>
+
     <ContentSection id="margins" title="Margins">
       <p>
         “Add a white margin” keeps each page its size and shrinks what’s on it to leave the margin

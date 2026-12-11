@@ -2,7 +2,7 @@
 
 PDF utilities that run **entirely in the browser**: no uploads, no server-side processing, no
 analytics, no ads. Merging PDFs and images (JPEG, PNG, WebP, GIF, BMP, TIFF; HEIC and AVIF where
-the browser reads them), splitting into a ZIP, choosing and rotating pages, comparing files, opening
+the browser reads them), splitting into a ZIP, choosing and rotating pages, comparing files, saving the text, opening
 password-protected files, making files smaller, OCR, flattening forms and notes, offline use.
 
 UI language: **English**. Conversation with the maintainer may be in Polish.

@@ -16,6 +16,8 @@ const isReport = (f) => f.startsWith('report-view');
 const isStamp = (f) => f.startsWith('stamp-');
 /** "Compare": the comparisons and the report, loaded when the mode is chosen. */
 const isCompare = (f) => f.startsWith('comparer');
+/** "Text (.txt)": reading the pages' text, loaded when a text file is first saved. */
+const isText = (f) => f.startsWith('text-file');
 /** The TIFF decoder, which the PDF worker imports only when someone adds a TIFF file. */
 const isTiff = (f) => f.startsWith('tiff');
 
@@ -29,7 +31,8 @@ const BUDGETS = {
       !isTiff(f) &&
       !isReport(f) &&
       !isStamp(f) &&
-      !isCompare(f),
+      !isCompare(f) &&
+      !isText(f),
     total: true,
     // 26 KB: the page order reads "blank", the margin fields show from the start, and "Compare"
     // fills its table cells and status line on every render; signature fields, images and the
@@ -48,6 +51,7 @@ const BUDGETS = {
   'result report (lazy)': { match: isReport, total: true, max: 3 * KB },
   'signature or stamp (lazy)': { match: isStamp, total: true, max: 5 * KB },
   'compare (lazy)': { match: isCompare, total: true, max: 3 * KB },
+  'text file (lazy)': { match: isText, total: true, max: 2 * KB },
   'TIFF decoder (lazy, in the PDF worker)': { match: isTiff, total: true, max: 40 * KB },
   // pdf.js: our worker plus pdf.js's own worker, which it starts (or runs in-thread) from it.
   'page renderer (total)': {

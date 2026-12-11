@@ -27,10 +27,6 @@ what the site doesn’t do: `src/pages/not-supported.astro`.
 
 In this order. The maintainer approved merging each once CI and the preview pass (D1).
 
-- **F46 Save as text · P3 · Ready** — a fifth output mode: one `.txt` per output, pages
-  separated by a form feed. Lines rebuilt from pdf.js text positions, with spaces for gaps and
-  columns and blank lines for paragraph gaps (PDFs store no tabs). Pages read by OCR use its
-  text, line by line. Pages with no text and OCR off: the status names them and suggests OCR.
 - **F47 More OCR languages, kept offline on request · P3 · Ready** — add German, French and
   Spanish to English and Polish, each downloaded on first use (D5). The language list shows
   which are on this device and the size of the rest; "Keep for offline use" downloads one or

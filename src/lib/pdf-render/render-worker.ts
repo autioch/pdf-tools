@@ -2,12 +2,14 @@
 import {
   getDocument,
   GlobalWorkerOptions,
+  Util,
   type PDFDocumentLoadingTask,
   type PDFDocumentProxy,
 } from 'pdfjs-dist';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { changedPixels, comparableText, markChanges } from './differences';
 import { looksBlank } from './ink';
+import { layoutText, type TextRun } from './text-layout';
 import { documentOptions } from './options';
 import { NoFilterFactory, OffscreenCanvasFactory } from './worker-factories';
 import type { LabeledPage, PageRef } from './protocol';
@@ -170,6 +172,25 @@ const handlers: {
     const canvas = await drawOnWhite({ id, page }, scale, rotation);
     const blob = await canvas.convertToBlob({ type, quality: JPEG_QUALITY });
     return new Uint8Array(await blob.arrayBuffer());
+  },
+  async layout({ id, page: pageNumber, rotation }) {
+    const page = await (await openDocument(id)).getPage(pageNumber);
+    try {
+      const viewport = page.getViewport({ scale: 1, rotation: (page.rotate + rotation) % 360 });
+      const { items } = await page.getTextContent();
+      const runs = items.flatMap((item): TextRun[] => {
+        if (!('str' in item) || item.str === '') return [];
+        // Where the run sits on the page as shown, top-left origin, and its font's height.
+        const [, , c = 0, d = 0, x = 0, y = 0] = Util.transform(
+          viewport.transform,
+          item.transform,
+        ) as number[];
+        return [{ text: item.str, x, y, width: item.width, size: Math.hypot(c, d) }];
+      });
+      return layoutText(runs);
+    } finally {
+      page.cleanup();
+    }
   },
   async text({ id, page: pageNumber }) {
     const page = await (await openDocument(id)).getPage(pageNumber);

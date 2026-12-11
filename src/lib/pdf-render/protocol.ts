@@ -39,6 +39,11 @@ export interface RenderOperations {
     };
     output: Uint8Array;
   };
+  /**
+   * A page's text (1-based) as plain text: lines, spaces for gaps, blank lines between
+   * paragraphs, read as the page shows turned `rotation` degrees clockwise.
+   */
+  layout: { input: { id: string; page: number; rotation: number }; output: string };
   /** A page's text (1-based), without whitespace, for comparing with another file's. */
   text: { input: { id: string; page: number }; output: string };
   /**

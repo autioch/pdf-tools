@@ -436,11 +436,23 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
       store.update((s) => setPhase(s, { kind: 'done', filename }));
     }, 'Couldn’t save the report. Try again, or compare fewer files at a time.');
 
+  const saveText = (ready: readonly ReadyItem[], filename: string) =>
+    save(async (signal) => {
+      const { textFile } = await import('./text-file');
+      const { text, note } = await textFile(ready, renderer, sourceBytes, store, signal);
+      saveBytes(new TextEncoder().encode(text), filename, 'text/plain;charset=utf-8');
+      store.update((s) => setPhase(s, { kind: 'done', filename, note }));
+    }, 'Couldn’t read the text. Try again, or try fewer files at a time.');
+
   const merge = async (rawName: string, rawTitle: string, rawAuthor: string) => {
     const state = store.get();
     if (!canMerge(state)) return;
     const ready = readyItems(state);
     const author = rawAuthor.trim() || undefined;
+    if (state.output === 'text') {
+      await saveText(ready, toFilename(rawName.trim() || defaultName(state), 'txt', 'text'));
+      return;
+    }
     if (state.output === 'compare') {
       await saveReport(toFilename(rawName.trim() || defaultName(state), 'pdf', 'comparison'));
       return;

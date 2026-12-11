@@ -604,6 +604,21 @@ describe('duplicateItem', () => {
   });
 });
 
+describe('text output', () => {
+  it('names the file after a single source, with .txt', () => {
+    const state = setOutput(withItems(item('a')), 'text');
+    expect(outputExtension(state)).toBe('txt');
+    expect(defaultName(state)).toBe('a');
+    expect(defaultName(setOutput(withItems(item('a'), item('b')), 'text'))).toBe('text');
+  });
+
+  it('ignores PDF options that would block saving a PDF', () => {
+    const state = setMargins(withItems(item('a')), { mode: 'add', all: 'x' });
+    expect(canMerge(state)).toBe(false);
+    expect(canMerge(setOutput(state, 'text'))).toBe(true);
+  });
+});
+
 describe('compare', () => {
   const state = setOutput(withItems(item('a', 2), item('b', 3)), 'compare');
 
