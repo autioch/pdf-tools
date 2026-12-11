@@ -7,6 +7,7 @@ import {
   type Rotation,
 } from './build';
 import type { ImageEncoder } from './compress-images';
+import { addStamp, type Stamp } from './stamp';
 import type { TextDrawer } from './watermark';
 import { PdfError } from './errors';
 import { loadDocument } from './load';
@@ -23,6 +24,8 @@ export interface MergeSource extends PdfSource {
   readonly pages?: readonly number[] | undefined;
   /** Extra clockwise turn per zero-based page index, added to the page's own rotation. */
   readonly rotations?: Readonly<Record<number, Rotation>> | undefined;
+  /** A signature or stamp image to lay on some of its pages. */
+  readonly stamp?: Stamp | undefined;
 }
 
 /** The finishing options a merge passes on (see {@link FinishOptions}), plus its own. */
@@ -99,6 +102,7 @@ export async function startMerge(
       }
       const indices = pickPages(source, doc.getPageCount());
       const pages = await appendPages(output, doc, indices, source.rotations);
+      if (source.stamp) await addStamp(output, source.stamp, indices, pages);
       // Plain data and refs into the output only: nothing here keeps the source alive.
       structure.push(readStructure(source.name, doc, output, indices, pages));
     },

@@ -5,6 +5,22 @@
  * position so cards can be compared at a glance.
  */
 import { FACTS, SIZE_PARTS } from './file-columns';
+
+/** Choices for a signature or stamp, as `[value, label]`. */
+const STAMP_CHOICES = {
+  'stamp-pages': [
+    ['last', 'Last page'],
+    ['first', 'First page'],
+    ['all', 'Every page'],
+    ['number', 'Page number'],
+  ],
+  'stamp-spot': [
+    ['bottom-right', 'Bottom right'],
+    ['bottom-left', 'Bottom left'],
+    ['bottom-center', 'Bottom center'],
+    ['top-right', 'Top right'],
+  ],
+} as const;
 ---
 
 <template data-ref="item-template">
@@ -140,6 +156,78 @@ import { FACTS, SIZE_PARTS } from './file-columns';
           Your browser reads the text on each page, so you can search and copy it. It takes a few
           seconds a page, and the first time it downloads about 4 MB.
         </p>
+      </div>
+
+      <div
+        data-slot="stamp"
+        data-col="stamp"
+        class="flex flex-wrap items-center gap-2 text-sm"
+        hidden
+      >
+        <label
+          data-slot="stamp-add"
+          class="cursor-pointer rounded-md px-2 py-1.5 font-medium text-accent-700 hover:bg-neutral-100 has-focus-visible:ring-2 has-focus-visible:ring-accent-500 has-disabled:cursor-not-allowed has-disabled:opacity-50"
+        >
+          <input data-ref="stamp-file" type="file" accept="image/png,image/jpeg" class="sr-only" />
+          Add a signature or stamp
+        </label>
+        <div data-slot="stamp-fields" class="flex basis-full flex-wrap items-center gap-2" hidden>
+          <span data-slot="stamp-name" class="max-w-48 truncate font-medium"></span>
+          <button
+            data-ref="stamp-remove"
+            type="button"
+            class="rounded-md px-2 py-1.5 font-medium text-accent-700 hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:outline-none disabled:opacity-50"
+          >
+            Remove
+          </button>
+          <label class="flex items-center gap-1.5">
+            <input data-ref="stamp-white" type="checkbox" class="size-4 accent-accent-600" />
+            Remove white background
+          </label>
+          <select data-ref="stamp-pages" class="field py-1.5">
+            {STAMP_CHOICES['stamp-pages'].map(([value, label]) => (
+              <option value={value}>{label}</option>
+            ))}
+          </select>
+          <input
+            data-ref="stamp-page"
+            type="number"
+            min="1"
+            step="1"
+            inputmode="numeric"
+            class="field w-20 py-1.5"
+            hidden
+          />
+          <select data-ref="stamp-spot" class="field py-1.5">
+            {STAMP_CHOICES['stamp-spot'].map(([value, label]) => (
+              <option value={value}>{label}</option>
+            ))}
+          </select>
+          <label class="flex items-center gap-1.5">
+            Size
+            <input
+              data-ref="stamp-size"
+              type="range"
+              min="5"
+              max="60"
+              step="1"
+              class="w-28 accent-accent-600"
+            />
+          </label>
+          <div data-slot="stamp-preview-box" class="basis-full" hidden>
+            <canvas
+              data-slot="stamp-preview"
+              aria-hidden="true"
+              class="h-auto w-48 rounded border border-neutral-300 bg-white"
+              width="192"
+              height="1"
+            ></canvas>
+          </div>
+        </div>
+        <p
+          data-slot="stamp-hint"
+          class="basis-full text-xs text-neutral-500 empty:hidden data-[tone=error]:text-red-600"
+        ></p>
       </div>
 
       <div

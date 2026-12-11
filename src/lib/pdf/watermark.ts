@@ -1,5 +1,5 @@
-import { beginMarkedContent, degrees, endMarkedContent, type PDFDocument } from '@cantoo/pdf-lib';
-import { shownPage, toPageSpace } from './page-space';
+import type { PDFDocument } from '@cantoo/pdf-lib';
+import { drawUpright, shownPage } from './page-space';
 
 /** Where the watermark goes, as the reader sees the page. */
 export type WatermarkPosition = 'diagonal' | 'bottom';
@@ -68,7 +68,7 @@ export function placeWatermark(
 
 /**
  * Lay `watermark` over every page of `doc`: one image, stored once, drawn upright on each page
- * whatever its rotation and crop box. Marked as an artifact, so screen readers skip it.
+ * whatever its rotation and crop box.
  */
 export async function addWatermark(
   doc: PDFDocument,
@@ -79,16 +79,7 @@ export async function addWatermark(
   const ratio = image.width / image.height;
   const opacity = OPACITY[watermark.strength];
   for (const page of doc.getPages()) {
-    const shown = shownPage(page);
-    const { u, v, width, height, angle } = placeWatermark(shown, ratio, watermark.position);
-    page.pushOperators(beginMarkedContent('Artifact'));
-    page.drawImage(image, {
-      ...toPageSpace(page, shown.rotate, u, v),
-      width,
-      height,
-      opacity,
-      rotate: degrees((angle * 180) / Math.PI + shown.rotate),
-    });
-    page.pushOperators(endMarkedContent());
+    const place = placeWatermark(shownPage(page), ratio, watermark.position);
+    drawUpright(page, image, { ...place, angle: (place.angle * 180) / Math.PI }, opacity);
   }
 }

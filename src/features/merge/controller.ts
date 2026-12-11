@@ -43,6 +43,7 @@ import {
   setPageSize,
   setFlatten,
   setWatermark,
+  setStamp,
   outputWatermark,
   setProtect,
   setPassword,
@@ -67,6 +68,8 @@ import {
   type ReadyItem,
 } from './state';
 import { officeAdvice } from './office';
+import { newStamp } from './stamp';
+import type { StampPreviews } from './stamp-image';
 import { ALL_PAGES } from './pages';
 import { partFilename, sumReports, uniqueNames } from './split';
 import { createMergeView } from './view';
@@ -263,6 +266,15 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
     }
   };
 
+  /** Signature and stamp previews, set up when the first one is asked for. */
+  let previews: Promise<StampPreviews> | undefined;
+  const stampPreviews = () =>
+    (previews ??= import('./stamp-image').then((images) => images.createStampPreviews(renderer)));
+
+  /** An item's signature or stamp as the PDF worker takes it, or undefined. */
+  const stampSource = async (item: ReadyItem) =>
+    item.stamp ? (await import('./stamp-image')).stampSource(item) : undefined;
+
   /** The worker counts pages from 0; the UI from 1. */
   const zeroBasedRotations = (item: MergeItem) =>
     Object.fromEntries(
@@ -313,6 +325,7 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
           bytes,
           password,
           rotations: zeroBasedRotations(item),
+          stamp: await stampSource(item),
         };
         const result = await merger.run(
           'split',
@@ -453,6 +466,7 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
                 ? undefined
                 : pages.pages.map((page) => page - 1),
             rotations: zeroBasedRotations(item),
+            stamp: await stampSource(item),
           };
           await merger.run('mergeAdd', source, { signal });
         }
@@ -549,6 +563,23 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
       store.update((s) => setOcr(s, id, language));
     },
     onRotate: (id, page) => store.update((s) => rotatePage(s, id, page)),
+    async onStampFile(id, image) {
+      const kind = await fileKind(image);
+      const unreadable = `Couldn’t use “${image.name}”. Choose a PNG or JPEG image.`;
+      if (kind !== 'png' && kind !== 'jpeg') return unreadable;
+      try {
+        (await createImageBitmap(image)).close();
+      } catch {
+        return unreadable;
+      }
+      store.update((s) => setStamp(s, id, newStamp(image)));
+      return null;
+    },
+    onStamp: (id, patch) => store.update((s) => setStamp(s, id, patch)),
+    async onStampPreview(id) {
+      const item = store.get().items.find((candidate) => candidate.id === id);
+      return item?.status === 'ready' ? (await stampPreviews()).preview(item) : null;
+    },
     onPagesHidden(id) {
       if (pageDocuments.delete(id)) renderer.release(gridDocument(id));
     },
@@ -557,7 +588,10 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
     onCancel: () => mergeRun?.abort(),
   });
 
-  const unsubscribe = store.subscribe((state) => view.render(state));
+  const unsubscribe = store.subscribe((state) => {
+    view.render(state);
+    void previews?.then((stamps) => stamps.prune(state.items));
+  });
   view.render(store.get());
 
   return {

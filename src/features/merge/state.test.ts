@@ -10,6 +10,7 @@ import {
   firstInvalidParts,
   itemParts,
   setOutput,
+  setStamp,
   setWatermark,
   outputWatermark,
   setImageDpi,
@@ -55,6 +56,7 @@ import {
   type MergeState,
 } from './state';
 import { ALL_PAGES } from './pages';
+import { newStamp } from './stamp';
 
 const file = (name: string) => new File(['%PDF-1.7'], name);
 const info = (pageCount: number) => ({ pageCount }) as PdfInfo;
@@ -578,5 +580,28 @@ describe('watermark', () => {
     expect(setWatermark(initialState, { watermarkStrength: 'strong' }).watermarkStrength).toBe(
       'strong',
     );
+  });
+});
+
+describe('signature or stamp', () => {
+  const image = new File([], 'sig.png');
+  const state = withItems(item('a', 3));
+
+  it('is added, changed and removed per file', () => {
+    const added = setStamp(state, 'a', newStamp(image));
+    expect(added.items[0]?.stamp).toMatchObject({ image, pages: 'last', size: 25 });
+    const moved = setStamp(added, 'a', { spot: 'top-right' });
+    expect(moved.items[0]?.stamp?.spot).toBe('top-right');
+    expect(setStamp(moved, 'a', { spot: 'top-right' })).toBe(moved);
+    expect(setStamp(moved, 'a', null).items[0]?.stamp).toBeUndefined();
+    // Settings without an image change nothing.
+    expect(setStamp(state, 'a', { size: 40 })).toBe(state);
+  });
+
+  it('blocks saving while its page isn’t among the kept pages, except for images', () => {
+    const stamped = setStamp(state, 'a', { ...newStamp(image), pages: 'number', page: '9' });
+    expect(canMerge(stamped)).toBe(false);
+    expect(canMerge(setStamp(stamped, 'a', { page: '2' }))).toBe(true);
+    expect(canMerge(setOutput(stamped, 'images'))).toBe(true);
   });
 });

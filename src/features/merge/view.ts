@@ -25,6 +25,7 @@ import { createPageGrid, turnImage, type PageGrid } from './page-grid';
 import { estimateText, shrinkAdvice } from './estimate';
 import { isPageMode, togglePage, type PageSelection } from './pages';
 import { initSplitFields, readSplitFields, syncSplitFields } from './split-fields';
+import type { StampPatch, StampUi } from './stamp-fields';
 import type { SplitSelection } from './split';
 import {
   blankStillIn,
@@ -33,6 +34,7 @@ import {
   estimateSize,
   firstInvalidPages,
   firstInvalidParts,
+  firstInvalidStamp,
   firstLocked,
   hasErrors,
   hasRestrictions,
@@ -76,6 +78,12 @@ export interface MergeViewHandlers {
   onOcr(id: string, enabled: boolean): void;
   /** The language of a file's text changed. */
   onOcrLanguage(id: string, language: OcrLanguage): void;
+  /** An image chosen as a file's signature or stamp; resolves to a problem to show, if any. */
+  onStampFile(id: string, image: File): Promise<string | null>;
+  /** The signature or stamp settings changed, or (`null`) it was removed. */
+  onStamp(id: string, patch: StampPatch | null): void;
+  /** Draw the page that gets a file's signature or stamp, with it in place. */
+  onStampPreview(id: string): Promise<ImageBitmap | null>;
   onOutput(output: OutputMode): void;
   /** "Pages as images": JPEG or PNG. */
   onImageFormat(format: ImageFormat): void;
@@ -269,6 +277,20 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     const split = row ? readSplitFields(row) : null;
     if (id && split) handlers.onSplit(id, split);
   };
+  /** The signature or stamp fields, loaded when the first image is chosen. */
+  let stampUi: StampUi | undefined;
+  const loadStampUi = async () => {
+    const { createStampUi } = await import('./stamp-fields');
+    stampUi ??= createStampUi(el.list, handlers);
+    return stampUi;
+  };
+  /** Until an image is chosen, a card shows only the "Add" button. */
+  const syncStampAdd = (row: HTMLElement, item: MergeItem, shown: boolean, disabled: boolean) => {
+    slot(row, 'stamp').hidden = !shown || item.status !== 'ready';
+    const file = ref(row, 'stamp-file', HTMLInputElement);
+    file.disabled = disabled;
+    file.setAttribute('aria-label', `Add a signature or stamp: ${item.file.name}`);
+  };
   const onOutputChange = (event: Event) => {
     const { value } = event.target as HTMLInputElement;
     if (value === 'merge' || value === 'split' || value === 'images') handlers.onOutput(value);
@@ -428,6 +450,19 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
       const { value } = select as HTMLSelectElement;
       if (id && (value === 'eng' || value === 'pol')) handlers.onOcrLanguage(id, value);
     }),
+    delegate(el.list, 'change', 'input[data-ref="stamp-file"]', (_event, input) => {
+      const row = input.closest<HTMLElement>('[data-id]');
+      const id = row?.dataset['id'];
+      const image = input instanceof HTMLInputElement ? input.files?.[0] : undefined;
+      if (input instanceof HTMLInputElement) input.value = ''; // allow choosing the same image again
+      if (!row || !id || !image) return;
+      void loadStampUi().then(async (ui) => {
+        const problem = await handlers.onStampFile(id, image);
+        if (problem) ui.problem(row, problem);
+        // The fields replace the "Add" button; keep keyboard users in the same place.
+        else ref(row, 'stamp-remove', HTMLButtonElement).focus();
+      });
+    }),
     delegate(el.list, 'change', 'select[data-ref="split-mode"]', onSplitEdit),
     delegate(el.list, 'input', 'input[data-ref="split-every"]', onSplitEdit),
     delegate(el.list, 'input', 'input[data-ref="split-ranges"]', onSplitEdit),
@@ -583,6 +618,8 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     }
     updatePages(row, item, disabled, output);
     syncSplitFields(row, item, output === 'split', disabled);
+    if (stampUi) stampUi.sync(row, item, output !== 'images', disabled);
+    else syncStampAdd(row, item, output !== 'images', disabled);
     updateUnlock(row, item, disabled);
 
     for (const button of row.querySelectorAll<HTMLButtonElement>('button[data-action]')) {
@@ -644,6 +681,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
       if (seen.has(id)) continue;
       grids.get(id)?.close();
       grids.delete(id);
+      stampUi?.forget(id);
       row.remove();
       rows.delete(id);
     }
@@ -746,6 +784,10 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
         if (invalid) return `Check the pages for “${invalid.file.name}”.`;
         const unsplit = firstInvalidParts(state);
         if (unsplit) return `Check how to split “${unsplit.file.name}”.`;
+        const unstamped = firstInvalidStamp(state);
+        if (unstamped) {
+          return `Check which page gets the signature or stamp in “${unstamped.file.name}”.`;
+        }
         const locked = firstLocked(state);
         if (locked) return `“${locked.file.name}” needs its password, or it will be skipped.`;
         if (isHeavy(state)) {
@@ -888,6 +930,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
       el.cancel.removeEventListener('click', onCancel);
       el.clear.removeEventListener('click', onClear);
       cleanups.forEach((cleanup) => cleanup());
+      stampUi?.destroy();
     },
   };
 }

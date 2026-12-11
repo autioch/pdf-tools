@@ -1,6 +1,7 @@
 import { PDFDocument } from '@cantoo/pdf-lib';
 import { appendPages, checkPages, finishDocument } from './build';
 import { PdfError } from './errors';
+import { addStamp } from './stamp';
 import { loadDocument } from './load';
 import type { MergeOptions, MergeSource, WorkerTools } from './merge';
 import type { SanitizeReport } from './sanitize';
@@ -72,6 +73,7 @@ export async function splitPdf(
   for (const [index, part] of parts.entries()) {
     const output = await PDFDocument.create();
     const pages = await appendPages(output, doc, part, source.rotations);
+    if (source.stamp) await addStamp(output, source.stamp, part, pages);
     writeStructure(output, [readStructure(source.name, doc, output, part, pages)]);
     const result = await finishDocument(output, {
       title: title ? `${title} (part ${firstPart + index})` : undefined,

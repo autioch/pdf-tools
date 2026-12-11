@@ -15,6 +15,7 @@ import type {
 } from '@lib/pdf';
 import type { OcrLanguage } from '@lib/ocr';
 import { stripExtension } from '@shared';
+import { stampTarget, type StampSettings, type StampTarget } from './stamp';
 import {
   includedPages,
   resolvePages,
@@ -52,6 +53,8 @@ export type MergeItem = {
   readonly fit?: ImageFit | undefined;
   /** Read the text of its pages (OCR) in this language before saving; off when unset. */
   readonly ocr?: OcrLanguage | undefined;
+  /** A signature or stamp image to lay on some of its pages; none when unset. */
+  readonly stamp?: StampSettings | undefined;
 } & ItemStatus;
 
 /** One PDF from all files, separate PDFs packed in a ZIP, or the pages saved as images. */
@@ -199,8 +202,8 @@ export function setItemStatus(state: MergeState, id: string, next: ItemStatus): 
   const current = state.items[index];
   if (!current) return state;
   const items = state.items.slice();
-  const { id: itemId, file, pages, password, rotations, split, fit, ocr } = current;
-  items[index] = { id: itemId, file, pages, password, rotations, split, fit, ocr, ...next };
+  const { id: itemId, file, pages, password, rotations, split, fit, ocr, stamp } = current;
+  items[index] = { id: itemId, file, pages, password, rotations, split, fit, ocr, stamp, ...next };
   return { ...state, items };
 }
 
@@ -308,7 +311,7 @@ export function setImageFit(state: MergeState, id: string, fit: ImageFit): Merge
     return state;
   }
   const items = state.items.slice();
-  const { id: itemId, file, pages, password, rotations, split, ocr } = current;
+  const { id: itemId, file, pages, password, rotations, split, ocr, stamp } = current;
   items[index] = {
     id: itemId,
     file,
@@ -316,6 +319,7 @@ export function setImageFit(state: MergeState, id: string, fit: ImageFit): Merge
     password,
     rotations,
     split,
+    stamp,
     fit,
     ocr,
     status: 'checking',
@@ -332,6 +336,39 @@ export function setOcr(state: MergeState, id: string, language: OcrLanguage | nu
   const items = state.items.slice();
   items[index] = { ...current, ocr: next };
   return edited(state, items);
+}
+
+/** Add, change (a patch of its settings) or remove (`null`) a file's signature or stamp. */
+export function setStamp(
+  state: MergeState,
+  id: string,
+  change: StampSettings | Partial<Omit<StampSettings, 'image'>> | null,
+): MergeState {
+  const index = state.items.findIndex((item) => item.id === id);
+  const current = state.items[index];
+  if (!current || state.phase.kind === 'merging') return state;
+  let stamp: StampSettings | undefined;
+  if (change === null) stamp = undefined;
+  else if ('image' in change) stamp = change;
+  else if (current.stamp) stamp = { ...current.stamp, ...change };
+  else return state;
+  const before = current.stamp;
+  const same =
+    stamp === before ||
+    (stamp &&
+      before &&
+      (Object.keys(stamp) as (keyof StampSettings)[]).every((key) => stamp[key] === before[key]));
+  if (same) return state;
+  const items = state.items.slice();
+  items[index] = { ...current, stamp };
+  return edited(state, items);
+}
+
+/** Where an item's signature or stamp goes, or undefined when it has none. */
+export function itemStamp(item: ReadyItem): StampTarget | undefined {
+  if (!item.stamp) return undefined;
+  const pages = itemPages(item);
+  return stampTarget(item.stamp, pages.ok ? pages.pages : []);
 }
 
 /** What to read for an item's PDF: the converted image, or the file itself. */
@@ -577,13 +614,20 @@ export const pageImages = (state: MergeState): PageImage[] =>
 export const pageImageName = ({ item, page }: PageImage, format: ImageFormat): string =>
   `${stripExtension(item.file.name) || 'file'}-p${page}.${imageExtension(format)}`;
 
+/** The first file whose signature or stamp has no page to go on, if any. */
+export const firstInvalidStamp = (state: MergeState): ReadyItem | undefined =>
+  state.output === 'images'
+    ? undefined
+    : readyItems(state).find((item) => itemPages(item).ok && itemStamp(item)?.ok === false);
+
 /** One file is enough: then the tool saves the chosen pages as a new PDF. */
 export const canMerge = (state: MergeState): boolean =>
   state.phase.kind !== 'merging' &&
   !isChecking(state) &&
   readyItems(state).length > 0 &&
   firstInvalidPages(state) === undefined &&
-  firstInvalidParts(state) === undefined;
+  firstInvalidParts(state) === undefined &&
+  firstInvalidStamp(state) === undefined;
 
 /** Output name (without extension) used when the user leaves the field empty. */
 export function defaultName(state: MergeState): string {
