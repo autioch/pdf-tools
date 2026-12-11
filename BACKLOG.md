@@ -27,9 +27,6 @@ what the site doesn’t do: `src/pages/not-supported.astro`.
 
 In this order. The maintainer approved merging each once CI and the preview pass (D1).
 
-- **F43 Duplicate a file card · P3 · Ready** — adding the same file twice already works and each
-  card keeps its own page order (pages 1–3 of A, then B, then 4–6 of A). A "Duplicate" button
-  copies the card and its settings without the file picker.
 - **F46 Save as text · P3 · Ready** — a fifth output mode: one `.txt` per output, pages
   separated by a form feed. Lines rebuilt from pdf.js text positions, with spaces for gaps and
   columns and blank lines for paragraph gaps (PDFs store no tabs). Pages read by OCR use its

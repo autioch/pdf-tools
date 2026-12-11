@@ -15,6 +15,7 @@ import {
   setMargins,
   comparePlan,
   setComparison,
+  duplicateItem,
   outputMargins,
   marginsProblem,
   outputWatermark,
@@ -588,6 +589,18 @@ describe('watermark', () => {
     expect(setWatermark(initialState, { watermarkStrength: 'strong' }).watermarkStrength).toBe(
       'strong',
     );
+  });
+});
+
+describe('duplicateItem', () => {
+  it('copies a ready card, settings and all, right after it', () => {
+    const state = setPages(withItems(item('a', 3), item('b')), 'a', { mode: 'only', text: '2' });
+    const next = duplicateItem(state, 'a', 'a2');
+    expect(next.items.map((i) => i.id)).toEqual(['a', 'a2', 'b']);
+    expect(next.items[1]).toMatchObject({ file: state.items[0]?.file, pages: { text: '2' } });
+    expect(duplicateItem(state, 'missing', 'x')).toBe(state);
+    const merging = setPhase(state, { kind: 'merging' });
+    expect(duplicateItem(merging, 'a', 'x')).toBe(merging);
   });
 });
 

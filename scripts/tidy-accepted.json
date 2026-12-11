@@ -4,8 +4,8 @@
     "reason": "Two selects with their own options and labels; a component would only hide the markup."
   },
   {
-    "key": "Markup: the same 3-element structure <button class=\"icon-btn\">: src/components/MergeFileCard.astro",
-    "reason": "Move up and move down: two buttons with different actions and icons."
+    "key": "Markup: the same 3-element structure <button class=\"icon-btn\">: src/components/FileCardControls.astro",
+    "reason": "Move up, move down and duplicate: buttons with different actions and icons."
   },
   {
     "key": "Markup: the same 3-element structure <select class=\"field py-1.5\">: src/components/MergeFileCard.astro",

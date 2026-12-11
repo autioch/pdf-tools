@@ -281,6 +281,29 @@ test('adds a blank page where “blank” is typed', async ({ page }) => {
   expect((await readPdf(await readFile(await download.path()))).widths).toEqual([101, 101, 100]);
 });
 
+test('duplicates a card with its settings, for pages of one file around another', async ({
+  page,
+}) => {
+  await input(page).setInputFiles([await pdfFile('a.pdf', 3), await pdfFile('b.pdf', 1)]);
+  await page.getByLabel('Pages to use: a.pdf').selectOption('only');
+  await page.getByLabel('Page numbers: a.pdf').fill('1–2');
+  await page.getByRole('button', { name: 'Duplicate: a.pdf' }).click();
+  await expect(page.getByText('3 files · 5 pages')).toBeVisible();
+  const pages = page.getByLabel('Page numbers: a.pdf');
+  await expect(pages.nth(1)).toHaveValue('1–2');
+  await pages.nth(1).fill('3');
+  // The copy sits after the original: move it below b.pdf.
+  await page.getByRole('button', { name: 'Move down: a.pdf' }).nth(1).click();
+  await expect(page.getByText('3 files · 4 pages')).toBeVisible();
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Merge PDFs' }).click(),
+  ]);
+  expect((await readPdf(await readFile(await download.path()))).widths).toEqual([
+    100, 101, 100, 102,
+  ]);
+});
+
 test('rotates pages picked in the page grid', async ({ page }) => {
   await input(page).setInputFiles([await pdfFile('a.pdf', 3)]);
   await page.getByRole('button', { name: 'Show pages: a.pdf' }).click();

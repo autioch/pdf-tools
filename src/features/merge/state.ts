@@ -215,6 +215,16 @@ export function addItems(state: MergeState, items: readonly MergeItem[]): MergeS
   return items.length === 0 ? state : edited(state, [...state.items, ...items]);
 }
 
+/** A copy of a file's card, with all its settings, right after it, under `copyId`. */
+export function duplicateItem(state: MergeState, id: string, copyId: string): MergeState {
+  const index = state.items.findIndex((item) => item.id === id);
+  const item = state.items[index];
+  if (item?.status !== 'ready' || state.phase.kind === 'merging') return state;
+  const items = state.items.slice();
+  items.splice(index + 1, 0, { ...item, id: copyId });
+  return edited(state, items);
+}
+
 export function setItemStatus(state: MergeState, id: string, next: ItemStatus): MergeState {
   const index = state.items.findIndex((item) => item.id === id);
   const current = state.items[index];

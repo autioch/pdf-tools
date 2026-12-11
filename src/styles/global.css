@@ -56,7 +56,7 @@
  * unlayered, so it wins over the card's utility classes.
  */
 .file-list {
-  --col-order: 7rem;
+  --col-order: 9.5rem;
   --col-remove: 2.5rem;
   --file-columns: 2rem 16rem var(--col-order) 17rem 15rem 12rem 16rem 4.5rem 8rem 6rem 10rem 12rem
     10rem 10rem 5rem 10rem 10rem 10rem 16rem 12rem var(--col-remove);
@@ -64,7 +64,7 @@
 
 @media (pointer: coarse) {
   .file-list {
-    --col-order: 9.5rem;
+    --col-order: 12.5rem;
     --col-remove: 3rem;
   }
 }

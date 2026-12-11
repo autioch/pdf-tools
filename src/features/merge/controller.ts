@@ -19,6 +19,7 @@ import {
   addItems,
   canMerge,
   clearItems,
+  duplicateItem,
   defaultName,
   initialState,
   isTooBig,
@@ -545,6 +546,12 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
       if (item?.status === 'checking') enqueue(item);
     },
     onRemove: (id) => store.update((s) => removeItem(s, id)),
+    onDuplicate(id) {
+      const copyId = createId();
+      store.update((s) => duplicateItem(s, id, copyId));
+      const copy = store.get().items.find((candidate) => candidate.id === copyId);
+      if (copy) thumbnails = thumbnails.then(() => thumbnail(copy));
+    },
     onMove: (id, delta) => store.update((s) => moveItem(s, id, delta)),
     onMoveTo: (id, index) => store.update((s) => moveItemTo(s, id, index)),
     onPages: (id, pages) => store.update((s) => setPages(s, id, pages)),
