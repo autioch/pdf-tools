@@ -10,6 +10,7 @@ test('the footer links to every page, the licenses and the source code', async (
     'Tips',
     'PDF facts',
     'How it works',
+    'Changelog',
     'Licenses',
     'Source code',
   ]);

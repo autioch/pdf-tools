@@ -7,7 +7,7 @@ Visitor-facing text follows the `english-copy` skill.
 ## Rules
 
 - **Status**: `Ready` (approved, spec complete: work it without asking, D1), `Maintainer` (only
-  the maintainer can do it), `Later` (parked: the UI/UX phase, content pages (D6) or the
+  the maintainer can do it), `Later` (parked: the UI/UX phase or the
   identity work (D7)), `Proposed` (not chosen yet; becomes `Ready` only when the maintainer picks
   it).
 - **Priority**: **P1** needed for a site people can trust, **P2** makes it complete, **P3** nice to
@@ -24,8 +24,6 @@ Visitor-facing text follows the `english-copy` skill.
 
 ## Open decisions
 
-- **D6 Content pages as separate routes**: accepted, but parked until the features are complete.
-  Affects C8.
 - **D7 Name, logo and redesign brief**: at the very end. Until then keep "PDF Tools". Needed
   before T1, T3 and X1.
 
@@ -74,16 +72,6 @@ Visitor-facing text follows the `english-copy` skill.
   leaves its origin trial (check mid-2027).
 - **D14 Cryptographic signing (PAdES) · Later** — not now (2026-12-09); revisit when
   `@libpdf/core` is stable.
-
-### Next: site basics and content pages (D6, Ready since 2026-12-10)
-
-Order: C8. Plain markup in the current style;
-the design comes with X1. All copy goes through the `english-copy` skill. Each page uses `BaseLayout`, has its own title
-and description, and adds itself to `SITE_LINKS` in `src/components/site-links.ts` (B1's
-navigation): Privacy and About with `header: true`, all of them in the footer, in the order
-Privacy, About, FAQ, Tips, then Licenses and Source code. Facts need sources linked inline.
-
-- **C8 Changelog · P3 · Ready** — a hand-kept `CHANGELOG.md` rendered on `/changelog`.
 
 ### Last: review, identity and design (D7)
 
