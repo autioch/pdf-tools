@@ -47,6 +47,11 @@ import {
   type ListView,
   type OutputMode,
   type ShrinkLevel,
+  type ImageDpi,
+  type ImageFormat,
+  isImageDpi,
+  isImageFormat,
+  outputExtension,
   isShrinkLevel,
   isPageNumberPosition,
   isPageSize,
@@ -69,6 +74,10 @@ export interface MergeViewHandlers {
   /** The language of a file's text changed. */
   onOcrLanguage(id: string, language: OcrLanguage): void;
   onOutput(output: OutputMode): void;
+  /** "Pages as images": JPEG or PNG. */
+  onImageFormat(format: ImageFormat): void;
+  /** "Pages as images": the resolution. */
+  onImageDpi(dpi: ImageDpi): void;
   /** Files shown as cards or as table rows. */
   onView(view: ListView): void;
   /** "Make it smaller" turned off (null) or set to a level. */
@@ -161,6 +170,10 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     list: ref(root, 'list', HTMLOListElement),
     form: ref(root, 'form', HTMLFormElement),
     output: ref(root, 'output', HTMLFieldSetElement),
+    imageOptions: ref(root, 'image-options', HTMLElement),
+    imageFormat: ref(root, 'image-format', HTMLSelectElement),
+    imageDpi: ref(root, 'image-dpi', HTMLSelectElement),
+    pdfOptions: ref(root, 'pdf-options', HTMLElement),
     view: ref(root, 'view', HTMLFieldSetElement),
     listBox: ref(root, 'list-box', HTMLElement),
     shrink: ref(root, 'shrink', HTMLInputElement),
@@ -215,11 +228,11 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     event.preventDefault();
     handlers.onMerge(el.filename.value, el.title.value, el.author.value);
   };
-  let splittingNow = false;
+  let outputNow: OutputMode = 'merge';
   /** The title defaults to the file name; split parts get no title unless one is typed. */
   const updateTitlePlaceholder = () => {
     const name = el.filename.value.trim() || el.filename.placeholder;
-    el.title.placeholder = splittingNow ? '' : name.replace(/\.(pdf|zip)$/i, '');
+    el.title.placeholder = outputNow !== 'merge' ? '' : name.replace(/\.(pdf|zip)$/i, '');
   };
   const onClear = () => handlers.onClear();
   const onCancel = () => handlers.onCancel();
@@ -247,7 +260,15 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
   };
   const onOutputChange = (event: Event) => {
     const { value } = event.target as HTMLInputElement;
-    if (value === 'merge' || value === 'split') handlers.onOutput(value);
+    if (value === 'merge' || value === 'split' || value === 'images') handlers.onOutput(value);
+  };
+  const onImageFormatChange = () => {
+    const format = el.imageFormat.value;
+    if (isImageFormat(format)) handlers.onImageFormat(format);
+  };
+  const onImageDpiChange = () => {
+    const dpi = Number(el.imageDpi.value);
+    if (isImageDpi(dpi)) handlers.onImageDpi(dpi);
   };
 
   const onViewChange = (event: Event) => {
@@ -283,6 +304,8 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
 
   el.input.addEventListener('change', onInputChange);
   el.output.addEventListener('change', onOutputChange);
+  el.imageFormat.addEventListener('change', onImageFormatChange);
+  el.imageDpi.addEventListener('change', onImageDpiChange);
   el.view.addEventListener('change', onViewChange);
   el.shrink.addEventListener('change', onShrinkChange);
   el.pageSize.addEventListener('change', onPageSizeChange);
@@ -332,7 +355,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
       const item = id === undefined ? undefined : latest.get(id);
       if (!id || item?.status !== 'ready') return;
       grids.get(id)?.toggle(item.info.pageCount);
-      updatePages(button.closest('li') ?? button, item, false);
+      updatePages(button.closest('li') ?? button, item, false, outputNow);
     }),
     delegate(el.list, 'click', 'button[data-ref="leave-out-blank"]', (_event, button) => {
       const row = button.closest<HTMLElement>('[data-id]');
@@ -406,7 +429,12 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     return row;
   };
 
-  const updatePages = (row: HTMLElement, item: MergeItem, disabled: boolean) => {
+  const updatePages = (
+    row: HTMLElement,
+    item: MergeItem,
+    disabled: boolean,
+    output: OutputMode,
+  ) => {
     if (item.status !== 'ready') return;
     const rotations = item.rotations ?? {};
     grids
@@ -437,7 +465,8 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     fit.setAttribute('aria-label', `Page size: ${item.file.name}`);
 
     const ocrRow = slot(row, 'ocr');
-    ocrRow.hidden = !looksScanned(item.info);
+    // Saved images are pictures of the pages: there is no text layer to add.
+    ocrRow.hidden = output === 'images' || !looksScanned(item.info);
     const ocr = ref(row, 'ocr', HTMLInputElement);
     ocr.checked = item.ocr !== undefined;
     ocr.disabled = disabled;
@@ -499,7 +528,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     index: number,
     count: number,
     disabled: boolean,
-    splitting: boolean,
+    output: OutputMode,
   ) => {
     const name = item.file.name;
     slot(row, 'index').textContent = String(index + 1);
@@ -518,8 +547,8 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
       meta.textContent = metaText(item, details?.summary, size);
       renderDetails(row, details);
     }
-    updatePages(row, item, disabled);
-    syncSplitFields(row, item, splitting, disabled);
+    updatePages(row, item, disabled, output);
+    syncSplitFields(row, item, output === 'split', disabled);
     updateUnlock(row, item, disabled);
 
     for (const button of row.querySelectorAll<HTMLButtonElement>('button[data-action]')) {
@@ -561,7 +590,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     (target ?? el.input).focus();
   };
 
-  const renderList = (items: readonly MergeItem[], disabled: boolean, splitting: boolean) => {
+  const renderList = (items: readonly MergeItem[], disabled: boolean, output: OutputMode) => {
     const focus = captureFocus();
     const seen = new Set<string>();
     latest.clear();
@@ -573,7 +602,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
         row = createRow(item.id);
         rows.set(item.id, row);
       }
-      updateRow(row, item, index, items.length, disabled, splitting);
+      updateRow(row, item, index, items.length, disabled, output);
       if (el.list.children[index] !== row)
         el.list.insertBefore(row, el.list.children[index] ?? null);
     });
@@ -608,6 +637,13 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     void import('./report-view').then(({ showReport }) => showReport(el.reportList, report));
   };
 
+  const mergeLabel = (state: MergeState, ready: number): string => {
+    if (state.output === 'split') return 'Save ZIP';
+    if (state.output === 'images')
+      return outputExtension(state) === 'zip' ? 'Save images' : 'Save image';
+    return ready === 1 ? 'Save PDF' : 'Merge PDFs';
+  };
+
   const statusText = (state: MergeState): string => {
     const ready = readyItems(state).length;
     switch (state.phase.kind) {
@@ -615,6 +651,13 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
         const { progress } = state.phase;
         if (progress?.stage === 'ocr') {
           return `Reading the text of “${progress.name}”, page ${progress.done + 1} of ${progress.total}…`;
+        }
+        if (state.output === 'images') {
+          if (progress?.stage === 'saving') return 'Packing the ZIP…';
+          if (progress && progress.total > 1) {
+            return `Saving page ${progress.done + 1} of ${progress.total} as an image…`;
+          }
+          return 'Saving the page as an image…';
         }
         if (state.output === 'split') {
           if (progress?.stage === 'saving') return 'Packing the ZIP…';
@@ -634,7 +677,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
           : `Merging ${pluralize(ready, 'file')}… This happens on your device, so big files may take a moment.`;
       }
       case 'canceled':
-        return ready === 1 || state.output === 'split'
+        return ready === 1 || state.output !== 'merge'
           ? 'Stopped. Nothing was saved.'
           : 'Merging stopped. Nothing was saved.';
       case 'done': {
@@ -675,7 +718,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
           return 'That’s a lot of data. Your browser may slow down or run out of memory.';
         }
         if (hasErrors(state)) return 'Files with errors will be skipped.';
-        if (state.output === 'split') return '';
+        if (state.output !== 'merge') return '';
         if (ready === 1) return 'Pick the pages you want to keep, or add more PDFs to merge.';
         return '';
       }
@@ -687,18 +730,26 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
       const merging = state.phase.kind === 'merging';
       el.panel.hidden = state.items.length === 0;
       const splitting = state.output === 'split';
-      renderList(state.items, merging, splitting);
+      const images = state.output === 'images';
+      renderList(state.items, merging, state.output);
 
       const ready = readyItems(state).length;
       const counts = [pluralize(ready, 'file'), pluralize(totalPages(state), 'page')];
       if (splitting) counts.push(pluralize(totalParts(state), 'new PDF'));
       const estimate = estimateSize(state);
-      const size = estimateText(estimate);
+      // The estimate is for a PDF; drawn images can be much bigger or smaller.
+      const size = images ? null : estimateText(estimate);
       if (size) counts.push(size);
       el.summary.textContent = counts.join(' · ');
-      el.merge.textContent = splitting ? 'Save ZIP' : ready === 1 ? 'Save PDF' : 'Merge PDFs';
-      el.filename.placeholder = `${defaultName(state)}.${splitting ? 'zip' : 'pdf'}`;
-      splittingNow = splitting;
+      el.merge.textContent = mergeLabel(state, ready);
+      el.filename.placeholder = `${defaultName(state)}.${outputExtension(state)}`;
+      el.imageOptions.hidden = !images;
+      el.pdfOptions.hidden = images;
+      el.imageFormat.value = state.imageFormat;
+      el.imageFormat.disabled = merging;
+      el.imageDpi.value = String(state.imageDpi);
+      el.imageDpi.disabled = merging;
+      outputNow = state.output;
       updateTitlePlaceholder();
       el.shrink.checked = state.shrink !== null;
       el.shrink.disabled = merging;
@@ -767,6 +818,8 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     destroy() {
       el.input.removeEventListener('change', onInputChange);
       el.output.removeEventListener('change', onOutputChange);
+      el.imageFormat.removeEventListener('change', onImageFormatChange);
+      el.imageDpi.removeEventListener('change', onImageDpiChange);
       el.view.removeEventListener('change', onViewChange);
       el.shrink.removeEventListener('change', onShrinkChange);
       el.pageSize.removeEventListener('change', onPageSizeChange);

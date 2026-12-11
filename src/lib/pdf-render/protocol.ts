@@ -13,6 +13,20 @@ export interface RenderOperations {
     input: { id: string; page: number; width: number; scale?: number | undefined };
     output: ImageBitmap;
   };
+  /**
+   * Draw one page (1-based) at `scale` device pixels per PDF point, turned `rotation` degrees
+   * clockwise on top of its own rotation, on white, and encode it as JPEG or PNG.
+   */
+  image: {
+    input: {
+      id: string;
+      page: number;
+      scale: number;
+      rotation: number;
+      type: 'image/jpeg' | 'image/png';
+    };
+    output: Uint8Array;
+  };
   /** Draw every page of an open document small and list (1-based) the ones that look blank. */
   blankPages: { input: { id: string }; output: number[] };
   release: { input: { id: string }; output: undefined };

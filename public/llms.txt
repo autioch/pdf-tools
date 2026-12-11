@@ -12,6 +12,7 @@
   points out pages that look blank and leaves them out if the visitor asks.
 - Splits a file into separate PDFs (every page, every N pages, or by page ranges), saved as a
   ZIP.
+- Saves the chosen pages as JPEG or PNG images (72, 150 or 300 dpi): one image, or a ZIP.
 - Opens password-protected PDFs when the visitor types the password.
 - Protects the result with a password (AES-256) if the visitor sets one. A file whose owner
   limits printing, copying or editing passes those limits on, unless the visitor removes them.

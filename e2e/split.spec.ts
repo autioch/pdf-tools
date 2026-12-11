@@ -1,30 +1,12 @@
 import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
-import { expect, pdfFile, readPdf, test } from './fixtures';
+import { expect, pdfFile, readPdf, test, unzip } from './fixtures';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
 });
 
 const input = (page: Page) => page.locator('[data-ref="input"]');
-
-/** Entries of a stored (uncompressed) ZIP, read through its central directory. */
-function unzip(zip: Buffer): Map<string, Buffer> {
-  const end = zip.length - 22;
-  expect(zip.readUInt32LE(end)).toBe(0x06054b50);
-  const entries = new Map<string, Buffer>();
-  let at = zip.readUInt32LE(end + 16);
-  for (let i = 0; i < zip.readUInt16LE(end + 10); i++) {
-    const size = zip.readUInt32LE(at + 20);
-    const nameLength = zip.readUInt16LE(at + 28);
-    const offset = zip.readUInt32LE(at + 42);
-    const name = zip.toString('utf8', at + 46, at + 46 + nameLength);
-    const start = offset + 30 + zip.readUInt16LE(offset + 26);
-    entries.set(name, zip.subarray(start, start + size));
-    at += 46 + nameLength;
-  }
-  return entries;
-}
 
 async function saveZip(page: Page) {
   const [download] = await Promise.all([

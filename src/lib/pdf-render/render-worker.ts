@@ -29,6 +29,13 @@ const BLANK_CHECK_WIDTH = 150;
 /** About an A3 page at 300 dpi; well inside every browser's canvas limit. */
 const MAX_PIXELS = 20_000_000;
 
+/** JPEG quality for saved pages: text stays crisp, files stay a fraction of PNG's size. */
+const JPEG_QUALITY = 0.9;
+
+/** The largest scale at which a page still fits the canvas limit. */
+const fittingScale = (width: number, height: number, wanted: number) =>
+  Math.min(wanted, Math.sqrt(MAX_PIXELS / (width * height)));
+
 const documents = new Map<string, PDFDocumentLoadingTask>();
 
 const openDocument = (id: string): Promise<PDFDocumentProxy> => {
@@ -63,12 +70,33 @@ const handlers: {
       const unscaled = page.getViewport({ scale: 1 });
       const wanted = width ? width / unscaled.width : (scale ?? 1);
       // A poster or plan at 300 dpi would need a canvas larger than browsers allow.
-      const fits = Math.sqrt(MAX_PIXELS / (unscaled.width * unscaled.height));
-      const viewport = page.getViewport({ scale: Math.min(wanted, fits) });
+      const viewport = page.getViewport({
+        scale: fittingScale(unscaled.width, unscaled.height, wanted),
+      });
       const canvas = new OffscreenCanvas(Math.ceil(viewport.width), Math.ceil(viewport.height));
       // pdf.js types only mention <canvas>, but it draws on an OffscreenCanvas just the same.
       await page.render({ canvas: canvas as unknown as HTMLCanvasElement, viewport }).promise;
       return canvas.transferToImageBitmap();
+    } finally {
+      page.cleanup();
+    }
+  },
+  async image({ id, page: pageNumber, scale, rotation, type }) {
+    const page = await (await openDocument(id)).getPage(pageNumber);
+    try {
+      const unscaled = page.getViewport({ scale: 1 });
+      const viewport = page.getViewport({
+        scale: fittingScale(unscaled.width, unscaled.height, scale),
+        rotation: (page.rotate + rotation) % 360,
+      });
+      const canvas = new OffscreenCanvas(Math.ceil(viewport.width), Math.ceil(viewport.height));
+      await page.render({
+        canvas: canvas as unknown as HTMLCanvasElement,
+        viewport,
+        background: '#ffffff',
+      }).promise;
+      const blob = await canvas.convertToBlob({ type, quality: JPEG_QUALITY });
+      return new Uint8Array(await blob.arrayBuffer());
     } finally {
       page.cleanup();
     }
@@ -110,6 +138,9 @@ self.addEventListener('message', async (event: MessageEvent<RenderRequest>) => {
     const handler = handlers[op] as (input: unknown) => Promise<unknown>;
     const output = await handler(input);
     if (output instanceof ImageBitmap) transfer = [output];
+    else if (output instanceof Uint8Array && output.buffer instanceof ArrayBuffer) {
+      transfer = [output.buffer];
+    }
     response = { id, ok: true, output };
   } catch (error) {
     response = { id, ok: false, message: error instanceof Error ? error.message : String(error) };

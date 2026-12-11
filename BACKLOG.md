@@ -32,11 +32,6 @@ Specs agreed with the maintainer; their UI changes are approved.
   hint under the option says so: "Pages keep their size, 299 × 412 mm. Choose A4 or Letter to
   change it." or, for several sizes, "Pages keep their own sizes: 299 × 412 mm, A4. Choose A4 or
   Letter to make them match." No hint when every page is the same standard size.
-- **F25 Pages as images · P3** — a third output beside "One PDF" and "Separate PDFs in a ZIP": the chosen
-  pages of every file saved as images. Format JPEG (default) or PNG; resolution 72, 150
-  (default) or 300 dpi. pdf.js draws one page at a time in the render worker, within its pixel
-  cap. One page saves as an image file, more go into a ZIP (`report-p3.jpg`). PNG pages have a
-  white background. No new dependencies.
 - **F29 Text watermark · P3** — output option "Add a watermark": the text, where (across the
   page diagonally, default, or along the bottom) and how strong (light, default, or strong).
   The PDF worker draws the text with the system sans-serif font on an `OffscreenCanvas` and

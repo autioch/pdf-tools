@@ -10,6 +10,10 @@ import {
   firstInvalidParts,
   itemParts,
   setOutput,
+  setImageDpi,
+  setImageFormat,
+  outputExtension,
+  pageImages,
   setView,
   setShrink,
   setPageNumbers,
@@ -508,5 +512,45 @@ describe('setReport', () => {
     expect(next.phase).toMatchObject({ kind: 'done', filename: 'a.pdf', report });
     expect(setReport(done, 'b.pdf', report)).toBe(done);
     expect(setReport(initialState, 'a.pdf', report)).toBe(initialState);
+  });
+});
+
+describe('pages as images', () => {
+  const images = (state: MergeState) => setOutput(state, 'images');
+
+  it('lists every chosen page, file by file', () => {
+    const state = images(
+      setPages(withItems(item('a', 3), item('b', 2)), 'a', {
+        mode: 'only',
+        text: '3, 1',
+        keepOrder: true,
+      }),
+    );
+    expect(pageImages(state).map(({ item, page }) => `${item.id}:${page}`)).toEqual([
+      'a:3',
+      'a:1',
+      'b:1',
+      'b:2',
+    ]);
+  });
+
+  it('saves one page as an image file and more as a ZIP', () => {
+    const one = images(withItems(item('report')));
+    expect(defaultName(one)).toBe('report-p1');
+    expect(outputExtension(one)).toBe('jpg');
+    expect(outputExtension(setImageFormat(one, 'png'))).toBe('png');
+    const many = images(withItems(item('report', 4)));
+    expect(defaultName(many)).toBe('report-images');
+    expect(outputExtension(many)).toBe('zip');
+    expect(defaultName(images(withItems(item('a'), item('b'))))).toBe('images');
+  });
+
+  it('defaults to JPEG at 150 dpi and keeps the same state for no change', () => {
+    expect(initialState).toMatchObject({ imageFormat: 'jpeg', imageDpi: 150 });
+    expect(setImageFormat(initialState, 'jpeg')).toBe(initialState);
+    expect(setImageDpi(initialState, 150)).toBe(initialState);
+    expect(setImageDpi(initialState, 300).imageDpi).toBe(300);
+    const merging = setPhase(initialState, { kind: 'merging' });
+    expect(setImageFormat(merging, 'png')).toBe(merging);
   });
 });

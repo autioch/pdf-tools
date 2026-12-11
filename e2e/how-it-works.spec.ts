@@ -10,6 +10,7 @@ test('the how-it-works page is linked from the footer and covers every tool', as
   for (const name of [
     'Merging',
     'Splitting',
+    'Pages as images',
     'Choosing and turning pages',
     'Passwords',
     'Making files smaller',

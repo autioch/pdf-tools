@@ -38,6 +38,19 @@ describe('createPageRenderer', () => {
     expect(worker.posted.map(({ op }) => op)).toEqual(['open', 'render']);
   });
 
+  it('asks for a page image at the resolution and type given', () => {
+    const worker = new FakeWorker();
+    const renderer = createPageRenderer(() => worker as unknown as Worker);
+    void renderer
+      .saveImage('a', 2, { dpi: 144, rotation: 90, format: 'png' })
+      .catch(() => undefined);
+    expect(worker.posted[0]).toMatchObject({
+      op: 'image',
+      input: { id: 'a', page: 2, scale: 2, rotation: 90, type: 'image/png' },
+    });
+    renderer.terminate();
+  });
+
   it('fails pending calls when the worker crashes, then starts a fresh one', async () => {
     const spawned: FakeWorker[] = [];
     const renderer = createPageRenderer(() => {
