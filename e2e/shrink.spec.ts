@@ -45,6 +45,8 @@ test('makes a scanned PDF smaller when asked, keeping its pages', async ({ page 
   await page
     .locator('[data-ref="input"]')
     .setInputFiles([{ name: 'scan.pdf', mimeType: 'application/pdf', buffer: original }]);
+  // The file's card appears once it's read and pushes the options down: click after that.
+  await expect(page.getByText('1 file · 1 page')).toBeVisible();
   await page.getByLabel('Make it smaller').check();
   await expect(page.getByLabel('How small')).toHaveValue('screen');
   await page.getByLabel('How small').selectOption('smallest');
@@ -132,6 +134,7 @@ test('keeps a chart lossless when shrinking, unless told otherwise', async ({ pa
   await page
     .locator('[data-ref="input"]')
     .setInputFiles({ name: 'chart.pdf', mimeType: 'application/pdf', buffer: original });
+  await expect(page.getByText('1 file · 1 page')).toBeVisible();
   await page.getByLabel('Make it smaller').check();
   const sharp = page.getByRole('checkbox', { name: 'Keep diagrams and screenshots sharp' });
   await expect(sharp).toBeChecked();
