@@ -30,6 +30,12 @@ const LSTM_ONLY = 1;
 export function createTextRecognizer(base = '/ocr/'): TextRecognizer {
   let engine: Promise<Tesseract> | undefined;
   let loaded: OcrLanguage | undefined;
+  // Counts terminations. A job sent to a terminated engine fails outside any promise we hold
+  // (tesseract.js posts to a null worker), so each call checks this before sending one.
+  let generation = 0;
+  const checkAlive = (started: number) => {
+    if (generation !== started) throw new DOMException('OCR was stopped.', 'AbortError');
+  };
 
   const start = async (language: OcrLanguage): Promise<Tesseract> => {
     const { createWorker } = await import('tesseract.js');
@@ -45,6 +51,7 @@ export function createTextRecognizer(base = '/ocr/'): TextRecognizer {
   };
 
   const ready = async (language: OcrLanguage): Promise<Tesseract> => {
+    const started = generation;
     if (!engine) {
       const starting = start(language);
       engine = starting;
@@ -54,14 +61,17 @@ export function createTextRecognizer(base = '/ocr/'): TextRecognizer {
       });
     }
     const worker = await engine;
+    checkAlive(started);
     if (loaded !== language) {
       await worker.reinitialize(language, LSTM_ONLY);
+      checkAlive(started);
       loaded = language;
     }
     return worker;
   };
 
   const terminate = () => {
+    generation += 1;
     const running = engine;
     engine = undefined;
     loaded = undefined;
@@ -69,15 +79,21 @@ export function createTextRecognizer(base = '/ocr/'): TextRecognizer {
   };
 
   const recognize = async (image: ImageBitmap, dpi: number, language: OcrLanguage) => {
+    const started = generation;
     const worker = await ready(language);
     const canvas = new OffscreenCanvas(image.width, image.height);
     const context = canvas.getContext('2d');
     if (!context) throw new Error('Canvas 2D is not available.');
     context.drawImage(image, 0, 0);
+    // Encoded here rather than by tesseract.js, which would wait inside the call, after our check.
+    const png = new Uint8Array(await (await canvas.convertToBlob()).arrayBuffer());
+    checkAlive(started);
     // Sizes the text to the page; without it tesseract guesses from the pixels.
     await worker.setParameters({ user_defined_dpi: String(Math.round(dpi)) });
+    checkAlive(started);
     const { data } = await worker.recognize(
-      canvas,
+      // Its browser build takes encoded bytes as they are; the types only name Node's Buffer.
+      png as unknown as Parameters<Tesseract['recognize']>[0],
       { pdfTitle: 'OCR', pdfTextOnly: true },
       { pdf: true, text: false, blocks: false, hocr: false, tsv: false },
     );
