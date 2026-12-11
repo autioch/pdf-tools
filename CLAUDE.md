@@ -80,7 +80,9 @@ the origin. Without `npx playwright install`, point at an existing Chromium with
 
 The maintainer gives direction and feedback **in chat** (not via PR reviews). Plans and ideas live
 in `BACKLOG.md`; research results and past decisions in `docs/research.md`. Finished items are
-deleted from the backlog in the PR that finishes them. One small PR per change, from a feature branch; CI green + Netlify deploy preview
+deleted from the backlog in the PR that finishes them. A change visitors can see or use also adds a line to
+`CHANGELOG.md` (rendered on `/changelog`) in the same PR, under that day's date, in plain words
+(`english-copy` skill). One small PR per change, from a feature branch; CI green + Netlify deploy preview
 working before any merge; after merging, verify production at https://pdf.jakub.page.
 
 - **Features / UI or UX changes / new dependencies / architecture changes:**

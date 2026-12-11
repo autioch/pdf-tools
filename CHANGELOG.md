@@ -1,0 +1,52 @@
+# Changelog
+
+What changed on pdf.jakub.page that you can see or use, newest first. Fixes behind the scenes
+and test changes are left out; the full list is in the
+[commit history](https://github.com/autioch/pdf-tools/commits/main/).
+
+## 2026-12-11
+
+- New pages: Privacy, About, FAQ, Tips, PDF facts, How it works, and this changelog.
+- Links to every page in the header and footer, and a page for addresses that don’t exist.
+- Flatten forms and notes: filled-in fields, comments and stamps are drawn onto the page.
+- Blank pages are pointed out, and you can leave them out of the result.
+- Diagrams and screenshots stay sharp when making a file smaller.
+- Files are sent to the merge one at a time, so large merges need less memory.
+- The heading says what the tool guarantees: your files stay on your device.
+
+## 2026-12-10
+
+- The saved file’s details list what it holds, with a warning when merging drops a signature.
+- GIF, BMP and AVIF images, and TIFF images with several pages, can be added.
+- Browsers too old for the tool get a message saying so.
+
+## 2026-12-09
+
+- Protect the result with a password, or keep a file’s print, copy and edit restrictions.
+- Set the title and author of the result.
+- Add page numbers, and fit every page to A4 or Letter.
+- Adding a Word, Excel or PowerPoint file explains how to save it as a PDF first.
+- Drop files anywhere on the page.
+- A table view of the file list.
+- The licenses of everything the site uses, linked from the footer.
+
+## 2026-12-08
+
+- Make scans searchable with text recognition (OCR).
+- Make files smaller: one copy of repeated fonts and images, and large images saved again at a
+  lower resolution.
+- Add images to the merge: JPEG, PNG, WebP and HEIC.
+- Split files into separate PDFs, saved as a ZIP.
+- Pick and rotate pages from a grid of thumbnails, or type the pages you want in any order.
+- Open password-protected files with their password, and bank statements that only limit
+  editing without asking for one.
+- Reorder files by dragging them, see merge progress and cancel a merge.
+- Bookmarks and form fields are kept when merging; scripts and other active content are removed.
+- Works offline once the page has loaded, and can be installed as an app.
+- Each file’s details show what takes up its space and what’s interactive in it.
+- Works on small touch screens.
+
+## 2026-12-07
+
+- First version: merge PDF files in your browser, choose pages per file, and see each file’s
+  details.

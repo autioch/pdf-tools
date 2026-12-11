@@ -1,0 +1,14 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+// The changelog is kept by hand in the repository root, so it reads the same on GitHub.
+import { Content } from '../../CHANGELOG.md';
+---
+
+<BaseLayout
+  title="Changelog · PDF Tools"
+  description="What changed on pdf.jakub.page, newest first."
+>
+  <article class="space-y-4 text-neutral-700 [&_a]:footer-link [&_h1]:text-3xl [&_h1]:font-bold [&_h1]:tracking-tight [&_h1]:text-neutral-900 sm:[&_h1]:text-4xl [&_h2]:pt-6 [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-neutral-900 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5">
+    <Content />
+  </article>
+</BaseLayout>
