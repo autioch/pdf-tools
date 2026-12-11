@@ -151,3 +151,14 @@ export function writeForm(output: PDFDocument, forms: readonly CopiedForm[]): vo
   if (appearance) acroForm.set(PDFName.of('DA'), appearance);
   output.catalog.set(PDFName.of('AcroForm'), output.context.register(acroForm));
 }
+
+/** Cut the form's field tree down to the parts that end in one of `widgets` (ref keys). */
+export function keepFieldsWithWidgets(doc: PDFDocument, widgets: ReadonlySet<string>): void {
+  const acroForm = doc.catalog.lookupMaybe(PDFName.of('AcroForm'), PDFDict);
+  const fields = acroForm?.lookupMaybe(PDFName.of('Fields'), PDFArray);
+  if (!acroForm || !fields) return;
+  const kept = fields
+    .asArray()
+    .filter((root): root is PDFRef => root instanceof PDFRef && trim(doc, root, widgets, 0));
+  acroForm.set(PDFName.of('Fields'), doc.context.obj(kept));
+}

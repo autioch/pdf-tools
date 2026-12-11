@@ -29,6 +29,8 @@ export interface MergeOptions {
   readonly pageSize?: PageSize | undefined;
   /** Number the result's pages from 1 at this spot. */
   readonly pageNumbers?: PageNumberPosition | undefined;
+  /** Draw form fields and annotations (except links) into the pages, so they can't change. */
+  readonly flatten?: boolean | undefined;
   /** Re-encode large images to make the file smaller (in the worker only). */
   readonly compress?: ImageCompression | undefined;
   /** Encrypt the result (AES-256) so it opens only with this password. */
@@ -98,6 +100,7 @@ export async function mergePdfs(
     author: options.author,
     pageSize: options.pageSize,
     pageNumbers: options.pageNumbers,
+    flatten: options.flatten,
     compress: options.compress,
     password: options.password,
     restrictions: options.removeRestrictions ? null : restrictions,

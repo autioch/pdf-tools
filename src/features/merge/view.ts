@@ -70,6 +70,8 @@ export interface MergeViewHandlers {
   onShrink(level: ShrinkLevel | null): void;
   onPageSize(size: PageSize | null): void;
   onPageNumbers(position: PageNumberPosition | null): void;
+  /** "Flatten forms and notes" ticked or not. */
+  onFlatten(flatten: boolean): void;
   /** "Protect with a password" ticked or not. */
   onProtect(protect: boolean): void;
   /** The password for the result changed. */
@@ -161,6 +163,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     pageSize: ref(root, 'page-size', HTMLSelectElement),
     numbers: ref(root, 'numbers', HTMLInputElement),
     numbersAt: ref(root, 'numbers-at', HTMLSelectElement),
+    flatten: ref(root, 'flatten', HTMLInputElement),
     protect: ref(root, 'protect', HTMLInputElement),
     passwordRow: ref(root, 'password-row', HTMLElement),
     password: ref(root, 'password', HTMLInputElement),
@@ -255,6 +258,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     handlers.onShrink(el.shrink.checked && isShrinkLevel(level) ? level : null);
   };
 
+  const onFlattenChange = () => handlers.onFlatten(el.flatten.checked);
   const onProtectChange = () => {
     handlers.onProtect(el.protect.checked);
     // The field shows up in the same render; the next thing to do is type the password.
@@ -274,6 +278,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
   el.numbers.addEventListener('change', onNumbersChange);
   el.numbersAt.addEventListener('change', onNumbersChange);
   el.shrinkLevel.addEventListener('change', onShrinkChange);
+  el.flatten.addEventListener('change', onFlattenChange);
   el.protect.addEventListener('change', onProtectChange);
   el.password.addEventListener('input', onPasswordInput);
   el.showPassword.addEventListener('change', onShowPassword);
@@ -684,6 +689,8 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
       el.numbersAt.hidden = state.pageNumbers === null;
       el.numbersAt.disabled = merging;
       if (state.pageNumbers) el.numbersAt.value = state.pageNumbers;
+      el.flatten.checked = state.flatten;
+      el.flatten.disabled = merging;
       el.protect.checked = state.protect;
       el.protect.disabled = merging;
       el.passwordRow.hidden = !state.protect;
@@ -730,6 +737,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
       el.numbers.removeEventListener('change', onNumbersChange);
       el.numbersAt.removeEventListener('change', onNumbersChange);
       el.shrinkLevel.removeEventListener('change', onShrinkChange);
+      el.flatten.removeEventListener('change', onFlattenChange);
       el.protect.removeEventListener('change', onProtectChange);
       el.password.removeEventListener('input', onPasswordInput);
       el.showPassword.removeEventListener('change', onShowPassword);

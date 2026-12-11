@@ -3,6 +3,7 @@ import { compressImages, type ImageCompression, type ImageEncoder } from './comp
 import { dedupeStreams } from './dedupe';
 import { dropStandardFonts } from './fonts';
 import { PdfError } from './errors';
+import { flattenAnnotations } from './flatten';
 import { writeXmp } from './xmp';
 import { addPageNumbers, type PageNumberPosition } from './page-numbers';
 import { fitPages, type PageSize } from './page-size';
@@ -40,6 +41,8 @@ export interface FinishOptions {
   readonly pageSize?: PageSize | undefined;
   /** Number the pages from 1 at this spot. */
   readonly pageNumbers?: PageNumberPosition | undefined;
+  /** Draw form fields and annotations (except links) into the pages and remove them. */
+  readonly flatten?: boolean | undefined;
   /** Make the file smaller: drop built-in fonts, and re-encode large images with `encodeImage`. */
   readonly compress?: ImageCompression | undefined;
   /** Supplied by the worker, which has a canvas; without it images are left as they are. */
@@ -60,7 +63,7 @@ function randomOwnerPassword(): string {
 }
 
 /**
- * Strip active content, share repeated streams, shrink images if asked, stamp our metadata,
+ * Strip active content, flatten forms if asked, share repeated streams, shrink images if asked, stamp our metadata,
  * encrypt if a password is given, and save.
  */
 export async function finishDocument(
@@ -70,6 +73,7 @@ export async function finishDocument(
     author,
     pageSize,
     pageNumbers,
+    flatten,
     compress,
     encodeImage,
     password,
@@ -77,6 +81,9 @@ export async function finishDocument(
   }: FinishOptions = {},
 ): Promise<{ bytes: Uint8Array; report: SanitizeReport }> {
   const report = sanitizePages(output);
+  // After sanitizing, so removed attachments aren't drawn; before fitting, so what's drawn
+  // scales with the page.
+  if (flatten) flattenAnnotations(output);
   // Before the numbers, so they sit on the new paper, not on the scaled content.
   if (pageSize) fitPages(output, pageSize);
   if (pageNumbers) addPageNumbers(output, pageNumbers);
@@ -100,7 +107,9 @@ export async function finishDocument(
       permissions: toEncryptPermissions(restrictions ?? ALL_ALLOWED),
     });
   }
-  return { bytes: await output.save(), report };
+  // Fields keep the appearances they came with; drawing a form's fields (flatten) also makes
+  // pdf-lib cache a form that save() would redraw, after the fields are gone.
+  return { bytes: await output.save({ updateFieldAppearances: false }), report };
 }
 
 /** Throws unless `pages` is a non-empty list of valid zero-based indices. */

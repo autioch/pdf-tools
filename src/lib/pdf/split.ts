@@ -28,6 +28,8 @@ export interface SplitInput {
   readonly pageSize?: MergeOptions['pageSize'];
   /** Number each part's pages from 1 at this spot. */
   readonly pageNumbers?: MergeOptions['pageNumbers'];
+  /** Draw form fields and annotations (except links) into every part's pages. */
+  readonly flatten?: MergeOptions['flatten'];
 }
 
 export interface SplitResult {
@@ -54,6 +56,7 @@ export async function splitPdf(
     author,
     pageSize,
     pageNumbers,
+    flatten,
   }: SplitInput,
   { encodeImage }: WorkerTools = {},
 ): Promise<SplitResult> {
@@ -72,6 +75,7 @@ export async function splitPdf(
       author,
       pageSize,
       pageNumbers,
+      flatten,
       compress,
       encodeImage,
       password,
