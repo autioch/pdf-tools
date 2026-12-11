@@ -15,10 +15,10 @@ what the site doesn’t do: `src/pages/not-supported.astro`.
 
 ## Waiting on the maintainer
 
-- **Q12 Require the last two checks · P2 · Maintainer** — the agent can't change repository
-  settings. Settings → Rules → Rulesets → `main` → Require status checks to pass: add
-  `codeql (actions)` and `osv-pr / osv-scan` (source GitHub Actions), so a PR can't merge before
-  the workflow analysis finishes or while it adds a package with a known vulnerability.
+- **Q12 Fix the required checks · P1 · Maintainer** — the agent can't change repository
+  settings. Settings → Rules → Rulesets → `main` → Require status checks to pass: remove
+  `e2e (chromium)`, `e2e (firefox)` and `e2e (webkit)` (a docs-only PR skips them and can never
+  merge); add `e2e-result`, `codeql (actions)` and `osv-pr / osv-scan` (source GitHub Actions).
 
 ## Last: review, identity and design
 

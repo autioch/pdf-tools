@@ -86,6 +86,18 @@ jobs:
       - run: npm run build
       - run: npm run test:e2e -- --project=${{ matrix.browser }}
 
+  # The check the main ruleset requires for E2E: a skipped matrix job reports a single "e2e"
+  # check, not one per browser, so requiring those would block every docs-only pull request.
+  e2e-result:
+    needs: e2e
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - env:
+          RESULT: ${{ needs.e2e.result }}
+        run: '[ "$RESULT" = success ] || [ "$RESULT" = skipped ]'
+
   lighthouse:
     needs: changes
     if: needs.changes.outputs.code == 'true'
