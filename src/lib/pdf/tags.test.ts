@@ -1,7 +1,8 @@
-import type { PDFRef } from '@cantoo/pdf-lib';
-import { PDFArray, PDFDict, PDFDocument, PDFName, PDFString } from '@cantoo/pdf-lib';
+import type { PDFObject, PDFRef } from '@cantoo/pdf-lib';
+import { PDFArray, PDFDict, PDFDocument, PDFName, PDFNumber, PDFString } from '@cantoo/pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { mergePdfs, reportPdf, splitPdf } from './index';
+import { makePdf } from './test-utils';
 
 /**
  * A tagged PDF built in code: each page has a paragraph. The last one also has a link whose
@@ -71,28 +72,68 @@ async function taggedPdf(pageCount: number): Promise<Uint8Array> {
   return doc.save();
 }
 
-/** The output's tag tree, as roles with the page index each element is on. */
+/**
+ * The output's tag tree, depth first: each element as its role, the page it's on and, for
+ * links and annotations, how many objects it links to. Checks the parent tree on the way:
+ * every page's and annotation's number leads back to the elements that claim it.
+ */
 async function tags(bytes: Uint8Array): Promise<string[] | null> {
   const doc = await PDFDocument.load(bytes);
   const root = doc.catalog.lookupMaybe(PDFName.of('StructTreeRoot'), PDFDict);
-  if (!root) return null;
+  if (!root) {
+    const numbered = doc.getPages().some((page) => page.node.has(PDFName.of('StructParents')));
+    expect(numbered, 'page numbers into a missing tree').toBe(false);
+    return null;
+  }
+  const nums = root.lookup(PDFName.of('ParentTree'), PDFDict).lookup(PDFName.of('Nums'), PDFArray);
+  const parents = new Map<number, PDFObject>();
+  for (let index = 0; index < nums.size(); index += 2) {
+    const key = nums.get(index);
+    if (key instanceof PDFNumber) parents.set(key.asNumber(), nums.get(index + 1));
+  }
   const pages = doc.getPages().map((page) => page.ref.toString());
-  const kids = root.lookup(PDFName.of('K'), PDFArray).asArray();
-  return kids.map((kid) => {
-    const element = doc.context.lookup(kid, PDFDict);
+  const lines: string[] = [];
+  const visit = (value: PDFObject, depth: number) => {
+    const element = doc.context.lookup(value);
+    if (
+      !(element instanceof PDFDict) ||
+      element.get(PDFName.of('Type')) !== PDFName.of('StructElem')
+    )
+      return;
     const role = element.lookup(PDFName.of('S'), PDFName).decodeText();
     const page = pages.indexOf(String(element.get(PDFName.of('Pg'))));
-    const kids = element.get(PDFName.of('K'));
-    const links = kids instanceof PDFArray ? kids.size() : 0;
-    return `${role}@${page}${role === 'P' ? '' : `:${links}`}`;
-  });
+    const raw = element.get(PDFName.of('K'));
+    const kids = raw instanceof PDFArray ? raw.asArray() : raw === undefined ? [] : [raw];
+    for (const kid of kids) {
+      if (kid instanceof PDFNumber) {
+        // The page's entry in the parent tree names this element for this content.
+        const key = doc.getPage(page).node.get(PDFName.of('StructParents')) as PDFNumber;
+        const list = doc.context.lookup(parents.get(key.asNumber()), PDFArray);
+        expect(String(list.get(kid.asNumber()))).toBe(String(value));
+      }
+      const link = doc.context.lookup(kid);
+      if (link instanceof PDFDict && link.get(PDFName.of('Type')) === PDFName.of('OBJR')) {
+        const annotation = doc.context.lookup(link.get(PDFName.of('Obj')), PDFDict);
+        const key = annotation.get(PDFName.of('StructParent')) as PDFNumber;
+        expect(String(parents.get(key.asNumber()))).toBe(String(value));
+      }
+    }
+    const links = role === 'Link' || role === 'Annot' ? `:${kids.length}` : '';
+    const where = page >= 0 ? `@${page}` : '';
+    lines.push(`${'  '.repeat(depth)}${role}${where}${links}`);
+    for (const kid of kids) visit(kid, depth + 1);
+  };
+  visit(root.get(PDFName.of('K')) as PDFObject, 0);
+  return lines;
 }
+
+// The link stays without its script; the attachment goes, and so does the tree's link to it.
+const WHOLE = ['Document', '  P@0', '  P@1', '  Link@1:1', '  Annot@1:0'];
 
 describe('tag tree', () => {
   it('keeps the tags of one file saved whole, pointing at the new pages', async () => {
     const { bytes } = await mergePdfs([{ name: 'a.pdf', bytes: await taggedPdf(2) }]);
-    // The link stays without its script; the attachment goes, and so does the tree's link to it.
-    expect(await tags(bytes)).toEqual(['P@0', 'P@1', 'Link@1:1', 'Annot@1:0']);
+    expect(await tags(bytes)).toEqual(WHOLE);
     const report = await reportPdf({ name: 'out.pdf', bytes });
     expect(report).toMatchObject({ tagged: true, scripts: false, attachments: false });
     const doc = await PDFDocument.load(bytes);
@@ -101,42 +142,84 @@ describe('tag tree', () => {
     );
   });
 
-  it('keeps them when pages are only turned', async () => {
+  it('keeps them when pages are turned', async () => {
     const { bytes } = await mergePdfs([
       { name: 'a.pdf', bytes: await taggedPdf(2), rotations: { 1: 90 } },
     ]);
-    expect(await tags(bytes)).toEqual(['P@0', 'P@1', 'Link@1:1', 'Annot@1:0']);
+    expect(await tags(bytes)).toEqual(WHOLE);
   });
 
-  it('drops them when pages are left out, reordered or repeated', async () => {
-    for (const pages of [[0], [1, 0], [0, 1, 1], [0, -1, 1]]) {
-      const { bytes } = await mergePdfs([{ name: 'a.pdf', bytes: await taggedPdf(2), pages }]);
-      expect(await tags(bytes), String(pages)).toBeNull();
-      const doc = await PDFDocument.load(bytes);
-      expect(doc.getPages().some((page) => page.node.has(PDFName.of('StructParents')))).toBe(false);
-    }
+  it('leaves out the elements of pages left out', async () => {
+    const { bytes } = await mergePdfs([{ name: 'a.pdf', bytes: await taggedPdf(2), pages: [1] }]);
+    expect(await tags(bytes)).toEqual(['Document', '  P@0', '  Link@0:1', '  Annot@0:0']);
   });
 
-  it('drops them when files are merged', async () => {
+  it('reads reordered pages in their new order', async () => {
+    const { bytes } = await mergePdfs([
+      { name: 'a.pdf', bytes: await taggedPdf(2), pages: [1, 0] },
+    ]);
+    expect(await tags(bytes)).toEqual(['Document', '  P@0', '  Link@0:1', '  Annot@0:0', '  P@1']);
+  });
+
+  it('tags the first copy of a repeated page, and skips blank pages', async () => {
+    const { bytes } = await mergePdfs([
+      { name: 'a.pdf', bytes: await taggedPdf(2), pages: [0, -1, 1, 1] },
+    ]);
+    expect(await tags(bytes)).toEqual(['Document', '  P@0', '  P@2', '  Link@2:1', '  Annot@2:0']);
+    const doc = await PDFDocument.load(bytes);
+    expect(doc.getPage(3).node.has(PDFName.of('StructParents'))).toBe(false);
+  });
+
+  it('puts each tagged file in a part of its own, in its language', async () => {
+    const polish = await PDFDocument.load(await taggedPdf(1));
+    polish.setLanguage('pl');
     const { bytes } = await mergePdfs([
       { name: 'a.pdf', bytes: await taggedPdf(1) },
-      { name: 'b.pdf', bytes: await taggedPdf(1) },
+      { name: 'b.pdf', bytes: await polish.save() },
+    ]);
+    expect(await tags(bytes)).toEqual([
+      'Document',
+      '  Part',
+      '    P@0',
+      '    Link@0:1',
+      '    Annot@0:0',
+      '  Part',
+      '    P@1',
+      '    Link@1:1',
+      '    Annot@1:0',
+    ]);
+    const doc = await PDFDocument.load(bytes);
+    const document = doc.context.lookup(
+      doc.catalog.lookup(PDFName.of('StructTreeRoot'), PDFDict).get(PDFName.of('K')),
+      PDFDict,
+    );
+    const parts = document.lookup(PDFName.of('K'), PDFArray).asArray();
+    const languages = parts.map((part) =>
+      doc.context.lookup(part, PDFDict).lookupMaybe(PDFName.of('Lang'), PDFString)?.decodeText(),
+    );
+    expect(languages).toEqual([undefined, 'pl']);
+  });
+
+  it('drops them when a file has none, so no page goes unread', async () => {
+    const { bytes } = await mergePdfs([
+      { name: 'a.pdf', bytes: await taggedPdf(1) },
+      { name: 'b.pdf', bytes: await makePdf(1) },
     ]);
     expect(await tags(bytes)).toBeNull();
     expect((await reportPdf({ name: 'out.pdf', bytes })).tagged).toBe(false);
   });
 
-  it('keeps them in a split part that holds the whole file', async () => {
+  it('keeps the tags of each split part', async () => {
     const { files } = await splitPdf({
       source: { name: 'a.pdf', bytes: await taggedPdf(2) },
       parts: [[0, 1], [1]],
     });
-    expect(await tags(files[0] ?? new Uint8Array())).toEqual([
-      'P@0',
-      'P@1',
-      'Link@1:1',
-      'Annot@1:0',
+    expect(await tags(files[0] ?? new Uint8Array())).toEqual(WHOLE);
+    expect(await tags(files[1] ?? new Uint8Array())).toEqual([
+      'Document',
+      '  P@0',
+      '  Link@0:1',
+      '  Annot@0:0',
     ]);
-    expect(await tags(files[1] ?? new Uint8Array())).toBeNull();
   });
 });

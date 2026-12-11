@@ -78,5 +78,9 @@
   {
     "key": "budget: main-thread JS (total)",
     "reason": "24 KB: raised to 23 with the maintainer’s OK, then by the page order’s “blank” (F42). Whole output modes load lazily."
+  },
+  {
+    "key": "Code: the same 4+ statements: src/lib/pdf/page-size.ts & src/lib/pdf/tags.ts",
+    "reason": "Two import lists from @cantoo/pdf-lib that happen to share four names."
   }
 ]

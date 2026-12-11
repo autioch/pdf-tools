@@ -19,60 +19,54 @@ import { shownPage } from './page-space';
 import { pruneUnreachable } from './objects';
 import { ALL_ALLOWED, toEncryptPermissions, type PdfPermissions } from './permissions';
 import { sanitizePages, type SanitizeReport } from './sanitize';
-import { copyTags, dropTags, pruneTagLinks } from './tags';
+import { pruneTagLinks, type CopyObject } from './tags';
 
 export type Rotation = 0 | 90 | 180 | 270;
 
 /** In a page list, adds a blank page instead of copying one. */
 const BLANK_PAGE = -1;
 
-/**
- * Copy every page of `doc`, in order, and its tag tree with them: one copier for both, so the
- * tree points at the copies.
- */
-async function copyWhole(output: PDFDocument, doc: PDFDocument): Promise<PDFPage[]> {
-  await doc.flush();
-  const copier = PDFObjectCopier.for(doc.context, output.context);
-  const pages = doc.getPages().map((page) => {
-    const ref = copier.copy(page.ref);
-    const node = output.context.lookup(ref);
-    if (!(node instanceof PDFPageLeaf)) throw new Error('A copied page is not a page.');
-    return PDFPage.of(node, ref, output);
-  });
-  copyTags(doc, output, copier.copy);
-  return pages;
+/** Pages copied into an output, and the copier that copied them. */
+export interface AppendedPages {
+  /** The new pages, in order. */
+  readonly pages: PDFPage[];
+  /** Copies another object of the source the same way, sharing what the pages brought. */
+  readonly copy: CopyObject;
 }
 
 /**
  * Copy `indices` of `doc` to the end of `output`, adding the extra turn asked for each page.
  * {@link BLANK_PAGE} adds a blank page the size of the page before it as shown, or of the
- * document's first page when it leads. When `indices` is every page in order, the tag tree
- * comes too ({@link finishDocument} keeps it only if nothing else was added). Returns the new
- * pages, in order.
+ * document's first page when it leads.
  */
 export async function appendPages(
   output: PDFDocument,
   doc: PDFDocument,
   indices: readonly number[],
   rotations: Readonly<Record<number, Rotation>> = {},
-): Promise<PDFPage[]> {
-  const whole =
-    indices.length === doc.getPageCount() && indices.every((index, position) => index === position);
-  const copies = whole
-    ? await copyWhole(output, doc)
-    : await output.copyPages(
-        doc,
-        indices.filter((index) => index !== BLANK_PAGE),
-      );
+): Promise<AppendedPages> {
+  await doc.flush();
+  const copier = PDFObjectCopier.for(doc.context, output.context);
+  const sourcePages = doc.getPages();
+  const copied = new Set<number>();
   const pages: PDFPage[] = [];
-  const first = doc.getPageCount() > 0 ? shownPage(doc.getPage(0)) : undefined;
+  const first = sourcePages[0] ? shownPage(sourcePages[0]) : undefined;
   let size: [number, number] = first ? [first.width, first.height] : [...PageSizes.A4];
   for (const index of indices) {
-    const copy = index === BLANK_PAGE ? undefined : copies.shift();
-    if (!copy) {
+    const source = index === BLANK_PAGE ? undefined : sourcePages[index];
+    if (!source) {
       pages.push(output.addPage(size));
       continue;
     }
+    // The first copy is reached through the page's own reference, so the tag tree, copied
+    // later with the same copier, points at it. Repeats are separate copies.
+    const ref = copied.has(index)
+      ? output.context.register(copier.copy(source.node))
+      : copier.copy(source.ref);
+    copied.add(index);
+    const node = output.context.lookup(ref);
+    if (!(node instanceof PDFPageLeaf)) throw new Error('A copied page is not a page.');
+    const copy = PDFPage.of(node, ref, output);
     const turn = rotations[index] ?? 0;
     if (turn) copy.setRotation(degrees((copy.getRotation().angle + turn) % 360));
     output.addPage(copy);
@@ -80,7 +74,7 @@ export async function appendPages(
     size = [shown.width, shown.height];
     pages.push(copy);
   }
-  return pages;
+  return { pages, copy: copier.copy };
 }
 
 export interface FinishOptions {
@@ -106,8 +100,6 @@ export interface FinishOptions {
   readonly password?: string | undefined;
   /** Limits to carry over from the sources; the file then opens without a password, limited. */
   readonly restrictions?: PdfPermissions | null | undefined;
-  /** The pages came from several files, so a tag tree copied with one of them is dropped. */
-  readonly mixed?: boolean | undefined;
 }
 
 /**
@@ -137,7 +129,6 @@ export async function finishDocument(
     encodeImage,
     password,
     restrictions,
-    mixed,
   }: FinishOptions = {},
 ): Promise<{ bytes: Uint8Array; report: SanitizeReport }> {
   const report = sanitizePages(output);
@@ -145,8 +136,7 @@ export async function finishDocument(
   // scales with the page.
   if (flatten) flattenAnnotations(output);
   // After both, which remove annotations the tag tree may still point at.
-  if (mixed) dropTags(output);
-  else pruneTagLinks(output);
+  pruneTagLinks(output);
   // Before the numbers, so they sit on the new paper, not on the scaled content.
   if (pageSize) fitPages(output, pageSize);
   // Under the numbers, so they stay readable on a strong watermark.

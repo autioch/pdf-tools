@@ -30,8 +30,8 @@
 - Makes scanned pages searchable with text recognition (English and Polish), on the device.
 - Shows file details: page count and sizes, title and author, which program made the file,
   whether it’s tagged for screen readers and its language, and what takes up its space.
-- Keeps a file’s tags for screen readers when it’s saved on its own with all its pages in
-  order, and keeps the language when the files agree.
+- Keeps the tags screen readers use when every file has them, for the pages chosen and in the
+  new page order, and keeps the language when the files agree.
 - Leaves out scripts, launch and submit actions and attachments from the result.
 - After saving, lists what the new file holds: pages, size, fonts (and any it doesn’t carry),
   pages with searchable text, form fields, links, bookmarks, tags and language, password and

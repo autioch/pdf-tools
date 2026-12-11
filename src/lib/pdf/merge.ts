@@ -14,6 +14,7 @@ import { loadDocument } from './load';
 import { strictest, type PdfPermissions } from './permissions';
 import type { SanitizeReport } from './sanitize';
 import { readStructure, writeStructure, type SourceStructure } from './structure';
+import { createTagBuilder } from './tags';
 import type { PdfSource } from './types';
 
 export type { Rotation } from './build';
@@ -85,6 +86,7 @@ export async function startMerge(
 ): Promise<MergeSession> {
   const output = await PDFDocument.create();
   const structure: SourceStructure[] = [];
+  const tags = createTagBuilder(output);
   let restrictions: PdfPermissions | null = null;
   let finished = false;
   const open = () => {
@@ -101,7 +103,8 @@ export async function startMerge(
           : loaded.restrictions;
       }
       const indices = pickPages(source, doc.getPageCount());
-      const pages = await appendPages(output, doc, indices, source.rotations);
+      const { pages, copy } = await appendPages(output, doc, indices, source.rotations);
+      tags.add(source.name, doc, indices, pages, copy);
       if (source.stamp) await addStamp(output, source.stamp, indices, pages);
       // Plain data and refs into the output only: nothing here keeps the source alive.
       structure.push(readStructure(source.name, doc, output, indices, pages));
@@ -111,6 +114,7 @@ export async function startMerge(
       finished = true;
       if (structure.length === 0) throw new PdfError('empty-input', 'No files to merge.');
       writeStructure(output, structure);
+      tags.finish();
       return finishDocument(output, {
         title: options.title,
         author: options.author,
@@ -122,7 +126,6 @@ export async function startMerge(
         compress: options.compress,
         password: options.password,
         restrictions: options.removeRestrictions ? null : restrictions,
-        mixed: structure.length > 1,
         encodeImage,
       });
     },

@@ -63,6 +63,12 @@ maintainer's choice; the rest are defaults the maintainer accepted. Work still t
 - **D23 A page is blank under 0.02% ink.** Measured on pages drawn 150 px wide without the edge
   bands: one word is 0.1–0.3%, "Signed: Ann" 0.08%, a page number or scanner noise 0%. A higher
   threshold would offer pages with a single word for removal.
+- **D24 Tags are kept only when every file has them.** A screen reader that follows tags skips
+  untagged content, so a half-tagged result would hide pages; untagged is safer. Each file's
+  tree is rebuilt (`src/lib/pdf/tags.ts`): elements of pages left out are dropped, reordered
+  pages are read in their new order, and several files become one `Document` with a `Part`
+  each, carrying the file's language. The tree's links to removed annotations go too, or a
+  removed attachment would stay in the file through the tree.
 - **Fitting pages to one size** embeds each page as a form XObject, so text and vectors stay
   sharp. Page size is physical (points), separate from image resolution: fitting never changes
   dpi.
