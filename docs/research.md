@@ -52,7 +52,10 @@ Answered on 2026-12-10, after the Ready list was done:
 - **D20** memory: send files to the worker one at a time and free each one after its pages
   are copied. Ready, after F26. → T4.
 - **D21** a privacy line under the heading: yes, but only claims the code guarantees. No "100%",
-  no "no limits" (1 GB cap, device memory), no slogan fragments. → C10.
+  no slogan fragments. "No limits" meant the number of uses (the maintainer, 2026-12-11), which
+  is true and is said plainly: free to use as often as you like. → C10.
+- **D22** the main-thread budget may grow by a few KB when a feature needs it (2026-12-11),
+  with the reason in the PR.
 
 - **D1 Autonomous loop** (accepted). Treat `Ready` items as approved plans: implement, open the PR, get CI
   green, verify the preview, merge, verify production, report briefly in chat, take the next

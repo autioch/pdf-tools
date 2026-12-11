@@ -68,10 +68,6 @@ Visitor-facing text follows the `english-copy` skill.
   `2 × sum of inputs + output` to about `largest input + output`. Tests: unit (the session gives
   the same output as `mergePdfs`), a Node test that merges large generated files and checks
   `process.memoryUsage().arrayBuffers` stays under a bound, E2E (existing merge flows).
-- **C10 Privacy line under the heading · P1 · Ready** (D21) — one sentence under the h1 with only
-  what the code guarantees, through the `english-copy` skill, e.g. "Your files stay on your
-  device: nothing is uploaded, there are no ads or sign-up, and it works offline." Small change:
-  can go before F30.
 
 ### Later: proposed features (not chosen yet)
 

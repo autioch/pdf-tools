@@ -3,7 +3,7 @@ import { expect, pdfFile, readPdf, test } from './fixtures';
 
 test('works offline once the page has loaded', async ({ page, context }) => {
   await page.goto('/');
-  const offline = page.getByText('Works offline');
+  const offline = page.getByText('Works offline:');
   await expect(offline).toBeVisible({ timeout: 15_000 });
 
   await context.setOffline(true);
@@ -23,7 +23,7 @@ test('keeps the headers the server sends on cached files', async ({ page }) => {
   // A worker served without COEP to a COEP page is blocked; an old copy from the HTTP cache
   // once made every job fail this way.
   await page.goto('/');
-  await expect(page.getByText('Works offline')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText('Works offline:')).toBeVisible({ timeout: 15_000 });
   const cached = await page.evaluate(async () => {
     const found: { url: string; coep: string | null }[] = [];
     for (const name of await caches.keys()) {
