@@ -53,6 +53,19 @@ Visitor-facing text follows the `english-copy` skill.
 - **F31 Split by size or by bookmarks · P3 · Proposed**
 - **F32 Redact · P3 · Proposed** — real removal of text and images; easy to get wrong, needs
   careful tests (PDFium WASM is a candidate engine).
+- **F38 Show each file’s page size · P3 · Proposed** — from the maintainer’s test (2026-12-11):
+  both files were 848 × 1168 pt, not A4, and the result kept that size. Keeping it is right
+  (layout first), and the "Page size" option already resizes to A4 or Letter. But the card
+  doesn’t say a file’s size, so it’s easy to miss. Show it in the file details ("848 × 1168 pt",
+  or "A4" / "Letter" when it matches, "mixed sizes" when pages differ), so the visitor knows when
+  the "Page size" option matters. UI change: plan first.
+- **F39 Fast Web View (linearize) · P3 · Proposed** — from the same test: the result isn’t
+  linearized. That only matters when a PDF is put on a web server and opened in a browser, which
+  can then show page 1 before the whole file arrives. For a file saved, mailed or printed it
+  makes no difference, and any later edit that appends to the file undoes it. pdf-lib can’t
+  write it; qpdf WASM (`--linearize`, 443 KB, see `docs/research.md`) can, loaded only when
+  asked. Proposal: an opt-in "Optimize for web viewing" output option, off by default. Low value
+  for this site’s visitors, so after the content pages.
 - **F15 Drag page tiles into order · P3 · Later** — left out of F5: "Keep the order I type" allows
   repeats, so one tile can't stand for one position in the result. Needs a design where the grid
   shows the output sequence (one tile per copy) next to the source pages. Then `bindSortable` on
