@@ -103,106 +103,139 @@ import { TABLE_COLUMNS } from './file-columns';
           <input type="radio" name="output" value="split" class="size-4 accent-accent-600" />
           Separate PDFs in a ZIP
         </label>
+        <label class="flex items-center gap-1.5">
+          <input type="radio" name="output" value="images" class="size-4 accent-accent-600" />
+          Pages as images
+        </label>
       </fieldset>
-      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-        <label class="flex items-center gap-1.5 font-medium">
-          <input data-ref="shrink" type="checkbox" class="size-4 accent-accent-600" />
-          Make it smaller
+      <div
+        data-ref="image-options"
+        class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm"
+        hidden
+      >
+        <label class="flex items-center gap-1.5">
+          <span class="font-medium">Image type</span>
+          <select data-ref="image-format" class="field py-1.5">
+            <option value="jpeg">JPEG</option>
+            <option value="png">PNG</option>
+          </select>
         </label>
-        <select data-ref="shrink-level" aria-label="How small" class="field py-1.5" hidden>
-          <option value="screen">Good for screens</option>
-          <option value="smallest">Smallest</option>
-        </select>
-        <label data-ref="keep-sharp-row" class="flex items-center gap-1.5" hidden>
-          <input data-ref="keep-sharp" type="checkbox" class="size-4 accent-accent-600" />
-          Keep diagrams and screenshots sharp
+        <label class="flex items-center gap-1.5">
+          <span class="font-medium">Resolution</span>
+          <select data-ref="image-dpi" class="field py-1.5">
+            <option value="72">72 dpi, for screens</option>
+            <option value="150" selected>
+              150 dpi
+            </option>
+            <option value="300">300 dpi, for printing</option>
+          </select>
         </label>
-        <p data-ref="shrink-hint" class="basis-full text-xs text-neutral-500" hidden>
-          <span data-ref="shrink-advice"></span>
-          Shrinks large photos and scans. Text and drawings stay sharp.
-        </p>
       </div>
-      <div class="flex flex-wrap items-center gap-1.5 text-sm">
-        <label for="page-size" class="font-medium">
-          Page size
-        </label>
-        <select
-          id="page-size"
-          data-ref="page-size"
-          aria-describedby="page-size-hint"
-          class="field py-1.5"
-        >
-          <option value="">Keep as is</option>
-          <option value="a4">A4</option>
-          <option value="letter">Letter</option>
-        </select>
-        <p
-          id="page-size-hint"
-          data-ref="page-size-hint"
-          class="basis-full text-xs text-neutral-500"
-          hidden
-        ></p>
-      </div>
-      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-        <label class="flex items-center gap-1.5 font-medium">
-          <input data-ref="numbers" type="checkbox" class="size-4 accent-accent-600" />
-          Add page numbers
-        </label>
-        <select
-          data-ref="numbers-at"
-          aria-label="Where to put the page numbers"
-          class="field py-1.5"
-          hidden
-        >
-          <option value="bottom-center">Bottom center</option>
-          <option value="bottom-right">Bottom right</option>
-          <option value="top-right">Top right</option>
-        </select>
-      </div>
-      <label class="flex items-center gap-1.5 text-sm font-medium">
-        <input data-ref="flatten" type="checkbox" class="size-4 accent-accent-600" />
-        Flatten forms and notes
-      </label>
-      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-        <label class="flex items-center gap-1.5 font-medium">
-          <input data-ref="protect" type="checkbox" class="size-4 accent-accent-600" />
-          Protect with a password
-        </label>
-        <span data-ref="password-row" class="flex items-center gap-3" hidden>
-          <input
-            data-ref="password"
-            type="password"
-            aria-label="Password for the saved file"
-            aria-describedby="password-hint"
-            autocomplete="new-password"
-            spellcheck="false"
-            class="field py-1.5"
-          />
-          <label class="flex items-center gap-1.5">
-            <input data-ref="show-password" type="checkbox" class="size-4 accent-accent-600" />
-            Show
+      <div data-ref="pdf-options" class="space-y-3">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+          <label class="flex items-center gap-1.5 font-medium">
+            <input data-ref="shrink" type="checkbox" class="size-4 accent-accent-600" />
+            Make it smaller
           </label>
-        </span>
-        <p
-          data-ref="password-hint"
-          id="password-hint"
-          class="basis-full text-xs text-neutral-500"
+          <select data-ref="shrink-level" aria-label="How small" class="field py-1.5" hidden>
+            <option value="screen">Good for screens</option>
+            <option value="smallest">Smallest</option>
+          </select>
+          <label data-ref="keep-sharp-row" class="flex items-center gap-1.5" hidden>
+            <input data-ref="keep-sharp" type="checkbox" class="size-4 accent-accent-600" />
+            Keep diagrams and screenshots sharp
+          </label>
+          <p data-ref="shrink-hint" class="basis-full text-xs text-neutral-500" hidden>
+            <span data-ref="shrink-advice"></span>
+            Shrinks large photos and scans. Text and drawings stay sharp.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 text-sm">
+          <label for="page-size" class="font-medium">
+            Page size
+          </label>
+          <select
+            id="page-size"
+            data-ref="page-size"
+            aria-describedby="page-size-hint"
+            class="field py-1.5"
+          >
+            <option value="">Keep as is</option>
+            <option value="a4">A4</option>
+            <option value="letter">Letter</option>
+          </select>
+          <p
+            id="page-size-hint"
+            data-ref="page-size-hint"
+            class="basis-full text-xs text-neutral-500"
+            hidden
+          ></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+          <label class="flex items-center gap-1.5 font-medium">
+            <input data-ref="numbers" type="checkbox" class="size-4 accent-accent-600" />
+            Add page numbers
+          </label>
+          <select
+            data-ref="numbers-at"
+            aria-label="Where to put the page numbers"
+            class="field py-1.5"
+            hidden
+          >
+            <option value="bottom-center">Bottom center</option>
+            <option value="bottom-right">Bottom right</option>
+            <option value="top-right">Top right</option>
+          </select>
+        </div>
+        <label class="flex items-center gap-1.5 text-sm font-medium">
+          <input data-ref="flatten" type="checkbox" class="size-4 accent-accent-600" />
+          Flatten forms and notes
+        </label>
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+          <label class="flex items-center gap-1.5 font-medium">
+            <input data-ref="protect" type="checkbox" class="size-4 accent-accent-600" />
+            Protect with a password
+          </label>
+          <span data-ref="password-row" class="flex items-center gap-3" hidden>
+            <input
+              data-ref="password"
+              type="password"
+              aria-label="Password for the saved file"
+              aria-describedby="password-hint"
+              autocomplete="new-password"
+              spellcheck="false"
+              class="field py-1.5"
+            />
+            <label class="flex items-center gap-1.5">
+              <input data-ref="show-password" type="checkbox" class="size-4 accent-accent-600" />
+              Show
+            </label>
+          </span>
+          <p
+            data-ref="password-hint"
+            id="password-hint"
+            class="basis-full text-xs text-neutral-500"
+            hidden
+          ></p>
+        </div>
+        <label
+          data-ref="unrestrict-row"
+          class="flex items-center gap-1.5 text-sm font-medium"
           hidden
-        ></p>
-      </div>
-      <label data-ref="unrestrict-row" class="flex items-center gap-1.5 text-sm font-medium" hidden>
-        <input data-ref="unrestrict" type="checkbox" class="size-4 accent-accent-600" />
-        Remove the restrictions (only for files you have the right to change)
-      </label>
-      <div class="flex flex-col gap-3 sm:flex-row">
-        <label class="flex flex-1 flex-col gap-1 text-sm">
-          <span class="font-medium">Title</span>
-          <input data-ref="title" type="text" name="title" autocomplete="off" class="field" />
+        >
+          <input data-ref="unrestrict" type="checkbox" class="size-4 accent-accent-600" />
+          Remove the restrictions (only for files you have the right to change)
         </label>
-        <label class="flex flex-1 flex-col gap-1 text-sm">
-          <span class="font-medium">Author</span>
-          <input data-ref="author" type="text" name="author" autocomplete="off" class="field" />
-        </label>
+        <div class="flex flex-col gap-3 sm:flex-row">
+          <label class="flex flex-1 flex-col gap-1 text-sm">
+            <span class="font-medium">Title</span>
+            <input data-ref="title" type="text" name="title" autocomplete="off" class="field" />
+          </label>
+          <label class="flex flex-1 flex-col gap-1 text-sm">
+            <span class="font-medium">Author</span>
+            <input data-ref="author" type="text" name="author" autocomplete="off" class="field" />
+          </label>
+        </div>
       </div>
       <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
         <label class="flex flex-1 flex-col gap-1 text-sm">

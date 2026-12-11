@@ -41,6 +41,15 @@ import ContentSection from '@components/ContentSection.astro';
       </p>
     </ContentSection>
 
+    <ContentSection id="images" title="Pages as images">
+      <p>
+        “Pages as images” draws each chosen page with pdf.js, the same way the previews are drawn,
+        and saves it as a JPEG or PNG at 72, 150 or 300 dpi. Very large pages are drawn smaller, so
+        the browser doesn’t run out of memory. One page is saved as an image file; more go into a
+        ZIP. Text in the images is a picture, so it can’t be selected or searched.
+      </p>
+    </ContentSection>
+
     <ContentSection id="pages" title="Choosing and turning pages">
       <p>
         You can keep only some pages of a file, or all but some, in any order. Turning a page

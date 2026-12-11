@@ -51,8 +51,23 @@ export type MergeItem = {
   readonly ocr?: OcrLanguage | undefined;
 } & ItemStatus;
 
-/** One PDF from all files, or separate PDFs packed in a ZIP. */
-export type OutputMode = 'merge' | 'split';
+/** One PDF from all files, separate PDFs packed in a ZIP, or the pages saved as images. */
+export type OutputMode = 'merge' | 'split' | 'images';
+
+/** File type of pages saved as images. */
+export type ImageFormat = 'jpeg' | 'png';
+
+/** Resolutions offered for pages saved as images. */
+export type ImageDpi = 72 | 150 | 300;
+
+export const isImageFormat = (value: string): value is ImageFormat =>
+  value === 'jpeg' || value === 'png';
+
+export const isImageDpi = (value: number): value is ImageDpi =>
+  value === 72 || value === 150 || value === 300;
+
+/** File extension for an image format. */
+const imageExtension = (format: ImageFormat): string => (format === 'jpeg' ? 'jpg' : 'png');
 
 /** How the file list is shown: a card per file, or a row per file in a table. */
 export type ListView = 'cards' | 'table';
@@ -123,6 +138,10 @@ export interface MergeState {
   readonly password: string;
   /** "Remove the restrictions": leave out limits that files' owners set. */
   readonly removeRestrictions: boolean;
+  /** "Pages as images": the file type. */
+  readonly imageFormat: ImageFormat;
+  /** "Pages as images": dots per inch of the drawn pages. */
+  readonly imageDpi: ImageDpi;
   readonly phase: Phase;
 }
 
@@ -140,6 +159,8 @@ export const initialState: MergeState = {
   protect: false,
   password: '',
   removeRestrictions: false,
+  imageFormat: 'jpeg',
+  imageDpi: 150,
   phase: IDLE,
 };
 
@@ -361,6 +382,16 @@ export function setOutput(state: MergeState, output: OutputMode): MergeState {
   return { ...state, output, phase: IDLE };
 }
 
+export function setImageFormat(state: MergeState, imageFormat: ImageFormat): MergeState {
+  if (state.imageFormat === imageFormat || state.phase.kind === 'merging') return state;
+  return { ...state, imageFormat, phase: IDLE };
+}
+
+export function setImageDpi(state: MergeState, imageDpi: ImageDpi): MergeState {
+  if (state.imageDpi === imageDpi || state.phase.kind === 'merging') return state;
+  return { ...state, imageDpi, phase: IDLE };
+}
+
 /** Switch between cards and the table. Allowed while merging: it changes only the layout. */
 export function setView(state: MergeState, view: ListView): MergeState {
   return state.view === view ? state : { ...state, view };
@@ -490,6 +521,23 @@ export function ocrPages(item: ReadyItem, output: OutputMode): number[] {
   return [...new Set(used)].sort((a, b) => a - b);
 }
 
+/** One page saved as an image: a file and its 1-based page number. */
+export interface PageImage {
+  readonly item: ReadyItem;
+  readonly page: number;
+}
+
+/** Every page to save as an image, in order; only meaningful once the selections are valid. */
+export const pageImages = (state: MergeState): PageImage[] =>
+  readyItems(state).flatMap((item) => {
+    const pages = itemPages(item);
+    return pages.ok ? pages.pages.map((page) => ({ item, page })) : [];
+  });
+
+/** `report.pdf`, page 3, JPEG → `report-p3.jpg`. */
+export const pageImageName = ({ item, page }: PageImage, format: ImageFormat): string =>
+  `${stripExtension(item.file.name) || 'file'}-p${page}.${imageExtension(format)}`;
+
 /** One file is enough: then the tool saves the chosen pages as a new PDF. */
 export const canMerge = (state: MergeState): boolean =>
   state.phase.kind !== 'merging' &&
@@ -504,7 +552,20 @@ export function defaultName(state: MergeState): string {
   const only = ready.length === 1 ? ready[0] : undefined;
   const base = only && (stripExtension(only.file.name) || only.file.name);
   if (state.output === 'split') return base ? `${base}-split` : 'split';
+  if (state.output === 'images') {
+    const images = pageImages(state);
+    const [first] = images;
+    if (images.length === 1 && first) return stripExtension(pageImageName(first, 'png'));
+    return base ? `${base}-images` : 'images';
+  }
   return base ? `${base}-edited` : 'merged';
+}
+
+/** Extension of the saved file: one image is saved as is, more go into a ZIP. */
+export function outputExtension(state: MergeState): string {
+  if (state.output === 'split') return 'zip';
+  if (state.output === 'merge') return 'pdf';
+  return pageImages(state).length === 1 ? imageExtension(state.imageFormat) : 'zip';
 }
 
 /** Files that will be read together (everything but errors) add up to a risky amount. */

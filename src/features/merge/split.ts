@@ -115,7 +115,7 @@ export function uniqueNames(names: readonly string[]): string[] {
   return names.map((name) => {
     let candidate = name;
     for (let copy = 2; used.has(candidate.toLowerCase()); copy++) {
-      candidate = name.replace(/(\.pdf)?$/i, ` (${copy})$1`);
+      candidate = name.replace(/(\.\w+)?$/, ` (${copy})$1`);
     }
     used.add(candidate.toLowerCase());
     return candidate;

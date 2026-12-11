@@ -32,6 +32,11 @@ import {
   removeItem,
   rotatePage,
   setOutput,
+  setImageFormat,
+  setImageDpi,
+  outputExtension,
+  pageImageName,
+  pageImages,
   setShrink,
   setKeepSharp,
   setPageNumbers,
@@ -352,11 +357,57 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
       );
     }, 'Splitting didn’t work. Try again, or try fewer files at a time.');
 
+  /** Draw the chosen pages with pdf.js and save them: one as an image file, more in a ZIP. */
+  const saveImages = async (filename: string) =>
+    save(async (signal) => {
+      const { imageFormat: format, imageDpi: dpi } = store.get();
+      const images = pageImages(store.get());
+      const entries: { name: string; data: Uint8Array }[] = [];
+      let done = 0;
+      for (const item of new Set(images.map((image) => image.item))) {
+        const id = `${item.id}:images`;
+        await renderer.open(id, await readBytes(pdfBlob(item)), item.password);
+        try {
+          for (const image of images.filter((candidate) => candidate.item === item)) {
+            signal.throwIfAborted();
+            store.update((s) => setProgress(s, { stage: 'reading', done, total: images.length }));
+            const rotation = item.rotations?.[image.page] ?? 0;
+            const data = await renderer.saveImage(id, image.page, { dpi, format, rotation });
+            entries.push({ name: pageImageName(image, format), data });
+            done += 1;
+          }
+        } finally {
+          renderer.release(id);
+        }
+      }
+      signal.throwIfAborted();
+      const [only] = entries;
+      if (entries.length === 1 && only) {
+        saveBytes(only.data as Uint8Array<ArrayBuffer>, filename, `image/${format}`);
+      } else {
+        store.update((s) =>
+          setProgress(s, { stage: 'saving', done: images.length, total: images.length }),
+        );
+        const names = uniqueNames(entries.map((entry) => entry.name));
+        const zip = createZip(
+          entries.map((entry, index) => ({ ...entry, name: names[index] ?? entry.name })),
+        );
+        saveBytes(zip, filename, 'application/zip');
+      }
+      store.update((s) => setPhase(s, { kind: 'done', filename }));
+    }, 'Couldn’t save the pages as images. Try again, or try a lower resolution.');
+
   const merge = async (rawName: string, rawTitle: string, rawAuthor: string) => {
     const state = store.get();
     if (!canMerge(state)) return;
     const ready = readyItems(state);
     const author = rawAuthor.trim() || undefined;
+    if (state.output === 'images') {
+      const extension = outputExtension(state);
+      const fallback = extension === 'zip' ? 'images' : 'page';
+      await saveImages(toFilename(rawName.trim() || defaultName(state), extension, fallback));
+      return;
+    }
     if (state.output === 'split') {
       const name = toFilename(rawName.trim() || defaultName(state), 'zip', 'split');
       await split(ready, name, { title: rawTitle.trim() || undefined, author });
@@ -454,6 +505,8 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
     onLeaveOutBlank: (id) => store.update((s) => leaveOutBlank(s, id)),
     onSplit: (id, value) => store.update((s) => setSplit(s, id, value)),
     onOutput: (output) => store.update((s) => setOutput(s, output)),
+    onImageFormat: (format) => store.update((s) => setImageFormat(s, format)),
+    onImageDpi: (dpi) => store.update((s) => setImageDpi(s, dpi)),
     onView: (view) => store.update((s) => setView(s, view)),
     onShrink: (level) => store.update((s) => setShrink(s, level)),
     onKeepSharp: (keep) => store.update((s) => setKeepSharp(s, keep)),

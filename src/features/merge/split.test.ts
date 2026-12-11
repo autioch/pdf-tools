@@ -98,6 +98,10 @@ describe('uniqueNames', () => {
       'a-p1 (3).pdf',
     ]);
   });
+
+  it('keeps any extension last', () => {
+    expect(uniqueNames(['a-p1.jpg', 'a-p1.jpg'])).toEqual(['a-p1.jpg', 'a-p1 (2).jpg']);
+  });
 });
 
 describe('sumReports', () => {
