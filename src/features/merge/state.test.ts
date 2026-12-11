@@ -488,6 +488,8 @@ describe('text recognition', () => {
     expect(ocrPages(picked, 'merge')).toEqual([2, 5]);
     const cut = { ...picked, split: { mode: 'ranges' as const, every: '1', ranges: '2' } };
     expect(ocrPages(cut, 'split')).toEqual([2]);
+    const blank = { ...scan, pages: { mode: 'only' as const, text: 'blank, 4', keepOrder: true } };
+    expect(ocrPages(blank, 'merge')).toEqual([4]);
   });
 });
 
@@ -526,10 +528,11 @@ describe('pages as images', () => {
     const state = images(
       setPages(withItems(item('a', 3), item('b', 2)), 'a', {
         mode: 'only',
-        text: '3, 1',
+        text: '3, blank, 1',
         keepOrder: true,
       }),
     );
+    // A blank page added by “blank” would be an empty image: it's skipped.
     expect(pageImages(state).map(({ item, page }) => `${item.id}:${page}`)).toEqual([
       'a:3',
       'a:1',

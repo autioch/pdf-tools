@@ -23,8 +23,9 @@ const BUDGETS = {
     match: (f) =>
       f.endsWith('.js') && !isWorker(f) && !isOcr(f) && !isTiff(f) && !isReport(f) && !isStamp(f),
     total: true,
-    // 23 KB: per-file signature settings live in the state; their fields and images load lazily.
-    max: 23 * KB,
+    // 24 KB: the page order reads "blank"; signature fields and images load lazily. Code for a
+    // whole output mode (compare, text) loads when the mode is chosen.
+    max: 24 * KB,
   },
   'CSS (total)': { match: (f) => f.endsWith('.css'), total: true, max: 10 * KB },
   'each worker': {

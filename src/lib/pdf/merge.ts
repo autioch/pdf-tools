@@ -20,7 +20,7 @@ export type { Rotation } from './build';
 
 /** A merge input. Without `pages`, every page is used. */
 export interface MergeSource extends PdfSource {
-  /** Zero-based page indices to copy, in the order given. */
+  /** Zero-based page indices to copy, in the order given; -1 adds a blank page (see `appendPages`). */
   readonly pages?: readonly number[] | undefined;
   /** Extra clockwise turn per zero-based page index, added to the page's own rotation. */
   readonly rotations?: Readonly<Record<number, Rotation>> | undefined;

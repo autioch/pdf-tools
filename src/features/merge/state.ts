@@ -14,7 +14,7 @@ import type {
   WatermarkStrength,
 } from '@lib/pdf';
 import type { OcrLanguage } from '@lib/ocr';
-import { stripExtension } from '@shared';
+import { BLANK, stripExtension } from '@shared';
 import { stampTarget, type StampSettings, type StampTarget } from './stamp';
 import {
   includedPages,
@@ -373,8 +373,7 @@ export function setStamp(
 /** Where an item's signature or stamp goes, or undefined when it has none. */
 export function itemStamp(item: ReadyItem): StampTarget | undefined {
   if (!item.stamp) return undefined;
-  const pages = itemPages(item);
-  return stampTarget(item.stamp, pages.ok ? pages.pages : []);
+  return stampTarget(item.stamp, filePages(item));
 }
 
 /** What to read for an item's PDF: the converted image, or the file itself. */
@@ -542,6 +541,12 @@ export const hasErrors = (state: MergeState): boolean =>
 export const itemPages = (item: ReadyItem): ResolvedPages =>
   resolvePages(item.pages, item.info.pageCount);
 
+/** The file's own pages an item uses, in output order: no blank pages; none when not valid. */
+function filePages(item: ReadyItem): number[] {
+  const pages = itemPages(item);
+  return pages.ok ? pages.pages.filter((page) => page !== BLANK) : [];
+}
+
 /** Pages that will end up in the result. Files with a page selection that isn't valid count 0. */
 export const totalPages = (state: MergeState): number =>
   readyItems(state).reduce((sum, item) => {
@@ -563,10 +568,9 @@ export interface SizeEstimate {
 export const estimateSize = (state: MergeState): SizeEstimate =>
   readyItems(state).reduce(
     (sum, item) => {
-      const pages = itemPages(item);
       const { pageCount, size } = item.info;
-      if (!pages.ok || pageCount === 0) return sum;
-      const share = pages.pages.length / pageCount;
+      if (!itemPages(item).ok || pageCount === 0) return sum;
+      const share = filePages(item).length / pageCount;
       return {
         total: sum.total + size.total * share,
         images: sum.images + size.images * share,
@@ -601,9 +605,8 @@ export const totalParts = (state: MergeState): number =>
 /** The pages (1-based, each once, in order) whose text to read for an item's result. */
 export function ocrPages(item: ReadyItem, output: OutputMode): number[] {
   const parts = output === 'split' ? itemParts(item) : undefined;
-  const pages = itemPages(item);
-  const used = parts ? (parts.ok ? parts.parts.flat() : []) : pages.ok ? pages.pages : [];
-  return [...new Set(used)].sort((a, b) => a - b);
+  const used = parts ? (parts.ok ? parts.parts.flat() : []) : filePages(item);
+  return [...new Set(used)].filter((page) => page !== BLANK).sort((a, b) => a - b);
 }
 
 /** One page saved as an image: a file and its 1-based page number. */
@@ -612,12 +615,9 @@ export interface PageImage {
   readonly page: number;
 }
 
-/** Every page to save as an image, in order; only meaningful once the selections are valid. */
+/** Every page of the files to save as an image, in order (blank pages added by `blank` are skipped). */
 export const pageImages = (state: MergeState): PageImage[] =>
-  readyItems(state).flatMap((item) => {
-    const pages = itemPages(item);
-    return pages.ok ? pages.pages.map((page) => ({ item, page })) : [];
-  });
+  readyItems(state).flatMap((item) => filePages(item).map((page) => ({ item, page })));
 
 /** `report.pdf`, page 3, JPEG → `report-p3.jpg`. */
 export const pageImageName = ({ item, page }: PageImage, format: ImageFormat): string =>

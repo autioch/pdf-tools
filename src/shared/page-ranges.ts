@@ -13,9 +13,14 @@ export type PageRangeResult =
 const DASHES = /[\u2010-\u2015\u2212]/g;
 const PART = /^(\d*)-(\d*)$/;
 
+/** In a page list, a blank page: what the word `blank` gives when `blank` is allowed. */
+export const BLANK = 0;
+
 export interface PageRangeOptions {
   /** Keep pages in the order typed, repeats included (`3, 1-2, 5-4, 1` → 3, 1, 2, 5, 4, 1). */
   readonly keepOrder?: boolean;
+  /** Read the word `blank` as {@link BLANK}. Only meaningful with `keepOrder`. */
+  readonly blank?: boolean;
 }
 
 /**
@@ -27,7 +32,7 @@ export interface PageRangeOptions {
 export function parsePageRanges(
   text: string,
   pageCount: number,
-  { keepOrder = false }: PageRangeOptions = {},
+  { keepOrder = false, blank = false }: PageRangeOptions = {},
 ): PageRangeResult {
   const parts = text
     .replace(DASHES, '-')
@@ -38,6 +43,10 @@ export function parsePageRanges(
 
   const pages: number[] = [];
   for (const part of parts) {
+    if (blank && part.toLowerCase() === 'blank') {
+      pages.push(BLANK);
+      continue;
+    }
     const range = parseRange(part, pageCount);
     if (!range) return { ok: false, error: { kind: 'syntax', part } };
     const [from, to] = range;
@@ -62,7 +71,7 @@ function parseRange(part: string, pageCount: number): [number, number] | null {
 
 /**
  * Format 1-based pages as compact ranges: `[1, 2, 3, 7]` → `1–3, 7`. Only rising runs are
- * joined, so pages in any order format back to the same order.
+ * joined, so pages in any order format back to the same order. {@link BLANK} becomes `blank`.
  */
 export function formatPageRanges(pages: readonly number[]): string {
   const ranges: string[] = [];
@@ -73,6 +82,12 @@ export function formatPageRanges(pages: readonly number[]): string {
     ranges.push(start === previous ? String(start) : `${start}–${previous}`);
   };
   for (const page of pages) {
+    if (page === BLANK) {
+      flush();
+      ranges.push('blank');
+      start = previous = undefined;
+      continue;
+    }
     if (previous !== undefined && page === previous + 1) {
       previous = page;
       continue;

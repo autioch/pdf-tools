@@ -8,8 +8,9 @@
 
 - Merges several PDFs and images (JPEG, PNG, WebP, GIF, BMP, multi-page TIFF, and HEIC or AVIF
   where the browser can read them) into one PDF, in the order the visitor sets.
-- Keeps only some pages of a file, or all but some, in any order, and turns single pages. It
-  points out pages that look blank and leaves them out if the visitor asks.
+- Keeps only some pages of a file, or all but some, in any order, and turns single pages. In
+  the typed order, the word “blank” adds an empty page. It points out pages that look blank
+  and leaves them out if the visitor asks.
 - Splits a file into separate PDFs (every page, every N pages, or by page ranges), saved as a
   ZIP.
 - Saves the chosen pages as JPEG or PNG images (72, 150 or 300 dpi): one image, or a ZIP.

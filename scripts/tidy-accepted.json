@@ -77,6 +77,6 @@
   },
   {
     "key": "budget: main-thread JS (total)",
-    "reason": "Raised to 23 KB with the maintainer’s OK; new features load lazily rather than raise it again."
+    "reason": "24 KB: raised to 23 with the maintainer’s OK, then by the page order’s “blank” (F42). Whole output modes load lazily."
   }
 ]

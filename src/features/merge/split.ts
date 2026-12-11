@@ -1,6 +1,6 @@
 /** How each file is cut into separate PDFs. Pure: no DOM, unit-tested. */
 import type { SanitizeReport } from '@lib/pdf';
-import { formatPageRanges, parsePageRanges, pluralize, stripExtension } from '@shared';
+import { BLANK, formatPageRanges, parsePageRanges, pluralize, stripExtension } from '@shared';
 import { rangeErrorText } from './pages';
 
 export type SplitMode = 'each' | 'every' | 'ranges';
@@ -42,8 +42,9 @@ function chunks(pages: readonly number[], size: number): number[][] {
 }
 
 /**
- * Cut the pages a file keeps (1-based, in output order) into the PDFs to save. Ranges name pages
- * of the file; pages the selection leaves out are dropped from them.
+ * Cut the pages a file keeps (1-based, in output order, {@link BLANK} for a blank page) into the
+ * PDFs to save. Ranges name pages of the file; pages the selection leaves out, and blank pages,
+ * are dropped from them.
  */
 export function resolveParts(
   split: SplitSelection,
@@ -52,7 +53,8 @@ export function resolveParts(
 ): ResolvedParts {
   switch (split.mode) {
     case 'each':
-      return ok(kept.map((page) => [page]));
+      // A blank page alone would be an empty PDF.
+      return ok(kept.filter((page) => page !== BLANK).map((page) => [page]));
     case 'every': {
       const size = Number(split.every.trim());
       if (!Number.isInteger(size) || size < 1 || split.every.trim() === '') {

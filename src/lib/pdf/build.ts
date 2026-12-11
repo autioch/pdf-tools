@@ -1,4 +1,4 @@
-import { degrees, type PDFDocument, type PDFPage } from '@cantoo/pdf-lib';
+import { degrees, PageSizes, type PDFDocument, type PDFPage } from '@cantoo/pdf-lib';
 import { compressImages, type ImageCompression, type ImageEncoder } from './compress-images';
 import { dedupeStreams } from './dedupe';
 import { dropStandardFonts } from './fonts';
@@ -8,15 +8,20 @@ import { writeXmp } from './xmp';
 import { addPageNumbers, type PageNumberPosition } from './page-numbers';
 import { addWatermark, type TextDrawer, type Watermark } from './watermark';
 import { fitPages, type PageSize } from './page-size';
+import { shownPage } from './page-space';
 import { pruneUnreachable } from './objects';
 import { ALL_ALLOWED, toEncryptPermissions, type PdfPermissions } from './permissions';
 import { sanitizePages, type SanitizeReport } from './sanitize';
 
 export type Rotation = 0 | 90 | 180 | 270;
 
+/** In a page list, adds a blank page instead of copying one. */
+const BLANK_PAGE = -1;
+
 /**
  * Copy `indices` of `doc` to the end of `output`, adding the extra turn asked for each page.
- * Returns the copies, in order.
+ * {@link BLANK_PAGE} adds a blank page the size of the page before it as shown, or of the
+ * document's first page when it leads. Returns the new pages, in order.
  */
 export async function appendPages(
   output: PDFDocument,
@@ -24,12 +29,26 @@ export async function appendPages(
   indices: readonly number[],
   rotations: Readonly<Record<number, Rotation>> = {},
 ): Promise<PDFPage[]> {
-  const pages = await output.copyPages(doc, [...indices]);
-  pages.forEach((page, position) => {
-    const turn = rotations[indices[position] ?? -1] ?? 0;
-    if (turn) page.setRotation(degrees((page.getRotation().angle + turn) % 360));
-    output.addPage(page);
-  });
+  const copies = await output.copyPages(
+    doc,
+    indices.filter((index) => index !== BLANK_PAGE),
+  );
+  const pages: PDFPage[] = [];
+  const first = doc.getPageCount() > 0 ? shownPage(doc.getPage(0)) : undefined;
+  let size: [number, number] = first ? [first.width, first.height] : [...PageSizes.A4];
+  for (const index of indices) {
+    const copy = index === BLANK_PAGE ? undefined : copies.shift();
+    if (!copy) {
+      pages.push(output.addPage(size));
+      continue;
+    }
+    const turn = rotations[index] ?? 0;
+    if (turn) copy.setRotation(degrees((copy.getRotation().angle + turn) % 360));
+    output.addPage(copy);
+    const shown = shownPage(copy);
+    size = [shown.width, shown.height];
+    pages.push(copy);
+  }
   return pages;
 }
 
@@ -123,7 +142,9 @@ export async function finishDocument(
 
 /** Throws unless `pages` is a non-empty list of valid zero-based indices. */
 export function checkPages(pages: readonly number[], pageCount: number, name: string): void {
-  const valid = pages.every((index) => Number.isInteger(index) && index >= 0 && index < pageCount);
+  const valid = pages.every(
+    (index) => index === BLANK_PAGE || (Number.isInteger(index) && index >= 0 && index < pageCount),
+  );
   if (pages.length === 0 || !valid) {
     throw new PdfError('invalid-pages', `Some of the chosen pages aren’t in “${name}”.`, name);
   }

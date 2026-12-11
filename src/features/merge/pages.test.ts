@@ -95,3 +95,33 @@ describe('keepOrder', () => {
     expect(togglePage(ordered, 4, 3, false)).toEqual({ ...ordered, text: '1' });
   });
 });
+
+describe('blank pages', () => {
+  const withBlank = { mode: 'only', text: '1-2, blank, 3', keepOrder: true } as const;
+
+  it('adds a blank page where “blank” is typed', () => {
+    expect(resolvePages(withBlank, 4)).toEqual({
+      ok: true,
+      pages: [1, 2, 0, 3],
+      hint: '4 pages, in this order: 1–2, blank, 3',
+    });
+  });
+
+  it('needs the typed order', () => {
+    for (const mode of ['only', 'except'] as const) {
+      const resolved = resolvePages({ mode, text: '1, blank' }, 4);
+      expect(resolved).toMatchObject({ ok: false, tone: 'error' });
+    }
+  });
+
+  it('names “blank” in the typed-order nudge', () => {
+    const resolved = resolvePages({ ...withBlank, text: '' }, 4);
+    expect(!resolved.ok && resolved.message).toContain('blank');
+  });
+
+  it('keeps blank pages when pages are ticked or unticked', () => {
+    expect(includedPages(withBlank, 4)).toEqual(new Set([1, 2, 3]));
+    expect(togglePage(withBlank, 4, 2, false).text).toBe('1, blank, 3');
+    expect(togglePage(withBlank, 4, 4, true).text).toBe('1–2, blank, 3–4');
+  });
+});
