@@ -23,11 +23,6 @@ what the site doesn’t do: `src/pages/not-supported.astro`.
   `public/.well-known/security.txt` one year ahead; `e2e/security-txt.spec.ts` fails 30 days
   before it runs out.
 
-## Proposed
-
-- **F40 Drag the signature into place · P3 · Proposed** — on the signature preview, drag the
-  box to any spot instead of the four preset ones, with the arrow keys doing the same.
-
 ## Last: review, identity and design
 
 - **D7 Name, logo and redesign brief** — the maintainer’s input. Needed before T1, T3 and X1.
