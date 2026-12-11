@@ -13,6 +13,8 @@ import {
   setStamp,
   setWatermark,
   setMargins,
+  comparePlan,
+  setComparison,
   outputMargins,
   marginsProblem,
   outputWatermark,
@@ -586,6 +588,32 @@ describe('watermark', () => {
     expect(setWatermark(initialState, { watermarkStrength: 'strong' }).watermarkStrength).toBe(
       'strong',
     );
+  });
+});
+
+describe('compare', () => {
+  const state = setOutput(withItems(item('a', 2), item('b', 3)), 'compare');
+
+  it('shows the files as a table and pairs each with the first', () => {
+    expect(state.view).toBe('table');
+    const plan = comparePlan(state);
+    expect(plan?.first.id).toBe('a');
+    expect(plan?.pairs.map((pair) => [pair.item.id, pair.firstPages, pair.pages])).toEqual([
+      ['b', [1, 2], [1, 2, 3]],
+    ]);
+    expect(comparePlan(withItems(item('a', 2)))).toBeNull();
+  });
+
+  it('saves a report only once every file is compared and one differs', () => {
+    const key = comparePlan(state)?.pairs[0]?.key ?? '';
+    expect(canMerge(state)).toBe(false);
+    const same = setComparison(state, 'b', { key, status: 'done', differences: [] });
+    expect(canMerge(same)).toBe(false);
+    const extra = { first: null, other: 3, text: true, looks: true };
+    const differ = setComparison(state, 'b', { key, status: 'done', differences: [extra] });
+    expect(canMerge(differ)).toBe(true);
+    // Choosing other pages makes the comparison out of date.
+    expect(canMerge(setPages(differ, 'b', { mode: 'only', text: '1' }))).toBe(false);
   });
 });
 

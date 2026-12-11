@@ -73,6 +73,12 @@
   display: none;
 }
 
+/* Header cells are placed in order, so the mode's own pair of columns replaces the other. */
+.file-list:not([data-output='compare']) [data-head^='compare'],
+.file-list[data-output='compare'] :is([data-head='split'], [data-head='ocr']) {
+  display: none;
+}
+
 [data-view='table'] {
   overflow-x: auto;
   border: 1px solid var(--color-neutral-200);
@@ -113,7 +119,8 @@
         [data-slot='head'],
         [data-slot='controls'],
         [data-slot='details'],
-        [data-slot='facts']
+        [data-slot='facts'],
+        [data-slot='compare']
       ):not([hidden]) {
       display: contents;
     }
@@ -136,7 +143,7 @@
     }
 
     /* The header row labels the columns on screen; screen readers still get each label. */
-    & [data-slot='facts'] dt {
+    & :is([data-slot='facts'], [data-slot='compare']) dt {
       position: absolute;
       width: 1px;
       height: 1px;
@@ -183,6 +190,13 @@
     grid-column: 5;
   }
   & [data-col='ocr'] {
+    grid-column: 6;
+  }
+  /* "Compare" takes the places of "How to split" and "Searchable text", hidden in that mode. */
+  & [data-col='compare-text'] {
+    grid-column: 5;
+  }
+  & [data-col='compare-looks'] {
     grid-column: 6;
   }
   & [data-col='stamp'] {

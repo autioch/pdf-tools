@@ -14,6 +14,8 @@ const isOcr = (f) => f.startsWith('tesseract');
 const isReport = (f) => f.startsWith('report-view');
 /** Signature and stamp fields and image handling, loaded once someone adds one. */
 const isStamp = (f) => f.startsWith('stamp-');
+/** "Compare": the comparisons and the report, loaded when the mode is chosen. */
+const isCompare = (f) => f.startsWith('comparer');
 /** The TIFF decoder, which the PDF worker imports only when someone adds a TIFF file. */
 const isTiff = (f) => f.startsWith('tiff');
 
@@ -21,12 +23,18 @@ const isTiff = (f) => f.startsWith('tiff');
 const BUDGETS = {
   'main-thread JS (total)': {
     match: (f) =>
-      f.endsWith('.js') && !isWorker(f) && !isOcr(f) && !isTiff(f) && !isReport(f) && !isStamp(f),
+      f.endsWith('.js') &&
+      !isWorker(f) &&
+      !isOcr(f) &&
+      !isTiff(f) &&
+      !isReport(f) &&
+      !isStamp(f) &&
+      !isCompare(f),
     total: true,
-    // 25 KB: the page order reads "blank", and the margin fields show from the start; signature
-    // fields and images load lazily. Code for a whole output mode (compare, text) loads when the
-    // mode is chosen.
-    max: 25 * KB,
+    // 26 KB: the page order reads "blank", the margin fields show from the start, and "Compare"
+    // fills its table cells and status line on every render; signature fields, images and the
+    // comparing itself load lazily.
+    max: 26 * KB,
   },
   'CSS (total)': { match: (f) => f.endsWith('.css'), total: true, max: 10 * KB },
   'each worker': {
@@ -39,6 +47,7 @@ const BUDGETS = {
   'OCR client (lazy)': { match: isOcr, total: true, max: 10 * KB },
   'result report (lazy)': { match: isReport, total: true, max: 3 * KB },
   'signature or stamp (lazy)': { match: isStamp, total: true, max: 5 * KB },
+  'compare (lazy)': { match: isCompare, total: true, max: 3 * KB },
   'TIFF decoder (lazy, in the PDF worker)': { match: isTiff, total: true, max: 40 * KB },
   // pdf.js: our worker plus pdf.js's own worker, which it starts (or runs in-thread) from it.
   'page renderer (total)': {

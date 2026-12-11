@@ -67,6 +67,7 @@ import {
   signedNames,
   unlockItem,
   type MergeItem,
+  type MergeState,
   type ReadyItem,
 } from './state';
 import { officeAdvice } from './office';
@@ -418,11 +419,31 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
       store.update((s) => setPhase(s, { kind: 'done', filename }));
     }, 'Couldn’t save the pages as images. Try again, or try a lower resolution.');
 
+  /** "Compare": runs comparisons as files and pages change; loaded when the mode is chosen. */
+  let comparer: Promise<{ sync(): void }> | undefined;
+  const syncComparer = (state: MergeState) => {
+    if (state.output !== 'compare') return;
+    comparer ??= import('./comparer').then((module) => module.createComparer(renderer, store));
+    void comparer.then((running) => running.sync());
+  };
+
+  const saveReport = (filename: string) =>
+    save(async (signal) => {
+      const { comparisonReport } = await import('./comparer');
+      const bytes = await comparisonReport(renderer, merger, store, filename, signal);
+      saveBytes(bytes as Uint8Array<ArrayBuffer>, filename, 'application/pdf');
+      store.update((s) => setPhase(s, { kind: 'done', filename }));
+    }, 'Couldn’t save the report. Try again, or compare fewer files at a time.');
+
   const merge = async (rawName: string, rawTitle: string, rawAuthor: string) => {
     const state = store.get();
     if (!canMerge(state)) return;
     const ready = readyItems(state);
     const author = rawAuthor.trim() || undefined;
+    if (state.output === 'compare') {
+      await saveReport(toFilename(rawName.trim() || defaultName(state), 'pdf', 'comparison'));
+      return;
+    }
     if (state.output === 'images') {
       const extension = outputExtension(state);
       const fallback = extension === 'zip' ? 'images' : 'page';
@@ -598,6 +619,7 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
 
   const unsubscribe = store.subscribe((state) => {
     view.render(state);
+    syncComparer(state);
     void previews?.then((stamps) => stamps.prune(state.items));
   });
   view.render(store.get());

@@ -77,7 +77,7 @@
   },
   {
     "key": "budget: main-thread JS (total)",
-    "reason": "25 KB: raised to 23 with the maintainer’s OK, then by the page order’s “blank” (F42) and the margin fields (F41). Whole output modes load lazily."
+    "reason": "26 KB: raised to 23 with the maintainer’s OK, then by the page order’s “blank” (F42), the margin fields (F41) and the cells and status of “Compare” (F44). The comparing itself loads lazily."
   },
   {
     "key": "Code: the same 4+ statements: src/lib/pdf/page-size.ts & src/lib/pdf/tags.ts",

@@ -27,12 +27,6 @@ what the site doesn’t do: `src/pages/not-supported.astro`.
 
 In this order. The maintainer approved merging each once CI and the preview pass (D1).
 
-- **F44 Compare PDFs · P3 · Ready** — a fourth output mode, "Compare", on the tool page
-  (maintainer): any number of files, each compared with the first. It switches the list to the
-  table, files as rows, and adds the columns "Text vs. first file" (same, or the pages that
-  differ) and "Looks vs. first file" (pages drawn by pdf.js, compared pixel by pixel). The
-  button saves a PDF report: each differing page next to the first file's, changes marked in
-  red.
 - **F43 Duplicate a file card · P3 · Ready** — adding the same file twice already works and each
   card keeps its own page order (pages 1–3 of A, then B, then 4–6 of A). A "Duplicate" button
   copies the card and its settings without the file picker.
