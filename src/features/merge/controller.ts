@@ -241,6 +241,8 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
     const language = item.ocr;
     if (!language) return { bytes, password: item.password };
     const pages = ocrPages(item, store.get().output);
+    store.update((s) => setProgress(s, { stage: 'ocr-setup', name: item.file.name }));
+    await recognizer.prepare(language, signal);
     const id = `${item.id}:ocr`;
     await renderer.open(id, await readBytes(pdfBlob(item)), item.password);
     try {

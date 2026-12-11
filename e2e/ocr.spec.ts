@@ -52,9 +52,22 @@ test('makes a scan searchable', async ({ page }) => {
     'eng',
   );
 
+  // Slow the language data down, so the step before reading stays on screen long enough to see.
+  await page.context().route('**/ocr/eng.traineddata.gz', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await route.continue();
+  });
   const [download] = await Promise.all([
     page.waitForEvent('download', { timeout: 120_000 }),
-    page.getByRole('button', { name: 'Save PDF' }).click(),
+    (async () => {
+      await page.getByRole('button', { name: 'Save PDF' }).click();
+      await expect(page.getByRole('status')).toHaveText(
+        'Getting the text reader ready (about 4 MB the first time)…',
+      );
+      await expect(page.getByRole('progressbar', { name: 'Progress' })).not.toHaveAttribute(
+        'value',
+      );
+    })(),
   ]);
   const searchable = await readFile(await download.path());
 
