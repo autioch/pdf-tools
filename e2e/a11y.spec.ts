@@ -20,6 +20,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
     test.use({ colorScheme });
 
     test('every state of the merge tool is accessible', async ({ page }) => {
+      // About eight axe runs: on CI's Firefox they can take longer than the default timeout.
+      test.slow();
       await page.goto('/');
       await expectAccessible(page, 'empty');
 

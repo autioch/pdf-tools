@@ -228,7 +228,10 @@ Allowed dependencies: `pages → layouts/components → features → lib → sha
   `/ocr/*` on first use. A new file the page needs at run time outside those paths won't work
   offline unless it is added to the precache list in `scripts/service-worker.mjs`.
 - The PNG icons in `public/` are rendered from `favicon.svg` by `node scripts/icons.mjs` and
-  committed; run it again after changing the favicon.
+  committed; run it again after changing the favicon. The Open Graph image `public/og-image.png`
+  is rendered the same way from `scripts/og-image.svg` by `node scripts/og-image.mjs`.
+- `@astrojs/sitemap` writes `sitemap-index.xml`; unlisted pages (noindex) are filtered out in
+  `astro.config.mjs`. A new unlisted page goes into that filter.
 - `dist/licenses.txt` (linked from the footer) is written by `scripts/licenses.mjs` after each
   build: our licence, every package reachable from its `ROOTS`, and the non-npm assets (pdf.js
   fonts and decoders, Leptonica, the OCR language data). A new package the browser code imports

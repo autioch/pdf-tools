@@ -25,7 +25,7 @@ Visitor-facing text follows the `english-copy` skill.
 ## Open decisions
 
 - **D6 Content pages as separate routes**: accepted, but parked until the features are complete.
-  Affects B4, C1–C9.
+  Affects C1–C9.
 - **D7 Name, logo and redesign brief**: at the very end. Until then keep "PDF Tools". Needed
   before T1, T3 and X1.
 
@@ -64,15 +64,12 @@ Visitor-facing text follows the `english-copy` skill.
 
 ### Next: site basics and content pages (D6, Ready since 2026-12-10)
 
-Order: B4, C1 with C3, C2, C6, C4, C5, C9, C8. Plain markup in the current style;
+Order: C1 with C3, C2, C6, C4, C5, C9, C8. Plain markup in the current style;
 the design comes with X1. All copy goes through the `english-copy` skill. Each page uses `BaseLayout`, has its own title
 and description, and adds itself to `SITE_LINKS` in `src/components/site-links.ts` (B1's
 navigation): Privacy and About with `header: true`, all of them in the footer, in the order
 Privacy, About, FAQ, Tips, then Licenses and Source code. Facts need sources linked inline.
 
-- **B4 SEO · P2 · Ready · Depends B1** — `@astrojs/sitemap`, a canonical link, unique titles and
-  descriptions per page, a `WebApplication` JSON-LD block (data, not executed, so the CSP allows
-  it), an Open Graph image (1200×630 PNG rendered from an SVG by a script and committed).
 - **C1 Privacy · P1 · Ready** — what happens to files (read in the browser, processed in a worker, never
   sent; the CSP `connect-src 'self'` enforces it); what Netlify logs (IP, user agent, URL, time;
   no file contents); no cookies or analytics; what the offline cache stores; a "Last updated"
