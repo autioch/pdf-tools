@@ -113,7 +113,8 @@ Keep the loop fast and quiet; CI is the full gate, so don't repeat it locally.
    pages or markup-heavy changes (CI runs it anyway). Markdown isn't formatted by Prettier.
 2. Open the PR, then run `scripts/pr/wait.sh <n> [path] [text]` in the background and read its
    one-line verdict when it finishes. Don't subscribe to PR activity: the script covers preview,
-   checks, flaky retries and merge state, and the extra events are noise.
+   checks, flaky retries and merge state, and the extra events are noise. If the session subscribes
+   on its own, unsubscribe.
 3. `READY` → `scripts/pr/merge.sh <n> [path] [text]` (squash, restart the branch from main,
    wait for production). `NOT READY` → read the failing job's log and fix the root cause.
 4. Report once per item, when it's merged and verified: a few lines, with the item title and PR
