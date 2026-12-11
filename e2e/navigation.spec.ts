@@ -3,7 +3,7 @@ import { expect, test } from './fixtures';
 test('the footer links to every page, the licenses and the source code', async ({ page }) => {
   await page.goto('/');
   const nav = page.getByRole('navigation', { name: 'Site' });
-  await expect(nav.getByRole('link')).toHaveText(['Privacy', 'Licenses', 'Source code']);
+  await expect(nav.getByRole('link')).toHaveText(['Privacy', 'About', 'Licenses', 'Source code']);
   await expect(nav.getByRole('link', { name: 'Licenses' })).toHaveAttribute(
     'href',
     '/licenses.txt',

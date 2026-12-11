@@ -1,0 +1,92 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { REPO_URL } from '@components/site-links';
+
+const PROFILE_URL = 'https://github.com/autioch';
+---
+
+<BaseLayout
+  title="About · PDF Tools"
+  description="Why PDF Tools exists, how it works without uploading your files, and what it doesn’t do. Made by Jakub, open source under the MIT license."
+>
+  <article class="space-y-10 text-neutral-700">
+    <header class="space-y-3">
+      <h1 class="text-3xl font-bold tracking-tight text-neutral-900 sm:text-4xl">About</h1>
+      <p>
+        PDF Tools is made by{' '}
+        <a class="footer-link" href={PROFILE_URL}>
+          Jakub
+        </a>
+        . It’s a one-person project, built for my own use first.
+      </p>
+    </header>
+
+    <section class="space-y-3" aria-labelledby="why">
+      <h2 id="why" class="text-xl font-semibold text-neutral-900">
+        Why it exists
+      </h2>
+      <p>
+        I don’t trust PDF sites that want my files on their server. Once a file is uploaded, I can’t
+        see what happens to it, who keeps a copy, or what gets added to it on the way back. On top
+        of that come ads, tracking, daily limits and accounts.
+      </p>
+      <p>
+        None of that is needed any more. A browser can merge, split, shrink and read PDFs on its
+        own, offline, for free and as often as you like. This site does that, and it covers
+        everything I need PDFs for.
+      </p>
+    </section>
+
+    <section class="space-y-3" aria-labelledby="how">
+      <h2 id="how" class="text-xl font-semibold text-neutral-900">
+        How it works
+      </h2>
+      <p>
+        When you open the page, your browser downloads the site’s code once. After that, every file
+        you add is read and processed right there on your device, and the result is saved back to
+        it. Nothing is uploaded, so the size of the files you can work with depends on your device’s
+        memory, not on a cap set by a server.
+      </p>
+      <p>
+        The{' '}
+        <a class="footer-link" href="/privacy/">
+          privacy page
+        </a>{' '}
+        explains this in more detail and shows how to check it yourself.
+      </p>
+    </section>
+
+    <section class="space-y-3" aria-labelledby="not">
+      <h2 id="not" class="text-xl font-semibold text-neutral-900">
+        What it doesn’t do
+      </h2>
+      <ul class="list-disc space-y-2 pl-5">
+        <li>There’s no cloud: your files aren’t stored anywhere but on your device.</li>
+        <li>There are no accounts, sign-ups or subscriptions.</li>
+        <li>There are no ads, no tracking and no paid version.</li>
+      </ul>
+    </section>
+
+    <section class="space-y-3" aria-labelledby="license">
+      <h2 id="license" class="text-xl font-semibold text-neutral-900">
+        Open source
+      </h2>
+      <p>
+        The code is on{' '}
+        <a class="footer-link" href={REPO_URL}>
+          GitHub
+        </a>{' '}
+        under the MIT license, so you can read it, run your own copy or build on it. The open-source
+        projects it uses are listed with{' '}
+        <a class="footer-link" href="/licenses.txt">
+          their licenses
+        </a>
+        . Found a bug or have an idea?{' '}
+        <a class="footer-link" href={`${REPO_URL}/issues`}>
+          Open an issue
+        </a>
+        .
+      </p>
+    </section>
+  </article>
+</BaseLayout>
