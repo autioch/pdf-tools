@@ -71,6 +71,8 @@ import { compareStatus, syncCompareCells } from './compare-view';
 export interface MergeViewHandlers {
   onAdd(files: File[]): void;
   onRemove(id: string): void;
+  /** Copy a file's card, with its settings, right after it. */
+  onDuplicate(id: string): void;
   onMove(id: string, delta: number): void;
   onMoveTo(id: string, index: number): void;
   onPages(id: string, pages: PageSelection): void;
@@ -134,8 +136,8 @@ export interface MergeView {
   destroy(): void;
 }
 
-type Action = 'up' | 'down' | 'remove';
-const MOVES: Record<Action, number> = { up: -1, down: 1, remove: 0 };
+type Action = 'up' | 'down' | 'remove' | 'duplicate';
+const MOVES: Record<Action, number> = { up: -1, down: 1, remove: 0, duplicate: 0 };
 const isAction = (value: string | undefined): value is Action =>
   value !== undefined && value in MOVES;
 
@@ -144,6 +146,7 @@ const ACTION_LABELS: Record<string, string> = {
   up: 'Move up',
   down: 'Move down',
   remove: 'Remove',
+  duplicate: 'Duplicate',
 };
 
 /** A value that changes exactly when the card's details or headline need re-rendering. */
@@ -418,6 +421,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
       const action = button.dataset['action'];
       if (!id || !isAction(action)) return;
       if (action === 'remove') handlers.onRemove(id);
+      else if (action === 'duplicate') handlers.onDuplicate(id);
       else handlers.onMove(id, MOVES[action]);
     }),
     bindSortable(el.list, {
@@ -655,6 +659,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
       if (action === 'up') button.disabled = index === 0;
       if (action === 'down') button.disabled = index === count - 1;
       if (action === 'drag') button.hidden = count < 2;
+      if (action === 'duplicate') button.disabled = disabled || item.status !== 'ready';
       button.setAttribute('aria-label', `${ACTION_LABELS[action ?? ''] ?? action}: ${name}`);
     }
   };

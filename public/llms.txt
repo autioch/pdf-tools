@@ -10,7 +10,8 @@
   where the browser can read them) into one PDF, in the order the visitor sets.
 - Keeps only some pages of a file, or all but some, in any order, and turns single pages. In
   the typed order, the word “blank” adds an empty page. It points out pages that look blank
-  and leaves them out if the visitor asks.
+  and leaves them out if the visitor asks. A file's card can be duplicated with its settings,
+  to use different pages of one file in several places.
 - Splits a file into separate PDFs (every page, every N pages, or by page ranges), saved as a
   ZIP.
 - Saves the chosen pages as JPEG or PNG images (72, 150 or 300 dpi): one image, or a ZIP.
