@@ -115,6 +115,16 @@ import { FACTS, SIZE_PARTS } from './file-columns';
           data-slot="pages-hint"
           class="basis-full text-xs text-neutral-500 empty:hidden data-[tone=error]:text-red-600"
         ></p>
+        <p data-slot="blank" class="flex basis-full flex-wrap items-center gap-x-2" hidden>
+          <span data-slot="blank-text"></span>
+          <button
+            data-ref="leave-out-blank"
+            type="button"
+            class="rounded-md px-2 py-1.5 font-medium text-accent-700 hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:outline-none disabled:opacity-50"
+          >
+            Leave them out
+          </button>
+        </p>
       </div>
 
       <div data-slot="ocr" data-col="ocr" class="flex flex-wrap items-center gap-2 text-sm" hidden>

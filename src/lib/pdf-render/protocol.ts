@@ -13,6 +13,8 @@ export interface RenderOperations {
     input: { id: string; page: number; width: number; scale?: number | undefined };
     output: ImageBitmap;
   };
+  /** Draw every page of an open document small and list (1-based) the ones that look blank. */
+  blankPages: { input: { id: string }; output: number[] };
   release: { input: { id: string }; output: undefined };
 }
 

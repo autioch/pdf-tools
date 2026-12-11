@@ -12,6 +12,7 @@ import type { ImageFit, PageNumberPosition, PageSize, PdfReport } from '@lib/pdf
 import { formatBytes, pluralize } from '@shared';
 import {
   createDateFormatter,
+  describeBlank,
   describeFile,
   describeRemoved,
   describeSigned,
@@ -25,6 +26,7 @@ import { isPageMode, togglePage, type PageSelection } from './pages';
 import { initSplitFields, readSplitFields, syncSplitFields } from './split-fields';
 import type { SplitSelection } from './split';
 import {
+  blankStillIn,
   canMerge,
   defaultName,
   estimateSize,
@@ -56,6 +58,8 @@ export interface MergeViewHandlers {
   onMove(id: string, delta: number): void;
   onMoveTo(id: string, index: number): void;
   onPages(id: string, pages: PageSelection): void;
+  /** "Leave them out": drop the pages that look blank from a file's selection. */
+  onLeaveOutBlank(id: string): void;
   onSplit(id: string, split: SplitSelection): void;
   /** Change how an image sits on its page. */
   onImageFit(id: string, fit: ImageFit): void;
@@ -322,6 +326,14 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
       grids.get(id)?.toggle(item.info.pageCount);
       updatePages(button.closest('li') ?? button, item, false);
     }),
+    delegate(el.list, 'click', 'button[data-ref="leave-out-blank"]', (_event, button) => {
+      const row = button.closest<HTMLElement>('[data-id]');
+      const id = row?.dataset['id'];
+      if (!id) return;
+      handlers.onLeaveOutBlank(id);
+      // The button goes away with its notice; keep keyboard users on the page selection.
+      row?.querySelector<HTMLElement>('[data-ref="ranges"]:not([hidden])')?.focus();
+    }),
     delegate(el.list, 'click', 'button[data-ref="rotate"]', (_event, button) => {
       const id = button.closest<HTMLElement>('[data-id]')?.dataset['id'];
       const page = Number(button.closest<HTMLElement>('[data-page]')?.dataset['page']);
@@ -447,6 +459,13 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     hint.textContent = pages.ok ? pages.hint : pages.message;
     hint.dataset['tone'] = pages.ok ? 'info' : pages.tone;
     ranges.setAttribute('aria-invalid', String(!pages.ok && pages.tone === 'error'));
+
+    const blank = blankStillIn(item);
+    slot(row, 'blank').hidden = blank.length === 0;
+    slot(row, 'blank-text').textContent = describeBlank(blank) ?? '';
+    const leaveOut = ref(row, 'leave-out-blank', HTMLButtonElement);
+    leaveOut.disabled = disabled;
+    leaveOut.setAttribute('aria-label', `Leave them out: ${item.file.name}`);
   };
 
   const updateUnlock = (row: HTMLLIElement, item: MergeItem, disabled: boolean) => {

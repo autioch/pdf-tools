@@ -32,6 +32,9 @@ import {
   moveItem,
   moveItemTo,
   readyItems,
+  setBlankPages,
+  blankStillIn,
+  leaveOutBlank,
   removeItem,
   setItemStatus,
   setPages,
@@ -378,6 +381,33 @@ describe('page numbers', () => {
     expect(next).toMatchObject({ pageNumbers: 'top-right', phase: { kind: 'idle' } });
     expect(setPageNumbers(next, 'top-right')).toBe(next);
     expect(setPageNumbers(setPhase(next, { kind: 'merging' }), null).pageNumbers).toBe('top-right');
+  });
+});
+
+describe('blank pages', () => {
+  it('offers to leave out blank-looking pages, and only those the selection still takes', () => {
+    const state = setBlankPages(withItems(item('a', 8)), 'a', [3, 7]);
+    const [a] = state.items;
+    expect(a && blankStillIn(a)).toEqual([3, 7]);
+    const left = leaveOutBlank(state, 'a');
+    expect(left.items[0]?.pages).toEqual({ mode: 'except', text: '3, 7' });
+    expect(left.items[0] && blankStillIn(left.items[0])).toEqual([]);
+    expect(leaveOutBlank(left, 'a')).toBe(left);
+  });
+
+  it('keeps pages the visitor already left out, and works on "only these pages"', () => {
+    const state = setBlankPages(withItems(item('a', 8)), 'a', [3, 7]);
+    const except = setPages(state, 'a', { mode: 'except', text: '1' });
+    expect(leaveOutBlank(except, 'a').items[0]?.pages).toEqual({ mode: 'except', text: '1, 3, 7' });
+    const only = setPages(state, 'a', { mode: 'only', text: '2-4' });
+    expect(only.items[0] && blankStillIn(only.items[0])).toEqual([3]);
+    expect(leaveOutBlank(only, 'a').items[0]?.pages).toEqual({ mode: 'only', text: '2, 4' });
+  });
+
+  it('makes no offer for a file that is all blank, or with nothing blank', () => {
+    const state = withItems(item('a', 2));
+    expect(setBlankPages(state, 'a', [1, 2])).toBe(state);
+    expect(setBlankPages(state, 'a', [])).toBe(state);
   });
 });
 

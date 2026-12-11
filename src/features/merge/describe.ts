@@ -7,7 +7,7 @@ import type {
   PdfSizeBreakdown,
   SanitizeReport,
 } from '@lib/pdf';
-import { formatBytes, pluralize } from '@shared';
+import { formatBytes, formatPageRanges, pluralize } from '@shared';
 
 export type FactKey =
   | 'pages'
@@ -216,6 +216,16 @@ export function describeSigned(names: readonly string[]): string | null {
       ? `${quoted[0] ?? ''} was`
       : `${quoted.slice(0, -1).join(', ')} and ${quoted.at(-1) ?? ''} were`;
   return `${who} digitally signed. Signatures don’t carry over, so what you saved isn’t signed.`;
+}
+
+/** "Pages 3 and 7 look blank.", or null when none do. */
+export function describeBlank(pages: readonly number[]): string | null {
+  if (pages.length === 0) return null;
+  if (pages.length === 1) return `Page ${pages[0] ?? ''} looks blank.`;
+  const ranges = formatPageRanges(pages);
+  const last = ranges.lastIndexOf(', ');
+  const listed = last < 0 ? ranges : `${ranges.slice(0, last)} and ${ranges.slice(last + 2)}`;
+  return `Pages ${listed} look blank.`;
 }
 
 /** What a file's owner forbids, as a phrase: "copying text, editing or adding comments". */

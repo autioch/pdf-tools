@@ -11,7 +11,13 @@ import type {
   SanitizeReport,
 } from '@lib/pdf';
 import type { OcrLanguage } from '@lib/ocr';
-import { resolvePages, type PageSelection, type ResolvedPages } from './pages';
+import {
+  includedPages,
+  resolvePages,
+  togglePage,
+  type PageSelection,
+  type ResolvedPages,
+} from './pages';
 import { EVERY_PAGE, resolveParts, type ResolvedParts, type SplitSelection } from './split';
 
 export type ItemStatus =
@@ -21,6 +27,8 @@ export type ItemStatus =
       readonly info: PdfInfo;
       /** For an image: the one-page PDF made from it, used wherever the PDF is read. */
       readonly converted?: Blob | undefined;
+      /** Pages (1-based) that look blank, once the renderer has checked them. */
+      readonly blank?: readonly number[] | undefined;
     }
   | { readonly status: 'error'; readonly error: string }
   /** Encrypted; waiting for a password. `error` is set after a wrong one. */
@@ -150,6 +158,36 @@ export function setItemStatus(state: MergeState, id: string, next: ItemStatus): 
   const { id: itemId, file, pages, password, rotations, split, fit, ocr } = current;
   items[index] = { id: itemId, file, pages, password, rotations, split, fit, ocr, ...next };
   return { ...state, items };
+}
+
+/** Record which pages of a ready item look blank. */
+export function setBlankPages(state: MergeState, id: string, blank: readonly number[]): MergeState {
+  const index = state.items.findIndex((item) => item.id === id);
+  const current = state.items[index];
+  // A file that is all blank pages gets no offer: leaving them out would leave nothing.
+  if (current?.status !== 'ready' || blank.length === 0 || blank.length >= current.info.pageCount)
+    return state;
+  const items = state.items.slice();
+  items[index] = { ...current, blank };
+  return { ...state, items };
+}
+
+/** Blank-looking pages that the file's page selection still takes. */
+export function blankStillIn(item: MergeItem): number[] {
+  if (item.status !== 'ready' || !item.blank) return [];
+  const included = includedPages(item.pages, item.info.pageCount);
+  return item.blank.filter((page) => included.has(page));
+}
+
+/** "Leave them out": take the blank-looking pages out of the file's page selection. */
+export function leaveOutBlank(state: MergeState, id: string): MergeState {
+  const item = state.items.find((candidate) => candidate.id === id);
+  if (item?.status !== 'ready' || state.phase.kind === 'merging') return state;
+  const pages = blankStillIn(item).reduce(
+    (selection, page) => togglePage(selection, item.info.pageCount, page, false),
+    item.pages,
+  );
+  return setPages(state, id, pages);
 }
 
 /** Try a password: the item goes back to checking with it. */

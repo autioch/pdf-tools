@@ -38,15 +38,7 @@ Visitor-facing text follows the `english-copy` skill.
   security updates on, Secret Protection (secret scanning) on with push protection. Free for a
   public repository.
 
-### Now (continued): approved 2026-12-10, in this order
-
-- **F26 Remove blank pages · P3 · Ready** — after thumbnails, the renderer checks each page of
-  files up to 200 pages at low resolution; a page whose ink covers under 0.5% of its area counts
-  as blank. The card says "Pages 3 and 7 look blank." with a button "Leave them out", which sets
-  the page selection to exclude them; nothing changes without the click. Tests: unit (the ink
-  measure), E2E (a file with a blank page, button updates the selection).
-
-### Then: approved 2026-12-10 (second batch), after F26, in this order
+### Then: approved 2026-12-10 (second batch), in this order
 
 - **F37 Keep diagrams sharp when shrinking · P2 · Ready** (D19, R4) — under "Make it smaller", a
   checkbox "Keep diagrams and screenshots sharp", on by default. With it on, an image that
