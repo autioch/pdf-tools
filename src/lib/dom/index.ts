@@ -1,7 +1,7 @@
 /** Generic, feature-agnostic DOM helpers. */
 export { ref, slot, cloneTemplate } from './query';
 export { delegate } from './events';
-export { bindDropzone, type DropzoneOptions } from './dropzone';
-export { bindSortable, type SortableOptions } from './sortable';
+export { bindDropzone } from './dropzone';
+export { bindSortable } from './sortable';
 export { drawBitmap } from './canvas';
-export { missingFeatures, type Feature } from './support';
+export { missingFeatures } from './support';

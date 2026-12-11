@@ -1,4 +1,4 @@
-export type Listener<T> = (state: T, previous: T) => void;
+type Listener<T> = (state: T, previous: T) => void;
 
 export interface Store<T> {
   get(): T;

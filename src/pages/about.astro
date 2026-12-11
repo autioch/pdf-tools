@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
+import ContentSection from '@components/ContentSection.astro';
 import { REPO_URL } from '@components/site-links';
 
 const PROFILE_URL = 'https://github.com/autioch';
@@ -21,10 +22,7 @@ const PROFILE_URL = 'https://github.com/autioch';
       </p>
     </header>
 
-    <section class="space-y-3" aria-labelledby="why">
-      <h2 id="why" class="text-xl font-semibold text-neutral-900">
-        Why it exists
-      </h2>
+    <ContentSection id="why" title="Why it exists">
       <p>
         I don’t trust PDF sites that want my files on their server. Once a file is uploaded, I can’t
         see what happens to it, who keeps a copy, or what gets added to it on the way back. On top
@@ -35,12 +33,9 @@ const PROFILE_URL = 'https://github.com/autioch';
         own, offline, for free and as often as you like. This site does that, and it covers
         everything I need PDFs for.
       </p>
-    </section>
+    </ContentSection>
 
-    <section class="space-y-3" aria-labelledby="how">
-      <h2 id="how" class="text-xl font-semibold text-neutral-900">
-        How it works
-      </h2>
+    <ContentSection id="how" title="How it works">
       <p>
         When you open the page, your browser downloads the site’s code once. After that, every file
         you add is read and processed right there on your device, and the result is saved back to
@@ -54,23 +49,17 @@ const PROFILE_URL = 'https://github.com/autioch';
         </a>{' '}
         explains this in more detail and shows how to check it yourself.
       </p>
-    </section>
+    </ContentSection>
 
-    <section class="space-y-3" aria-labelledby="not">
-      <h2 id="not" class="text-xl font-semibold text-neutral-900">
-        What it doesn’t do
-      </h2>
+    <ContentSection id="not" title="What it doesn’t do">
       <ul class="list-disc space-y-2 pl-5">
         <li>There’s no cloud: your files aren’t stored anywhere but on your device.</li>
         <li>There are no accounts, sign-ups or subscriptions.</li>
         <li>There are no ads, no tracking and no paid version.</li>
       </ul>
-    </section>
+    </ContentSection>
 
-    <section class="space-y-3" aria-labelledby="license">
-      <h2 id="license" class="text-xl font-semibold text-neutral-900">
-        Open source
-      </h2>
+    <ContentSection id="license" title="Open source">
       <p>
         The code is on{' '}
         <a class="footer-link" href={REPO_URL}>
@@ -87,6 +76,6 @@ const PROFILE_URL = 'https://github.com/autioch';
         </a>
         .
       </p>
-    </section>
+    </ContentSection>
   </article>
 </BaseLayout>

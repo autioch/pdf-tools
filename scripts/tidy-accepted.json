@@ -1,0 +1,70 @@
+[
+  {
+    "key": "Markup: the same 4-element structure <select class=\"field py-1.5\">: src/components/MergeFileCard.astro",
+    "reason": "Two selects with their own options and labels; a component would only hide the markup."
+  },
+  {
+    "key": "Markup: the same 3-element structure <button class=\"icon-btn\">: src/components/MergeFileCard.astro",
+    "reason": "Move up and move down: two buttons with different actions and icons."
+  },
+  {
+    "key": "Markup: the same 3-element structure <select class=\"field py-1.5\">: src/components/MergeFileCard.astro",
+    "reason": "Two selects with their own options and labels; a component would only hide the markup."
+  },
+  {
+    "key": "Markup: the same 3-element structure <label class=\"flex flex-1 flex-col gap-1 text-sm\">: src/components/MergeTool.astro",
+    "reason": "Title and author fields side by side; two labels, not a pattern."
+  },
+  {
+    "key": "Code: the same 4+ statements: src/features/merge/controller.ts",
+    "reason": "Merge and split read sources the same way but send different requests; the shared part is already sourceBytes()."
+  },
+  {
+    "key": "Code: the same 4+ statements: src/features/merge/split.ts & src/lib/pdf/sanitize.ts",
+    "reason": "The main thread may import only types from @lib/pdf, so the empty report is written out twice."
+  },
+  {
+    "key": "Code: the same 4+ statements: src/lib/pdf-render/client.ts & src/lib/pdf-render/render-worker.ts",
+    "reason": "Both import the same protocol types."
+  },
+  {
+    "key": "Code: the same 4+ statements: src/lib/pdf-render/client.ts & src/lib/pdf-worker/client.ts",
+    "reason": "Two worker clients with the same request bookkeeping; T5 (one worker-messaging helper) in BACKLOG.md."
+  },
+  {
+    "key": "Code: the same 4+ statements: src/lib/pdf-render/render-worker.ts & src/lib/pdf-worker/worker.ts",
+    "reason": "The worker side of the same pattern; T5 in BACKLOG.md."
+  },
+  {
+    "key": "Code: the same 4+ statements: src/pages/research.astro",
+    "reason": "Rows of a data table with the same fields."
+  },
+  {
+    "key": "long file: src/features/merge/controller.ts",
+    "reason": "The merge tool grew with each feature; the UI/UX phase rewrites the view and controller, split them then."
+  },
+  {
+    "key": "long file: src/features/merge/state.ts",
+    "reason": "Pure transitions, one per option; split by option group in the UI/UX phase."
+  },
+  {
+    "key": "long file: src/features/merge/view.ts",
+    "reason": "The UI/UX phase rewrites the view; split it then."
+  },
+  {
+    "key": "lint exception: src/lib/files/filename.ts eslint-disable-next-line no-control-regex",
+    "reason": "Control characters are what the regex removes from file names."
+  },
+  {
+    "key": "lint exception: src/lib/pdf/text/excerpt.ts eslint-disable-next-line no-control-regex",
+    "reason": "Control characters are what the regex removes from extracted text."
+  },
+  {
+    "key": "long file: src/pages/research.astro",
+    "reason": "Mostly the comparison table’s data."
+  },
+  {
+    "key": "long file: scripts/check-dupes.mjs",
+    "reason": "Four checks in one script, shared with tinctures; keep it in step rather than split it."
+  }
+]

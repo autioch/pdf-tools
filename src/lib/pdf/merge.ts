@@ -1,11 +1,15 @@
 import { PDFDocument } from '@cantoo/pdf-lib';
-import { appendPages, checkPages, finishDocument, type Rotation } from './build';
-import type { ImageCompression, ImageEncoder } from './compress-images';
+import {
+  appendPages,
+  checkPages,
+  finishDocument,
+  type FinishOptions,
+  type Rotation,
+} from './build';
+import type { ImageEncoder } from './compress-images';
 import { PdfError } from './errors';
 import { loadDocument } from './load';
 import { strictest, type PdfPermissions } from './permissions';
-import type { PageNumberPosition } from './page-numbers';
-import type { PageSize } from './page-size';
 import type { SanitizeReport } from './sanitize';
 import { readStructure, writeStructure, type SourceStructure } from './structure';
 import type { PdfSource } from './types';
@@ -20,21 +24,11 @@ export interface MergeSource extends PdfSource {
   readonly rotations?: Readonly<Record<number, Rotation>> | undefined;
 }
 
-export interface MergeOptions {
-  /** Title stored in the output document's metadata. */
-  readonly title?: string | undefined;
-  /** Author stored in the output's metadata; none when empty. */
-  readonly author?: string | undefined;
-  /** Fit every page of the result to this paper size, keeping its orientation. */
-  readonly pageSize?: PageSize | undefined;
-  /** Number the result's pages from 1 at this spot. */
-  readonly pageNumbers?: PageNumberPosition | undefined;
-  /** Draw form fields and annotations (except links) into the pages, so they can't change. */
-  readonly flatten?: boolean | undefined;
-  /** Re-encode large images to make the file smaller (in the worker only). */
-  readonly compress?: ImageCompression | undefined;
-  /** Encrypt the result (AES-256) so it opens only with this password. */
-  readonly password?: string | undefined;
+/** The finishing options a merge passes on (see {@link FinishOptions}), plus its own. */
+export interface MergeOptions extends Pick<
+  FinishOptions,
+  'title' | 'author' | 'pageSize' | 'pageNumbers' | 'flatten' | 'compress' | 'password'
+> {
   /**
    * Leave out the limits (printing, copying…) that sources opened without a password carry.
    * By default the result keeps the strictest of them.

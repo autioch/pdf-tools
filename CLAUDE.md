@@ -27,10 +27,13 @@ Hosted on Netlify (`netlify.toml`), domain `pdf.jakub.page`.
 
 ```bash
 npm run dev          # local dev server
-npm run verify       # sources + format:check + lint + astro check + tests + build + size + links — run before every commit
+npm run verify       # sources + format:check + lint + knip + dupes + astro check + tests + build + size + links — run before every commit
 npm test             # vitest (unit tests)
 npm run test:e2e     # playwright against the production build (run `npm run build` first)
 npm run lint         # eslint (includes module-boundary rules)
+npm run knip         # unused files, exports, types and packages (knip.jsonc lists the exceptions)
+npm run dupes        # duplicated markup and code (scripts/check-dupes.mjs; --all lists near misses)
+npm run tidy         # the cleanup pass: every finding in one list (see Cleanup pass)
 npm run check        # astro check (types for .ts and .astro)
 npm run format       # prettier --write
 npm run size         # gzip bundle budgets (after build)
@@ -103,6 +106,20 @@ working before any merge; after merging, verify production at https://pdf.jakub.
 - **Dependabot PRs** (weekly, npm and GitHub Actions): small changes; merge when CI is green and
   the preview works. Major version bumps get a look at the changelog first.
 - When unsure which category a change falls into, treat it as a feature.
+
+### Cleanup pass
+
+When the maintainer asks for a cleanup ("porządki w kodzie"), run `npm run build` (for the
+budgets), then `npm run tidy`, and work its numbered list; don't start a fresh survey.
+
+- `[fix]` (knip, duplicates): remove or extract. If knip is wrong, add the exception to
+  `knip.jsonc` with a comment saying why.
+- `[judge]`: fix it, or add it to `scripts/tidy-accepted.json` with a one-line reason. If the
+  fix is bigger than the cleanup, add a `BACKLOG.md` item and name it in the reason.
+- Done when tidy prints 0 findings. One PR, merged like any small change.
+- Something found by hand that a script could find: add the check to `scripts/tidy.mjs` (or the
+  gate) in the same PR, so the next pass finds it. Rule from the code: export only what another
+  module uses (knip enforces it); exports used only by unit tests are fine.
 
 ### Shipping a PR (agent)
 

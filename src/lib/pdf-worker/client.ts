@@ -23,7 +23,7 @@ export class PdfWorkerError extends Error {
   }
 }
 
-export interface RunOptions {
+interface RunOptions {
   /**
    * Aborting stops the worker mid-job: the call rejects with an `AbortError` `DOMException`,
    * and so does every other call still running on this client. The next call starts a fresh

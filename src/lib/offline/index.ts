@@ -12,4 +12,4 @@ export { registerOffline } from './register';
  * (`beforeinstallprompt`), a hint on iPhone and iPad Safari, nothing when it already runs
  * installed. `onChange` is called at once and after every change.
  */
-export { watchInstall, type InstallOffer, type InstallWatch } from './install';
+export { watchInstall } from './install';

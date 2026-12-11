@@ -26,7 +26,7 @@ export interface ImageEncodeRequest {
   readonly output: 'jpeg' | 'pixels';
 }
 
-export interface EncodedImage {
+interface EncodedImage {
   /** A baseline RGB JPEG, or raw 8-bit samples. */
   readonly bytes: Uint8Array;
   readonly format: 'jpeg' | 'rgb' | 'gray';

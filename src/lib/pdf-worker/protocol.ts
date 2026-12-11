@@ -14,7 +14,7 @@ import type {
 } from '@lib/pdf';
 
 /** A TIFF file to turn into a PDF, one page per page of the file. */
-export interface TiffSource {
+interface TiffSource {
   readonly name: string;
   readonly bytes: Uint8Array;
   readonly fit: ImageFit;

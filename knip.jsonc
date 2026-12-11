@@ -1,0 +1,20 @@
+// Dead code check (`npm run knip`, part of `verify`): unused files, exports, types and packages.
+// Each exception here says why; add one only when the code is right and knip can't see the use.
+{
+  "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
+  // Run by hand after changing the favicon or the Open Graph image (CLAUDE.md, Gotchas).
+  "entry": ["scripts/icons.mjs", "scripts/og-image.mjs"],
+  // scripts/copy-ocr-assets.mjs copies their language files by path; nothing imports them.
+  // culori and node-html-better-parser come with pdf-lib; the shim test compares against them.
+  // playwright comes with @playwright/test; the icon scripts use its browser API directly.
+  "ignoreDependencies": [
+    "@tesseract.js-data/.+",
+    "culori",
+    "node-html-better-parser",
+    "playwright",
+  ],
+  // The Nu HTML Checker (npm run html) runs on Java, which CI installs.
+  "ignoreBinaries": ["java"],
+  // The shims copy the API of the packages they replace, members pdf-lib doesn't touch included.
+  "ignoreIssues": { "src/lib/pdf/shims/*.ts": ["enumMembers"] },
+}

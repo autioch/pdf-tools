@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
+import ContentSection from '@components/ContentSection.astro';
 
 const LOC = 'https://www.loc.gov/preservation/digital/formats/fdd';
 ---
@@ -11,10 +12,7 @@ const LOC = 'https://www.loc.gov/preservation/digital/formats/fdd';
   <article class="space-y-10 text-neutral-700">
     <h1 class="text-3xl font-bold tracking-tight text-neutral-900 sm:text-4xl">PDF facts</h1>
 
-    <section class="space-y-3" aria-labelledby="history">
-      <h2 id="history" class="text-xl font-semibold text-neutral-900">
-        Where PDF comes from
-      </h2>
+    <ContentSection id="history" title="Where PDF comes from">
       <ul class="list-disc space-y-2 pl-5">
         <li>
           Adobe published the first PDF specification, version 1.0, in June 1993 (
@@ -54,12 +52,9 @@ const LOC = 'https://www.loc.gov/preservation/digital/formats/fdd';
         </a>
         ).
       </p>
-    </section>
+    </ContentSection>
 
-    <section class="space-y-3" aria-labelledby="inside">
-      <h2 id="inside" class="text-xl font-semibold text-neutral-900">
-        What’s inside a PDF
-      </h2>
+    <ContentSection id="inside" title="What’s inside a PDF">
       <p>
         A PDF starts with a short header naming its version, such as <code>%PDF-1.7</code>. After
         that come numbered objects: pages, fonts, images, text and drawing instructions, many of
@@ -75,12 +70,9 @@ const LOC = 'https://www.loc.gov/preservation/digital/formats/fdd';
         That’s why the file details on this site can tell you what takes up a file’s space: it adds
         up the objects by kind, such as images, fonts and page content.
       </p>
-    </section>
+    </ContentSection>
 
-    <section class="space-y-3" aria-labelledby="scripts">
-      <h2 id="scripts" class="text-xl font-semibold text-neutral-900">
-        Why a PDF can run scripts
-      </h2>
+    <ContentSection id="scripts" title="Why a PDF can run scripts">
       <p>
         PDF supports interactive forms, and forms often need to check what you type or add up a
         total. For that, a PDF can carry JavaScript, which Adobe Acrobat runs to make the file
@@ -98,12 +90,9 @@ const LOC = 'https://www.loc.gov/preservation/digital/formats/fdd';
         This site never runs scripts from your files: the page previews are drawn with scripting
         turned off, and scripts are left out of the files it saves.
       </p>
-    </section>
+    </ContentSection>
 
-    <section class="space-y-3" aria-labelledby="pdfa">
-      <h2 id="pdfa" class="text-xl font-semibold text-neutral-900">
-        What PDF/A is for
-      </h2>
+    <ContentSection id="pdfa" title="What PDF/A is for">
       <p>
         PDF/A, ISO 19005, is a stricter kind of PDF for keeping documents readable for decades. A
         PDF/A file must carry all its fonts inside it, so it looks the same on any computer. Its
@@ -114,6 +103,6 @@ const LOC = 'https://www.loc.gov/preservation/digital/formats/fdd';
         </a>
         ).
       </p>
-    </section>
+    </ContentSection>
   </article>
 </BaseLayout>

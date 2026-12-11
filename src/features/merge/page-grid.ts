@@ -9,7 +9,7 @@ export interface PageGridOptions {
   onClose(): void;
 }
 
-export interface GridItem {
+interface GridItem {
   readonly name: string;
   readonly pageCount: number;
   readonly selection: PageSelection;
