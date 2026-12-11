@@ -33,6 +33,7 @@ export const CORPUS: readonly CorpusFile[] = [
   { file: 'signed_verified.pdf', dropsFields: ['Signature1'] },
   { file: 'file_url_link.pdf' },
   { file: 'bad-PageLabels.pdf' },
+  { file: 'structure_simple.pdf' },
 ];
 
 /** The file's bytes, fresh each time: the merge may keep references into them. */

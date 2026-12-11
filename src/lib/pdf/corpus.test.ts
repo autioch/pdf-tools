@@ -90,7 +90,10 @@ describe.each(CORPUS)('$file', (entry) => {
     const author = 'Zoë Ólafsdóttir';
     const { bytes } = await mergePdfs([source()], { title, author });
     await expectFaithful(entry, facts, bytes, { pages: all(facts), whole: true });
-    expect((await readFacts(bytes)).xmp).toEqual({ title, author });
+    const merged = await readFacts(bytes);
+    expect(merged.xmp).toEqual({ title, author });
+    // A file saved whole keeps its tags.
+    expect(merged.pages.map((page) => page.roles)).toEqual(facts.pages.map((page) => page.roles));
   });
 
   it('reports on the merged file what pdf.js finds in it', async () => {
@@ -177,6 +180,7 @@ describe.each(CORPUS)('$file', (entry) => {
       expect(Math.abs(height - wantHeight), `page ${index + 1} height`).toBeLessThanOrEqual(1);
       expect(page.text).toBe(before?.text);
       expect(page.annotations).toEqual(before?.annotations);
+      expect(page.roles, `page ${index + 1} tags`).toEqual(before?.roles);
     }
     expect(fitted.fields).toEqual(
       facts.fields.filter((name) => !entry.dropsFields?.includes(name)),

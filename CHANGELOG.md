@@ -6,6 +6,7 @@ and test changes are left out; the full list is in the
 
 ## 2026-12-11
 
+- A file tagged for screen readers keeps its tags when you save it on its own with all its pages in order, even with page numbers, a watermark or a new page size.
 - The result keeps the language set in your files, when they agree, so screen readers read it in the right voice.
 - Each file, and the saved result, says whether it’s tagged for screen readers and which language it’s in. A file with tags says the merged file won’t keep them.
 - Add a blank page: with “Keep the order I type”, type “blank” where it should go, like 1–3, blank, 4.
