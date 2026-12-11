@@ -1,0 +1,119 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="FAQ · PDF Tools"
+  description="Answers about PDF Tools: is it free, how big a file can be, password-protected PDFs, working offline, which files and browsers it supports."
+>
+  <article class="space-y-10 text-neutral-700">
+    <h1 class="text-3xl font-bold tracking-tight text-neutral-900 sm:text-4xl">
+      Frequently asked questions
+    </h1>
+
+    <section class="space-y-3" aria-labelledby="free">
+      <h2 id="free" class="text-xl font-semibold text-neutral-900">
+        Is it free?
+      </h2>
+      <p>
+        Yes, and you can use it as often as you like. There’s no paid version, no account and no
+        ads.
+      </p>
+    </section>
+
+    <section class="space-y-3" aria-labelledby="uploaded">
+      <h2 id="uploaded" class="text-xl font-semibold text-neutral-900">
+        Are my files uploaded?
+      </h2>
+      <p>
+        No. Your browser does all the work on your device, and the page can’t send your files
+        anywhere. The{' '}
+        <a class="footer-link" href="/privacy/">
+          privacy page
+        </a>{' '}
+        explains how that’s enforced and how to check it yourself.
+      </p>
+    </section>
+
+    <section class="space-y-3" aria-labelledby="limits">
+      <h2 id="limits" class="text-xl font-semibold text-neutral-900">
+        Is there a limit on file size or the number of files?
+      </h2>
+      <p>
+        There’s no set limit. Because nothing goes to a server, the only limit is your device’s
+        memory. Phones have less of it than computers, so very large scans are more likely to fail
+        there. Big files and text recognition take longer, since your device does the work.
+      </p>
+    </section>
+
+    <section class="space-y-3" aria-labelledby="files">
+      <h2 id="files" class="text-xl font-semibold text-neutral-900">
+        Which files can I add?
+      </h2>
+      <p>
+        PDFs and images: JPEG, PNG, WebP, GIF, BMP and TIFF (with all its pages). HEIC and AVIF
+        photos work in browsers that can open them, such as Safari. Each image becomes a page.
+      </p>
+      <p>
+        Word, Excel and PowerPoint files can’t be added. Save them as PDF from the program you made
+        them in, then add the PDF.
+      </p>
+    </section>
+
+    <section class="space-y-3" aria-labelledby="passwords">
+      <h2 id="passwords" class="text-xl font-semibold text-neutral-900">
+        Can I use password-protected PDFs?
+      </h2>
+      <p>
+        Yes, if you know the password: the file’s card asks for it, and the result won’t have a
+        password unless you set a new one. If you don’t know the password, this site can’t help, and
+        it won’t try to get around it.
+      </p>
+      <p>
+        Some PDFs open without a password but limit printing, copying or editing. Those open as
+        usual, and the file’s card tells you about the limits. The result keeps them unless you
+        choose to remove them.
+      </p>
+    </section>
+
+    <section class="space-y-3" aria-labelledby="offline">
+      <h2 id="offline" class="text-xl font-semibold text-neutral-900">
+        Does it work offline?
+      </h2>
+      <p>
+        Yes. Once the page has loaded, your browser keeps a copy, so it opens and works without an
+        internet connection. Text recognition is the exception the first time: its engine and
+        language data download when you first use it, and work offline after that.
+      </p>
+      <p>
+        In browsers that support it, you can also install the site as an app with the “Install app”
+        button at the bottom of the page.
+      </p>
+    </section>
+
+    <section class="space-y-3" aria-labelledby="browsers">
+      <h2 id="browsers" class="text-xl font-semibold text-neutral-900">
+        Which browsers work?
+      </h2>
+      <p>
+        Current versions of Chrome, Edge, Firefox and Safari, on computers and phones. Every change
+        is tested automatically in the engines behind all of them. If your browser is several years
+        old, update it first: older versions lack features the site needs.
+      </p>
+    </section>
+
+    <section class="space-y-3" aria-labelledby="problem">
+      <h2 id="problem" class="text-xl font-semibold text-neutral-900">
+        Something doesn’t work
+      </h2>
+      <p>
+        Please{' '}
+        <a class="footer-link" href="https://github.com/autioch/pdf-tools/issues">
+          open an issue on GitHub
+        </a>{' '}
+        and say what you tried and which browser you use. Don’t attach a file with anything private
+        in it.
+      </p>
+    </section>
+  </article>
+</BaseLayout>
