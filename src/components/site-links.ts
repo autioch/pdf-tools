@@ -17,6 +17,7 @@ export const SITE_LINKS: readonly SiteLink[] = [
   { href: '/about/', label: 'About', header: true },
   { href: '/faq/', label: 'FAQ' },
   { href: '/tips/', label: 'Tips' },
+  { href: '/pdf-facts/', label: 'PDF facts' },
   { href: '/licenses.txt', label: 'Licenses' },
   { href: REPO_URL, label: 'Source code' },
 ];

@@ -25,7 +25,7 @@ Visitor-facing text follows the `english-copy` skill.
 ## Open decisions
 
 - **D6 Content pages as separate routes**: accepted, but parked until the features are complete.
-  Affects C5, C8, C9.
+  Affects C8, C9.
 - **D7 Name, logo and redesign brief**: at the very end. Until then keep "PDF Tools". Needed
   before T1, T3 and X1.
 
@@ -77,14 +77,12 @@ Visitor-facing text follows the `english-copy` skill.
 
 ### Next: site basics and content pages (D6, Ready since 2026-12-10)
 
-Order: C5, C9, C8. Plain markup in the current style;
+Order: C9, C8. Plain markup in the current style;
 the design comes with X1. All copy goes through the `english-copy` skill. Each page uses `BaseLayout`, has its own title
 and description, and adds itself to `SITE_LINKS` in `src/components/site-links.ts` (B1's
 navigation): Privacy and About with `header: true`, all of them in the footer, in the order
 Privacy, About, FAQ, Tips, then Licenses and Source code. Facts need sources linked inline.
 
-- **C5 PDF facts · P2 · Ready** — history (Adobe 1993, ISO 32000-1:2008, ISO 32000-2:2020), what's inside
-  a PDF, why PDFs can run scripts, PDF/A. Sources: ISO, Adobe, PDF Association.
 - **C8 Changelog · P3 · Ready** — a hand-kept `CHANGELOG.md` rendered on `/changelog`.
 - **C9 How each feature works · P2 · Ready** — collects every question the maintainer asks about how
   PDF and our features work, answered in plain words. So far: what "Other" in the size bar is
