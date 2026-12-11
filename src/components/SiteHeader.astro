@@ -8,7 +8,7 @@ const links = SITE_LINKS.filter((link) => link.header);
   <div class="mx-auto flex max-w-3xl items-center justify-between px-4 py-4">
     <a
       href="/"
-      class="flex items-center gap-2 font-semibold tracking-tight pointer-coarse:min-h-11"
+      class="flex items-center gap-2 font-semibold tracking-tight whitespace-nowrap pointer-coarse:min-h-11"
     >
       <img src="/favicon.svg" alt="" width="24" height="24" />
       PDF Tools
@@ -20,7 +20,7 @@ const links = SITE_LINKS.filter((link) => link.header);
             {links.map((link) => (
               <li>
                 <a
-                  class="footer-link aria-[current=page]:font-medium aria-[current=page]:text-neutral-900"
+                  class="footer-link inline-block pointer-coarse:min-h-11 pointer-coarse:py-3 aria-[current=page]:font-medium aria-[current=page]:text-neutral-900"
                   href={link.href}
                   aria-current={isCurrent(link.href, Astro.url.pathname) ? 'page' : undefined}
                 >
