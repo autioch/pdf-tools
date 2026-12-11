@@ -80,7 +80,7 @@ for (const file of sources.filter((f) => !f.endsWith('.test.ts'))) {
 const DOC_LINES = { 'CLAUDE.md': 220 };
 const DOC_MAX_LINES = 300;
 const HISTORY =
-  /\b(used to|previously|formerly|no longer|so far|nowadays|turned out|was (?:added|removed|changed|replaced|done|decided|fixed)|done on|answered on|measured on|compared on)\b/gi;
+  /\b(used to|previously|formerly|no longer|so far|nowadays|turned out|was (?:added|removed|changed|replaced|done|decided|fixed)|(?:done|answered|measured|compared|decided) on \d)/gi;
 const PLANS = /\b(for now|at the moment|currently|coming soon|in the future|later on|not yet)\b/gi;
 const DATE = /\b20\d\d-\d\d-\d\d\b/g;
 const docs = run('git', ['ls-files', '*.md'])

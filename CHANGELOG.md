@@ -6,6 +6,7 @@ and test changes are left out; the full list is in the
 
 ## 2026-12-11
 
+- A page that lists what the site doesn’t do, and why: “Not supported” in the footer.
 - New pages: Privacy, About, FAQ, Tips, PDF facts, How it works, and this changelog.
 - Links to every page in the header and footer, and a page for addresses that don’t exist.
 - Flatten forms and notes: filled-in fields, comments and stamps are drawn onto the page.

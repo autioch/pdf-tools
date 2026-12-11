@@ -13,15 +13,9 @@ maintainer's choice; the rest are defaults the maintainer accepted. Work still t
   (removing scripts, attachments, launch actions) have no option.
 - **Claims only the code guarantees.** No "100%", no slogans. "No limits" means the number of
   uses: free to use as often as you like (maintainer, D21).
-- **Word, Excel and PowerPoint: explain, don't convert** (maintainer, D13). LibreOffice in
-  WebAssembly is tens of MB per visitor and expects its own CDN; `mammoth` loses the layout.
-  Everyone with such a file has a program that saves PDF.
-- **No cryptographic signing (PAdES)** (maintainer, D14). It needs the signer's private key in
-  page memory, and qualified signatures need a smart card or a remote service a page can't
-  reach. An image of a signature or stamp is fine (F28), but is never called a digital signature.
-- **No on-device AI or WebMCP** (maintainer, D15). On-device AI is desktop Chrome only with a
-  large model download; WebMCP is an origin trial (A2). Cloud AI would send file contents away.
-- **No releases, SBOM or self-hosting package** (maintainer, D11).
+- **What the site doesn't do, and why**, for visitors and for us: `/not-supported/`
+  (`src/pages/not-supported.astro`). A feature the maintainer rejects is removed from
+  `BACKLOG.md` and added there with its reason (maintainer).
 - **No HSTS preload** (maintainer). It would cover all of `jakub.page`, takes months to undo,
   and `.page` is HTTPS-only in browsers already.
 - **D7 Name and logo** wait until the end (see `BACKLOG.md`). Until then "PDF Tools". Never
@@ -65,12 +59,8 @@ maintainer's choice; the rest are defaults the maintainer accepted. Work still t
 - **Fitting pages to one size** embeds each page as a form XObject, so text and vectors stay
   sharp. Page size is physical (points), separate from image resolution: fitting never changes
   dpi.
-- **Not written**: JPEG 2000 (no browser encoder, weak support in older viewers), JBIG2 (lossy
-  mode swaps digits; the lossless encoder is a large WebAssembly dependency), PDF 2.0-only
-  features (Adobe's royalty-free patent licence covers ISO 32000-1, PDF 1.7, only).
-- **Not read**: HEIC and AVIF only where the browser decodes them (a decoder costs about 1 MB);
-  SVG not at all (it can reference outside files).
-- **Never claimed**: PDF/A or PDF/UA conformance of the result; merging guarantees neither.
+- **Not written**: PDF 2.0-only features. Adobe's royalty-free patent licence covers ISO
+  32000-1 (PDF 1.7) only.
 
 ## Testing
 

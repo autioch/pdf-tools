@@ -137,18 +137,13 @@ import ContentSection from '@components/ContentSection.astro';
       </p>
     </ContentSection>
 
-    <ContentSection id="not" title="What it can’t do, and why">
-      <ul class="list-disc space-y-2 pl-5">
-        <li>
-          Word, Excel and PowerPoint files: turning them into PDFs that look right takes an office
-          suite, tens of megabytes to download. The program you made the file in can already save it
-          as PDF.
-        </li>
-        <li>
-          Signing services such as Adobe Acrobat Sign: they send your file to their servers and
-          email it to the people who sign. That can’t work without uploading it.
-        </li>
-      </ul>
-    </ContentSection>
+    <p>
+      Some things the site doesn’t do on purpose, such as converting Word files or signing with a
+      certificate.{' '}
+      <a class="footer-link" href="/not-supported/">
+        What it doesn’t do, and why
+      </a>
+      .
+    </p>
   </article>
 </BaseLayout>

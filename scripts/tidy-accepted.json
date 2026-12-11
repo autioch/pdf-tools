@@ -74,5 +74,9 @@
   {
     "key": "doc wording: docs/supply-chain.md \"2027-03-01\"",
     "reason": "The date in an example osv-scanner.toml entry."
+  },
+  {
+    "key": "Markup: the same 3-element structure <header class=\"space-y-3\">: src/pages/how-it-works.astro & src/pages/not-supported.astro",
+    "reason": "A content page’s intro: a heading and a paragraph of prose."
   }
 ]
