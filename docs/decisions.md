@@ -21,6 +21,8 @@ maintainer's choice; the rest are defaults the maintainer accepted. Work still t
   belong in the source file or a PDF editor, before or after. Page numbers, watermarks and a
   signature or stamp picture are the exceptions already built: they add to a page and change
   nothing on it.
+- **Converting a PDF: text only** (maintainer). Word, Excel and PowerPoint output means guessing
+  the layout, and good guesses need a large paid engine. Text is what a PDF holds reliably.
 - **No HSTS preload** (maintainer). It would cover all of `jakub.page`, takes months to undo,
   and `.page` is HTTPS-only in browsers already.
 - **D7 Name and logo** wait until the end (see `BACKLOG.md`). Until then "PDF Tools". Never

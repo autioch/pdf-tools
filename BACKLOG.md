@@ -23,29 +23,44 @@ what the site doesn’t do: `src/pages/not-supported.astro`.
   `public/.well-known/security.txt` one year ahead; `e2e/security-txt.spec.ts` fails 30 days
   before it runs out.
 
-## Proposed
+## Ready
 
-Each needs a plan approved in chat before work starts.
+In this order. The maintainer approved merging each once CI and the preview pass (D1).
 
-- **F42 Insert blank pages · P2 · Proposed** — a blank page between files or inside one file's
-  page order, sized like the page before it. Open: a `blank` word in the page order (works today's
-  way, no new UI) or an "Add a blank page" card (visible, draggable).
-- **F45 Accessibility tags · P2 · Proposed** — today every output drops the tag tree
+- **F42 Insert blank pages · P2 · Ready** — the word `blank` in a file's page order (`1-3, blank,
+  4-`) adds a blank page sized like the page before it (the file's first page when it leads).
+  Works for a blank page between files too: put it at the end of one file's order. The page
+  order hint names it.
+- **F45 Accessibility tags · P2 · Ready** — today every output drops the tag tree
   (`/StructTreeRoot`), `/MarkInfo` and the language (`/Lang`), so a tagged source comes out
-  untagged, and neither the file report nor the corpus check notices. Steps, smallest first:
-  report "Tagged: yes/no" on the file card and in the result check; keep `/Lang` and
+  untagged, and neither the file report nor the corpus check notices. One PR per step, smallest
+  first: report "Tagged: yes/no" on the file card and in the result check; keep `/Lang` and
   `/MarkInfo`; keep the tag tree when the output is one source's pages in order; merge tag
-  trees across files (remapping `/ParentTree` and `/StructParents`, the large part). No
-  PDF/UA claim either way (see `/not-supported/`).
-- **F41 Margins · P3 · Proposed** — add a white margin around every page (shrink the content or
-  grow the page), or trim one by a set amount (the crop box; trimmed content stays in the
-  file, which the hint must say). In mm, all sides or each side.
-- **F44 Compare two PDFs · P3 · Proposed** — a separate route, `/compare/`: the text of each page
-  side by side with changes marked, and a pixel overlay of the drawn pages for layout changes.
-  Reuses pdf.js and the renderer; nothing on the tool page.
-- **F43 Duplicate a file card · P3 · Proposed** — adding the same file twice already works and
-  each card keeps its own page order (pages 1–3 of A, then B, then 4–6 of A). A "Duplicate"
-  button would copy the card and its settings without the file picker.
+  trees across files (remapping `/ParentTree` and `/StructParents`, the large part), checked
+  with pdf.js's structure tree on corpus files. No PDF/UA claim either way (see
+  `/not-supported/`).
+- **F41 Margins · P3 · Ready** — an output option: add a white margin to every page, in mm, all
+  sides or each side. The page keeps its size and the content shrinks to fit (maintainer). Also
+  trim a margin (the crop box); the hint says the trimmed content stays in the file.
+- **F44 Compare PDFs · P3 · Ready** — a fourth output mode, "Compare", on the tool page
+  (maintainer): any number of files, each compared with the first. It switches the list to the
+  table, files as rows, and adds the columns "Text vs. first file" (same, or the pages that
+  differ) and "Looks vs. first file" (pages drawn by pdf.js, compared pixel by pixel). The
+  button saves a PDF report: each differing page next to the first file's, changes marked in
+  red.
+- **F43 Duplicate a file card · P3 · Ready** — adding the same file twice already works and each
+  card keeps its own page order (pages 1–3 of A, then B, then 4–6 of A). A "Duplicate" button
+  copies the card and its settings without the file picker.
+- **F46 Save as text · P3 · Ready** — a fifth output mode: one `.txt` per output, pages
+  separated by a form feed. Lines rebuilt from pdf.js text positions, with spaces for gaps and
+  columns and blank lines for paragraph gaps (PDFs store no tabs). Pages read by OCR use its
+  text, line by line. Pages with no text and OCR off: the status names them and suggests OCR.
+- **F47 More OCR languages, kept offline on request · P3 · Ready** — add German, French and
+  Spanish to English and Polish, each downloaded on first use (D5). The language list shows
+  which are on this device and the size of the rest; "Keep for offline use" downloads one or
+  all. The installed app downloads English and the browser's language in the background.
+  Offline with a missing language: a message saying it needs the internet once, not an error
+  (maintainer).
 
 ## Last: review, identity and design
 

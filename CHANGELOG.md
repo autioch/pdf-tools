@@ -6,7 +6,7 @@ and test changes are left out; the full list is in the
 
 ## 2026-12-11
 
-- “Not supported” now covers editing text, writing or drawing on pages, filling in forms, drawn signatures and splitting where a word appears.
+- “Not supported” now covers editing text, writing or drawing on pages, filling in forms, drawn signatures, splitting where a word appears, and saving as Word, Excel or PowerPoint.
 - While the text reader downloads for the first time, the status says so instead of showing page 1.
 - Add a signature or stamp: put a picture of it on the last page, or any page, with a preview.
 - Add a watermark: your text across every page or along the bottom, in any language.
