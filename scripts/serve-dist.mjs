@@ -31,7 +31,7 @@ const types = {
   '.webmanifest': 'application/manifest+json',
 };
 
-createServer((req, res) => {
+const server = createServer((req, res) => {
   const pathname = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname);
   let file = normalize(join(root, pathname));
   if (!file.startsWith(root)) return res.writeHead(403).end();
@@ -48,4 +48,10 @@ createServer((req, res) => {
     'Content-Type': types[extname(file)] ?? 'application/octet-stream',
   });
   createReadStream(file).pipe(res);
-}).listen(port, () => console.log(`Serving dist/ on http://localhost:${port}`));
+});
+// Node closes an idle keep-alive connection after 5 s. A browser that sends its next request
+// on that connection just as it closes can wait until the test times out (seen once in WebKit
+// on page.goto), so idle connections stay open longer than any test.
+server.keepAliveTimeout = 120_000;
+server.headersTimeout = 121_000;
+server.listen(port, () => console.log(`Serving dist/ on http://localhost:${port}`));
