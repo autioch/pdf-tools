@@ -1,0 +1,121 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import ContentSection from '@components/ContentSection.astro';
+---
+
+<BaseLayout
+  title="What it doesn’t do · PDF Tools"
+  description="What this site doesn’t do, and the reason for each: file types it won’t open, edits it won’t make, signatures, and extras it leaves out."
+>
+  <article class="space-y-10 text-neutral-700">
+    <header class="space-y-3">
+      <h1 class="text-3xl font-bold tracking-tight text-neutral-900 sm:text-4xl">
+        What it doesn’t do
+      </h1>
+      <p>
+        Each of these was considered and left out on purpose. Most would mean sending your file
+        somewhere, making every visitor download a lot more, or doing a job badly.
+      </p>
+    </header>
+
+    <ContentSection id="files" title="Files it won’t open">
+      <ul class="list-disc space-y-2 pl-5">
+        <li>
+          Word, Excel and PowerPoint files. Turning them into PDFs that look right takes a whole
+          office suite, tens of megabytes to download. The program you made the file in can already
+          save it as PDF, and the site tells you how when you add one.
+        </li>
+        <li>
+          SVG images. An SVG can load files from other websites, so it would first have to be turned
+          into a plain picture, and the site doesn’t do that.
+        </li>
+        <li>
+          HEIC and AVIF photos in browsers that can’t show them. A decoder of its own would add
+          about 1 MB for every visitor. Safari reads HEIC; most browsers read AVIF.
+        </li>
+        <li>
+          Web pages and emails. Your browser’s Print, then Save as PDF, keeps their layout better
+          than a copy made here could.
+        </li>
+        <li>
+          A single file over 1 GB. Browsers can’t reliably hold that much in memory at once, so it
+          isn’t read at all.
+        </li>
+        <li>
+          A PDF whose password you don’t know. The site opens protected files only with their
+          password. It doesn’t guess or crack them.
+        </li>
+      </ul>
+    </ContentSection>
+
+    <ContentSection id="edits" title="Changes it won’t make">
+      <ul class="list-disc space-y-2 pl-5">
+        <li>
+          Redacting (blacking out) text or pictures. Done wrong, the hidden text stays in the file
+          under the black box, and a mistake leaks exactly what you meant to hide. Doing it right
+          needs a much larger PDF engine.
+        </li>
+        <li>
+          Splitting by file size or by bookmarks. Splitting by page ranges, or every few pages,
+          covers the same ground, and you choose exactly which pages go where.
+        </li>
+        <li>
+          “Fast web view” (linearizing). It only helps a PDF that sits on a web server, where a
+          browser can show page 1 before the rest arrives. It does nothing for a file you save, send
+          or print, and it would add a 443 KB engine to the page.
+        </li>
+        <li>
+          Dragging page thumbnails into order. You can type the order instead, repeats included,
+          which a row of thumbnails can’t show. Whole files can be dragged into order.
+        </li>
+        <li>
+          Saving images as JPEG 2000 or JBIG2. Browsers have no JPEG 2000 encoder and older viewers
+          show it badly; lossy JBIG2 is known to swap similar-looking digits.
+        </li>
+        <li>
+          Promising PDF/A or PDF/UA. Merging and editing can’t guarantee that the result still meets
+          those standards, so the site doesn’t claim it.
+        </li>
+      </ul>
+    </ContentSection>
+
+    <ContentSection id="signatures" title="Signatures">
+      <ul class="list-disc space-y-2 pl-5">
+        <li>
+          Signing services such as Adobe Acrobat Sign. They send your file to their servers and
+          email it to the people who sign. That can’t work without uploading it.
+        </li>
+        <li>
+          Digital signatures with a certificate (the kind a PDF reader shows as “signed by”). The
+          page would need your private key in its memory, and qualified signatures need a smart card
+          or a signing service that a web page can’t reach.
+        </li>
+      </ul>
+    </ContentSection>
+
+    <ContentSection id="extras" title="Extras it leaves out">
+      <ul class="list-disc space-y-2 pl-5">
+        <li>
+          AI features. AI in the cloud would mean sending your file away. AI built into the browser
+          runs only in some desktop browsers, after a large download.
+        </li>
+        <li>
+          Tools for AI agents. The browser feature for this is still an experiment in one browser.
+          An agent that can use a browser can already use this page the way a person does.
+        </li>
+        <li>
+          A Polish version. Every page and message would have to be kept right in two languages, so
+          the site is in English only.
+        </li>
+        <li>
+          A downloadable release. The code is open source, so you can build and host your own copy
+          from it.
+        </li>
+        <li>
+          Accounts, cloud storage, ads, tracking and a paid version. Your files stay on your device,
+          and there’s nothing to sign up for.
+        </li>
+      </ul>
+    </ContentSection>
+  </article>
+</BaseLayout>

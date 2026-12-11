@@ -35,8 +35,10 @@
 - No API, no upload endpoint and no server-side processing. An AI agent can use the site only
   the way a person does: in a browser, by adding files and pressing the buttons.
 - It doesn’t convert Word, Excel or PowerPoint files (it recognizes them and says how to save
-  them as PDF), edit text on a page, fill in forms or add digital signatures.
-- Very large files are limited by the device’s memory, not by a size cap.
+  them as PDF), edit text on a page, fill in forms, redact or add digital signatures. The full
+  list, with reasons: https://pdf.jakub.page/not-supported/
+- A single file over 1 GB isn’t read; above 300 MB in total it warns that the device may run out
+  of memory.
 
 ## Privacy
 

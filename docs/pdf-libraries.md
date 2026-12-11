@@ -32,11 +32,11 @@ them, yet we use a sliver of each. `src/lib/pdf/shims/` replaces them in the wor
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
 | `pdf-lib`                                        | No decryption, no fixes since 2021 (D2).                                                                      |
 | `mupdf`, `scribe.js-ocr`                         | AGPL-3.0 would put the whole site under AGPL.                                                                 |
-| `@embedpdf/pdfium`                               | About 2 MB gzip. Candidate only for redaction or repair (F32), lazy-loaded.                                   |
-| `@libpdf/core`                                   | Signs with WebCrypto (PAdES); 0.x. The candidate if signing is ever built (D14).                              |
-| `@neslinesli93/qpdf-wasm`                        | 443 KB. Dev only, as the independent validator in tests; the engine for linearizing if F39 is built.          |
+| `@embedpdf/pdfium`                               | About 2 MB gzip; redaction isn’t built (`/not-supported/`).                                   |
+| `@libpdf/core`                                   | Signs with WebCrypto (PAdES); certificate signing isn’t built (`/not-supported/`).                              |
+| `@neslinesli93/qpdf-wasm`                        | 443 KB. Dev only: the independent validator in tests.          |
 | `unpdf`, `pdf-parse`                             | Wrappers over pdf.js, which we run ourselves.                                                                 |
 | `jspdf`, `pdfkit`, `pdfmake`, `@pdfme/generator` | Create PDFs from scratch; can't edit existing files.                                                          |
 | `@signpdf/*`                                     | Built around Node crypto; `@libpdf/core` fits the browser better.                                             |
 | `muhammara`                                      | Native Node addon; can't run in a browser.                                                                    |
-| `mammoth`                                        | DOCX to simple HTML, losing the layout (D13).                                                                 |
+| `mammoth`                                        | DOCX to simple HTML, losing the layout.                                                                 |
