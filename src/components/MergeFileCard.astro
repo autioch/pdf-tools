@@ -4,6 +4,7 @@
  * through `data-slot` / `data-part` / `data-action` hooks. Facts keep a fixed order and
  * position so cards can be compared at a glance.
  */
+import { OCR_LANGUAGES } from '@lib/ocr';
 import FileCardControls from './FileCardControls.astro';
 import { COMPARE_COLUMNS, FACTS, SIZE_PARTS } from './file-columns';
 
@@ -123,12 +124,13 @@ const STAMP_CHOICES = {
           Make the text searchable
         </label>
         <select data-ref="ocr-language" class="field py-1.5" hidden>
-          <option value="eng">English</option>
-          <option value="pol">Polish</option>
+          {Object.entries(OCR_LANGUAGES).map(([code, { name }]) => (
+            <option value={code}>{name}</option>
+          ))}
         </select>
         <p data-slot="ocr-hint" class="basis-full text-xs text-neutral-500">
           Your browser reads the text on each page, so you can search and copy it. It takes a few
-          seconds a page, and the first time it downloads about 4 MB.
+          seconds a page, and the first time it downloads up to 4 MB.
         </p>
       </div>
 

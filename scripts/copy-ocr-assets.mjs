@@ -9,7 +9,7 @@ const to = new URL('../public/ocr/', import.meta.url);
 /** The worker picks one engine build by browser support; all of them use the LSTM model. */
 const ENGINES = ['relaxedsimd-lstm', 'simd-lstm', 'lstm'];
 /** Language data: the "best_int" models, accurate and still fast. */
-const LANGUAGES = ['eng', 'pol'];
+const LANGUAGES = ['eng', 'fra', 'deu', 'pol', 'spa'];
 
 rmSync(to, { recursive: true, force: true });
 mkdirSync(to, { recursive: true });

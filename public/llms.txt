@@ -36,7 +36,9 @@
   few colors are scaled down but kept lossless unless the visitor turns that off.
 - Can flatten forms and notes: filled-in fields, comments and stamps become part of the page,
   so they print the same everywhere and can’t be changed. Links stay.
-- Makes scanned pages searchable with text recognition (English and Polish), on the device.
+- Makes scanned pages searchable with text recognition (English, French, German, Polish and
+  Spanish), on the device. Each language downloads on first use; the footer can keep them all
+  for offline use.
 - Shows file details: page count and sizes, title and author, which program made the file,
   whether it’s tagged for screen readers and its language, and what takes up its space.
 - Keeps the tags screen readers use when every file has them, for the pages chosen and in the

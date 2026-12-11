@@ -18,6 +18,8 @@ const isStamp = (f) => f.startsWith('stamp-');
 const isCompare = (f) => f.startsWith('comparer');
 /** "Text (.txt)": reading the pages' text, loaded when a text file is first saved. */
 const isText = (f) => f.startsWith('text-file');
+/** The footer's list of OCR languages kept offline, loaded when someone opens it. */
+const isOcrOffline = (f) => f.startsWith('ocr-offline');
 /** The TIFF decoder, which the PDF worker imports only when someone adds a TIFF file. */
 const isTiff = (f) => f.startsWith('tiff');
 
@@ -32,12 +34,14 @@ const BUDGETS = {
       !isReport(f) &&
       !isStamp(f) &&
       !isCompare(f) &&
-      !isText(f),
+      !isText(f) &&
+      !isOcrOffline(f),
     total: true,
-    // 26 KB: the page order reads "blank", the margin fields show from the start, and "Compare"
-    // fills its table cells and status line on every render; signature fields, images and the
-    // comparing itself load lazily.
-    max: 26 * KB,
+    // 28 KB: the page order reads "blank", the margin fields show from the start, "Compare"
+    // fills its table cells and status line on every render, and the tool and the footer now
+    // share a chunk (both load parts of @lib/ocr). Signature fields, images, comparing, text
+    // files and the footer's OCR list load lazily.
+    max: 28 * KB,
   },
   'CSS (total)': { match: (f) => f.endsWith('.css'), total: true, max: 10 * KB },
   'each worker': {
@@ -52,6 +56,7 @@ const BUDGETS = {
   'signature or stamp (lazy)': { match: isStamp, total: true, max: 5 * KB },
   'compare (lazy)': { match: isCompare, total: true, max: 3 * KB },
   'text file (lazy)': { match: isText, total: true, max: 2 * KB },
+  'OCR languages offline (lazy)': { match: isOcrOffline, total: true, max: 2 * KB },
   'TIFF decoder (lazy, in the PDF worker)': { match: isTiff, total: true, max: 40 * KB },
   // pdf.js: our worker plus pdf.js's own worker, which it starts (or runs in-thread) from it.
   'page renderer (total)': {

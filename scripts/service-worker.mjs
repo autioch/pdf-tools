@@ -2,6 +2,7 @@
 // with the list of files to precache.
 import { createHash } from 'node:crypto';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
@@ -16,6 +17,27 @@ async function precacheList(dist) {
     '/manifest.webmanifest',
     ...assets.sort().map((f) => `/_astro/${f}`),
   ];
+}
+
+/** Every file under `dir`, recursively, sorted, as paths relative to `dist`. */
+async function filesUnder(dist, dir) {
+  const entries = await readdir(new URL(dir, dist), { recursive: true, withFileTypes: true });
+  return entries
+    .filter((entry) => entry.isFile())
+    .map((entry) => join(entry.parentPath, entry.name).slice(fileURLToPath(dist).length))
+    .sort();
+}
+
+/** A short hash of the files under /pdfjs/ and /ocr/, and of the response headers. */
+async function assetsVersion(dist) {
+  const hash = createHash('sha256');
+  hash.update(await readFile(new URL('../netlify.toml', import.meta.url)));
+  for (const dir of ['pdfjs/', 'ocr/']) {
+    for (const file of await filesUnder(dist, dir)) {
+      hash.update(file).update(await readFile(new URL(file, dist)));
+    }
+  }
+  return hash.digest('hex').slice(0, 12);
 }
 
 /** @returns {import('astro').AstroIntegration} */
@@ -40,6 +62,7 @@ export function serviceWorker() {
         const code = outputText
           .replace(/^export \{\};\s*$/m, '')
           .replace(/\bPRECACHE\b/g, JSON.stringify(files))
+          .replace(/\bASSETS_VERSION\b/g, JSON.stringify(await assetsVersion(dir)))
           .replace(/\bVERSION\b/g, JSON.stringify(hash.digest('hex').slice(0, 12)));
         await writeFile(new URL('sw.js', dir), code);
         logger.info(`sw.js precaches ${files.length} files`);

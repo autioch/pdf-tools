@@ -1,7 +1,5 @@
 import type { Worker as Tesseract } from 'tesseract.js';
-
-/** Languages whose data ships with the site (`scripts/copy-ocr-assets.mjs`). */
-export type OcrLanguage = 'eng' | 'pol';
+import type { OcrLanguage } from './languages';
 
 export interface TextRecognizer {
   /**

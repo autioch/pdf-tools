@@ -13,3 +13,6 @@ export { registerOffline } from './register';
  * installed. `onChange` is called at once and after every change.
  */
 export { watchInstall } from './install';
+
+/** The page runs as an installed app (its own window or the home screen), not in a tab. */
+export { runsInstalled } from './install';

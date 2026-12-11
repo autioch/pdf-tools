@@ -55,3 +55,23 @@ test('lists icons that load, for installing and the home screen', async ({ page 
     expect(response.headers()['content-type'], src).toContain(type);
   }
 });
+
+test('keeps a text recognition language for offline use', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByText('Works offline:')).toBeVisible({ timeout: 15_000 });
+  await page.getByText('Text recognition offline').click();
+  const french = page.getByRole('listitem').filter({ hasText: 'French' });
+  await expect(french).toContainText('691 KB');
+  await page.getByRole('button', { name: 'Keep French for offline use' }).click();
+  await expect(page.getByText('French is on this device now.')).toBeVisible({ timeout: 30_000 });
+  await expect(french).toContainText('On this device');
+  await expect(page.getByRole('listitem').filter({ hasText: 'German' })).toContainText('1.3 MB');
+  // Kept apart from the page's own files, so an update of the site doesn't drop it.
+  const cachedIn = await page.evaluate(async () => {
+    for (const name of await caches.keys()) {
+      if (await (await caches.open(name)).match('/ocr/fra.traineddata.gz')) return name;
+    }
+    return null;
+  });
+  expect(cachedIn).toMatch(/^pdf-tools-assets-[0-9a-f]{12}$/);
+});

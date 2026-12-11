@@ -7,7 +7,7 @@ import {
   ref,
   slot,
 } from '@lib/dom';
-import type { OcrLanguage } from '@lib/ocr';
+import { isOcrLanguage, type OcrLanguage } from '@lib/ocr';
 import type { ImageFit, PageNumberPosition, PageSize, PdfReport } from '@lib/pdf';
 import { formatBytes, pluralize } from '@shared';
 import {
@@ -479,7 +479,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     delegate(el.list, 'change', 'select[data-ref="ocr-language"]', (_event, select) => {
       const id = select.closest<HTMLElement>('[data-id]')?.dataset['id'];
       const { value } = select as HTMLSelectElement;
-      if (id && (value === 'eng' || value === 'pol')) handlers.onOcrLanguage(id, value);
+      if (id && isOcrLanguage(value)) handlers.onOcrLanguage(id, value);
     }),
     delegate(el.list, 'change', 'input[data-ref="stamp-file"]', (_event, input) => {
       const row = input.closest<HTMLElement>('[data-id]');
@@ -763,7 +763,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
       case 'merging': {
         const { progress } = state.phase;
         if (progress?.stage === 'ocr-setup') {
-          return 'Getting the text reader ready (about 4 MB the first time)…';
+          return 'Getting the text reader ready (up to 4 MB the first time)…';
         }
         if (progress?.stage === 'ocr') {
           return `Reading the text of “${progress.name}”, page ${progress.done + 1} of ${progress.total}…`;

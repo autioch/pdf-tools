@@ -179,8 +179,9 @@ down to `lib/` or `shared/`.
 - pdf.js draws in our worker without a `document`: `render-worker.ts` passes
   `OffscreenCanvasFactory` and `NoFilterFactory`, or pages with large images fail. Test
   rendering with scans, not blank pages.
-- The service worker precaches `/` and `/_astro/*` and caches `/pdfjs/*` and `/ocr/*` on use. A
-  runtime file elsewhere needs adding to `scripts/service-worker.mjs` to work offline.
+- The service worker precaches `/` and `/_astro/*` and caches `/pdfjs/*` and `/ocr/*` on use, in
+  a cache kept across updates until those files change. A runtime file elsewhere needs adding to
+  `scripts/service-worker.mjs` to work offline.
 - PNG icons and `og-image.png` are rendered from SVG by `scripts/icons.mjs` and
   `scripts/og-image.mjs` and committed; rerun after changing the source.
 - `@astrojs/sitemap` skips unlisted pages via the filter in `astro.config.mjs`; add new ones there.
