@@ -53,6 +53,7 @@ test('says when every file matches the first', async ({ page }) => {
   await page
     .locator('[data-ref="input"]')
     .setInputFiles([await textPdf('a.pdf', ['Same']), await textPdf('b.pdf', ['Same'])]);
+  await expect(page.getByText('2 files · 2 pages')).toBeVisible();
   await page.getByLabel('Compare with the first file').check();
   await expect(page.getByRole('status').first()).toHaveText('Every file matches “a.pdf”.');
   await expect(page.getByRole('button', { name: 'Save report' })).toBeDisabled();
