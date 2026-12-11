@@ -25,7 +25,7 @@ Visitor-facing text follows the `english-copy` skill.
 ## Open decisions
 
 - **D6 Content pages as separate routes**: accepted, but parked until the features are complete.
-  Affects C8, C9.
+  Affects C8.
 - **D7 Name, logo and redesign brief**: at the very end. Until then keep "PDF Tools". Needed
   before T1, T3 and X1.
 
@@ -77,25 +77,13 @@ Visitor-facing text follows the `english-copy` skill.
 
 ### Next: site basics and content pages (D6, Ready since 2026-12-10)
 
-Order: C9, C8. Plain markup in the current style;
+Order: C8. Plain markup in the current style;
 the design comes with X1. All copy goes through the `english-copy` skill. Each page uses `BaseLayout`, has its own title
 and description, and adds itself to `SITE_LINKS` in `src/components/site-links.ts` (B1's
 navigation): Privacy and About with `header: true`, all of them in the footer, in the order
 Privacy, About, FAQ, Tips, then Licenses and Source code. Facts need sources linked inline.
 
 - **C8 Changelog · P3 · Ready** — a hand-kept `CHANGELOG.md` rendered on `/changelog`.
-- **C9 How each feature works · P2 · Ready** — collects every question the maintainer asks about how
-  PDF and our features work, answered in plain words. So far: what "Other" in the size bar is
-  (structure, metadata, annotations and forms, bookmarks, colour profiles, attachments, space
-  left by edits; see F20); why some files have a password that only limits editing (bank
-  statements; we open them without one). One section per feature (merge, split, pages, rotate,
-  passwords, make smaller, OCR, offline): what happens to the file, step by step, in plain words,
-  and its limits. E.g. "Make it smaller" re-encodes large images as JPEG at a chosen quality and
-  resolution and keeps one copy of repeated fonts and images; text and vector drawings stay as
-  they are. Also from 2026-12-09: a password and encryption are the same thing in PDF, and an
-  owner-only password just stores flags; page size is separate from scan resolution (why "fit to
-  A4" doesn't touch DPI); why "Sign with Adobe" and similar services upload the file; why we
-  don't convert Word files. Answers in `docs/research.md` (research batch 2).
 
 ### Last: review, identity and design (D7)
 

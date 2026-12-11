@@ -1,0 +1,183 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="How it works · PDF Tools"
+  description="What happens to your file in each tool, step by step: merging, splitting, pages, passwords, making files smaller, text recognition, flattening and offline use."
+>
+  <article class="space-y-10 text-neutral-700">
+    <header class="space-y-3">
+      <h1 class="text-3xl font-bold tracking-tight text-neutral-900 sm:text-4xl">
+        How each tool works
+      </h1>
+      <p>
+        Everything below happens in your browser, on your device. Your original files are never
+        changed: each tool builds a new file and saves that.
+      </p>
+    </header>
+
+    <section class="space-y-3" aria-labelledby="merge">
+      <h2 id="merge" class="text-xl font-semibold text-neutral-900">
+        Merging
+      </h2>
+      <p>
+        The pages of each file are copied, in the order you set, into one new PDF. Their text, fonts
+        and drawings are copied as they are, so nothing is re-rendered or loses quality. Bookmarks
+        and form fields come along. Images you add become pages: on an A4 page with margins unless
+        you choose otherwise on the image’s card.
+      </p>
+      <p>
+        A few things are left out on purpose: scripts, actions that open other programs or send form
+        data somewhere, and attached files. Digital signatures don’t survive either, since any
+        change to a signed file breaks the signature; the report after saving warns you when a file
+        was signed.
+      </p>
+    </section>
+
+    <section class="space-y-3" aria-labelledby="split">
+      <h2 id="split" class="text-xl font-semibold text-neutral-900">
+        Splitting
+      </h2>
+      <p>
+        “Separate PDFs in a ZIP” builds several new PDFs instead of one: one per page, one per group
+        of pages, or one per range you type. They go into a single ZIP file, so your browser saves
+        one download instead of many.
+      </p>
+    </section>
+
+    <section class="space-y-3" aria-labelledby="pages">
+      <h2 id="pages" class="text-xl font-semibold text-neutral-900">
+        Choosing and turning pages
+      </h2>
+      <p>
+        You can keep only some pages of a file, or all but some, in any order. Turning a page
+        doesn’t redraw it: the PDF only records that the page should be shown turned, so the page
+        loses nothing. Pages that look blank are found by drawing each page small and counting how
+        much of it isn’t paper-colored.
+      </p>
+      <p>
+        “Page size” is separate from image resolution. A page’s size is its paper size, in points (a
+        point is 1/72 of an inch). Fitting pages to A4 or Letter scales each page onto new paper of
+        that size and leaves the images inside as sharp as they were.
+      </p>
+    </section>
+
+    <section class="space-y-3" aria-labelledby="passwords">
+      <h2 id="passwords" class="text-xl font-semibold text-neutral-900">
+        Passwords
+      </h2>
+      <p>
+        In a PDF, a password and encryption are the same thing. A password that’s needed to open a
+        file encrypts its contents; without it, nobody can read them. When you type the password on
+        a file’s card, your browser decrypts the file on your device and the copy in the new file
+        isn’t encrypted.
+      </p>
+      <p>
+        “Protect with a password” encrypts the new file with AES-256, the strongest method PDF
+        offers. A lost password can’t be recovered, by us or anyone else.
+      </p>
+      <p>
+        Some files, bank statements for example, open without a password but still say they’re
+        protected. They are encrypted with an empty password and carry a second, “owner” password
+        that only stores flags such as “no printing” or “no copying”. Programs are asked to respect
+        those flags; the encryption doesn’t enforce them. This site opens such files without asking,
+        keeps the flags in the result, and removes them only if you tick “Remove the restrictions”.
+      </p>
+    </section>
+
+    <section class="space-y-3" aria-labelledby="smaller">
+      <h2 id="smaller" class="text-xl font-semibold text-neutral-900">
+        Making files smaller
+      </h2>
+      <p>
+        Every saved file already stores fonts and images that appear several times only once. “Make
+        it smaller” goes further:
+      </p>
+      <ul class="list-disc space-y-2 pl-5">
+        <li>It drops copies of the standard fonts that every PDF reader already has.</li>
+        <li>
+          It scales large photos and scans down to 150 dpi (“Good for screens”) or 100 dpi
+          (“Smallest”) and saves them as JPEG. An image is only replaced if the new copy is at least
+          10% smaller.
+        </li>
+        <li>
+          Diagrams and screenshots with few colors are scaled down but stay lossless, so their lines
+          and letters stay crisp. Untick “Keep diagrams and screenshots sharp” to save them as JPEG
+          too.
+        </li>
+      </ul>
+      <p>
+        Text and vector drawings aren’t touched, so they stay sharp at any zoom. A file that is
+        mostly text is already small, so it won’t shrink much.
+      </p>
+    </section>
+
+    <section class="space-y-3" aria-labelledby="ocr">
+      <h2 id="ocr" class="text-xl font-semibold text-neutral-900">
+        Text recognition
+      </h2>
+      <p>
+        A scan is a picture of a page, so you can’t search or copy its text. “Make the text
+        searchable” draws each page at 300 dpi and reads the text with Tesseract, an open-source OCR
+        engine, running inside your browser. The recognized text is laid over the page as an
+        invisible layer: the page looks the same, but you can now search and select its words.
+      </p>
+      <p>
+        The engine and its English and Polish language data download from this site the first time
+        you use it, then stay in your browser’s cache. Reading takes a few seconds per page, and
+        handwriting or poor scans give poor results.
+      </p>
+    </section>
+
+    <section class="space-y-3" aria-labelledby="flatten">
+      <h2 id="flatten" class="text-xl font-semibold text-neutral-900">
+        Flattening forms and notes
+      </h2>
+      <p>
+        Filled-in form fields, comments and stamps normally float above the page, and each PDF
+        reader draws them its own way. “Flatten forms and notes” draws them onto the page itself, so
+        they print the same everywhere and can no longer be changed. Links keep working.
+      </p>
+    </section>
+
+    <section class="space-y-3" aria-labelledby="size">
+      <h2 id="size" class="text-xl font-semibold text-neutral-900">
+        What “Other” means in a file’s size
+      </h2>
+      <p>
+        A file’s details show what takes up its space: images, fonts, page content, attachments and
+        metadata. “Other” is the rest: the file’s structure and cross-reference table, form fields
+        and notes, bookmarks, color profiles, and space left behind by earlier edits.
+      </p>
+    </section>
+
+    <section class="space-y-3" aria-labelledby="offline">
+      <h2 id="offline" class="text-xl font-semibold text-neutral-900">
+        Working offline
+      </h2>
+      <p>
+        The first time the page loads, a small background script (a service worker) saves a copy of
+        the site’s files in your browser. Next time, the page opens from that copy if there’s no
+        connection, and checks for a newer version when there is.
+      </p>
+    </section>
+
+    <section class="space-y-3" aria-labelledby="not">
+      <h2 id="not" class="text-xl font-semibold text-neutral-900">
+        What it can’t do, and why
+      </h2>
+      <ul class="list-disc space-y-2 pl-5">
+        <li>
+          Word, Excel and PowerPoint files: turning them into PDFs that look right takes an office
+          suite, tens of megabytes to download. The program you made the file in can already save it
+          as PDF.
+        </li>
+        <li>
+          Signing services such as Adobe Acrobat Sign: they send your file to their servers and
+          email it to the people who sign. That can’t work without uploading it.
+        </li>
+      </ul>
+    </section>
+  </article>
+</BaseLayout>
