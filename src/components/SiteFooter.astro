@@ -9,7 +9,7 @@ import { isCurrent, REPO_URL, SITE_LINKS } from './site-links';
         {SITE_LINKS.map((link) => (
           <li>
             <a
-              class="footer-link inline-block pointer-coarse:min-h-11 pointer-coarse:py-3 aria-[current=page]:text-neutral-900"
+              class="footer-link inline-block pointer-coarse:min-h-11 pointer-coarse:min-w-11 pointer-coarse:py-3 aria-[current=page]:text-neutral-900"
               href={link.href}
               aria-current={isCurrent(link.href, Astro.url.pathname) ? 'page' : undefined}
             >
