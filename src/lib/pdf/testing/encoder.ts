@@ -13,6 +13,7 @@ export const nodeEncoder: ImageEncoder = async ({
   height,
   maxSide,
   quality,
+  output,
 }) => {
   try {
     let source: Image | Canvas;
@@ -34,9 +35,21 @@ export const nodeEncoder: ImageEncoder = async ({
     const w = Math.max(1, Math.round(source.width * scale));
     const h = Math.max(1, Math.round(source.height * scale));
     const canvas = createCanvas(w, h);
-    canvas.getContext('2d').drawImage(source, 0, 0, w, h);
+    const context = canvas.getContext('2d');
+    context.drawImage(source, 0, 0, w, h);
+    if (output === 'pixels' && format !== 'jpeg') {
+      const rgba = context.getImageData(0, 0, w, h).data;
+      const step = format === 'rgb' ? 3 : 1;
+      const samples = new Uint8Array(w * h * step);
+      for (let pixel = 0; pixel < w * h; pixel++) {
+        for (let channel = 0; channel < step; channel++) {
+          samples[pixel * step + channel] = rgba[pixel * 4 + channel] ?? 0;
+        }
+      }
+      return { bytes: samples, width: w, height: h, format };
+    }
     const bytes = await canvas.encode('jpeg', Math.round(quality * 100));
-    return { bytes: new Uint8Array(bytes), width: w, height: h };
+    return { bytes: new Uint8Array(bytes), width: w, height: h, format: 'jpeg' };
   } catch {
     return null;
   }

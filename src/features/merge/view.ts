@@ -72,6 +72,8 @@ export interface MergeViewHandlers {
   onView(view: ListView): void;
   /** "Make it smaller" turned off (null) or set to a level. */
   onShrink(level: ShrinkLevel | null): void;
+  /** "Keep diagrams and screenshots sharp" ticked or not. */
+  onKeepSharp(keep: boolean): void;
   onPageSize(size: PageSize | null): void;
   onPageNumbers(position: PageNumberPosition | null): void;
   /** "Flatten forms and notes" ticked or not. */
@@ -162,6 +164,8 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     listBox: ref(root, 'list-box', HTMLElement),
     shrink: ref(root, 'shrink', HTMLInputElement),
     shrinkLevel: ref(root, 'shrink-level', HTMLSelectElement),
+    keepSharpRow: ref(root, 'keep-sharp-row', HTMLElement),
+    keepSharp: ref(root, 'keep-sharp', HTMLInputElement),
     shrinkHint: ref(root, 'shrink-hint', HTMLElement),
     shrinkAdvice: ref(root, 'shrink-advice', HTMLElement),
     pageSize: ref(root, 'page-size', HTMLSelectElement),
@@ -262,6 +266,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     handlers.onShrink(el.shrink.checked && isShrinkLevel(level) ? level : null);
   };
 
+  const onKeepSharpChange = () => handlers.onKeepSharp(el.keepSharp.checked);
   const onFlattenChange = () => handlers.onFlatten(el.flatten.checked);
   const onProtectChange = () => {
     handlers.onProtect(el.protect.checked);
@@ -283,6 +288,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
   el.numbersAt.addEventListener('change', onNumbersChange);
   el.shrinkLevel.addEventListener('change', onShrinkChange);
   el.flatten.addEventListener('change', onFlattenChange);
+  el.keepSharp.addEventListener('change', onKeepSharpChange);
   el.protect.addEventListener('change', onProtectChange);
   el.password.addEventListener('input', onPasswordInput);
   el.showPassword.addEventListener('change', onShowPassword);
@@ -700,6 +706,9 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
       el.shrinkAdvice.textContent = advice ? `${advice} ` : '';
       el.shrinkHint.hidden = advice === null && state.shrink === null;
       el.shrinkLevel.disabled = merging;
+      el.keepSharpRow.hidden = state.shrink === null;
+      el.keepSharp.checked = state.keepSharp;
+      el.keepSharp.disabled = merging;
       if (state.shrink) el.shrinkLevel.value = state.shrink;
       el.pageSize.value = state.pageSize ?? '';
       el.pageSize.disabled = merging;
@@ -757,6 +766,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
       el.numbersAt.removeEventListener('change', onNumbersChange);
       el.shrinkLevel.removeEventListener('change', onShrinkChange);
       el.flatten.removeEventListener('change', onFlattenChange);
+      el.keepSharp.removeEventListener('change', onKeepSharpChange);
       el.protect.removeEventListener('change', onProtectChange);
       el.password.removeEventListener('input', onPasswordInput);
       el.showPassword.removeEventListener('change', onShowPassword);

@@ -528,6 +528,13 @@ letters and lines. The same pixel count stored losslessly is often smaller than 
 image has large flat areas and few colors. For photos JPEG is the right choice. → F37 (D19):
 an option to keep such images lossless and only scale them down.
 
+**Since F37** (2026-12-11): Flate images with PNG (10–15) or TIFF (2) predictors are read too.
+With "Keep diagrams and screenshots sharp" on (the default), a Flate image with at most 256
+distinct colors is scaled down and stored as Flate; anything with more colors still becomes
+JPEG. A screenshot with smoothed text can have thousands of colors (a sample screenshot sent by
+the maintainer had about 11,500), so it counts as a photo. Revisit the rule if that shows up as
+smudged text.
+
 **Not planned**: writing JPEG 2000 (no encoder in browsers, poor support in older viewers) and
 JBIG2 (the lossy mode is the Xerox number-swapping risk; the lossless encoder would be a large
 WebAssembly dependency).

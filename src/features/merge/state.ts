@@ -108,6 +108,8 @@ export interface MergeState {
   readonly view: ListView;
   /** "Make it smaller": off when null. */
   readonly shrink: ShrinkLevel | null;
+  /** "Keep diagrams and screenshots sharp": images with few colors stay lossless. */
+  readonly keepSharp: boolean;
   /** "Page size": every page fitted to this paper, or kept as is when null. */
   readonly pageSize: PageSize | null;
   /** "Add page numbers": off when null. */
@@ -130,6 +132,7 @@ export const initialState: MergeState = {
   output: 'merge',
   view: 'cards',
   shrink: null,
+  keepSharp: true,
   pageSize: null,
   pageNumbers: null,
   flatten: false,
@@ -296,6 +299,11 @@ export const pdfBlob = (item: MergeItem): Blob =>
 
 /** A file name without its extension (`photo.jpg` → `photo`). */
 export const baseName = (name: string): string => name.replace(/\.[^.]+$/, '') || name;
+
+export function setKeepSharp(state: MergeState, keepSharp: boolean): MergeState {
+  if (state.keepSharp === keepSharp || state.phase.kind === 'merging') return state;
+  return { ...state, keepSharp, phase: IDLE };
+}
 
 export function setShrink(state: MergeState, shrink: ShrinkLevel | null): MergeState {
   if (state.shrink === shrink || state.phase.kind === 'merging') return state;
