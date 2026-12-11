@@ -16,6 +16,11 @@ maintainer's choice; the rest are defaults the maintainer accepted. Work still t
 - **What the site doesn't do, and why**, for visitors and for us: `/not-supported/`
   (`src/pages/not-supported.astro`). A feature the maintainer rejects is removed from
   `BACKLOG.md` and added there with its reason (maintainer).
+- **The site organizes PDFs; it doesn't write on them** (maintainer). Pages, order, size, safety
+  and the output format are in scope. Editing text, adding notes or drawings and filling in forms
+  belong in the source file or a PDF editor, before or after. Page numbers, watermarks and a
+  signature or stamp picture are the exceptions already built: they add to a page and change
+  nothing on it.
 - **No HSTS preload** (maintainer). It would cover all of `jakub.page`, takes months to undo,
   and `.page` is HTTPS-only in browsers already.
 - **D7 Name and logo** wait until the end (see `BACKLOG.md`). Until then "PDF Tools". Never
@@ -77,6 +82,5 @@ maintainer's choice; the rest are defaults the maintainer accepted. Work still t
 
 ## Competitors
 
-The comparison is on the unlisted page `/research/` (`src/pages/research.astro`), with sources.
 Popular web tools upload files and ration free use; only desktop apps, browsers' own viewers,
 self-hosted Stirling PDF and this site keep files on the device.

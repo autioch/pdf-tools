@@ -36,10 +36,6 @@
     "reason": "The worker side of the same pattern; T5 in BACKLOG.md."
   },
   {
-    "key": "Code: the same 4+ statements: src/pages/research.astro",
-    "reason": "Rows of a data table with the same fields."
-  },
-  {
     "key": "long file: src/features/merge/controller.ts",
     "reason": "The merge tool grew with each feature; the UI/UX phase rewrites the view and controller, split them then."
   },
@@ -58,10 +54,6 @@
   {
     "key": "lint exception: src/lib/pdf/text/excerpt.ts eslint-disable-next-line no-control-regex",
     "reason": "Control characters are what the regex removes from extracted text."
-  },
-  {
-    "key": "long file: src/pages/research.astro",
-    "reason": "Mostly the comparison table’s data."
   },
   {
     "key": "long file: scripts/check-dupes.mjs",
