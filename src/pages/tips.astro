@@ -1,0 +1,82 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Tips · PDF Tools"
+  description="How to remove a password you know from a PDF, make a PDF smaller, scan paper to PDF with your phone and merge PDFs on a phone."
+>
+  <article class="space-y-10 text-neutral-700">
+    <h1 class="text-3xl font-bold tracking-tight text-neutral-900 sm:text-4xl">Tips</h1>
+
+    <section class="space-y-3" aria-labelledby="password">
+      <h2 id="password" class="text-xl font-semibold text-neutral-900">
+        Remove a password you know
+      </h2>
+      <ol class="list-decimal space-y-2 pl-5">
+        <li>Add the PDF. Its card asks for the password.</li>
+        <li>Type the password and press Unlock.</li>
+        <li>Press Save PDF. The new file opens without a password.</li>
+      </ol>
+      <p>
+        Some PDFs open without a password but don’t allow printing, copying or editing. To save a
+        copy without those limits, tick “Remove the restrictions” before saving. Only do this with
+        files you have the right to change.
+      </p>
+      <p>
+        This site can’t open a PDF if you don’t know its password, and it won’t help you get around
+        one.
+      </p>
+    </section>
+
+    <section class="space-y-3" aria-labelledby="smaller">
+      <h2 id="smaller" class="text-xl font-semibold text-neutral-900">
+        Make a PDF smaller
+      </h2>
+      <ol class="list-decimal space-y-2 pl-5">
+        <li>Add the PDF.</li>
+        <li>Tick “Make it smaller”.</li>
+        <li>Press Save PDF, or Merge PDFs if you added several.</li>
+      </ol>
+      <p>
+        This works by shrinking large photos and scans, so a scanned document can get much smaller.
+        A file that is mostly text is already small and won’t change much. Diagrams and screenshots
+        stay sharp; untick “Keep diagrams and screenshots sharp” if you’d rather have a smaller
+        file.
+      </p>
+    </section>
+
+    <section class="space-y-3" aria-labelledby="scan">
+      <h2 id="scan" class="text-xl font-semibold text-neutral-900">
+        Scan paper to PDF with your phone
+      </h2>
+      <p>Your phone can already do this, with no extra app:</p>
+      <ul class="list-disc space-y-2 pl-5">
+        <li>
+          iPhone: in the Notes app, open a note, tap the camera button and choose Scan Documents.
+          The Files app has the same option in its ⋯ menu.
+        </li>
+        <li>Android: in the Google Drive app, tap + and choose Scan.</li>
+      </ul>
+      <p>
+        Then add the scans here to put them in one file, make it smaller or make the text
+        searchable: when a file looks like a scan, its card offers “Make the text searchable”.
+      </p>
+    </section>
+
+    <section class="space-y-3" aria-labelledby="phone">
+      <h2 id="phone" class="text-xl font-semibold text-neutral-900">
+        Merge PDFs on a phone
+      </h2>
+      <ol class="list-decimal space-y-2 pl-5">
+        <li>Open this site and tap the box to choose files from your phone.</li>
+        <li>Put them in order with the move buttons or the drag handle on each card.</li>
+        <li>Tap Merge PDFs. The file is saved where your browser keeps downloads.</li>
+      </ol>
+      <p>
+        Everything happens on the phone, so very large scans may take a while or run out of memory.
+        If that happens, merge them in smaller groups or tick “Make it smaller”.
+      </p>
+    </section>
+  </article>
+</BaseLayout>
