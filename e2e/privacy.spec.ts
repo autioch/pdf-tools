@@ -1,5 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from './fixtures';
+import { expect, expectAccessible, test } from './fixtures';
 
 test('the privacy page explains where files go and how to check it', async ({ page }) => {
   await page.goto('/privacy/');
@@ -14,8 +13,7 @@ test('the privacy page explains where files go and how to check it', async ({ pa
   ]) {
     await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
   }
-  const { violations } = await new AxeBuilder({ page }).analyze();
-  expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
+  await expectAccessible(page);
 });
 
 test('the page states the CSP rule the site is really served with', async ({ page }) => {

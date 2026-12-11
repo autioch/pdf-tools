@@ -1,5 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from './fixtures';
+import { expect, expectAccessible, test } from './fixtures';
 
 test('the about page says who makes the site, why and how', async ({ page }) => {
   await page.goto('/');
@@ -18,6 +17,5 @@ test('the about page says who makes the site, why and how', async ({ page }) => 
 
 test('the about page is accessible', async ({ page }) => {
   await page.goto('/about/');
-  const { violations } = await new AxeBuilder({ page }).analyze();
-  expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
+  await expectAccessible(page);
 });

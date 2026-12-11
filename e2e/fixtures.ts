@@ -1,4 +1,5 @@
-import { test as base, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { test as base, expect, type Page } from '@playwright/test';
 import { PDFDocument } from '@cantoo/pdf-lib';
 
 /** Build a PDF with `pageCount` pages; page N has width 100 + N so order is verifiable. */
@@ -88,5 +89,22 @@ export const test = base.extend<{ guard: undefined }>({
     { auto: true },
   ],
 });
+
+/**
+ * Fails on serious or critical axe issues; minor ones are reviewed by hand. Legacy mode runs the
+ * whole check in the page: the default finishes it in a second, blank page, and in CI's Firefox
+ * that step sometimes never returned. It only skips cross-origin iframes, and the site has none.
+ */
+export async function expectAccessible(page: Page, state = page.url()) {
+  const { violations } = await new AxeBuilder({ page }).setLegacyMode().analyze();
+  const blocking = violations
+    .filter((v) => v.impact === 'serious' || v.impact === 'critical')
+    .map(
+      (v) =>
+        `${state}: ${v.id} ${v.help}\n` +
+        v.nodes.map((n) => `  ${n.target.join(' ')}: ${n.failureSummary ?? ''}`).join('\n'),
+    );
+  expect(blocking).toEqual([]);
+}
 
 export { expect };
