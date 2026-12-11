@@ -11,6 +11,8 @@ const report = (overrides: Partial<PdfReport> = {}): PdfReport => ({
   formFields: 0,
   links: 2,
   bookmarks: false,
+  tagged: false,
+  language: null,
   scripts: false,
   attachments: false,
   locked: false,
@@ -35,6 +37,12 @@ describe('describeReport', () => {
     expect(value(lines, 'Password')).toBe('None');
     expect(value(lines, 'Scripts or attachments')).toBe('None');
     expect(value(lines, 'Fonts not in the file')).toBeUndefined();
+    expect(value(lines, 'Accessibility')).toBe('Not tagged');
+  });
+
+  it('says whether the file is tagged and which language it is in', () => {
+    const lines = describeReport(report({ tagged: true, language: 'pl' }));
+    expect(value(lines, 'Accessibility')).toBe('Tagged, Polish');
   });
 
   it('points to text recognition when no page has text, and counts partial ones', () => {

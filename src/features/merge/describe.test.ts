@@ -2,6 +2,7 @@ import type { PdfInfo } from '@lib/pdf';
 import { describe, expect, it } from 'vitest';
 import {
   createDateFormatter,
+  describeAccessibility,
   describeFile,
   describeFonts,
   describePageSizes,
@@ -47,6 +48,8 @@ const info = (overrides: Partial<PdfInfo> = {}): PdfInfo => ({
     attachments: false,
     riskyActions: false,
     signed: false,
+    tagged: false,
+    language: null,
   },
   excerpt: 'Hello world',
   fonts: [],
@@ -71,6 +74,7 @@ describe('describeFile', () => {
       created: '2024-03-01',
       modified: null,
       interactive: 'None',
+      accessibility: 'Not tagged',
     });
   });
 
@@ -109,6 +113,8 @@ describe('describeFile', () => {
           attachments: true,
           riskyActions: true,
           signed: false,
+          tagged: true,
+          language: 'en-US',
         },
       }),
       file,
@@ -118,7 +124,20 @@ describe('describeFile', () => {
       expect.stringContaining('scripts'),
       expect.stringContaining('open programs'),
       expect.stringContaining('attached files'),
+      expect.stringContaining('screen readers'),
     ]);
+  });
+
+  it('says whether a file is tagged for screen readers, and its language', () => {
+    const features = info().features;
+    expect(describeAccessibility(features)).toBe('Not tagged');
+    expect(describeAccessibility({ ...features, tagged: true })).toBe('Tagged');
+    expect(describeAccessibility({ ...features, tagged: true, language: 'en-US' })).toBe(
+      'Tagged, American English',
+    );
+    expect(describeAccessibility({ ...features, language: 'x-made-up!' })).toBe(
+      'Not tagged, x-made-up!',
+    );
   });
 
   it('names what a file’s owner forbids, and says the merged file keeps it', () => {

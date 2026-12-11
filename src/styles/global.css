@@ -59,7 +59,7 @@
   --col-order: 7rem;
   --col-remove: 2.5rem;
   --file-columns: 2rem 16rem var(--col-order) 17rem 15rem 12rem 16rem 4.5rem 8rem 6rem 10rem 12rem
-    10rem 10rem 5rem 10rem 10rem 10rem 16rem var(--col-remove);
+    10rem 10rem 5rem 10rem 10rem 10rem 16rem 12rem var(--col-remove);
 }
 
 @media (pointer: coarse) {
@@ -221,10 +221,13 @@
   & [data-col='fact-interactive'] {
     grid-column: 18;
   }
-  & [data-col='size'] {
+  & [data-col='fact-accessibility'] {
     grid-column: 19;
   }
-  & [data-col='remove'] {
+  & [data-col='size'] {
     grid-column: 20;
+  }
+  & [data-col='remove'] {
+    grid-column: 21;
   }
 }

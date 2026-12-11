@@ -1,6 +1,6 @@
 import type { PdfReport } from '@lib/pdf';
 import { formatBytes, pluralize } from '@shared';
-import { describeLimits } from './describe';
+import { describeAccessibility, describeLimits } from './describe';
 
 /** One line of the report: what it is about, and what the file has. */
 export interface ReportLine {
@@ -42,6 +42,7 @@ export function describeReport(report: PdfReport): ReportLine[] {
     { label: 'Form fields', value: countOrNone(report.formFields) },
     { label: 'Web links', value: countOrNone(report.links) },
     { label: 'Bookmarks', value: report.bookmarks ? 'Yes' : 'None' },
+    { label: 'Accessibility', value: describeAccessibility(report) },
     { label: 'Password', value: report.locked ? 'Needed to open it' : 'None' },
     {
       label: 'Limits',

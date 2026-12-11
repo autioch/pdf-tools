@@ -65,6 +65,10 @@ export interface PdfFeatures {
   readonly riskyActions: boolean;
   /** A digital signature (or a document timestamp). It can't carry over to a new file. */
   readonly signed: boolean;
+  /** Tagged for assistive technology: a structure tree that gives reading order and roles. */
+  readonly tagged: boolean;
+  /** The document's language (`/Lang`), e.g. "en-US"; null when not set. */
+  readonly language: string | null;
 }
 
 export interface PdfInfo {

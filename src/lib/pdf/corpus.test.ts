@@ -103,6 +103,7 @@ describe.each(CORPUS)('$file', (entry) => {
     expect(report.textPages).toBeGreaterThanOrEqual(withText);
     expect(report.formFields > 0).toBe(facts.fields.length > 0);
     expect(report.bookmarks).toBe(facts.outline.length > 0);
+    expect(report.tagged).toBe(facts.pages.some((page) => page.roles.length > 0));
     expect(report).toMatchObject({ scripts: false, attachments: false, locked: false });
     expect(report.title).toBe('Report');
   });

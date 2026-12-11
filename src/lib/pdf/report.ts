@@ -20,6 +20,10 @@ export interface PdfReport {
   /** Links to web addresses. */
   readonly links: number;
   readonly bookmarks: boolean;
+  /** Tagged for screen readers (see `PdfFeatures.tagged`). */
+  readonly tagged: boolean;
+  /** The document's language, e.g. "en-US"; null when not set. */
+  readonly language: string | null;
   /** JavaScript or attachments; the merge removes both, so this should stay false. */
   readonly scripts: boolean;
   readonly attachments: boolean;
@@ -72,6 +76,8 @@ export async function reportPdf({ name, bytes, password }: PdfSource): Promise<P
     formFields: features.formFields,
     links: features.links,
     bookmarks: features.bookmarks,
+    tagged: features.tagged,
+    language: features.language,
     scripts: features.javascript,
     attachments: features.attachments,
     locked: encrypted && !limitsOnly && password !== '',

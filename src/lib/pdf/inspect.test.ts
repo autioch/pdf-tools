@@ -138,7 +138,7 @@ describe('inspectPdf', () => {
     expect(images + fonts + content + attachments + metadata + other).toBe(total);
   });
 
-  it('detects form fields, bookmarks, JavaScript and attachments', async () => {
+  it('detects form fields, bookmarks, JavaScript, attachments, tags and language', async () => {
     const plain = await inspect(() => undefined);
     expect(plain.features).toEqual({
       formFields: 0,
@@ -148,6 +148,8 @@ describe('inspectPdf', () => {
       attachments: false,
       riskyActions: false,
       signed: false,
+      tagged: false,
+      language: null,
     });
 
     const rich = await inspect(async (doc) => {
@@ -166,6 +168,12 @@ describe('inspectPdf', () => {
         ctx.obj({ S: 'JavaScript', JS: PDFString.of('app.alert(1)') }),
       );
       await doc.attach(new TextEncoder().encode('hello'), 'notes.txt');
+      const paragraph = ctx.register(ctx.obj({ Type: 'StructElem', S: 'P' }));
+      doc.catalog.set(
+        PDFName.of('StructTreeRoot'),
+        ctx.obj({ Type: 'StructTreeRoot', K: paragraph }),
+      );
+      doc.setLanguage('pl-PL');
     });
     expect(rich.features).toEqual({
       formFields: 1,
@@ -175,7 +183,17 @@ describe('inspectPdf', () => {
       attachments: true,
       riskyActions: false,
       signed: false,
+      tagged: true,
+      language: 'pl-PL',
     });
+  });
+
+  it('calls an empty structure tree untagged', async () => {
+    const info = await inspect((doc) => {
+      doc.addPage(A4);
+      doc.catalog.set(PDFName.of('StructTreeRoot'), doc.context.obj({ Type: 'StructTreeRoot' }));
+    });
+    expect(info.features.tagged).toBe(false);
   });
 
   it('counts form fields once each, and only links to web addresses', async () => {

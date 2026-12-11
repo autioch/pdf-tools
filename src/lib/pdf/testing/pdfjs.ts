@@ -20,6 +20,8 @@ export interface PdfFacts {
     readonly rotate: number;
     readonly text: string;
     readonly annotations: readonly string[];
+    /** Roles in the page's structure tree, depth first ("Document > P"); empty when untagged. */
+    readonly roles: readonly string[];
   }[];
   readonly outline: readonly string[];
   readonly fields: readonly string[];
@@ -108,6 +110,22 @@ export async function placedText(
 }
 
 /** Reads `bytes` with pdf.js and lists what a viewer would show. */
+interface StructNode {
+  readonly role?: string;
+  readonly children?: readonly StructNode[];
+}
+
+function structureRoles(root: StructNode | null): string[] {
+  const roles: string[] = [];
+  const visit = (node: StructNode, path: readonly string[]) => {
+    const here = node.role && node.role !== 'Root' ? [...path, node.role] : path;
+    if (here !== path) roles.push(here.join(' > '));
+    for (const child of node.children ?? []) visit(child, here);
+  };
+  if (root) visit(root, []);
+  return roles;
+}
+
 export async function readFacts(bytes: Uint8Array, password?: string): Promise<PdfFacts> {
   const { result, warnings } = await open(bytes, password, async (doc) => {
     const pages = [];
@@ -123,7 +141,15 @@ export async function readFacts(bytes: Uint8Array, password?: string): Promise<P
       const annotations = (await page.getAnnotations()).map(
         (annotation: { subtype: string }) => annotation.subtype,
       );
-      pages.push({ width: x2 - x1, height: y2 - y1, rotate: page.rotate, text, annotations });
+      const roles = structureRoles((await page.getStructTree()) as StructNode | null);
+      pages.push({
+        width: x2 - x1,
+        height: y2 - y1,
+        rotate: page.rotate,
+        text,
+        annotations,
+        roles,
+      });
     }
     const metadata = await doc.getMetadata();
     return {
