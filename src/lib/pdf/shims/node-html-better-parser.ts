@@ -1,4 +1,4 @@
-// Stands in for `node-html-better-parser` in the PDF worker (see docs/pdf-libraries.md, L2).
+// Stands in for `node-html-better-parser` in the PDF worker (see docs/pdf-libraries.md § Shims).
 // pdf-lib parses markup only to draw SVG and to read XFA forms, neither of which we do.
 export enum NodeType {
   ELEMENT_NODE = 1,

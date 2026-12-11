@@ -1,9 +1,8 @@
 # PDF Tools
 
-Simple, private PDF utilities at **[pdf.jakub.page](https://pdf.jakub.page)**.
-Everything runs locally in your browser — files are never uploaded.
-
-Currently available: **merge PDFs**.
+PDF utilities at **[pdf.jakub.page](https://pdf.jakub.page)** that run in your browser: files
+are never uploaded. Merge, split, choose and rotate pages, open password-protected files, make
+files smaller, make scans searchable, flatten forms.
 
 ## Development
 
@@ -14,13 +13,7 @@ npm install
 npm run dev
 ```
 
-Before committing:
-
-```bash
-npm run verify
-```
-
-See [CLAUDE.md](./CLAUDE.md) for architecture and conventions.
+Run `npm run verify` before committing. Architecture and conventions: [CLAUDE.md](./CLAUDE.md).
 
 Found a bug or have an idea? [Open an issue](https://github.com/autioch/pdf-tools/issues).
 

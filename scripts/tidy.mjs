@@ -2,7 +2,8 @@
 // cleanup, in one numbered list. Run it, fix what it lists, run it again. Two kinds:
 //   fix    — the gate's checks (knip, check-dupes); `verify` fails on them too.
 //   judge  — near misses a person decides on: shorter duplicates, long files, lint exceptions,
-//            TODOs, paths in the docs that no longer exist, bundles close to their budget.
+//            TODOs, bundles close to their budget, and docs that drift: history, plans or dates
+//            outside CHANGELOG.md and BACKLOG.md, broken paths, files over their length.
 // A judged finding that should stay goes into scripts/tidy-accepted.json with the reason; it is
 // then counted, not listed. An accepted entry that no longer matches anything is listed, so the
 // file doesn't rot. A cleanup that finds something by hand adds a check here.
@@ -74,17 +75,45 @@ for (const file of sources.filter((f) => !f.endsWith('.test.ts'))) {
   });
 }
 
-// Paths the docs name, such as `src/lib/pdf/merge.ts`, that no longer exist.
-const docs = ['CLAUDE.md', 'README.md', 'BACKLOG.md', 'SECURITY.md', ...files('docs', '.md')];
+// Docs (CLAUDE.md § Conventions, Docs): what is true now and why. CHANGELOG.md is history by
+// design; BACKLOG.md is the one place for plans and deadlines.
+const DOC_LINES = { 'CLAUDE.md': 220 };
+const DOC_MAX_LINES = 300;
+const HISTORY =
+  /\b(used to|previously|formerly|no longer|so far|nowadays|turned out|was (?:added|removed|changed|replaced|done|decided|fixed)|done on|answered on|measured on|compared on)\b/gi;
+const PLANS = /\b(for now|at the moment|currently|coming soon|in the future|later on|not yet)\b/gi;
+const DATE = /\b20\d\d-\d\d-\d\d\b/g;
+const docs = run('git', ['ls-files', '*.md'])
+  .output.split('\n')
+  .filter((f) => f && f !== 'CHANGELOG.md');
 for (const doc of docs) {
-  for (const [, path = ''] of readFileSync(doc, 'utf8').matchAll(
-    /`((?:src|scripts|e2e|docs|public|\.github)\/[\w./-]+)`/g,
-  )) {
-    if (
-      !existsSync(path.replace(/\/$/, '')) &&
-      !path.startsWith('public/pdfjs') &&
-      !path.startsWith('public/ocr')
-    ) {
+  const text = readFileSync(doc, 'utf8');
+  const lines = text.split('\n');
+  const limit = DOC_LINES[doc] ?? DOC_MAX_LINES;
+  if (lines.length > limit)
+    report('judge', `doc length: ${doc}`, `${lines.length} lines, limit ${limit}`);
+  lines.forEach((line, index) => {
+    const patterns = doc === 'BACKLOG.md' ? [HISTORY] : [HISTORY, PLANS, DATE];
+    for (const pattern of patterns) {
+      for (const [phrase] of line.matchAll(pattern)) {
+        report(
+          'judge',
+          `doc wording: ${doc} "${phrase.toLowerCase()}"`,
+          `line ${index + 1}: ${line.trim()}`,
+        );
+      }
+    }
+  });
+  // Paths and relative links that no longer resolve.
+  const dir = doc.includes('/') ? doc.slice(0, doc.lastIndexOf('/') + 1) : '';
+  const named = [...text.matchAll(/`((?:src|scripts|e2e|docs|public|\.github)\/[\w./-]+)`/g)].map(
+    (m) => m[1] ?? '',
+  );
+  const linked = [...text.matchAll(/\]\((?!https?:|#|mailto:)([^)#\s]+)/g)].map((m) =>
+    join(dir, m[1] ?? ''),
+  );
+  for (const path of [...named, ...linked]) {
+    if (!existsSync(path.replace(/\/$/, '')) && !/^public\/(pdfjs|ocr)/.test(path)) {
       report('judge', `doc path: ${doc} names ${path}`, 'missing; update or remove the reference');
     }
   }

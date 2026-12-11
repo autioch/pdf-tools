@@ -1,6 +1,6 @@
 // Astro integration: after the build, write dist/licenses.txt with the licence of everything the
 // site ships. The minified bundles lose the notices MIT and Apache-2.0 ask us to keep, so they
-// travel in this file instead (R1, C7). Vite's own `build.license` misses the worker bundles,
+// travel in this file instead. Vite's own `build.license` misses the worker bundles,
 // which hold pdf-lib and pdf.js, hence this script.
 import { readFile, writeFile } from 'node:fs/promises';
 import { readdirSync } from 'node:fs';

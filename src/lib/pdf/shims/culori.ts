@@ -1,4 +1,4 @@
-// Stands in for `culori` in the PDF worker (see docs/pdf-libraries.md, L2). pdf-lib uses it only
+// Stands in for `culori` in the PDF worker (see docs/pdf-libraries.md § Shims). pdf-lib uses it only
 // in `colorString`, for SVG drawing, which we don't do. Hex and `rgb()` colors still parse; for
 // anything else this returns undefined, and pdf-lib then throws "Unable to parse color".
 

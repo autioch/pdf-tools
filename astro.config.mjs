@@ -23,7 +23,7 @@ export default defineConfig({
     plugins: [tailwindcss()],
     resolve: {
       // pdf-lib's SVG, XFA and XMP helpers pull in about a fifth of the PDF worker; small shims
-      // cover what we use (docs/pdf-libraries.md, L2). Only bare imports match, so the shim
+      // cover what we use (docs/pdf-libraries.md § Shims). Only bare imports match, so the shim
       // tests can still load the real packages.
       alias: SHIMMED.map((name) => ({
         find: new RegExp(`^${name}$`),
