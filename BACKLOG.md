@@ -38,6 +38,9 @@ maintainer to pick them first.
   files and ask for a shareable sample.
 - **Q16 Production header check · P2 · Proposed** — a scheduled workflow that fetches
   `pdf.jakub.page` and fails when its headers differ from `netlify.toml`.
+- **Q17 Self-hosting guide · P3 · Proposed · after D25** — how to serve `dist/` on any static
+  host with the headers from `netlify.toml` (nginx, Apache, Caddy); for organizations that host
+  their own copy ([docs/competitors.md](docs/competitors.md)).
 - **S9 Trusted Types · P3 · Proposed** — `require-trusted-types-for 'script'` in the CSP, if
   pdf.js and tesseract.js run under it.
 - **Q15 OpenSSF Scorecard · P3 · Proposed** — workflow and README badge; the action needs adding
