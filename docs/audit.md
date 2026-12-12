@@ -15,9 +15,8 @@ Gaps:
 
 - No Trusted Types. The code never writes HTML from strings (`CLAUDE.md` § Conventions);
   `require-trusted-types-for 'script'` would make the browser enforce that: **S9**.
-- The headers are tested against `dist/` with `scripts/serve-dist.mjs`, never against
-  production. A Netlify setting or a change to the build could serve different headers without
-  any check failing: **Q16**.
+- The headers are tested against `dist/` in every PR and against the live site daily
+  (`.github/workflows/production.yml`), so a Netlify setting that weakens them fails a check.
 
 ## Application security (OWASP ASVS 5.0, level 1)
 

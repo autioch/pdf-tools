@@ -1,24 +1,14 @@
 // Serve dist/ with the same headers as production (parsed from netlify.toml),
 // so tests catch CSP violations. Usage: node scripts/serve-dist.mjs [port]
 import { createServer } from 'node:http';
-import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
+import { createReadStream, existsSync, statSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
+import { netlifyHeaders } from './netlify-headers.mjs';
 
 const root = new URL('../dist/', import.meta.url).pathname;
 const port = Number(process.argv[2] ?? 4321);
 
-/** Extract `Key = "value"` pairs from the `for = "/*"` headers block of netlify.toml. */
-function productionHeaders() {
-  const toml = readFileSync(new URL('../netlify.toml', import.meta.url), 'utf8');
-  const block = toml.split('[[headers]]').find((b) => b.includes('for = "/*"')) ?? '';
-  return Object.fromEntries(
-    [...block.matchAll(/^\s*([\w-]+)\s*=\s*"([^"]*)"\s*$/gm)]
-      .filter(([, k]) => k !== 'for')
-      .map(([, k, v]) => [k, v]),
-  );
-}
-
-const headers = productionHeaders();
+const headers = netlifyHeaders().find((r) => r.path === '/*')?.values ?? {};
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript',
