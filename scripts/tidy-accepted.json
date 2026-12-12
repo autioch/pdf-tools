@@ -64,7 +64,7 @@
     "reason": "The date in an example osv-scanner.toml entry."
   },
   {
-    "key": "Markup: the same 3-element structure <header class=\"space-y-3\">: src/pages/how-it-works.astro & src/pages/not-supported.astro",
+    "key": "Markup: the same 3-element structure <header class=\"space-y-3\">: src/pages/how-it-works.astro & src/pages/not-supported.astro & src/pages/terms.astro",
     "reason": "A content page’s intro: a heading and a paragraph of prose."
   },
   {

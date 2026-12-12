@@ -1,0 +1,69 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import ContentSection from '@components/ContentSection.astro';
+import { REPO_URL } from '@components/site-links';
+---
+
+<BaseLayout
+  title="Terms of use · PDF Tools"
+  description="The rules for using PDF Tools: free and without an account, your files stay yours, results come without a warranty, and how to report a problem."
+>
+  <article class="space-y-10 text-neutral-700">
+    <header class="space-y-3">
+      <h1 class="text-3xl font-bold tracking-tight text-neutral-900 sm:text-4xl">Terms of use</h1>
+      <p>
+        PDF Tools is run by Jakub, a private person in Poland. By using the site you agree to these
+        terms. They’re short on purpose.
+      </p>
+    </header>
+
+    <ContentSection id="service" title="What the site offers">
+      <p>
+        Tools to merge, split, sort, shrink, protect and read PDF files and images, all on one page.
+        They’re free to use, as often as you like, for personal or work files. There’s no account
+        and nothing to sign up for. The site works in a current version of Chrome, Edge, Firefox or
+        Safari, also offline once loaded.
+      </p>
+    </ContentSection>
+
+    <ContentSection id="files" title="Your files">
+      <p>
+        Your files are read and processed on your device and never sent anywhere (see{' '}
+        <a class="footer-link" href="/privacy/">
+          Privacy
+        </a>
+        ). They stay yours. Use the site only with files you’re allowed to work with, for example
+        when removing a file’s restrictions.
+      </p>
+    </ContentSection>
+
+    <ContentSection id="warranty" title="No warranty">
+      <p>
+        The site is offered as it is, without a warranty. Check the result before you rely on it,
+        and keep your original files: the site never changes them, it only saves new ones. As far as
+        the law allows, Jakub isn’t liable for lost data or other damage from using the site.
+      </p>
+      <p>
+        The site can change or stop at any time. What changes is listed in the{' '}
+        <a class="footer-link" href="/changelog/">
+          changelog
+        </a>
+        .
+      </p>
+    </ContentSection>
+
+    <ContentSection id="problems" title="Reporting a problem">
+      <p>
+        <a class="footer-link" href={`${REPO_URL}/issues/new/choose`}>
+          Open an issue on GitHub
+        </a>{' '}
+        or get in touch through{' '}
+        <a class="footer-link" href="https://jakub.page">
+          jakub.page
+        </a>
+        . Say what you did and what happened, but don’t send your files. You’ll get an answer within
+        30 days.
+      </p>
+    </ContentSection>
+  </article>
+</BaseLayout>

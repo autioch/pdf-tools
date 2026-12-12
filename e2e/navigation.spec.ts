@@ -12,6 +12,7 @@ test('the footer links to every page, the licenses and the source code', async (
     'How it works',
     'Not supported',
     'Changelog',
+    'Terms',
     'Licenses',
     'Source code',
   ]);

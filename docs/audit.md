@@ -62,10 +62,10 @@ EU-US Data Privacy Framework) and the visitor's rights, including a complaint to
 need the maintainer: that `jakub.page` shows a way to get in touch, and that Netlify's data
 processing terms cover the free plan (S11).
 
-The Polish act on providing services by electronic means (art. 8) requires a provider of an
-online service to publish terms of use; a free tool without accounts is likely covered. A short
-page also states that the output comes without warranty: the MIT licence covers the code, not
-the use of the site: **S12**.
+The Polish act on providing services by electronic means (art. 8) asks a provider of an online
+service to publish terms of use. `/terms/` gives the service, the technical requirements, the
+visitor's files, no warranty for the output, and how to report a problem, with an answer within
+30 days.
 
 Cookie consent (ePrivacy): n/a, the site stores nothing on the device except the offline copy
 of its own files, which is strictly necessary for a feature the visitor uses.
