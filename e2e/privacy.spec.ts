@@ -7,6 +7,8 @@ test('the privacy page explains where files go and how to check it', async ({ pa
   for (const name of [
     'Your files',
     'What the host sees',
+    'Who is responsible',
+    'Your rights',
     'No cookies or analytics',
     'The offline copy',
     'Check it yourself',

@@ -3,7 +3,7 @@ import BaseLayout from '@layouts/BaseLayout.astro';
 import ContentSection from '@components/ContentSection.astro';
 import { REPO_URL } from '@components/site-links';
 
-const UPDATED = '2026-12-11';
+const UPDATED = '2026-12-12';
 const updatedText = new Date(`${UPDATED}T00:00:00Z`).toLocaleDateString('en-US', {
   day: 'numeric',
   month: 'long',
@@ -14,7 +14,7 @@ const updatedText = new Date(`${UPDATED}T00:00:00Z`).toLocaleDateString('en-US',
 
 <BaseLayout
   title="Privacy · PDF Tools"
-  description="Your files are read and processed in your browser and never sent anywhere. What the host sees, what the offline copy keeps, and how to check it yourself."
+  description="Your files are read and processed in your browser and never sent anywhere. What the host sees, who is responsible, your rights, and how to check it yourself."
 >
   <article class="space-y-10 text-neutral-700">
     <header class="space-y-3">
@@ -50,6 +50,35 @@ const updatedText = new Date(`${UPDATED}T00:00:00Z`).toLocaleDateString('en-US',
           privacy statement
         </a>{' '}
         has the details.
+      </p>
+      <p>
+        These logs keep the site running and protect it from abuse, which is a legitimate interest
+        under the GDPR (Article 6(1)(f)). How long Netlify keeps them is set out in its privacy
+        statement. Netlify is a US company and takes part in the EU-U.S. Data Privacy Framework, the
+        legal basis for sending this data to the United States.
+      </p>
+    </ContentSection>
+
+    <ContentSection id="controller" title="Who is responsible">
+      <p>
+        The site is run by Jakub, a private person in Poland, who is responsible for the data in
+        Netlify’s logs (the controller, in GDPR terms). How to get in touch is on{' '}
+        <a class="footer-link" href="https://jakub.page">
+          jakub.page
+        </a>
+        .
+      </p>
+    </ContentSection>
+
+    <ContentSection id="rights" title="Your rights">
+      <p>
+        You can ask which data about you is kept, and have it corrected or deleted, or object to its
+        use. The site itself keeps nothing about you, so such a request is about Netlify’s logs and
+        is passed on to Netlify. You can also complain to the Polish data protection authority,{' '}
+        <a class="footer-link" href="https://uodo.gov.pl/en">
+          UODO
+        </a>
+        .
       </p>
     </ContentSection>
 

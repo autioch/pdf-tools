@@ -19,12 +19,10 @@ From [docs/audit.md](docs/audit.md) and [docs/strategy.md](docs/strategy.md).
 
 - **S11 Account and hosting check · P1 · Maintainer** — two-factor authentication on GitHub,
   Netlify and the registrar; `jakub.page` auto-renews; Netlify: who can deploy, fork PR previews,
-  no snippet injection or analytics (audit, Operations).
+  no snippet injection or analytics; Netlify's data processing terms cover the plan; `jakub.page`
+  shows how to get in touch (audit, Operations and Privacy law).
 - **D27 Money, D29 Numbers, D31 Languages · P2 · Maintainer** — options and
   recommendations in [docs/strategy.md](docs/strategy.md). Answers go to `docs/decisions.md`.
-- **S10 Privacy notice per GDPR art. 13 · P1 · Ready** — controller and contact (a link to
-  `jakub.page`), purpose and legal basis of Netlify's logs, retention, US transfer basis, rights
-  and UODO.
 - **S12 Terms of use · P2 · Ready** — a short page: free, no warranty for the output, the
   visitor's own files; the Polish law on electronic services (art. 8) likely requires it.
 - **Q14 Issue template · P2 · Ready** — bug and idea forms that say not to attach private

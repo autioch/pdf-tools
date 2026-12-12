@@ -4,6 +4,10 @@ What changed on pdf.jakub.page that you can see or use, newest first. Fixes behi
 and test changes are left out; the full list is in the
 [commit history](https://github.com/autioch/pdf-tools/commits/main/).
 
+## 2026-12-12
+
+- The Privacy page says who runs the site, why Netlify keeps its request logs and on what legal basis, and what you can ask for under the GDPR.
+
 ## 2026-12-11
 
 - Text recognition reads French, German and Spanish too. “Text recognition offline” in the footer shows which languages are on your device and keeps the others for use without internet; the installed app keeps English and your browser’s language by itself.
