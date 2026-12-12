@@ -77,8 +77,5 @@ the maintainer's approval first.
 
 ## Competitors
 
-Upload-based sites (iLovePDF, Smallpdf and similar) ration free use and see every file.
-BentoPDF does the same job in the browser too: open source (AGPL-3.0 with a paid commercial
-licence), self-hostable, with far more tools. Stirling PDF is self-hosted and runs on a server.
-Desktop apps and browsers' own viewers keep files local but don't merge or shrink. What sets
-this site apart is not the number of tools; [strategy.md](strategy.md) (D25) covers that choice.
+Many sites claim to keep files on the device; BentoPDF does it in the open with five times the
+tools. Upload-based sites still lead on reach. The comparison: [competitors.md](competitors.md).

@@ -19,13 +19,14 @@ budgets hold; T5 goes with X1.
 
 ## D25 Positioning
 
-BentoPDF does the same in the browser with 100+ tools, so "runs in your browser" alone isn't a
-difference ([state.md](state.md), Competitors).
+BentoPDF does the same in the browser with 100+ tools, and dozens of closed sites make the same
+claim, so "runs in your browser" alone isn't a difference ([competitors.md](competitors.md)).
 
 - **A. The careful one** (recommended): fewer tools, each checked with qpdf and pdf.js; a
   privacy promise the visitor can verify (CSP, offline test, no analytics at all, MIT);
   accessible output (tags kept); claims only the code guarantees (D21). Fits a portfolio: it
-  shows judgment, not volume.
+  shows judgment, not volume. Add-on: a self-hosting guide for organizations that want their
+  own copy under MIT with no outside hosts (Q17).
 - **B. Feature race**: compete on the number of tools. Contradicts the closed feature set and
   the scope rules in [decisions.md](decisions.md).
 - **C. No positioning**: a personal tool that happens to be public. Then D30 is moot.
