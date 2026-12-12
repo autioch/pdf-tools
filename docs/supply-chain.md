@@ -15,6 +15,21 @@ something that isn't a real problem.
 
 Findings from OSV-Scanner and CodeQL show up under the repository's Security tab, Code scanning.
 
+## Repository settings
+
+Only the maintainer can change these; the agent reads what the API shows.
+
+- Advanced Security: private vulnerability reporting (`SECURITY.md` and `security.txt` send
+  reports there), Dependabot alerts and security updates, secret scanning with push protection.
+  Code scanning stays on the advanced setup in `security.yml`: GitHub's default setup would
+  conflict with it.
+- Actions: only GitHub's actions, the owner's and `google/osv-scanner-action/*`, each pinned to a
+  full SHA; read-only `GITHUB_TOKEN` by default; approval for every outside contributor's run.
+- Ruleset `main`: pull request with squash only, linear history, no force push or deletion,
+  CodeQL results (high or higher), and these CI jobs green: `verify`, `changes`, `lighthouse`,
+  `e2e-result`, `codeql (javascript-typescript)`, `codeql (actions)`, `osv-pr / osv-scan`.
+  Renaming one of those jobs blocks every PR until the ruleset follows.
+
 ## Accepting a false positive
 
 Only after reading the advisory or finding and confirming our code can't reach the problem.
@@ -45,4 +60,5 @@ Write down why, with a date to look again.
 Pin it to a full commit SHA with the version in a comment
 (`uses: owner/action@<40-character sha> # v1.2.3`). Find the SHA of a tag with
 `git ls-remote --tags https://github.com/owner/action`; for an annotated tag use the `^{}` line.
-Dependabot keeps the pins current.
+Dependabot keeps the pins current. An action from a new owner also needs adding to the allowed
+actions in the repository's Actions settings (maintainer), or its job fails.
