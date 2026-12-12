@@ -23,8 +23,6 @@ From [docs/audit.md](docs/audit.md) and [docs/strategy.md](docs/strategy.md).
   shows how to get in touch (audit, Operations and Privacy law).
 - **D27 Money, D29 Numbers, D31 Languages · P2 · Maintainer** — options and
   recommendations in [docs/strategy.md](docs/strategy.md). Answers go to `docs/decisions.md`.
-- **S12 Terms of use · P2 · Ready** — a short page: free, no warranty for the output, the
-  visitor's own files; the Polish law on electronic services (art. 8) likely requires it.
 - **Q14 Issue template · P2 · Ready** — bug and idea forms that say not to attach private
   files and ask for a shareable sample.
 - **Q16 Production header check · P2 · Ready** — a scheduled workflow that fetches

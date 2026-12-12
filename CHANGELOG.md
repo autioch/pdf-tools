@@ -6,6 +6,7 @@ and test changes are left out; the full list is in the
 
 ## 2026-12-12
 
+- Terms of use: a short page with the rules for using the site, linked in the footer.
 - The Privacy page says who runs the site, why Netlify keeps its request logs and on what legal basis, and what you can ask for under the GDPR.
 
 ## 2026-12-11
