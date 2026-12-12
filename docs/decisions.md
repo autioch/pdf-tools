@@ -93,5 +93,6 @@ maintainer's choice; the rest are defaults the maintainer accepted. Work still t
 
 ## Competitors
 
-Popular web tools upload files and ration free use; only desktop apps, browsers' own viewers,
-self-hosted Stirling PDF and this site keep files on the device.
+Popular web tools upload files and ration free use. BentoPDF (AGPL-3.0, many more tools) and
+this site process files in the browser; Stirling PDF runs on the visitor's own server. The
+comparison and the positioning choice: [state.md](state.md), [strategy.md](strategy.md) (D25).
