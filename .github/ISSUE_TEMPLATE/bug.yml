@@ -1,0 +1,28 @@
+name: Something doesn’t work
+description: A file that fails, a wrong result, a page that breaks.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Please don’t attach your own PDF.** Issues are public, so anyone could download it. Describe the file instead, or attach one you’re happy to share, like a public document or a test file you made.
+  - type: textarea
+    id: what
+    attributes:
+      label: What did you do, and what happened?
+      placeholder: I added two scanned PDFs, ticked “Make it smaller” and saved. The merged file has blank pages 3–5.
+    validations:
+      required: true
+  - type: textarea
+    id: file
+    attributes:
+      label: About the file
+      description: Pages, size, and where it came from (a scanner, Word, a bank, a phone app). Not the file itself.
+      placeholder: 12 pages, 4 MB, scanned on an office printer.
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: Firefox 147 on Windows 11
+    validations:
+      required: true
