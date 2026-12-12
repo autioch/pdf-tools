@@ -44,9 +44,8 @@ sceptical reader and for the portfolio: **Q15** (needs a new allowed action, mai
 
 ## Community health (GitHub community profile, 57%)
 
-- Issue template: missing. Visitors filing a bug about a PDF will attach the PDF, and their
-  private file then sits in a public issue. A template that says not to, and asks for a
-  shareable sample instead, belongs to the same promise: **Q14**.
+- Issue forms (`.github/ISSUE_TEMPLATE/`): a bug form and an idea form, both saying not to
+  attach private files, since issues are public; security reports go to private advisories.
 - Repository description, homepage and topics: stale or missing; they wait for the name (T1).
 - Contributing guide and code of conduct: n/a for a one-person project that doesn't seek
   contributors; `CLAUDE.md` serves as the contributing guide.

@@ -1,0 +1,15 @@
+name: An idea
+description: Something the site could do better.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The site organizes PDFs and doesn’t write on them; [what it doesn’t do, and why](https://pdf.jakub.page/not-supported/). Please don’t attach your own files: issues are public.
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to do with your PDFs?
+      placeholder: Merge 40 invoices and keep each file’s name as a bookmark.
+    validations:
+      required: true

@@ -23,8 +23,6 @@ From [docs/audit.md](docs/audit.md) and [docs/strategy.md](docs/strategy.md).
   shows how to get in touch (audit, Operations and Privacy law).
 - **D27 Money, D29 Numbers, D31 Languages · P2 · Maintainer** — options and
   recommendations in [docs/strategy.md](docs/strategy.md). Answers go to `docs/decisions.md`.
-- **Q14 Issue template · P2 · Ready** — bug and idea forms that say not to attach private
-  files and ask for a shareable sample.
 - **Q16 Production header check · P2 · Ready** — a scheduled workflow that fetches
   `pdf.jakub.page` and fails when its headers differ from `netlify.toml`.
 - **Q17 Self-hosting guide · P3 · Proposed** — how to serve `dist/` on any static
