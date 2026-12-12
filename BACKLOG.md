@@ -27,8 +27,6 @@ From [docs/audit.md](docs/audit.md) and [docs/strategy.md](docs/strategy.md).
   and UODO.
 - **S12 Terms of use · P2 · Ready** — a short page: free, no warranty for the output, the
   visitor's own files; the Polish law on electronic services (art. 8) likely requires it.
-- **S8 Drop `blob:` from `worker-src` · P2 · Ready** — nothing seems to need it; prove with
-  the OCR, render and merge E2E specs in all three browsers.
 - **Q14 Issue template · P2 · Ready** — bug and idea forms that say not to attach private
   files and ask for a shareable sample.
 - **Q16 Production header check · P2 · Ready** — a scheduled workflow that fetches

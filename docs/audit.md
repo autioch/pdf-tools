@@ -7,15 +7,12 @@ apply. The state these checks start from: [state.md](state.md).
 ## HTTP headers (Mozilla HTTP Observatory, OWASP Secure Headers)
 
 Met: a strict CSP without `'unsafe-inline'` or `'unsafe-eval'`, `frame-ancestors 'none'`,
-`object-src 'none'`, `base-uri 'self'`, `form-action 'none'`, HSTS for two years with
+`object-src 'none'`, `worker-src 'self'` (no `blob:`), `base-uri 'self'`, `form-action 'none'`, HSTS for two years with
 subdomains, `nosniff`, `Referrer-Policy: no-referrer`, a Permissions-Policy, COOP, COEP and
 CORP. No HSTS preload, by choice ([decisions.md](decisions.md)).
 
 Gaps:
 
-- `worker-src` allows `blob:`. Our workers load from `/_astro/`, and tesseract.js is set up not
-  to use a `blob:` worker (`src/lib/ocr/recognizer.ts`), so nothing seems to need it. Every
-  allowance the CSP doesn't need weakens the promise: **S8**.
 - No Trusted Types. The code never writes HTML from strings (`CLAUDE.md` § Conventions);
   `require-trusted-types-for 'script'` would make the browser enforce that: **S9**.
 - The headers are tested against `dist/` with `scripts/serve-dist.mjs`, never against
