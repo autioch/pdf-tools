@@ -55,12 +55,12 @@ sceptical reader and for the portfolio: **Q15** (needs a new allowed action, mai
 
 The site processes personal data in one place: Netlify's request logs (IP address, user agent,
 time). The site's owner is the controller of that data and Netlify the processor. The Privacy
-page says what Netlify receives but leaves out what article 13 requires: who the controller is
-and how to contact them, the purpose and legal basis (legitimate interest, art. 6(1)(f)), how
-long Netlify keeps the logs, the transfer to the US and its basis (Netlify lists itself under the
-EU-US Data Privacy Framework), and the visitor's rights, including a complaint to the Polish
-supervisory authority (UODO): **S10**. Whether Netlify's data processing terms cover the free
-plan is for the maintainer to confirm in the account (S10).
+page gives what article 13 asks for: the controller and how to reach them (a link to
+`jakub.page`, D28), the purpose and legal basis (legitimate interest, art. 6(1)(f)), where the
+retention period is set (Netlify's privacy statement), the transfer to the US and its basis (the
+EU-US Data Privacy Framework) and the visitor's rights, including a complaint to UODO. Two facts
+need the maintainer: that `jakub.page` shows a way to get in touch, and that Netlify's data
+processing terms cover the free plan (S11).
 
 The Polish act on providing services by electronic means (art. 8) requires a provider of an
 online service to publish terms of use; a free tool without accounts is likely covered. A short
