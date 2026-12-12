@@ -13,13 +13,6 @@ what the site doesn’t do: `src/pages/not-supported.astro`.
   Findings become new items.
 - Bigger than written? Split it here first.
 
-## Waiting on the maintainer
-
-- **Q12 Fix the required checks · P1 · Maintainer** — the agent can't change repository
-  settings. Settings → Rules → Rulesets → `main` → Require status checks to pass: remove
-  `e2e (chromium)`, `e2e (firefox)` and `e2e (webkit)` (a docs-only PR skips them and can never
-  merge); add `e2e-result`, `codeql (actions)` and `osv-pr / osv-scan` (source GitHub Actions).
-
 ## Last: review, identity and design
 
 - **D7 Name, logo and redesign brief** — the maintainer’s input. Needed before T1, T3 and X1.
