@@ -6,6 +6,21 @@ maintainer's choice; the rest are defaults the maintainer accepted. Work still t
 
 ## Product
 
+- **D25 What the site stands for** (maintainer). No niche: it wins on the combination. Every page,
+  text and design choice serves these five, in this wording or close to it:
+  - **Free.** As often as you like, no account.
+  - **Private.** Your files never leave your device.
+  - **Offline.** Works without internet once loaded.
+  - **One page.** Add files, choose, save one result.
+  - **Starts at once.** Nothing to upload, so no waiting.
+
+  "Private" is said as the fact the CSP guarantees, never as "100%" (D21). In short: simple,
+  private PDF work in one place.
+
+- **D26 The site stays on `pdf.jakub.page`** (maintainer), a subdomain of the maintainer's own
+  domain. The name is chosen with D7.
+- **D28 Contact: a link to `jakub.page`** (maintainer). The site has no email address; GitHub issues
+  take bugs and ideas.
 - **Tools on one page, content on separate routes.** Add files, set options, get the result
   file. Each new tool is an option on that page (maintainer).
 - **Options stay visible while features are added.** Which ones stay visible and which fold
@@ -25,7 +40,8 @@ maintainer's choice; the rest are defaults the maintainer accepted. Work still t
   the layout, and good guesses need a large paid engine. Text is what a PDF holds reliably.
 - **No HSTS preload** (maintainer). It would cover all of `jakub.page`, takes months to undo,
   and `.page` is HTTPS-only in browsers already.
-- **D7 Name and logo** wait until the end (see `BACKLOG.md`). Until then "PDF Tools". Never
+- **D7 Name and logo** wait until the end (see `BACKLOG.md`); the domain is fixed (D26). Until
+  then "PDF Tools". Never
   "Adobe", "Acrobat" or the PDF logo: Adobe's guidelines forbid its marks in product names. A
   name that doesn't start with "PDF" is the safer choice.
 

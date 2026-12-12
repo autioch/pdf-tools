@@ -1,7 +1,7 @@
 # Competitors
 
-Who else does this job and how this site compares, for the positioning choice (D25 in
-[strategy.md](strategy.md)). Facts about other projects come from their repositories and their
+Who else does this job and how this site compares, behind the positioning (D25 in
+[decisions.md](decisions.md)). Facts about other projects come from their repositories and their
 own pages; claims nobody can check are marked as such.
 
 ## The field
@@ -55,6 +55,6 @@ visitor trusts that the code, the CDN and the proxy behave.
   in one header; no code from anyone else; MIT; output checked against a corpus; accessible
   output; one page instead of a hundred; claims no larger than the code.
 - MIT and zero outside hosts suit organizations that host their own copy, the users BentoPDF
-  already has, without AGPL duties or a licence fee. That needs a self-hosting guide (D25).
+  already has, without AGPL duties or a licence fee. That needs a self-hosting guide (Q17).
 - BentoPDF's logo ads without tracking show that sponsorship can fit a no-tracking promise;
   they also put an advertiser on the page (D27).

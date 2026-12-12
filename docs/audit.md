@@ -86,7 +86,7 @@ markup: **Q13**.
 ## Installable app and offline (web.dev PWA checklist)
 
 Met: manifest with icons, service worker, works offline, install flow tested
-(`e2e/install.spec.ts`, `e2e/offline.spec.ts`). Note for D26: an installed app and its offline
+(`e2e/install.spec.ts`, `e2e/offline.spec.ts`). Why the domain is fixed (D26): an installed app and its offline
 cache belong to the origin, so moving to another domain later leaves installed copies behind.
 
 ## Operations
