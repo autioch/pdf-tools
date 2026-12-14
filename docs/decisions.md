@@ -36,7 +36,7 @@ maintainer's choice; the rest are defaults the maintainer accepted. Work still t
 - **Tools on one page, content on separate routes.** Add files, set options, get the result
   file. Each new tool is an option on that page (maintainer).
 - **Options stay visible while features are added.** Which ones stay visible and which fold
-  away is decided in the UI/UX phase (X1, X3) (maintainer, D18). Automatic safety steps
+  away is decided in the UI/UX phase (X1, [fresh-eyes-review.md](fresh-eyes-review.md)) (maintainer, D18). Automatic safety steps
   (removing scripts, attachments, launch actions) have no option.
 - **Claims only the code guarantees.** No "100%", no slogans. "No limits" means the number of
   uses: free to use as often as you like (maintainer, D21).

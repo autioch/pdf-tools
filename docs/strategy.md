@@ -11,7 +11,7 @@ find anything that contradicts it? If yes, the option is out, whatever it earns.
 ## Order
 
 Positioning (D25) and the domain (D26) are decided ([decisions.md](decisions.md)). They feed the
-brief (D7), then the existing chain: fresh-eyes review (X3), name and copy (T3, T1), redesign
+brief (D7) together with the [fresh-eyes review](fresh-eyes-review.md), then name and copy (T3, T1), redesign
 (X1). Money (D27), numbers (D29) and languages (D31) are decided too. The launch (D30) comes last: one announcement, once the name, design and the trust fixes in
 [audit.md](audit.md) are live. Refactoring and speed aren't a phase: `npm run tidy` is at 0 and
 budgets hold; T5 goes with X1.
