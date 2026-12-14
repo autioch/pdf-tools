@@ -46,7 +46,7 @@ domain. Their security is not visible from the repository ([audit.md](audit.md),
   SHA-pinned actions, Dependabot ([supply-chain.md](supply-chain.md)).
 - `npm run tidy` reports 0 findings with 22 accepted exceptions, each with a reason.
 - Bundles are within budget (`npm run size`). The main thread is the tight one: 27.1 of 28 KB
-  gzip, which matters for the redesign (X1).
+  gzip, all of it loaded before the first file; X1 splits it.
 - Security reports go through GitHub's private advisories (`SECURITY.md`, `security.txt`).
 
 ## Process
@@ -61,8 +61,8 @@ the maintainer's approval first.
 - Name: "PDF Tools", a placeholder (D7). The domain is a subdomain of the maintainer's personal
   domain.
 - The GitHub repository's description reads "Some scripts for manipulating pdf safely"; it has
-  no homepage link, no topics and no stars. GitHub's community profile scores 57%: README and
-  licence, no contributing guide or issue templates.
+  no homepage link, no topics and no stars (T6). It has a README for people who judge the
+  project, a contributing guide, issue forms and a pull request template.
 - The site has not been announced anywhere.
 - SEO basics are in place: titles, descriptions, sitemap, structured data, an OG image
   (`e2e/seo.spec.ts`).

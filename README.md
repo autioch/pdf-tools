@@ -81,7 +81,8 @@ npm run test:e2e # end-to-end tests against dist/ (build first)
 Conventions, architecture and the workflow: [`CLAUDE.md`](CLAUDE.md). Decisions and their
 reasons: [`docs/decisions.md`](docs/decisions.md). Work still to do: [`BACKLOG.md`](BACKLOG.md).
 
-Found a bug or have an idea? [Open an issue](https://github.com/autioch/pdf-tools/issues).
+Found a bug or have an idea? [Open an issue](https://github.com/autioch/pdf-tools/issues);
+[`CONTRIBUTING.md`](CONTRIBUTING.md) says what helps.
 Security problems: [`SECURITY.md`](SECURITY.md).
 
 ## License
