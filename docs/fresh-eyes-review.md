@@ -92,8 +92,8 @@ What this means for the name and the brief (D7, T3), without picking words:
 - "Toolkit" or "tools" matches the visitors' words and the competitors', but promises a menu.
   If the page stays one workbench, the redesign has to make the menu feeling come from the
   first screen (the jobs listed as starting points), not from separate pages.
-- If it presents itself as an app, two features would back that up: opening files from the
-  system (file handler, share target) and a way to repeat a setup without storing it.
+- If it presents itself as an app, a way to repeat a setup without storing it would back that
+  up; opening files from the system (file handler, share target) is ruled out (D35).
 
 ## 1. Someone with a task
 

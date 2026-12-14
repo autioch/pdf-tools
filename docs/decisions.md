@@ -131,3 +131,9 @@ comparison: [competitors.md](competitors.md); the positioning choice: [strategy.
 (D25).
 - **D32 No self-hosting guide** (maintainer). `dist/` is a static build and `netlify.toml`
   holds its headers; an organization that hosts its own copy takes them from there.
+- **D34 No OpenSSF Scorecard** (maintainer). The checks it runs are met by the setup in
+  [supply-chain.md](supply-chain.md) ([audit.md](audit.md)); a score would add an allowed action
+  and a number that one-maintainer checks pull down, not new protection.
+- **D35 No file handler or share target** (maintainer). They work only in the installed app in
+  Chromium (file handler) and Chrome on Android (share target); adding files on the page works
+  everywhere.
