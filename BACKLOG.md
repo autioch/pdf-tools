@@ -17,6 +17,11 @@ what the site doesn’t do: `src/pages/not-supported.astro`.
 
 From [docs/audit.md](docs/audit.md) and [docs/strategy.md](docs/strategy.md).
 
+- **T6 Repository description · P2 · Maintainer** — the GitHub settings the agent can’t change
+  (the proxy refuses repository settings writes). Description: “Merge, split and shrink PDFs in
+  your browser. Files never leave your device.” Website: `https://pdf.jakub.page`. Topics: pdf,
+  privacy, offline, pwa, webassembly, ocr, client-side, astro, typescript. T1 revisits the
+  description if the name goes into it.
 - **Q18 Search Console · P3 · Maintainer** — verify `pdf.jakub.page` in Google Search Console
   with a DNS TXT record (D29); no code on the site.
 
@@ -37,11 +42,15 @@ From [docs/audit.md](docs/audit.md) and [docs/strategy.md](docs/strategy.md).
 - **T3 Name and descriptions · P2** — name proposals with reasons (free domain, no trademark
   clash), site and meta descriptions, manifest copy. Feeds T1.
 - **T1 Site name and logo · P2** — header, title template, manifest, OG image, favicon; the
-  GitHub repository's description, homepage and topics.
+  GitHub repository's description if the name belongs in it (T6).
 - **X1 Redesign · P2** — visual identity, layout for several tools and content pages, empty
   states, motion. Starts from the maintainer’s brief and the structural findings in
   [docs/fresh-eyes-review.md](docs/fresh-eyes-review.md): the job first, rare options folded,
-  per-file apart from whole-result options, one list layout, the button in reach.
+  per-file apart from whole-result options, one list layout, the button in reach. Budget: the
+  main thread is one 23.6 KB chunk loaded on every visit, about three quarters of it
+  `features/merge` (`view.ts` alone about 7.7 KB), which the empty page doesn’t use. Loading it
+  with the first file, when the workers load anyway, leaves the empty page a few KB and frees
+  room for the action bar and folding; the plan sets the two budgets.
 - **T5 One worker-messaging helper · P3** — with the UI/UX phase (maintainer). A
   `@lib/worker-rpc` module: the client (request ids, pending calls, abort, crash) and the
   worker's message loop once; the start-up message, error type and transferred buffers are
