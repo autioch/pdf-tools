@@ -49,6 +49,15 @@ const [found = '', near = ''] = dupes.output.split('\nWorth a look (not a failur
 if (!dupes.ok)
   report('fix', 'check-dupes: duplicates to extract', found.split('\n').slice(1).join('\n'));
 
+// D21: no "100%" claims in what visitors read (the built pages, llms.txt, the manifest).
+const visible = [...files('dist', '.html'), 'dist/llms.txt', 'dist/manifest.webmanifest'];
+for (const file of visible) {
+  const text = readFileSync(file, 'utf8')
+    .replace(/<(script|style)[\s\S]*?<\/\1>/g, '')
+    .replace(/<[^>]*>/g, ' ');
+  if (/100\s?%/.test(text)) report('fix', `"100%" claim: ${file}`, 'D21: state the fact instead');
+}
+
 // ── judge ───────────────────────────────────────────────────────────────────────────────────────
 
 // check-dupes --all: each near miss starts at an unindented line, its places indented below.
