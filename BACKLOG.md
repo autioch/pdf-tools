@@ -24,6 +24,10 @@ From [docs/audit.md](docs/audit.md) and [docs/strategy.md](docs/strategy.md).
 - **S13 Show which code is running · P2 · Proposed** — the deployed commit (Netlify's
   `COMMIT_REF` at build time) on About or in the footer, linked to it on GitHub, so a sceptic can
   match what runs to the source.
+- **F49 Open PDFs from the system · P3 · Proposed** — the installed app as a file handler
+  ("Open with") and a share target (the phone's share sheet), so it acts like the app it installs
+  as ([docs/fresh-eyes-review.md](docs/fresh-eyes-review.md), "What kind of thing it is"). Only
+  if D7 presents the site as an app.
 - **Q18 Search Console · P3 · Maintainer** — verify `pdf.jakub.page` in Google Search Console
   with a DNS TXT record (D29); no code on the site.
 - **Q15 OpenSSF Scorecard · P3 · Proposed** — workflow and README badge; the action needs adding

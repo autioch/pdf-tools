@@ -34,6 +34,67 @@ it file facts.
 Everything works, and the merge itself is still two steps: drop the files, press the button.
 The problems are in how the jobs share one screen.
 
+## What kind of thing it is
+
+The page is titled for one job, merging, and does six kinds of work. Sorted by what each
+feature does to the files, not by what it is called:
+
+| Kind of work | Features | A site built only for this would be called |
+| --- | --- | --- |
+| Put pages together and take them apart | merge, split, pick and order pages, turn pages, drop blank pages, duplicate a file's card | an organizer |
+| Change the format | images in; pages out as images; text out; page size (A4, Letter) | a converter, but only between PDF, images and text |
+| Finish the result | make smaller, margins and trim, flatten, title and author | an optimizer or "PDF tools" |
+| Add on top of pages | page numbers, watermark, signature or stamp picture | an annotator; to most people, editing |
+| Lock and unlock | open with a password, set one, keep or drop owner limits | a protector or unlocker |
+| Look inside | file facts, the report after saving, compare, blank-page check, OCR to make text searchable | an inspector; nobody calls a site this |
+
+Against the usual categories:
+
+- **Merge tool**: true of one output mode in five and of the default. The name undersells the
+  page by the most.
+- **Converter**: partly. Images to PDF and PDF to images or text are conversions; Office formats
+  are refused on purpose (`/not-supported/`). Calling it a converter invites "Word to PDF".
+- **Editor**: no, by decision: it doesn't change what is on a page. But page numbers, a
+  watermark and a stamp put things on pages, and a visitor will call that editing. The line the
+  decision draws (adds on top, changes nothing underneath) is real and invisible from outside.
+- **Toolkit or suite** (iLovePDF, Smallpdf, BentoPDF): close in breadth, different in shape. A
+  suite is a menu of separate tools, one page each; this is one page where every job is a
+  switch on the same run. Breadth is about a fifth of BentoPDF's.
+- **App**: it installs, runs offline, keeps OCR languages and opens in its own window, so it
+  behaves like an app. It doesn't act like one where it counts for that: the installed app can't
+  open a PDF from the file manager ("Open with") or take one from the phone's share sheet, and it
+  remembers nothing between visits (by design, no storage).
+- **What it is, by shape**: one workbench with a fixed path. Files in, choose pages, choose what
+  to make, set finishing options, get one result, read what is in it. The nearest thing is a
+  command-line tool such as qpdf or pdftk: one command, many switches, one output.
+
+How each visitor below sees it:
+
+| Visitor | What they think it is | What they then expect | Where the page differs |
+| --- | --- | --- | --- |
+| Someone with a task | a "merge PDF" site, because the page says so; or one of the "PDF tools" sites they found by searching for their task | their task named on the first screen, as in a suite's menu | other tasks show only after a file is added, as options below the list |
+| A developer | a client-side PDF app; "pdftk in the browser", or BentoPDF on one page | to judge it by breadth against BentoPDF, and by the trust model | wins on trust, loses on breadth; the one-page shape is a choice they won't see stated |
+| Someone on a phone | an app, once they find "Install" | open or share a PDF into it from another app | no share target or file handler; it starts empty each time |
+| Someone at work with confidential files | a program their IT can approve, like the PDF24 desktop app or Acrobat | a version, a stable feature list, a way to run it in-house | no version shown; the self-hosting option isn't stated (D32) |
+| A keyboard or screen-reader user | whatever the first heading says | that the heading's job is what the controls do | the heading names one job, the controls do six kinds of work |
+| Someone who comes back weekly | an app | their setup kept | nothing is kept, on purpose |
+
+What this means for the name and the brief (D7, T3), without picking words:
+
+- "Merge" as the identity is outgrown. One task word can't cover six kinds of work; the umbrella
+  has to be about the shape (everything on one page, files to one result) or the promise (on
+  your device), not about one task.
+- Visitors arrive with a task word, not a category. Whatever the umbrella, each task (merge,
+  split, compress, to JPG, to text, protect, unlock, compare, OCR) needs to be visible and
+  reachable by its own name: on the first screen, and for search.
+- Avoid "editor" and "converter" as the umbrella: each promises what the site refuses to do
+  (writing on pages, Office formats).
+- "Toolkit" or "tools" matches the visitors' words and the competitors', but promises a menu.
+  If the page stays one workbench, the redesign has to make the menu feeling come from the
+  first screen (the jobs listed as starting points), not from separate pages.
+- If it presents itself as an app, two features would back that up: opening files from the
+  system (file handler, share target) and a way to repeat a setup without storing it.
+
 ## 1. Someone with a task
 
 A person who came to do one thing: merge three invoices, take two pages out of a scan, make a
@@ -147,3 +208,7 @@ Not decisions, the questions the findings raise:
    that stays on screen.
 6. **Short report by default**: pages, size and warnings, with the rest one click away.
 7. **Content pages in three groups** (help, trust, background) instead of eleven equal links.
+8. **An umbrella that fits six kinds of work**, with each task still named and reachable on its
+   own (see "What kind of thing it is").
+9. **App or page?** If "app", the installed version should open and receive PDFs from the
+   system; if "page", installing stays a footnote.
