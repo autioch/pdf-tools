@@ -1,7 +1,7 @@
 /// <reference lib="webworker" />
 import {
   getDocument,
-  GlobalWorkerOptions,
+  PDFWorker,
   Util,
   type PDFDocumentLoadingTask,
   type PDFDocumentProxy,
@@ -22,10 +22,11 @@ import type {
 
 declare const self: DedicatedWorkerGlobalScope;
 
-// pdf.js starts its own worker from here, or falls back to running it in this thread, which is
-// fine: we are already off the main thread. Importing pdf.worker directly would take over
-// `onmessage`.
-GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+// pdf.js can't start its own worker from inside a worker (it reads `window.location`) and would
+// fall back to this thread with a console warning, so it gets one started here. Passed to each
+// document, it outlives them: a worker pdf.js makes from a shared port dies with the first
+// document closed. Importing pdf.worker into this thread instead would take over `onmessage`.
+const pdfWorker = PDFWorker.create({ port: new Worker(pdfWorkerUrl, { type: 'module' }) });
 
 /** Device pixels: enough to see a word, few enough to check 200 pages in a few seconds. */
 const BLANK_CHECK_WIDTH = 150;
@@ -141,6 +142,7 @@ const handlers: {
       ...documentOptions(bytes, self.location.origin, password),
       CanvasFactory: OffscreenCanvasFactory,
       FilterFactory: NoFilterFactory,
+      worker: pdfWorker,
     });
     documents.set(id, task);
     try {

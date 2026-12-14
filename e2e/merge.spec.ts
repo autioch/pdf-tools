@@ -677,3 +677,13 @@ test('drawing a thumbnail doesn’t move the card', async ({ page }) => {
   await expect(page.locator('canvas[data-slot="thumb"][data-thumb="done"]')).toHaveCount(2);
   expect(await boxes()).toEqual(before);
 });
+
+test('reads files without pdf.js warning about its worker', async ({ page }) => {
+  const warnings: string[] = [];
+  page.on('console', (message) => {
+    if (message.type() === 'warning') warnings.push(message.text());
+  });
+  await input(page).setInputFiles([await pdfFile('a.pdf', 2)]);
+  await expect(rows(page).locator('canvas[data-thumb="done"]')).toHaveCount(1);
+  expect(warnings.filter((text) => text.includes('worker'))).toEqual([]);
+});
