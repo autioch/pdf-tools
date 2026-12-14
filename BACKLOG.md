@@ -17,6 +17,17 @@ what the site doesn’t do: `src/pages/not-supported.astro`.
 
 From [docs/audit.md](docs/audit.md) and [docs/strategy.md](docs/strategy.md).
 
+- **B5 Compare results out of sight · P1 · Ready** — in "Compare with the first file" the list
+  switches to the table, whose results columns start right of the visible box (3,760 px wide in
+  734 px); nothing shows they are there. Show them without sideways scrolling, desktop and phone
+  ([docs/fresh-eyes-review.md](docs/fresh-eyes-review.md)).
+- **B6 "100%" in the header badge · P2 · Ready** — D21 rules out "100%"; say the fact instead.
+- **B7 pdf.js console warning · P3 · Ready** — the first file logs "Setting up fake worker." from
+  the render worker; expected, but it reads like a fault to anyone checking the console. Stop it
+  without hiding real warnings.
+- **S13 Show which code is running · P2 · Proposed** — the deployed commit (Netlify's
+  `COMMIT_REF` at build time) on About or in the footer, linked to it on GitHub, so a sceptic can
+  match what runs to the source.
 - **Q18 Search Console · P3 · Maintainer** — verify `pdf.jakub.page` in Google Search Console
   with a DNS TXT record (D29); no code on the site.
 - **Q15 OpenSSF Scorecard · P3 · Proposed** — workflow and README badge; the action needs adding
@@ -26,14 +37,14 @@ From [docs/audit.md](docs/audit.md) and [docs/strategy.md](docs/strategy.md).
 
 - **D7 Name, logo and redesign brief** — the maintainer’s input; D25 and D26 are set. Needed
   before T1, T3 and X1.
-- **X3 Fresh-eyes review · P2** — once only design is left: the site as a first-time visitor and
-  as a sceptical IT person, desktop and phone. Findings become items before X1.
 - **T3 Name and descriptions · P2** — name proposals with reasons (free domain, no trademark
   clash), site and meta descriptions, manifest copy. Feeds T1.
 - **T1 Site name and logo · P2** — header, title template, manifest, OG image, favicon; the
   GitHub repository's description, homepage and topics.
 - **X1 Redesign · P2** — visual identity, layout for several tools and content pages, empty
-  states, motion. Starts from the maintainer’s brief.
+  states, motion. Starts from the maintainer’s brief and the structural findings in
+  [docs/fresh-eyes-review.md](docs/fresh-eyes-review.md): the job first, rare options folded,
+  per-file apart from whole-result options, one list layout, the button in reach.
 - **T5 One worker-messaging helper · P3** — with the UI/UX phase (maintainer). A
   `@lib/worker-rpc` module: the client (request ids, pending calls, abort, crash) and the
   worker's message loop once; the start-up message, error type and transferred buffers are
