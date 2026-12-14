@@ -38,8 +38,7 @@ SAST (CodeQL), pinned dependencies and actions, read-only tokens, Dependabot, a 
 a licence, active upkeep. Scorecard's "Code-Review" check fails by design: one maintainer merges
 their own PRs. Signed releases and packaging: n/a, nothing is released as a package.
 
-Gap: the score isn't measured or shown. A Scorecard workflow and badge is cheap evidence for a
-sceptical reader and for the portfolio: **Q15** (needs a new allowed action, maintainer).
+The score isn't measured or shown (D34).
 
 ## Community health (GitHub community profile, 57%)
 
