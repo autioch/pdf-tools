@@ -22,10 +22,10 @@ import type {
 
 declare const self: DedicatedWorkerGlobalScope;
 
-// pdf.js starts its own worker from here, or falls back to running it in this thread, which is
-// fine: we are already off the main thread. Importing pdf.worker directly would take over
-// `onmessage`.
-GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+// pdf.js can't start its own worker from inside a worker (it reads `window.location`) and would
+// fall back to this thread with a console warning, so it gets one started here. Importing
+// pdf.worker into this thread instead would take over `onmessage`.
+GlobalWorkerOptions.workerPort = new Worker(pdfWorkerUrl, { type: 'module' });
 
 /** Device pixels: enough to see a word, few enough to check 200 pages in a few seconds. */
 const BLANK_CHECK_WIDTH = 150;
