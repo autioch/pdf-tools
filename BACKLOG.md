@@ -17,8 +17,8 @@ what the site doesn’t do: `src/pages/not-supported.astro`.
 
 From [docs/audit.md](docs/audit.md) and [docs/strategy.md](docs/strategy.md).
 
-- **D27 Money, D29 Numbers, D31 Languages · P2 · Maintainer** — options and
-  recommendations in [docs/strategy.md](docs/strategy.md). Answers go to `docs/decisions.md`.
+- **Q18 Search Console · P3 · Maintainer** — verify `pdf.jakub.page` in Google Search Console
+  with a DNS TXT record (D29); no code on the site.
 - **Q15 OpenSSF Scorecard · P3 · Proposed** — workflow and README badge; the action needs adding
   to the allowed actions (maintainer).
 
@@ -42,5 +42,12 @@ From [docs/audit.md](docs/audit.md) and [docs/strategy.md](docs/strategy.md).
   iOS through the main flows; findings become items.
 - **D30 Launch · P2 · Maintainer · last** — one announcement once X1 and the P1 items
   are live ([docs/strategy.md](docs/strategy.md)).
+- **F48 Donation link · P3 · Maintainer, then agent · after D30** — D27: the maintainer checks
+  the tax on donations to a private person and picks the platform; then one plain link on About
+  and in the README, and a line on the Privacy page about what the platform sees.
+- **Q19 Usage report by consent · P3 · Proposed · after D30** — D29's exception: a box at
+  saving, unticked, that sends only the options chosen (no file data), shows the exact payload
+  first and says what is done with it. Needs a plan first: where it goes without a server
+  (Netlify Forms keeps IP and user agent), consent and retention for the Privacy page, the copy.
 - **Q5 Visual regression · P3 · after X1** — `toHaveScreenshot` for the empty, list, error and
   done states, Chromium only; baselines generated in CI.
