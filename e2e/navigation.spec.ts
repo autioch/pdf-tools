@@ -38,3 +38,11 @@ test('the header links to the privacy page, marked as current there', async ({ p
     page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name: 'Privacy' }),
   ).toHaveAttribute('aria-current', 'page');
 });
+
+test('the footer names the commit the page was built from', async ({ page }) => {
+  await page.goto('/');
+  const link = page.getByRole('contentinfo').getByRole('link', { name: /^commit [0-9a-f]{7}$/ });
+  const href = await link.getAttribute('href');
+  expect(href).toMatch(/^https:\/\/github\.com\/autioch\/pdf-tools\/commit\/[0-9a-f]{40}$/);
+  await expect(link).toHaveText(`commit ${href?.slice(-40, -33) ?? ''}`);
+});

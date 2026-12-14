@@ -1,4 +1,5 @@
 ---
+import { BUILD_COMMIT } from './build-commit';
 import { isCurrent, REPO_URL, SITE_LINKS } from './site-links';
 ---
 
@@ -38,6 +39,15 @@ import { isCurrent, REPO_URL, SITE_LINKS } from './site-links';
       </a>
       .
     </p>
+    {BUILD_COMMIT && (
+      <p>
+        This version was built from{' '}
+        <a class="footer-link" href={`${REPO_URL}/commit/${BUILD_COMMIT}`}>
+          commit {BUILD_COMMIT.slice(0, 7)}
+        </a>
+        .
+      </p>
+    )}
     <p data-ref="offline" hidden>
       Works offline: once this page has loaded, you can use it without an internet connection.
     </p>
