@@ -58,7 +58,7 @@ page gives what article 13 asks for: the controller and how to reach them (a lin
 retention period is set (Netlify's privacy statement), the transfer to the US and its basis (the
 EU-US Data Privacy Framework) and the visitor's rights, including a complaint to UODO. Two facts
 need the maintainer: that `jakub.page` shows a way to get in touch, and that Netlify's data
-processing terms cover the free plan (S11).
+processing terms cover the free plan; the maintainer has checked both.
 
 The Polish act on providing services by electronic means (art. 8) asks a provider of an online
 service to publish terms of use. `/terms/` gives the service, the technical requirements, the
@@ -86,7 +86,7 @@ cache belong to the origin, so moving to another domain later leaves installed c
 
 ## Operations
 
-Not visible from the repository, so the maintainer checks them: **S11**.
+Not visible from the repository; the maintainer has checked them.
 
 - Two-factor authentication on GitHub, Netlify and the domain registrar. Each of those accounts
   can change what the site serves, so each is part of the promise.

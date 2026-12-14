@@ -55,6 +55,6 @@ visitor trusts that the code, the CDN and the proxy behave.
   in one header; no code from anyone else; MIT; output checked against a corpus; accessible
   output; one page instead of a hundred; claims no larger than the code.
 - MIT and zero outside hosts suit organizations that host their own copy, the users BentoPDF
-  already has, without AGPL duties or a licence fee. That needs a self-hosting guide (Q17).
+  already has, without AGPL duties or a licence fee. There is no self-hosting guide (D32).
 - BentoPDF's logo ads without tracking show that sponsorship can fit a no-tracking promise;
   they also put an advertiser on the page (D27).
