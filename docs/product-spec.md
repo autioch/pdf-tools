@@ -176,7 +176,7 @@ for the design to decide.
   about 1 MB plus 0.7–3 MB per language, and says so. A run can be stopped.
 - **After a run**: that the file was saved and its name; size before and after when making
   smaller; whether it needs a password; whether owner limits were kept; signatures that were
-  lost; what was removed. Then, for those who want it, a report read back from the saved file:
+  lost; what the safety steps left out. Then, for those who want it, a report read back from the saved file:
   pages, size, fonts (and any not carried in the file), pages with searchable text, form fields,
   links, bookmarks, tags and language, password and limits.
 - **When comparing**: for each file against the first, page by page, whether the text differs

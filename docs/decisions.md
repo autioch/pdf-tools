@@ -18,7 +18,7 @@ maintainer's choice; the rest are defaults the maintainer accepted. Work still t
   private PDF work in one place.
 
 - **D26 The site stays on `pdf.jakub.page`** (maintainer), a subdomain of the maintainer's own
-  domain. The name is chosen with D7.
+  domain. The name is chosen in T3 (D7).
 - **D28 Contact: a link to `jakub.page`** (maintainer). The site has no email address; GitHub issues
   take bugs and ideas.
 - **D31 English only** (maintainer). One set of copy and tests; readers in Polish tech
@@ -60,8 +60,8 @@ maintainer's choice; the rest are defaults the maintainer accepted. Work still t
   repository's rules shape the new one. Two concepts are made, one with the layout open and one
   on a single page, each in its own repository so neither sees the other (X5). The
   specification stays after the redesign as the product's specification.
-- **D7 Name and logo** wait until the end (see `BACKLOG.md`); the domain is fixed (D26). Until
-  then "PDF Tools". Never
+- **D7 Name and logo** wait until the structure is chosen (T3, X8 in `BACKLOG.md`); the domain
+  is fixed (D26). Until then "PDF Tools". Never
   "Adobe", "Acrobat" or the PDF logo: Adobe's guidelines forbid its marks in product names. A
   name that doesn't start with "PDF" is the safer choice.
 
