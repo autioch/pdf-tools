@@ -5,7 +5,7 @@ are left out on purpose (T3 and T1 deal with them); this is about function, stru
 Input for the redesign brief (D7) and the redesign (X1). Items that came out of it are in
 `BACKLOG.md`.
 
-How it was done: the production build served with the production headers, walked with Playwright
+Method: the production build served with the production headers, walked with Playwright
 in Chromium at 1366×900 and as an iPhone 13, with 1, 2 and 3 PDFs, through every output mode,
 the page grid, a merge to the end, keyboard Tab order and the network log. Screenshots aren't
 committed; the walk is quick to repeat.

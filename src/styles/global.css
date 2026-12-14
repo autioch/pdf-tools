@@ -245,3 +245,53 @@
     grid-column: 21;
   }
 }
+
+/*
+ * Comparing is about the results, so their two columns move next to the file name, where the box
+ * shows them without scrolling sideways; "Order" and "Pages to use" follow them. On a narrow
+ * screen they go under the file name instead.
+ */
+.file-list[data-view='table'][data-output='compare'] {
+  --file-columns: 2rem 14rem 13rem 11rem var(--col-order) 17rem 16rem 4.5rem 8rem 6rem 10rem 12rem
+    10rem 10rem 5rem 10rem 10rem 10rem 16rem 12rem var(--col-remove);
+
+  & .file-list-head > :not(:nth-child(-n + 2), [data-head^='compare']) {
+    order: 1;
+  }
+  & [data-col='compare-text'] {
+    grid-column: 3;
+  }
+  & [data-col='compare-looks'] {
+    grid-column: 4;
+  }
+  & [data-col='order'] {
+    grid-column: 5;
+  }
+  & [data-col='pages'] {
+    grid-column: 6;
+  }
+  & :is([data-col='split'], [data-col='ocr']) {
+    display: none;
+  }
+
+  @media (width < 40rem) {
+    --file-columns: 2rem 14rem 0 0 var(--col-order) 17rem 16rem 4.5rem 8rem 6rem 10rem 12rem 10rem
+      10rem 5rem 10rem 10rem 10rem 16rem 12rem var(--col-remove);
+
+    & .file-list-head [data-head^='compare'] {
+      visibility: hidden;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    & [data-ref='list'] > li [data-col^='compare'] {
+      grid-column: 2;
+      margin-top: 0.5rem;
+    }
+    & [data-ref='list'] > li [data-col='compare-text'] {
+      grid-row: 5;
+    }
+    & [data-ref='list'] > li [data-col='compare-looks'] {
+      grid-row: 6;
+    }
+  }
+}

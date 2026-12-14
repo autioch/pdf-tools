@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { PDFDocument, StandardFonts } from '@cantoo/pdf-lib';
+import type { Page } from '@playwright/test';
 import { expect, expectAccessible, test } from './fixtures';
 
 /** A PDF with one page per text. */
@@ -58,3 +59,34 @@ test('says when every file matches the first', async ({ page }) => {
   await expect(page.getByRole('status').first()).toHaveText('Every file matches “a.pdf”.');
   await expect(page.getByRole('button', { name: 'Save report' })).toBeDisabled();
 });
+
+/** Whether an element lies inside the file list's box, so it shows without scrolling sideways. */
+const insideList = (page: Page, text: string) =>
+  page.evaluate((wanted) => {
+    const list = document.querySelector('.file-list')?.getBoundingClientRect();
+    const cell = [...document.querySelectorAll('[data-col^="compare"]')].find((element) =>
+      element.textContent.includes(wanted),
+    );
+    const box = cell?.getBoundingClientRect();
+    return Boolean(list && box && box.left >= list.left && box.right <= list.right);
+  }, text);
+
+for (const [name, viewport] of [
+  ['laptop', { width: 1366, height: 900 }],
+  ['phone', { width: 390, height: 844 }],
+] as const) {
+  test(`shows the results without scrolling sideways (${name})`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    await page
+      .locator('[data-ref="input"]')
+      .setInputFiles([await textPdf('a.pdf', ['One']), await textPdf('b.pdf', ['Two'])]);
+    await expect(page.getByText('2 files · 2 pages')).toBeVisible();
+    await page.getByLabel('Compare with the first file').check();
+    await expect(page.getByRole('status').first()).toHaveText(
+      '“b.pdf” differs from “a.pdf”. Save the report to see where.',
+    );
+    expect(await insideList(page, 'Text differs on page 1.')).toBe(true);
+    expect(await insideList(page, 'Looks different on page 1.')).toBe(true);
+  });
+}

@@ -4,6 +4,10 @@ What changed on pdf.jakub.page that you can see or use, newest first. Fixes behi
 and test changes are left out; the full list is in the
 [commit history](https://github.com/autioch/pdf-tools/commits/main/).
 
+## 2026-12-14
+
+- When you compare files, the results sit next to each file’s name, so you see them without scrolling sideways, on a phone too.
+
 ## 2026-12-12
 
 - Terms of use: a short page with the rules for using the site, linked in the footer.
