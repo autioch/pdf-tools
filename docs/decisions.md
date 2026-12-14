@@ -21,6 +21,18 @@ maintainer's choice; the rest are defaults the maintainer accepted. Work still t
   domain. The name is chosen with D7.
 - **D28 Contact: a link to `jakub.page`** (maintainer). The site has no email address; GitHub issues
   take bugs and ideas.
+- **D31 English only** (maintainer). One set of copy and tests; readers in Polish tech
+  communities read English. A second language only if feedback asks for it.
+- **D29 The page never reports anything by itself** (maintainer). No analytics script, pixel or
+  event counting, Plausible and self-hosted tools included: each sends data on every visit and
+  would need a looser CSP. Usage is read from outside the page: Google Search Console (verified
+  by DNS, no code on the site) and GitHub stars, issues and links. The one exception allowed
+  later: a report the visitor sends by ticking a box, showing exactly what is sent (Q19).
+- **D27 Money: one donation link, after the launch** (maintainer). A plain link (GitHub Sponsors
+  or similar) on About and in the README; never in the tool, no prompt, no counter. No paid
+  version, ads, affiliate links or sponsor logos. The site's value is indirect: it is a
+  portfolio. Before it goes live: how donations to a private person are taxed in Poland, and what
+  the Privacy page says the donation platform sees.
 - **Tools on one page, content on separate routes.** Add files, set options, get the result
   file. Each new tool is an option on that page (maintainer).
 - **Options stay visible while features are added.** Which ones stay visible and which fold
