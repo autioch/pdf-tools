@@ -24,8 +24,9 @@ maintainer, on the places where sceptical readers are: Hacker News (Show HN), Re
 Polish communities. The post leads with how to verify the claim, not with the claim. Product
 Hunt and paid promotion don't fit the audience.
 
-## No separate specification
+## Specification
 
-The specification exists in pieces that are tested: `public/llms.txt` (what it does),
-`/not-supported/` (what it doesn't), `/how-it-works/` (how), [decisions.md](decisions.md) (why)
-and the E2E specs (that it works). A further document would drift from them.
+What the tool does is specified, and tested, in `public/llms.txt`, `/not-supported/`,
+`/how-it-works/`, [decisions.md](decisions.md) and the E2E specs. A separate document would drift
+from them; the one exception is the redesign specification (X4, D36), which exists only until
+X1 merges.

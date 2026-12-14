@@ -22,8 +22,18 @@ From [docs/audit.md](docs/audit.md) and [docs/strategy.md](docs/strategy.md).
 
 ## Last: review, identity and design
 
+- **X4 Redesign specification · P2 · Ready** — a new file in `docs/`: what the tool does,
+  written so a designer starts from a clean sheet (D36). Covers the jobs, what goes in and what
+  comes out, every option with its values and default, whether it applies to one file or to the
+  whole result and which jobs use it, limits, warnings and errors, what happens without asking
+  (safety steps), states (empty, working, done, failed, offline), the content pages by purpose
+  (help, trust, background) and the people from [docs/fresh-eyes-review.md](docs/fresh-eyes-review.md).
+  Never how the page looks or is arranged now: no layout, order on screen, control types,
+  labels, wording or screenshots; options get working names only. Sources: `public/llms.txt`,
+  `/not-supported/`, [docs/decisions.md](docs/decisions.md), the code. The file is deleted when
+  X1 merges; `llms.txt` and the tests stay the specification.
 - **D7 Name, logo and redesign brief** — the maintainer’s input; D25 and D26 are set. Needed
-  before T1, T3 and X1.
+  before T1, T3 and X1; X4 is its input.
 - **T3 Name and descriptions · P2** — name proposals with reasons (free domain, no trademark
   clash), site and meta descriptions, manifest copy. Feeds T1.
 - **T1 Site name and logo · P2** — header, title template, manifest, OG image, favicon; the

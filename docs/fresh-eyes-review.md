@@ -183,6 +183,20 @@ must with no storage (privacy). The cost is small for a merge and larger for a s
 margins, numbers and a watermark. Not a change to make, but the redesign shouldn't make setup
 any longer.
 
+## People who judge it rather than use it
+
+The site is a portfolio first (D27), so some readers never add a file. Each comes in through a
+different door, which is why the README, the trust pages and the footer matter as much as the
+tool (D36).
+
+| Who | What they think it is | Where they start | What they look for |
+| --- | --- | --- | --- |
+| A recruiter | the maintainer's project | the site, for half a minute | whether it looks finished; they see only the empty page |
+| A tech lead | proof of how the maintainer works | the GitHub repository | the README, the architecture, the tests |
+| A sceptic from the launch post (D30) | a claim to disprove | the Privacy page or DevTools | the CSP, the network log, which commit is running |
+| A contributor or an organization running its own copy | MIT code | the README | how to build it and which headers it needs |
+| Search engines and language models | text | titles, descriptions, `llms.txt` | each task by its own name; one page means one address for all of them |
+
 ## The content pages
 
 Ten pages: About, Privacy, How it works (15 sections, one per job), FAQ, Tips, PDF facts, Not
