@@ -52,6 +52,11 @@ maintainer's choice; the rest are defaults the maintainer accepted. Work still t
   the layout, and good guesses need a large paid engine. Text is what a PDF holds reliably.
 - **No HSTS preload** (maintainer). It would cover all of `jakub.page`, takes months to undo,
   and `.page` is HTTPS-only in browsers already.
+- **D36 The redesign starts from a clean sheet** (maintainer). It serves the visitor with a task
+  first; people who judge the project (a tech lead, a sceptic, an IT approver) are served by the
+  README, the trust pages and the commit in the footer, done before the design. The designer
+  works from a specification of what the tool does that never says how the page does it now
+  (X4), so the current layout doesn't shape the new one.
 - **D7 Name and logo** wait until the end (see `BACKLOG.md`); the domain is fixed (D26). Until
   then "PDF Tools". Never
   "Adobe", "Acrobat" or the PDF logo: Adobe's guidelines forbid its marks in product names. A
