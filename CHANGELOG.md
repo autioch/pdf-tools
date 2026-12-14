@@ -6,6 +6,7 @@ and test changes are left out; the full list is in the
 
 ## 2026-12-14
 
+- The header badge now reads “Runs in your browser”.
 - When you compare files, the results sit next to each file’s name, so you see them without scrolling sideways, on a phone too.
 
 ## 2026-12-12
