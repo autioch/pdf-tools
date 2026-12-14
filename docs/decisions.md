@@ -55,8 +55,11 @@ maintainer's choice; the rest are defaults the maintainer accepted. Work still t
 - **D36 The redesign starts from a clean sheet** (maintainer). It serves the visitor with a task
   first; people who judge the project (a tech lead, a sceptic, an IT approver) are served by the
   README, the trust pages and the commit in the footer, done before the design. The designer
-  works from a specification of what the tool does that never says how the page does it now
-  (X4), so the current layout doesn't shape the new one.
+  works from [product-spec.md](product-spec.md), which never says how the page does it now, in
+  a repository and session that see nothing else, so neither the current layout nor this
+  repository's rules shape the new one. Two concepts are made, one with the layout open and one
+  on a single page, each in its own repository so neither sees the other (X5). The
+  specification stays after the redesign as the product's specification.
 - **D7 Name and logo** wait until the end (see `BACKLOG.md`); the domain is fixed (D26). Until
   then "PDF Tools". Never
   "Adobe", "Acrobat" or the PDF logo: Adobe's guidelines forbid its marks in product names. A

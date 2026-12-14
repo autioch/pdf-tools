@@ -61,7 +61,8 @@ and fails on any console error or request leaving the origin. Without installed 
 ## Workflow
 
 Direction and feedback come **in chat**. Work to do: `BACKLOG.md`; decisions in force:
-`docs/decisions.md`. A finished item is deleted from the backlog in its PR. A change visitors can
+`docs/decisions.md`; what the product does: `docs/product-spec.md`, updated in the PR that changes
+it. A finished item is deleted from the backlog in its PR. A change visitors can
 see adds a line to `CHANGELOG.md` (rendered on `/changelog`) under that day's date (`english-copy`
 skill). One small PR per change; CI green and the preview working before merge; production
 checked after.
