@@ -113,3 +113,5 @@ Popular web tools upload files and ration free use. BentoPDF (AGPL-3.0, many mor
 this site process files in the browser; Stirling PDF runs on the visitor's own server. The
 comparison: [competitors.md](competitors.md); the positioning choice: [strategy.md](strategy.md)
 (D25).
+- **D32 No self-hosting guide** (maintainer). `dist/` is a static build and `netlify.toml`
+  holds its headers; an organization that hosts its own copy takes them from there.

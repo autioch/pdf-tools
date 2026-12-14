@@ -17,17 +17,12 @@ what the site doesn’t do: `src/pages/not-supported.astro`.
 
 From [docs/audit.md](docs/audit.md) and [docs/strategy.md](docs/strategy.md).
 
-- **S11 Account and hosting check · P1 · Maintainer** — two-factor authentication on GitHub,
-  Netlify and the registrar; `jakub.page` auto-renews; Netlify: who can deploy, fork PR previews,
-  no snippet injection or analytics; Netlify's data processing terms cover the plan; `jakub.page`
-  shows how to get in touch (audit, Operations and Privacy law).
 - **D27 Money, D29 Numbers, D31 Languages · P2 · Maintainer** — options and
   recommendations in [docs/strategy.md](docs/strategy.md). Answers go to `docs/decisions.md`.
-- **Q17 Self-hosting guide · P3 · Proposed** — how to serve `dist/` on any static
-  host with the headers from `netlify.toml` (nginx, Apache, Caddy); for organizations that host
-  their own copy ([docs/competitors.md](docs/competitors.md)).
-- **S9 Trusted Types · P3 · Proposed** — `require-trusted-types-for 'script'` in the CSP, if
-  pdf.js and tesseract.js run under it.
+- **S9 Trusted Types · P3 · Proposed** — `require-trusted-types-for 'script'` in the CSP. Tried
+  in Chromium: 106 of 109 E2E tests fail, every one on `new Worker` (a script-URL sink); the code
+  has no HTML sinks. Needs a policy for the two workers, the support check and the service
+  worker, and a wrapper so the tesseract.js worker's `importScripts` passes.
 - **Q15 OpenSSF Scorecard · P3 · Proposed** — workflow and README badge; the action needs adding
   to the allowed actions (maintainer).
 
