@@ -17,10 +17,6 @@ what the site doesn’t do: `src/pages/not-supported.astro`.
 
 From [docs/audit.md](docs/audit.md) and [docs/strategy.md](docs/strategy.md).
 
-- **B5 Compare results out of sight · P1 · Ready** — in "Compare with the first file" the list
-  switches to the table, whose results columns start right of the visible box (3,760 px wide in
-  734 px); nothing shows they are there. Show them without sideways scrolling, desktop and phone
-  ([docs/fresh-eyes-review.md](docs/fresh-eyes-review.md)).
 - **B6 "100%" in the header badge · P2 · Ready** — D21 rules out "100%"; say the fact instead.
 - **B7 pdf.js console warning · P3 · Ready** — the first file logs "Setting up fake worker." from
   the render worker; expected, but it reads like a fault to anyone checking the console. Stop it
