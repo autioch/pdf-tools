@@ -26,7 +26,7 @@ Hunt and paid promotion don't fit the audience.
 
 ## Specification
 
-What the tool does is specified, and tested, in `public/llms.txt`, `/not-supported/`,
-`/how-it-works/`, [decisions.md](decisions.md) and the E2E specs. A separate document would drift
-from them; the one exception is the redesign specification (X4, D36), which exists only until
-X1 merges.
+What the product does: [product-spec.md](product-spec.md), with no word on how the page looks.
+`public/llms.txt` is its short form for machines; `/not-supported/`, `/how-it-works/`,
+[decisions.md](decisions.md) and the E2E specs hold the details and prove them. A change to what
+the product does updates the specification in the same PR.
