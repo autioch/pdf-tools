@@ -70,6 +70,26 @@ export default defineConfig(
     languageOptions: { globals: { ...globals.browser } },
     rules: {
       '@typescript-eslint/consistent-type-imports': 'error',
+      // Strings never become HTML: textContent and <template> clones only. This stands in for
+      // Trusted Types in the CSP (D33).
+      'no-restricted-properties': [
+        'error',
+        ...[
+          'innerHTML',
+          'outerHTML',
+          'insertAdjacentHTML',
+          'setHTMLUnsafe',
+          'createContextualFragment',
+        ].map((property) => ({
+          property,
+          message: 'Use textContent or a <template> clone (D33).',
+        })),
+        ...['write', 'writeln'].map((property) => ({
+          object: 'document',
+          property,
+          message: 'Use textContent or a <template> clone (D33).',
+        })),
+      ],
       ...restrict('deepImport', 'utif', 'tesseract', 'pdfLib', 'pdfJs', 'heavyPdf'),
     },
   },

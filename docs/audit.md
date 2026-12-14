@@ -13,8 +13,8 @@ CORP. No HSTS preload, by choice ([decisions.md](decisions.md)).
 
 Gaps:
 
-- No Trusted Types. The code never writes HTML from strings (`CLAUDE.md` § Conventions);
-  `require-trusted-types-for 'script'` would make the browser enforce that: **S9**.
+- No Trusted Types (D33). The code never writes HTML from strings, and ESLint fails on any HTML
+  sink instead of the browser.
 - The headers are tested against `dist/` in every PR and against the live site daily
   (`.github/workflows/production.yml`), so a Netlify setting that weakens them fails a check.
 
@@ -25,7 +25,7 @@ have: n/a. What applies to a page that parses untrusted files:
 
 - Untrusted input is parsed off the main thread, by maintained libraries, with size limits
   (D8), active content removed (D9) and file types detected by content. Met.
-- No user-controlled HTML (`textContent` and templates only). Met; S9 would enforce it.
+- No user-controlled HTML (`textContent` and templates only). Met; ESLint enforces it (D33).
 - No secrets in the client, no client-side storage of user data. Met.
 - Dependencies are tracked and scanned ([supply-chain.md](supply-chain.md)). Met.
 - Fuzzing of the PDF parsing isn't done; the libraries do the parsing, and the corpus covers

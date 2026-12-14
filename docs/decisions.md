@@ -59,6 +59,10 @@ maintainer's choice; the rest are defaults the maintainer accepted. Work still t
 - **D3 pdf.js renders pages** in its own lazy worker (budget 550 KB), loaded with the first file.
 - **D4 `'wasm-unsafe-eval'` in the CSP.** OCR and qpdf are WebAssembly. It allows compiling
   WebAssembly only, not JS `eval`.
+- **D33 No Trusted Types; ESLint bans HTML sinks instead** (maintainer). With
+  `require-trusted-types-for 'script'` every `new Worker` fails, so it needs a policy for our
+  workers and a wrapper around the tesseract.js worker. The CSP already stops injected scripts
+  from running, and the code has no HTML sinks, so ESLint keeps it that way.
 - **D5 OCR downloads on first use**: about 1 MB engine plus 0.7–3 MB per language, each
   language on its own. Languages: English, French, German, Polish and Spanish. The service
   worker keeps them in a cache that outlives page updates; the footer downloads one or all for
