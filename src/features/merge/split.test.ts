@@ -1,12 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  EVERY_PAGE,
-  partFilename,
-  resolveParts,
-  sumReports,
-  uniqueNames,
-  type SplitSelection,
-} from './split';
+import { EVERY_PAGE, partFilename, resolveParts, sumReports, type SplitSelection } from './split';
 
 const split = (patch: Partial<SplitSelection>): SplitSelection => ({ ...EVERY_PAGE, ...patch });
 const parts = (result: ReturnType<typeof resolveParts>) => (result.ok ? result.parts : result);
@@ -92,21 +85,6 @@ describe('partFilename', () => {
   it('falls back to the part number when the page list is long', () => {
     const pages = Array.from({ length: 30 }, (_, index) => index * 2 + 1);
     expect(partFilename('a.pdf', pages, 3)).toBe('a-part4.pdf');
-  });
-});
-
-describe('uniqueNames', () => {
-  it('numbers repeats, ignoring letter case', () => {
-    expect(uniqueNames(['a-p1.pdf', 'b-p1.pdf', 'A-p1.pdf', 'a-p1.pdf'])).toEqual([
-      'a-p1.pdf',
-      'b-p1.pdf',
-      'A-p1 (2).pdf',
-      'a-p1 (3).pdf',
-    ]);
-  });
-
-  it('keeps any extension last', () => {
-    expect(uniqueNames(['a-p1.jpg', 'a-p1.jpg'])).toEqual(['a-p1.jpg', 'a-p1 (2).jpg']);
   });
 });
 

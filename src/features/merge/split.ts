@@ -111,19 +111,6 @@ export function partFilename(fileName: string, pages: readonly number[], index: 
   return label.length <= MAX_LABEL ? `${base}-p${label}.pdf` : `${base}-part${index + 1}.pdf`;
 }
 
-/** Make names unique inside one archive: a second `a.pdf` becomes `a (2).pdf`. */
-export function uniqueNames(names: readonly string[]): string[] {
-  const used = new Set<string>();
-  return names.map((name) => {
-    let candidate = name;
-    for (let copy = 2; used.has(candidate.toLowerCase()); copy++) {
-      candidate = name.replace(/(\.\w+)?$/, ` (${copy})$1`);
-    }
-    used.add(candidate.toLowerCase());
-    return candidate;
-  });
-}
-
 const NOTHING_REMOVED: SanitizeReport = {
   scripts: 0,
   launches: 0,

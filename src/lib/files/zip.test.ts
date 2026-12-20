@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createZip } from './zip';
+import { createZip, uniqueNames } from './zip';
 
 interface ReadEntry {
   name: string;
@@ -51,6 +51,15 @@ describe('createZip', () => {
     expect(entries.every((entry) => entry.flags & 0x0800)).toBe(true);
   });
 
+  it('numbers repeated names, so unzipping overwrites nothing', () => {
+    const data = new Uint8Array([1]);
+    const zip = createZip([
+      { name: 'page.png', data },
+      { name: 'page.png', data },
+    ]);
+    expect(readZip(zip).map((entry) => entry.name)).toEqual(['page.png', 'page (2).png']);
+  });
+
   it('stores the standard CRC-32 of each file', () => {
     const zip = createZip([{ name: 'a', data: new TextEncoder().encode('hello') }]);
     expect(readZip(zip)[0]?.crc).toBe(0x3610a686);
@@ -69,5 +78,20 @@ describe('createZip', () => {
     const view = new DataView(zip.buffer);
     expect(view.getUint16(10, true)).toBe((13 << 11) | (45 << 5) | 15);
     expect(view.getUint16(12, true)).toBe((46 << 9) | (12 << 5) | 8);
+  });
+});
+
+describe('uniqueNames', () => {
+  it('numbers repeats, ignoring letter case', () => {
+    expect(uniqueNames(['a-p1.pdf', 'b-p1.pdf', 'A-p1.pdf', 'a-p1.pdf'])).toEqual([
+      'a-p1.pdf',
+      'b-p1.pdf',
+      'A-p1 (2).pdf',
+      'a-p1 (3).pdf',
+    ]);
+  });
+
+  it('keeps any extension last', () => {
+    expect(uniqueNames(['a-p1.jpg', 'a-p1.jpg'])).toEqual(['a-p1.jpg', 'a-p1 (2).jpg']);
   });
 });

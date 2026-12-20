@@ -25,6 +25,18 @@ From [docs/audit.md](docs/audit.md) and [docs/strategy.md](docs/strategy.md).
 - **Q18 Search Console · P3 · Maintainer** — verify `pdf.jakub.page` in Google Search Console
   with a DNS TXT record (D29); no code on the site.
 
+## Code quality
+
+Cleanups judged on the code alone, one small PR each.
+
+- **R2 Visitor text out of pure modules · P3 · Ready** — `describe`, `estimate`, `pages`,
+  `split`, `text-file`, `intake` and the save failures build English sentences next to the
+  logic. They return data instead (codes and numbers), and one module per area turns that into
+  text, so the logic is tested apart from the wording.
+- **R3 E2E page objects · P3 · Ready** — the tool’s specs repeat the same locators and steps
+  (add files, pick a result, save, read the download). One helper per area in `e2e/`, so a
+  markup change is fixed in one place.
+
 ## Last: design, identity and launch
 
 In this order: structure first, then the name, then how it looks, then building it.
