@@ -30,14 +30,31 @@ function dosDateTime(date: Date): { time: number; date: number } {
   };
 }
 
+/**
+ * The names with repeats numbered ("a.pdf", "a (2).pdf"), ignoring letter case, since many
+ * file systems do. Unzipping two entries with one name would overwrite the first.
+ */
+export function uniqueNames(names: readonly string[]): string[] {
+  const used = new Set<string>();
+  return names.map((name) => {
+    let candidate = name;
+    for (let copy = 2; used.has(candidate.toLowerCase()); copy++) {
+      candidate = name.replace(/(\.\w+)?$/, ` (${copy})$1`);
+    }
+    used.add(candidate.toLowerCase());
+    return candidate;
+  });
+}
+
 const UTF8_NAMES = 0x0800;
 const LOCAL_HEADER = 30;
 const CENTRAL_HEADER = 46;
 const END_RECORD = 22;
 
 /**
- * Pack `entries` into a ZIP archive without compression (PDFs are compressed already).
- * No ZIP64: throws a `RangeError` past 65,535 files or 4 GB.
+ * Pack `entries` into a ZIP archive without compression (PDFs are compressed already). Repeated
+ * names are numbered (see {@link uniqueNames}). No ZIP64: throws a `RangeError` past 65,535
+ * files or 4 GB.
  */
 export function createZip(
   entries: readonly ZipEntry[],
@@ -45,8 +62,9 @@ export function createZip(
 ): Uint8Array<ArrayBuffer> {
   const encoder = new TextEncoder();
   const stamp = dosDateTime(modified);
-  const files = entries.map((entry) => ({
-    name: encoder.encode(entry.name),
+  const names = uniqueNames(entries.map((entry) => entry.name));
+  const files = entries.map((entry, index) => ({
+    name: encoder.encode(names[index] ?? entry.name),
     data: entry.data,
     crc: crc32(entry.data),
   }));

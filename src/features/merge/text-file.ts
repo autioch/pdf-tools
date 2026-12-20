@@ -1,6 +1,7 @@
 /** "Text (.txt)": the chosen pages' text as one plain-text file. Loaded when it's first saved. */
 import type { PageRenderer } from '@lib/pdf-render';
 import { formatPageRanges, type Store } from '@shared';
+import type { SourceBytes } from './source-bytes';
 import { filePages, setProgress, type MergeState, type ReadyItem } from './state';
 
 /** Pages (1-based) of a file with no text, and whether text recognition was on for it. */
@@ -9,12 +10,6 @@ interface TextlessPages {
   readonly pages: readonly number[];
   readonly ocr: boolean;
 }
-
-/** An item's PDF to read, with its text layer added first when text recognition is on. */
-type ReadSource = (
-  item: ReadyItem,
-  signal: AbortSignal,
-) => Promise<{ bytes: Uint8Array; password: string | undefined }>;
 
 /**
  * Pages a text file got no text from, by file, with what to do: turn on text recognition, or
@@ -38,7 +33,7 @@ function describeTextless(files: readonly TextlessPages[]): string | null {
 export async function textFile(
   items: readonly ReadyItem[],
   renderer: PageRenderer,
-  read: ReadSource,
+  read: SourceBytes,
   store: Store<MergeState>,
   signal: AbortSignal,
 ): Promise<{ text: string; note: string | null }> {
