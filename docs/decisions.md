@@ -18,7 +18,7 @@ maintainer's choice; the rest are defaults the maintainer accepted. Work still t
   private PDF work in one place.
 
 - **D26 The site stays on `pdf.jakub.page`** (maintainer), a subdomain of the maintainer's own
-  domain. The name is chosen in T3 (D7).
+  domain. The name is chosen as D7 says.
 - **D28 Contact: a link to `jakub.page`** (maintainer). The site has no email address; GitHub issues
   take bugs and ideas.
 - **D31 English only** (maintainer). One set of copy and tests; readers in Polish tech
@@ -52,18 +52,23 @@ maintainer's choice; the rest are defaults the maintainer accepted. Work still t
   the layout, and good guesses need a large paid engine. Text is what a PDF holds reliably.
 - **No HSTS preload** (maintainer). It would cover all of `jakub.page`, takes months to undo,
   and `.page` is HTTPS-only in browsers already.
-- **D36 The redesign starts from a clean sheet** (maintainer). It serves the visitor with a task
-  first; people who judge the project (a tech lead, a sceptic, an IT approver) are served by the
-  README, the trust pages and the commit in the footer, done before the design. The designer
-  works from [product-spec.md](product-spec.md), which never says how the page does it now, in
-  a repository and session that see nothing else, so neither the current layout nor this
-  repository's rules shape the new one. Two concepts are made, one with the layout open and one
-  on a single page, each in its own repository so neither sees the other (X5). The
-  specification stays after the redesign as the product's specification.
-- **D7 Name and logo** wait until the structure is chosen (T3, X8 in `BACKLOG.md`); the domain
-  is fixed (D26). Until then "PDF Tools". Never
-  "Adobe", "Acrobat" or the PDF logo: Adobe's guidelines forbid its marks in product names. A
-  name that doesn't start with "PDF" is the safer choice.
+- **D36 The product specification** (maintainer). [product-spec.md](product-spec.md) says what
+  the product does, never how a page shows it, and stays as the product's specification. It
+  served two design concepts made from it alone, each in its own repository; they are input to
+  the second version (D38), not its plan.
+- **D37 The second version is built apart; `main` is frozen** (maintainer). The new interface is
+  written from scratch on its own branch, with its own preview, and replaces the current one
+  in one merge when it is ready. Until then `main` takes only fixes, so the two never need the
+  same feature twice. The code that doesn't touch the interface (`lib/`, `shared/`, the state
+  and the workers) carries over.
+- **D38 The second version's layout and look** (maintainer): [v2-design.md](v2-design.md). One
+  page from top to bottom: header, one sentence, result settings with the rest folded, adding
+  files, one line per file with the rest folded, a short footer. Light only, wide, plain; a
+  red–orange main colour that destructive actions never share.
+- **D7 Name and logo** (maintainer). The site stays on `pdf.jakub.page` (D26); "PDF Tools" until
+  a name is chosen from [v2-design.md](v2-design.md). Never "Adobe", "Acrobat" or the Acrobat
+  logo: Adobe's guidelines forbid its marks in product names. A name that doesn't start with
+  "PDF" is the safer choice. The logo brings a PDF file to mind with shapes of its own.
 
 ## Process
 

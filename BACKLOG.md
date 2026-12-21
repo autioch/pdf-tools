@@ -25,54 +25,42 @@ From [docs/audit.md](docs/audit.md) and [docs/strategy.md](docs/strategy.md).
 - **Q18 Search Console · P3 · Maintainer** — verify `pdf.jakub.page` in Google Search Console
   with a DNS TXT record (D29); no code on the site.
 
-## Code quality
+## Last: the second version and launch
 
-Cleanups judged on the code alone, one small PR each.
+The new interface is built on its own branch while `main` takes only fixes (D37), to the layout
+and look in [docs/v2-design.md](docs/v2-design.md) (D38).
 
-- **R2 Visitor text out of pure modules · P3 · Ready** — `describe`, `estimate`, `pages`,
-  `split`, `text-file`, `intake` and the save failures build English sentences next to the
-  logic. They return data instead (codes and numbers), and one module per area turns that into
-  text, so the logic is tested apart from the wording.
-- **R3 E2E page objects · P3 · Ready** — the tool’s specs repeat the same locators and steps
-  (add files, pick a result, save, read the download). One helper per area in `e2e/`, so a
-  markup change is fixed in one place.
-
-## Last: design, identity and launch
-
-In this order: structure first, then the name, then how it looks, then building it.
-
-- **X5 Structure concepts · P2 · Maintainer** — two grey, clickable concepts made from
-  [docs/product-spec.md](docs/product-spec.md) alone (D36), in `autioch/pdf-tools-design` (layout
-  open) and `autioch/pdf-tools-design-single-page` (one page, the maintainer's preference). Each
-  holds the specification without decision numbers, a phase 1 brief and its `CLAUDE.md`. The
-  maintainer starts one session per repository, with only that repository selected.
-- **X6 Choose the concept · P2 · Maintainer · after X5** — pick one concept or a mix; answer
-  the specification's open questions in [docs/decisions.md](docs/decisions.md), and a "yes" to a
-  missing job becomes an item here. Then the agent rewrites what `CLAUDE.md` says about the
-  product's shape and theme to match.
-- **X7 Test with people · P2 · Maintainer, agent prepares · after X6** — 3–5 people, one of them
-  on a phone, on the chosen prototype: merge three files, make a file small enough to email,
-  turn phone photos into a PDF, keep some pages. The agent writes the tasks and what to watch
-  for; findings become items.
-- **T3 Name and descriptions · P2 · after X7** — name proposals with reasons (free domain, no
-  trademark clash), site and meta descriptions, manifest copy. Feeds X8.
-- **X8 Visual identity · P2 · after T3** — phase 2 in the chosen concept's repository: logo,
-  colour, type, icons and motion on the chosen structure, from a brief with the maintainer's
-  likes, dislikes and references. Fonts self-hosted and within the page budget.
+- **X9 Answer the design questions · P2 · Maintainer** — the open questions in
+  [docs/v2-design.md](docs/v2-design.md), name included; each answer moves into its section.
+- **X10 Branch and preview · P2 · Maintainer, then agent · after X9** — the maintainer allows
+  the branch `v2` and turns on Netlify branch deploys for it, so it has a lasting preview
+  address; the agent creates it from `main`.
+- **X1 Build the second version · P2 · after X10** — split into items here before any code,
+  each one PR into `v2`: the page shell and colour tokens, header and footer, result settings,
+  adding files, the file line, a file's details, the comparison, content pages. With it:
+  visitor text out of the pure modules (`describe`, `estimate`, `pages`, `split`, `text-file`,
+  `intake`, the save failures return data, the interface words it); E2E specs written fresh
+  with one helper per area (add files, choose a result, save, read the download). Budget: the
+  main thread is one chunk loaded on every visit, about three quarters of it `features/merge`,
+  which the empty page doesn’t use. Loading it with the first file, when the workers load
+  anyway, leaves the empty page a few KB; the plan sets the two budgets.
+- **X8 Logo · P2 · after X9** — from the chosen name and the rules in D7, as SVG; then the
+  icons and `og-image.png` rendered from it.
+- **X7 Test with people · P2 · Maintainer, agent prepares · on the `v2` preview** — 3–5 people,
+  one of them on a phone: merge three files, make a file small enough to email, turn phone
+  photos into a PDF, keep some pages. The agent writes the tasks and what to watch for;
+  findings become items.
 - **T1 Site name and logo · P2 · after X8** — header, title template, manifest, OG image,
-  favicon; the GitHub repository's description if the name belongs in it (T6).
-- **X1 Redesign · P2 · after X8** — build the chosen concept with its visual identity. Split
-  into items here before any code: the bundle split, tokens, the tool, the content pages,
-  navigation, each one PR. Budget: the main thread is one 23.6 KB chunk loaded on every visit,
-  about three quarters of it `features/merge` (`view.ts` alone about 7.7 KB), which the empty
-  page doesn’t use. Loading it with the first file, when the workers load anyway, leaves the
-  empty page a few KB; the plan sets the two budgets.
-- **T5 One worker-messaging helper · P3** — with the UI/UX phase (maintainer). A
+  favicon, site and meta descriptions; the GitHub repository's description if the name belongs
+  in it (T6).
+- **X11 Replace the first version · P2 · Maintainer decides · after X1, X7, T1** — merge `v2`
+  into `main`, delete what only the first version used, and say so in the changelog.
+- **T5 One worker-messaging helper · P3** — with X1 (maintainer). A
   `@lib/worker-rpc` module: the client (request ids, pending calls, abort, crash) and the
   worker's message loop once; the start-up message, error type and transferred buffers are
   options. Then drop its entries from `scripts/tidy-accepted.json`.
 - **C1 Copy pass · P2 · after X1** — every page's copy read again with the `english-copy`
-  skill against the new structure; each job findable by its own name if X6 says so;
+  skill against the new structure; each job findable by its own name if the maintainer wants it;
   `public/llms.txt` and the specification in step.
 - **L1 Launch kit · P2 · after C1** — screenshots, a short screen recording of a merge, the
   AlternativeTo text and a screenshot in the README, for D30.

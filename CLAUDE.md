@@ -62,7 +62,7 @@ and fails on any console error or request leaving the origin. Without installed 
 
 Direction and feedback come **in chat**. Work to do: `BACKLOG.md`; decisions in force:
 `docs/decisions.md`; what the product does: `docs/product-spec.md`, updated in the PR that changes
-it. A finished item is deleted from the backlog in its PR. A change visitors can
+it; the second version's layout and look: `docs/v2-design.md`. A finished item is deleted from the backlog in its PR. A change visitors can
 see adds a line to `CHANGELOG.md` (rendered on `/changelog`) under that day's date (`english-copy`
 skill). One small PR per change; CI green and the preview working before merge; production
 checked after.
@@ -101,7 +101,8 @@ CI is the full gate; keep the loop fast and quiet.
 
 **Product shape:** one page. The visitor adds files, sets options, gets the result file. New
 tools are options on that page (file cards, output options). Content pages are separate routes.
-UI/UX cleanup follows the feature set (X1).
+The second version is built on the branch `v2` to `docs/v2-design.md`; until it replaces
+the first, `main` takes only fixes (D37).
 
 ## Architecture
 
