@@ -65,10 +65,9 @@ maintainer's choice; the rest are defaults the maintainer accepted. Work still t
   page from top to bottom: header, one sentence, result settings with the rest folded, adding
   files, one line per file with the rest folded, a short footer. Light only, wide, plain; a
   red–orange main colour that destructive actions never share.
-- **D7 Name and logo** (maintainer). The site stays on `pdf.jakub.page` (D26); "PDF Tools" until
-  a name is chosen from [v2-design.md](v2-design.md). Never "Adobe", "Acrobat" or the Acrobat
-  logo: Adobe's guidelines forbid its marks in product names. A name that doesn't start with
-  "PDF" is the safer choice. The logo brings a PDF file to mind with shapes of its own.
+- **D7 Name and logo** (maintainer). The site stays on `pdf.jakub.page` (D26) and is called
+  PDF Tools. "PDF" is the format's generic name; never "Adobe",
+  "Acrobat" or the Acrobat logo, which Adobe's guidelines forbid in product names. The logo brings a PDF file to mind with shapes of its own ([v2-design.md](v2-design.md)).
 
 ## Process
 

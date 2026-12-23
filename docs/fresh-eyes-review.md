@@ -1,7 +1,7 @@
 # Fresh-eyes review (X3)
 
 What the site does, seen by people who meet it for the first time. Names, wording and page copy
-are left out on purpose (T3 and T1 deal with them); this is about function, structure and flow.
+are left out on purpose (D7 and [v2-design.md](v2-design.md) deal with them); this is about function, structure and flow.
 Input for the redesign brief (D7) and the redesign (X1). Items that came out of it are in
 `BACKLOG.md`.
 
@@ -79,7 +79,7 @@ How each visitor below sees it:
 | A keyboard or screen-reader user | whatever the first heading says | that the heading's job is what the controls do | the heading names one job, the controls do six kinds of work |
 | Someone who comes back weekly | an app | their setup kept | nothing is kept, on purpose |
 
-What this means for the name and the brief (D7, T3), without picking words:
+What this means for the name and the brief (D7), without picking words:
 
 - "Merge" as the identity is outgrown. One task word can't cover six kinds of work; the umbrella
   has to be about the shape (everything on one page, files to one result) or the promise (on

@@ -12,9 +12,8 @@ find anything that contradicts it? If yes, the option is out, whatever it earns.
 
 Positioning (D25), the domain (D26), money (D27), numbers (D29) and languages (D31) are decided
 ([decisions.md](decisions.md)). The second version of the interface is built on its own branch
-while `main` takes only fixes (D37), to the layout and look the maintainer set (D38): the open
-design questions and the name, the build (X1), a test with people (X7), the logo and name on
-the site (X8, T1), then it replaces the first version (X11). The copy (C1) and launch material
+while `main` takes only fixes (D37), to the layout and look the maintainer set (D38): the build
+(X1), a test with people (X7), the logo (X8, T1), then it replaces the first version (X11). The copy (C1) and launch material
 (L1) follow; the launch (D30) comes last: one announcement, once all that and the trust fixes in
 [audit.md](audit.md) are live. Refactoring and speed aren't a phase: `npm run tidy` is at 0 and
 budgets hold; T5 goes with X1.
