@@ -76,6 +76,12 @@ maintainer's choice; the rest are defaults the maintainer accepted. Work still t
 - **The main-thread budget may grow by a few KB** when a feature needs it, with the reason in
   the PR (maintainer, D22).
 
+- **D39 `svgo` gets newer `css-select` and `css-what`** through `overrides` in `package.json`.
+  Astro's `svgo` 4.1 asks for majors with high advisories (`domutils` up to 4.0.2, `css-what` up
+  to 8.0.0); the fixed versions are only in the next majors. `svgo` gives the same output with
+  them, and it runs only at build on our own SVGs. Drop the override once `svgo` asks for them
+  itself.
+
 ## PDF handling
 
 - **D2 `@cantoo/pdf-lib`**, the maintained pdf-lib fork: it decrypts with a known password and
