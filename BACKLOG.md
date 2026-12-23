@@ -30,31 +30,34 @@ From [docs/audit.md](docs/audit.md) and [docs/strategy.md](docs/strategy.md).
 The new interface is built on its own branch while `main` takes only fixes (D37), to the layout
 and look in [docs/v2-design.md](docs/v2-design.md) (D38).
 
-- **X9 Answer the design questions · P2 · Maintainer** — the open questions in
-  [docs/v2-design.md](docs/v2-design.md), name included; each answer moves into its section.
-- **X10 Branch and preview · P2 · Maintainer, then agent · after X9** — the maintainer allows
+- **X10 Branch and preview · P2 · Maintainer, then agent** — the maintainer allows
   the branch `v2` and turns on Netlify branch deploys for it, so it has a lasting preview
   address; the agent creates it from `main`.
 - **X1 Build the second version · P2 · after X10** — split into items here before any code,
   each one PR into `v2`: the page shell and colour tokens, header and footer, result settings,
-  adding files, the file line, a file's details, the comparison, content pages. With it:
+  adding files, the file line, a file's details, content pages. With it:
   visitor text out of the pure modules (`describe`, `estimate`, `pages`, `split`, `text-file`,
   `intake`, the save failures return data, the interface words it); E2E specs written fresh
   with one helper per area (add files, choose a result, save, read the download). Budget: the
   main thread is one chunk loaded on every visit, about three quarters of it `features/merge`,
   which the empty page doesn’t use. Loading it with the first file, when the workers load
   anyway, leaves the empty page a few KB; the plan sets the two budgets.
-- **X8 Logo · P2 · after X9** — from the chosen name and the rules in D7, as SVG; then the
-  icons and `og-image.png` rendered from it.
+- **X8 Logo · P2** — the logo in [docs/v2-design.md](docs/v2-design.md) as SVG; then the icons
+  and `og-image.png` rendered from it.
 - **X7 Test with people · P2 · Maintainer, agent prepares · on the `v2` preview** — 3–5 people,
   one of them on a phone: merge three files, make a file small enough to email, turn phone
   photos into a PDF, keep some pages. The agent writes the tasks and what to watch for;
   findings become items.
-- **T1 Site name and logo · P2 · after X8** — header, title template, manifest, OG image,
-  favicon, site and meta descriptions; the GitHub repository's description if the name belongs
-  in it (T6).
+- **T1 Logo on the site · P2 · after X8** — header, manifest, OG image and favicon in `v2`; the
+  site and meta descriptions read again.
 - **X11 Replace the first version · P2 · Maintainer decides · after X1, X7, T1** — merge `v2`
-  into `main`, delete what only the first version used, and say so in the changelog.
+  into `main`, delete what only the first version used, and say so in the changelog. Whether it
+  waits for X13 (comparing files) is the maintainer's call: without it, the site loses
+  "Compare" until X13 lands.
+- **X12 Table view in v2 · P3 · after X11** — files as a table with a column per fact, as the
+  first version offers.
+- **X13 Comparing files in v2 · P2 · after X1** — the "Compare" result and its table of
+  differences, under the file list while it is chosen.
 - **T5 One worker-messaging helper · P3** — with X1 (maintainer). A
   `@lib/worker-rpc` module: the client (request ids, pending calls, abort, crash) and the
   worker's message loop once; the start-up message, error type and transferred buffers are
