@@ -1,8 +1,8 @@
 import { expect, expectAccessible, test } from './fixtures';
 
-test('the tips page is linked from the footer and covers each task', async ({ page }) => {
+test('the tips page is linked from the header as Help and covers each task', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name: 'Tips' }).click();
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Help' }).click();
   await expect(page).toHaveTitle('Tips · PDF Tools');
   for (const name of [
     'Remove a password you know',

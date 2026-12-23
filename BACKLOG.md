@@ -38,10 +38,7 @@ The build, each item one PR into `v2`, in this order. Each PR merges once the ma
 seen its preview. On `v2`, the first version's tool specs wait in a folder that isn't run; each item
 rewrites the ones for its area with one helper per area, then deletes them.
 
-- **X14 Page shell · P2 · Ready** — colour tokens, the wide page width, header (name, menu),
-  the one-sentence introduction, the short footer; content pages get them through the layout.
-  The first version's tool stays inside until X16.
-- **X15 Engine apart from the view · P2 · after X14** — `controller.ts` split into an engine
+- **X15 Engine apart from the view · P2** — `controller.ts` split into an engine
   (store, intake, saves, page drawing) with plain actions, and a view that binds to it, so the
   new view starts on a clean API.
 - **X16 The new tool, merge only · P2 · after X15** — result settings (kind of result, file

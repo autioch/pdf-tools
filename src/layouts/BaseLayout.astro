@@ -8,7 +8,7 @@ interface Props {
   description: string;
   /** For unlisted pages: tells search engines to skip it and leaves out the footer's script. */
   unlisted?: boolean;
-  /** Room for wide tables. */
+  /** The page's full width, for the tool and wide tables; text pages stay narrow to read. */
   wide?: boolean;
 }
 
@@ -51,10 +51,7 @@ const ogImage = new URL('/og-image.png', Astro.site);
   <body class="flex min-h-dvh flex-col bg-white font-sans text-neutral-900 antialiased">
     <SiteHeader />
     <main
-      class:list={[
-        'mx-auto w-full flex-1 px-4 py-10 sm:py-16',
-        wide ? 'max-w-screen-2xl' : 'max-w-3xl',
-      ]}
+      class:list={['mx-auto w-full flex-1 px-4 py-8 sm:py-10', wide ? 'max-w-page' : 'max-w-3xl']}
     >
       <slot />
     </main>
