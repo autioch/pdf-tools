@@ -30,18 +30,34 @@ From [docs/audit.md](docs/audit.md) and [docs/strategy.md](docs/strategy.md).
 The new interface is built on its own branch while `main` takes only fixes (D37), to the layout
 and look in [docs/v2-design.md](docs/v2-design.md) (D38).
 
-- **X10 Branch and preview · P2 · Maintainer, then agent** — the maintainer allows
-  the branch `v2` and turns on Netlify branch deploys for it, so it has a lasting preview
-  address; the agent creates it from `main`.
-- **X1 Build the second version · P2 · after X10** — split into items here before any code,
-  each one PR into `v2`: the page shell and colour tokens, header and footer, result settings,
-  adding files, the file line, a file's details, content pages. With it:
-  visitor text out of the pure modules (`describe`, `estimate`, `pages`, `split`, `text-file`,
-  `intake`, the save failures return data, the interface words it); E2E specs written fresh
-  with one helper per area (add files, choose a result, save, read the download). Budget: the
-  main thread is one chunk loaded on every visit, about three quarters of it `features/merge`,
-  which the empty page doesn’t use. Loading it with the first file, when the workers load
-  anyway, leaves the empty page a few KB; the plan sets the two budgets.
+- **X1 Build the second version · P2** — done when X14–X21 below are done; its budget note:
+  the main thread is one chunk loaded on every visit, about three quarters of it
+  `features/merge`, which the empty page doesn’t use (X21).
+
+The build, each item one PR into `v2`, in this order. Each PR merges once the maintainer has
+seen its preview. On `v2`, the first version's tool specs wait in a folder that isn't run; each item
+rewrites the ones for its area with one helper per area, then deletes them.
+
+- **X14 Page shell · P2 · Ready** — colour tokens, the wide page width, header (name, menu),
+  the one-sentence introduction, the short footer; content pages get them through the layout.
+  The first version's tool stays inside until X16.
+- **X15 Engine apart from the view · P2 · after X14** — `controller.ts` split into an engine
+  (store, intake, saves, page drawing) with plain actions, and a view that binds to it, so the
+  new view starts on a clean API.
+- **X16 The new tool, merge only · P2 · after X15** — result settings (kind of result, file
+  name, smaller, Save), adding files, one line per file with status, password, moving and
+  removing with Undo; merge and make smaller end to end. Replaces the first version's tool.
+- **X17 Folded result settings · P2 · after X16** — page size, page numbers, watermark,
+  margins, flattening, password and restrictions, title and author, with the closed summary.
+- **X18 A file's details · P2 · after X16** — pages and the page grid, turning, leaving out
+  blank pages, how an image fits the page, text recognition, signature or stamp.
+- **X19 The other results · P2 · after X18** — split (with each file's parts), pages as
+  images, text; the save button and summary follow the kind of result.
+- **X20 Phone and wide layouts · P2 · after X19** — settings beside the files on a wide screen,
+  the fixed save button on a phone, whole-window drop, keyboard flow and focus.
+- **X21 Loading the tool with the first file · P2 · after X20** — the bundle split and the two
+  main-thread budgets; visitor text out of the pure modules where X16–X19 haven't already moved
+  it.
 - **X8 Logo · P2** — the logo in [docs/v2-design.md](docs/v2-design.md) as SVG; then the icons
   and `og-image.png` rendered from it.
 - **X7 Test with people · P2 · Maintainer, agent prepares · on the `v2` preview** — 3–5 people,
