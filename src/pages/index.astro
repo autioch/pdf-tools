@@ -5,20 +5,21 @@ import { jsonLd, WEB_APPLICATION } from '@components/structured-data';
 ---
 
 <BaseLayout
+  wide
   title="Merge PDF files privately, right in your browser"
   description="Combine several PDFs into one file, or keep only the pages you need. It’s free, with no ads or sign-up, and your files never leave your device: everything runs in your browser."
 >
   <script slot="head" type="application/ld+json" is:inline set:html={jsonLd(WEB_APPLICATION)} />
-  <div class="mb-10 space-y-3">
-    <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Merge PDF files</h1>
-    <p class="text-neutral-600">
-      Combine several PDFs into a single document, or keep only the pages you need from one. Put the
-      files in the order you want, pick pages if you like, then hit merge.
-    </p>
-    <p class="font-medium">
-      Your files stay on your device and are never uploaded. It’s free to use as often as you like,
-      with no ads or sign-up, and it works offline once the page has loaded.
-    </p>
+  <div class="mb-6 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+    <h1 class="text-lg font-semibold">
+      Merge, split and shrink PDFs in your browser: your files never leave your device.
+    </h1>
+    <a
+      class="footer-link inline-block text-sm text-neutral-600 pointer-coarse:min-h-11 pointer-coarse:py-3"
+      href="/about/"
+    >
+      About this site
+    </a>
   </div>
   <MergeTool />
 </BaseLayout>

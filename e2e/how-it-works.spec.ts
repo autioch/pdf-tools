@@ -1,9 +1,9 @@
 import { expect, expectAccessible, test } from './fixtures';
 
-test('the how-it-works page is linked from the footer and covers every tool', async ({ page }) => {
+test('the how-it-works page is linked from the header and covers every tool', async ({ page }) => {
   await page.goto('/');
   await page
-    .getByRole('navigation', { name: 'Site' })
+    .getByRole('navigation', { name: 'Main' })
     .getByRole('link', { name: 'How it works' })
     .click();
   await expect(page).toHaveTitle('How it works · PDF Tools');
