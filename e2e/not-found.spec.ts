@@ -9,6 +9,9 @@ test('a missing address shows the 404 page with a way home', async ({ page }) =>
 
   await page.getByRole('main').getByRole('link', { name: 'Go to the home page' }).click();
   await expect(
-    page.getByRole('heading', { level: 1, name: /^Merge, split and shrink PDFs/ }),
+    page.getByRole('heading', {
+      level: 1,
+      name: 'Merge, split and shrink PDFs without uploading them.',
+    }),
   ).toBeVisible();
 });

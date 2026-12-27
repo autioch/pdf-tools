@@ -4,12 +4,12 @@ test('the header and footer between them link to every page', async ({ page }) =
   await page.goto('/');
   await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link')).toHaveText([
     'Help',
-    'How it works',
     'Privacy',
     'About',
   ]);
   const nav = page.getByRole('navigation', { name: 'Site' });
   await expect(nav.getByRole('link')).toHaveText([
+    'How it works',
     'FAQ',
     'PDF facts',
     'Not supported',

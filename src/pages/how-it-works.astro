@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
 import ContentSection from '@components/ContentSection.astro';
+import OfflineControls from '@components/OfflineControls.astro';
 ---
 
 <BaseLayout
@@ -118,10 +119,13 @@ import ContentSection from '@components/ContentSection.astro';
       <p>
         It reads English, French, German, Polish and Spanish. The engine (about 1 MB) and each
         language’s data (0.7–3 MB) download from this site the first time you use them, then stay on
-        your device, also after the site updates. “Text recognition offline” in the footer shows
-        which languages are kept and downloads the others, so scans can be read without internet;
-        the installed app keeps English and your browser’s language on its own. Reading takes a few
-        seconds per page, and handwriting or poor scans give poor results.
+        your device, also after the site updates. “Text recognition offline”, under
+        <a class="footer-link" href="#offline">
+          Working offline
+        </a>
+        , shows which languages are kept and downloads the others, so scans can be read without
+        internet; the installed app keeps English and your browser’s language on its own. Reading
+        takes a few seconds per page, and handwriting or poor scans give poor results.
       </p>
     </ContentSection>
 
@@ -197,6 +201,7 @@ import ContentSection from '@components/ContentSection.astro';
         the site’s files in your browser. Next time, the page opens from that copy if there’s no
         connection, and checks for a newer version when there is.
       </p>
+      <OfflineControls />
     </ContentSection>
 
     <p>

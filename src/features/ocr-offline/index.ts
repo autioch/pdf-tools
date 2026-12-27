@@ -1,5 +1,5 @@
 /**
- * "Text recognition offline" in the footer: which OCR languages are on this device, and
+ * "Text recognition offline" on the how-it-works page: which OCR languages are on this device, and
  * buttons that download one or all of them so scans can be read without internet.
  */
 import { cloneTemplate, ref, slot } from '@lib/dom';

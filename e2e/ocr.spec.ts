@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { PDFDocument, degrees } from '@cantoo/pdf-lib';
 import type { Page } from '@playwright/test';
-import { expect, test } from './fixtures';
+import { expect, offlineReady, test } from './fixtures';
 
 const rows = (page: Page) =>
   page.getByRole('list', { name: 'Files to merge, in order' }).getByRole('listitem');
@@ -148,7 +148,7 @@ test('says a language not on this device needs the internet once', async ({ page
     Object.defineProperty(Navigator.prototype, 'onLine', { get: () => false });
   });
   await page.goto('/');
-  await expect(page.getByText('Works offline:')).toBeVisible({ timeout: 15_000 });
+  await offlineReady(page);
   const pdf = await scannedPdf(await scanImage(page));
   await context.setOffline(true);
   await page
