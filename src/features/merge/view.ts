@@ -7,8 +7,8 @@ import {
   ref,
   slot,
 } from '@lib/dom';
-import { isOcrLanguage, type OcrLanguage } from '@lib/ocr';
-import type { ImageFit, PageNumberPosition, PageSize, PdfReport } from '@lib/pdf';
+import { isOcrLanguage } from '@lib/ocr';
+import type { PdfReport } from '@lib/pdf';
 import { formatBytes, pluralize } from '@shared';
 import {
   createDateFormatter,
@@ -23,10 +23,9 @@ import {
 import { renderDetails } from './file-card';
 import { createPageGrid, turnImage, type PageGrid } from './page-grid';
 import { estimateText, shrinkAdvice } from './estimate';
-import { isPageMode, togglePage, type PageSelection } from './pages';
+import { isPageMode, togglePage } from './pages';
 import { initSplitFields, readSplitFields, syncSplitFields } from './split-fields';
-import type { StampPatch, StampUi } from './stamp-fields';
-import type { SplitSelection } from './split';
+import type { StampUi } from './stamp-fields';
 import {
   blankStillIn,
   canMerge,
@@ -47,12 +46,8 @@ import {
   type MergeItem,
   type MergeState,
   type OutputMode,
-  type ShrinkLevel,
-  type WatermarkPatch,
   isWatermarkPosition,
   isWatermarkStrength,
-  type ImageDpi,
-  type ImageFormat,
   isImageDpi,
   isImageFormat,
   outputExtension,
@@ -60,70 +55,11 @@ import {
   isPageNumberPosition,
   isPageSize,
   type Phase,
-  type MarginPatch,
   isOutputMode,
   marginsProblem,
 } from './state';
 import { SIDES, isMarginMode, marginHint } from './margins';
-
-export interface MergeViewHandlers {
-  onAdd(files: File[]): void;
-  onRemove(id: string): void;
-  /** Copy a file's card, with its settings, right after it. */
-  onDuplicate(id: string): void;
-  onMove(id: string, delta: number): void;
-  onMoveTo(id: string, index: number): void;
-  onPages(id: string, pages: PageSelection): void;
-  /** "Leave them out": drop the pages that look blank from a file's selection. */
-  onLeaveOutBlank(id: string): void;
-  onSplit(id: string, split: SplitSelection): void;
-  /** Change how an image sits on its page. */
-  onImageFit(id: string, fit: ImageFit): void;
-  /** Text recognition turned on or off for a file. */
-  onOcr(id: string, enabled: boolean): void;
-  /** The language of a file's text changed. */
-  onOcrLanguage(id: string, language: OcrLanguage): void;
-  /** An image chosen as a file's signature or stamp; resolves to a problem to show, if any. */
-  onStampFile(id: string, image: File): Promise<string | null>;
-  /** The signature or stamp settings changed, or (`null`) it was removed. */
-  onStamp(id: string, patch: StampPatch | null): void;
-  /** Draw the page that gets a file's signature or stamp, with it in place. */
-  onStampPreview(id: string): Promise<ImageBitmap | null>;
-  onOutput(output: OutputMode): void;
-  /** "Pages as images": JPEG or PNG. */
-  onImageFormat(format: ImageFormat): void;
-  /** "Pages as images": the resolution. */
-  onImageDpi(dpi: ImageDpi): void;
-  /** "Make it smaller" turned off (null) or set to a level. */
-  onShrink(level: ShrinkLevel | null): void;
-  /** "Keep diagrams and screenshots sharp" ticked or not. */
-  onKeepSharp(keep: boolean): void;
-  onPageSize(size: PageSize | null): void;
-  onPageNumbers(position: PageNumberPosition | null): void;
-  /** Any of the watermark settings changed. */
-  onWatermark(patch: WatermarkPatch): void;
-  /** Any of the margin settings changed. */
-  onMargins(patch: MarginPatch): void;
-  /** "Flatten forms and notes" ticked or not. */
-  onFlatten(flatten: boolean): void;
-  /** "Protect with a password" ticked or not. */
-  onProtect(protect: boolean): void;
-  /** The password for the result changed. */
-  onPassword(password: string): void;
-  /** "Remove the restrictions" ticked or not. */
-  onRemoveRestrictions(remove: boolean): void;
-  /** Draw one page (1-based) of a file for the page grid. */
-  onPageImage(id: string, page: number): Promise<ImageBitmap | null>;
-  /** A file's page grid was closed. */
-  onPagesHidden(id: string): void;
-  /** Turn one page (1-based) of a file a further 90° clockwise. */
-  onRotate(id: string, page: number): void;
-  onUnlock(id: string, password: string): void;
-  onClear(): void;
-  /** Save the result; empty strings mean the defaults (file name, title) or none (author). */
-  onMerge(filename: string, title: string, author: string): void;
-  onCancel(): void;
-}
+import type { MergeActions } from './engine';
 
 export interface MergeView {
   render(state: MergeState): void;
@@ -179,7 +115,7 @@ const pageFields = (row: HTMLElement) => ({
 });
 
 /** DOM rendering and event wiring for the merge tool. Holds no business state. */
-export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers): MergeView {
+export function createMergeView(root: HTMLElement, actions: MergeActions): MergeView {
   const el = {
     dropzone: ref(root, 'dropzone', HTMLElement),
     input: ref(root, 'input', HTMLInputElement),
@@ -254,11 +190,11 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
   const onInputChange = () => {
     const files = Array.from(el.input.files ?? []);
     el.input.value = ''; // allow re-selecting the same file
-    if (files.length > 0) handlers.onAdd(files);
+    if (files.length > 0) actions.add(files);
   };
   const onSubmit = (event: SubmitEvent) => {
     event.preventDefault();
-    handlers.onMerge(el.filename.value, el.title.value, el.author.value);
+    actions.save(el.filename.value, el.title.value, el.author.value);
   };
   let outputNow: OutputMode = 'merge';
   /** The title defaults to the file name; split parts get no title unless one is typed. */
@@ -266,12 +202,12 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     const name = el.filename.value.trim() || el.filename.placeholder;
     el.title.placeholder = outputNow !== 'merge' ? '' : name.replace(/\.(pdf|zip)$/i, '');
   };
-  const onClear = () => handlers.onClear();
-  const onCancel = () => handlers.onCancel();
+  const onClear = () => actions.clear();
+  const onCancel = () => actions.cancel();
   const moveTo = (id: string, index: number) => {
     const count = el.list.children.length;
     if (index < 0 || index >= count) return;
-    handlers.onMoveTo(id, index);
+    actions.moveTo(id, index);
     const name = rows.get(id)?.querySelector('[data-slot="name"]')?.textContent ?? 'File';
     el.announce.textContent = `Moved ${name} to position ${index + 1} of ${count}.`;
   };
@@ -281,20 +217,20 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     if (!row || !id) return;
     const { mode, ranges, keepOrder } = pageFields(row);
     if (!isPageMode(mode.value)) return;
-    handlers.onPages(id, { mode: mode.value, text: ranges.value, keepOrder: keepOrder.checked });
+    actions.setPages(id, { mode: mode.value, text: ranges.value, keepOrder: keepOrder.checked });
   };
 
   const onSplitEdit = (_event: Event, field: HTMLElement) => {
     const row = field.closest<HTMLElement>('[data-id]');
     const id = row?.dataset['id'];
     const split = row ? readSplitFields(row) : null;
-    if (id && split) handlers.onSplit(id, split);
+    if (id && split) actions.setSplit(id, split);
   };
   /** The signature or stamp fields, loaded when the first image is chosen. */
   let stampUi: StampUi | undefined;
   const loadStampUi = async () => {
     const { createStampUi } = await import('./stamp-fields');
-    stampUi ??= createStampUi(el.list, handlers);
+    stampUi ??= createStampUi(el.list, actions);
     return stampUi;
   };
   /** Until an image is chosen, a card shows only the "Add" button. */
@@ -306,36 +242,36 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
   };
   const onOutputChange = (event: Event) => {
     const { value } = event.target as HTMLInputElement;
-    if (isOutputMode(value)) handlers.onOutput(value);
+    if (isOutputMode(value)) actions.setOutput(value);
   };
   const onImageFormatChange = () => {
     const format = el.imageFormat.value;
-    if (isImageFormat(format)) handlers.onImageFormat(format);
+    if (isImageFormat(format)) actions.setImageFormat(format);
   };
   const onImageDpiChange = () => {
     const dpi = Number(el.imageDpi.value);
-    if (isImageDpi(dpi)) handlers.onImageDpi(dpi);
+    if (isImageDpi(dpi)) actions.setImageDpi(dpi);
   };
 
   const onPageSizeChange = () => {
     const size = el.pageSize.value;
-    handlers.onPageSize(isPageSize(size) ? size : null);
+    actions.setPageSize(isPageSize(size) ? size : null);
   };
   const onNumbersChange = () => {
     const at = el.numbersAt.value;
-    handlers.onPageNumbers(el.numbers.checked && isPageNumberPosition(at) ? at : null);
+    actions.setPageNumbers(el.numbers.checked && isPageNumberPosition(at) ? at : null);
   };
   const onShrinkChange = () => {
     const level = el.shrinkLevel.value;
-    handlers.onShrink(el.shrink.checked && isShrinkLevel(level) ? level : null);
+    actions.setShrink(el.shrink.checked && isShrinkLevel(level) ? level : null);
   };
 
-  const onKeepSharpChange = () => handlers.onKeepSharp(el.keepSharp.checked);
-  const onFlattenChange = () => handlers.onFlatten(el.flatten.checked);
+  const onKeepSharpChange = () => actions.setKeepSharp(el.keepSharp.checked);
+  const onFlattenChange = () => actions.setFlatten(el.flatten.checked);
   const onWatermarkChange = () => {
     const position = el.watermarkPosition.value;
     const strength = el.watermarkStrength.value;
-    handlers.onWatermark({
+    actions.setWatermark({
       watermark: el.watermark.checked,
       watermarkText: el.watermarkText.value,
       ...(isWatermarkPosition(position) && { watermarkPosition: position }),
@@ -356,7 +292,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
   const marginFields = [el.marginMode, el.marginAll, el.marginEach, ...marginInputs] as const;
   const onMarginsChange = () => {
     const mode = el.marginMode.value;
-    handlers.onMargins({
+    actions.setMargins({
       mode: isMarginMode(mode) ? mode : null,
       all: el.marginAll.value,
       each: el.marginEach.checked,
@@ -364,12 +300,12 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     });
   };
   const onProtectChange = () => {
-    handlers.onProtect(el.protect.checked);
+    actions.setProtect(el.protect.checked);
     // The field shows up in the same render; the next thing to do is type the password.
     if (el.protect.checked) el.password.focus();
   };
-  const onPasswordInput = () => handlers.onPassword(el.password.value);
-  const onUnrestrict = () => handlers.onRemoveRestrictions(el.unrestrict.checked);
+  const onPasswordInput = () => actions.setPassword(el.password.value);
+  const onUnrestrict = () => actions.setRemoveRestrictions(el.unrestrict.checked);
   const onShowPassword = () => {
     el.password.type = el.showPassword.checked ? 'text' : 'password';
   };
@@ -402,16 +338,16 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     bindDropzone(document.documentElement, {
       activeClass: 'is-dragging-files',
       onFiles: (files) => {
-        if (!el.input.disabled) handlers.onAdd(files);
+        if (!el.input.disabled) actions.add(files);
       },
     }),
     delegate(el.list, 'click', 'button[data-action]', (_event, button) => {
       const id = button.closest<HTMLElement>('[data-id]')?.dataset['id'];
       const action = button.dataset['action'];
       if (!id || !isAction(action)) return;
-      if (action === 'remove') handlers.onRemove(id);
-      else if (action === 'duplicate') handlers.onDuplicate(id);
-      else handlers.onMove(id, MOVES[action]);
+      if (action === 'remove') actions.remove(id);
+      else if (action === 'duplicate') actions.duplicate(id);
+      else actions.move(id, MOVES[action]);
     }),
     bindSortable(el.list, {
       handle: 'button[data-action="drag"]',
@@ -437,21 +373,21 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
       const row = button.closest<HTMLElement>('[data-id]');
       const id = row?.dataset['id'];
       if (!id) return;
-      handlers.onLeaveOutBlank(id);
+      actions.leaveOutBlank(id);
       // The button goes away with its notice; keep keyboard users on the page selection.
       row?.querySelector<HTMLElement>('[data-ref="ranges"]:not([hidden])')?.focus();
     }),
     delegate(el.list, 'click', 'button[data-ref="rotate"]', (_event, button) => {
       const id = button.closest<HTMLElement>('[data-id]')?.dataset['id'];
       const page = Number(button.closest<HTMLElement>('[data-page]')?.dataset['page']);
-      if (id && page) handlers.onRotate(id, page);
+      if (id && page) actions.rotatePage(id, page);
     }),
     delegate(el.list, 'change', 'input[data-ref="tile"]', (_event, box) => {
       const id = box.closest<HTMLElement>('[data-id]')?.dataset['id'];
       const page = Number(box.closest<HTMLElement>('[data-page]')?.dataset['page']);
       const item = id === undefined ? undefined : latest.get(id);
       if (!id || item?.status !== 'ready' || !(box instanceof HTMLInputElement)) return;
-      handlers.onPages(id, togglePage(item.pages, item.info.pageCount, page, box.checked));
+      actions.setPages(id, togglePage(item.pages, item.info.pageCount, page, box.checked));
     }),
     delegate(el.list, 'change', 'select[data-ref="mode"]', onPagesEdit),
     delegate(el.list, 'input', 'input[data-ref="ranges"]', onPagesEdit),
@@ -459,16 +395,16 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     delegate(el.list, 'change', 'select[data-ref="fit"]', (_event, select) => {
       const id = select.closest<HTMLElement>('[data-id]')?.dataset['id'];
       const { value } = select as HTMLSelectElement;
-      if (id && (value === 'a4' || value === 'image')) handlers.onImageFit(id, value);
+      if (id && (value === 'a4' || value === 'image')) actions.setImageFit(id, value);
     }),
     delegate(el.list, 'change', 'input[data-ref="ocr"]', (_event, box) => {
       const id = box.closest<HTMLElement>('[data-id]')?.dataset['id'];
-      if (id && box instanceof HTMLInputElement) handlers.onOcr(id, box.checked);
+      if (id && box instanceof HTMLInputElement) actions.setOcr(id, box.checked);
     }),
     delegate(el.list, 'change', 'select[data-ref="ocr-language"]', (_event, select) => {
       const id = select.closest<HTMLElement>('[data-id]')?.dataset['id'];
       const { value } = select as HTMLSelectElement;
-      if (id && isOcrLanguage(value)) handlers.onOcrLanguage(id, value);
+      if (id && isOcrLanguage(value)) actions.setOcrLanguage(id, value);
     }),
     delegate(el.list, 'change', 'input[data-ref="stamp-file"]', (_event, input) => {
       const row = input.closest<HTMLElement>('[data-id]');
@@ -477,7 +413,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
       if (input instanceof HTMLInputElement) input.value = ''; // allow choosing the same image again
       if (!row || !id || !image) return;
       void loadStampUi().then(async (ui) => {
-        const problem = await handlers.onStampFile(id, image);
+        const problem = await actions.useStampImage(id, image);
         if (problem) ui.problem(row, problem);
         // The fields replace the "Add" button; keep keyboard users in the same place.
         else ref(row, 'stamp-remove', HTMLButtonElement).focus();
@@ -490,7 +426,7 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
       event.preventDefault();
       const id = form.closest<HTMLElement>('[data-id]')?.dataset['id'];
       const password = ref(form, 'password', HTMLInputElement).value;
-      if (id && password) handlers.onUnlock(id, password);
+      if (id && password) actions.unlock(id, password);
     }),
   ];
 
@@ -511,8 +447,8 @@ export function createMergeView(root: HTMLElement, handlers: MergeViewHandlers):
     grids.set(
       id,
       createPageGrid(row, {
-        requestPage: (page) => handlers.onPageImage(id, page),
-        onClose: () => handlers.onPagesHidden(id),
+        requestPage: (page) => actions.pageImage(id, page),
+        onClose: () => actions.releasePages(id),
       }),
     );
     return row;

@@ -124,8 +124,10 @@ src/
     tiff/                     TIFF decoding (utif), loaded by the PDF worker on demand.
     offline/                  Service worker (built to /sw.js) and its registration.
     dom/                      `data-ref` lookup, templates, delegation, drop zone, sortable.
-  features/merge/             The tool: state.ts (pure, tested), view.ts (DOM only),
-                              controller.ts (store ↔ view ↔ workers), index.ts (mountMerge).
+  features/merge/             The tool: state.ts (pure, tested), engine.ts (store, intake, saves,
+                              page drawing and workers behind plain actions; no DOM), view.ts
+                              (DOM only, calls the actions), controller.ts (mountMerge: engine
+                              ↔ view), index.ts.
   components/  @components    Astro markup with data-ref/data-action hooks; mount scripts.
   layouts/     @layouts       Page shells.
   pages/                      Routes: the tool on /, content pages.
@@ -151,7 +153,7 @@ down to `lib/` or `shared/`.
 - **Bundle budgets** (gzip, `npm run size`) are set in `scripts/check-bundle-size.mjs`. Code a
   visitor may never use loads lazily and gets its own budget. Raise one only with a reason in
   the PR.
-- **Small files, one job each.** Pure functions; side effects at the edges (controller,
+- **Small files, one job each.** Pure functions; side effects at the edges (engine,
   `lib/files`, `lib/dom`). Export only what another module uses (knip); exports for unit tests
   are fine.
 - TypeScript strictest; `import type` for types; no `any`, no non-null assertions.

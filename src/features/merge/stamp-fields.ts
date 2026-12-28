@@ -4,11 +4,9 @@
  * "Add" button.
  */
 import { delegate, drawBitmap, ref, slot } from '@lib/dom';
-import { isStampPages, isStampSpot, type StampSettings } from './stamp';
+import type { MergeActions } from './engine';
+import { isStampPages, isStampSpot, type StampPatch } from './stamp';
 import { itemStamp, type MergeItem } from './state';
-
-/** Settings the fields can change; the image itself comes from the file input. */
-export type StampPatch = Partial<Omit<StampSettings, 'image'>>;
 
 const fields = (row: HTMLElement) => ({
   file: ref(row, 'stamp-file', HTMLInputElement),
@@ -129,10 +127,7 @@ function showStampPreview(row: HTMLElement, bitmap: ImageBitmap | null): void {
   slot(row, 'stamp-preview-box').hidden = !(bitmap && drawBitmap(canvas, bitmap));
 }
 
-export interface StampHandlers {
-  onStamp(id: string, patch: StampPatch | null): void;
-  onStampPreview(id: string): Promise<ImageBitmap | null>;
-}
+export type StampHandlers = Pick<MergeActions, 'setStamp' | 'stampPreview'>;
 
 export interface StampUi {
   /** Show the part on ready files, outside "Pages as images" (images are drawn from the file). */
@@ -156,7 +151,7 @@ export function createStampUi(list: HTMLElement, handlers: StampHandlers): Stamp
       showStampPreview(row, null);
       return;
     }
-    void handlers.onStampPreview(item.id).then((bitmap) => {
+    void handlers.stampPreview(item.id).then((bitmap) => {
       // A newer change asked for another drawing in the meantime.
       if (previews.get(item.id) !== key) bitmap?.close();
       else showStampPreview(row, bitmap);
@@ -165,14 +160,14 @@ export function createStampUi(list: HTMLElement, handlers: StampHandlers): Stamp
   const onEdit = (_event: Event, field: HTMLElement) => {
     const row = field.closest<HTMLElement>('[data-id]');
     const id = row?.dataset['id'];
-    if (row && id) handlers.onStamp(id, readStampFields(row));
+    if (row && id) handlers.setStamp(id, readStampFields(row));
   };
   const cleanups = [
     delegate(list, 'click', 'button[data-ref="stamp-remove"]', (_event, button) => {
       const row = button.closest<HTMLElement>('[data-id]');
       const id = row?.dataset['id'];
       if (!row || !id) return;
-      handlers.onStamp(id, null);
+      handlers.setStamp(id, null);
       ref(row, 'stamp-file', HTMLInputElement).focus();
     }),
     ...(['stamp-white', 'stamp-pages', 'stamp-spot'] as const).map((name) =>
