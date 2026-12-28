@@ -1,7 +1,6 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
 import ContentSection from '@components/ContentSection.astro';
-import { REPO_URL } from '@components/site-links';
 
 const UPDATED = '2026-12-12';
 const updatedText = new Date(`${UPDATED}T00:00:00Z`).toLocaleDateString('en-US', {
@@ -14,7 +13,7 @@ const updatedText = new Date(`${UPDATED}T00:00:00Z`).toLocaleDateString('en-US',
 
 <BaseLayout
   title="Privacy · PDF Tools"
-  description="Your files are read and processed in your browser and never sent anywhere. What the host sees, who is responsible, your rights, and how to check it yourself."
+  description="Your files are read and processed in your browser and never sent anywhere. What the host sees, who is responsible, and your rights."
 >
   <article class="space-y-10 text-neutral-700">
     <header class="space-y-3">
@@ -98,44 +97,5 @@ const updatedText = new Date(`${UPDATED}T00:00:00Z`).toLocaleDateString('en-US',
         the copy by clearing this site’s data in your browser’s settings.
       </p>
     </ContentSection>
-
-    <section class="space-y-4" aria-labelledby="check-it-yourself">
-      <h2 id="check-it-yourself" class="text-xl font-semibold text-neutral-900">
-        Check it yourself
-      </h2>
-      <p>
-        You don’t have to take our word for it. Every browser can show you each request a page
-        makes.
-      </p>
-      <ol class="list-decimal space-y-2 pl-5">
-        <li>
-          Open the developer tools and switch to the Network tab:
-          <ul class="mt-2 list-disc space-y-1 pl-5">
-            <li>Chrome and Edge: press F12, or Ctrl+Shift+I (Cmd+Option+I on a Mac).</li>
-            <li>Firefox: press F12, or Ctrl+Shift+E (Cmd+Option+E on a Mac).</li>
-            <li>
-              Safari: turn on “Show features for web developers” in Settings, Advanced, then press
-              Cmd+Option+I.
-            </li>
-          </ul>
-        </li>
-        <li>Reload the page, then add a few files and merge them.</li>
-        <li>
-          Look down the list of requests. Every one goes to pdf.jakub.page, and none of them sends
-          your files: you’ll see the page’s own files being loaded, nothing being uploaded.
-        </li>
-      </ol>
-      <p>
-        For a stronger test, go offline. Load the page, then turn on airplane mode or switch off
-        Wi-Fi, add your files and merge them. It still works, because nothing needs a server.
-      </p>
-      <p>
-        The code is open source: you can{' '}
-        <a class="footer-link" href={REPO_URL}>
-          read it on GitHub
-        </a>
-        , including the security headers in <code>netlify.toml</code>.
-      </p>
-    </section>
   </article>
 </BaseLayout>

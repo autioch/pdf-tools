@@ -1,6 +1,5 @@
 ---
-import { BUILD_COMMIT } from './build-commit';
-import { isCurrent, REPO_URL, SITE_LINKS } from './site-links';
+import { isCurrent, SITE_LINKS } from './site-links';
 
 const links = SITE_LINKS.filter((link) => !link.header);
 ---
@@ -20,16 +19,6 @@ const links = SITE_LINKS.filter((link) => !link.header);
             </a>
           </li>
         ))}
-        {BUILD_COMMIT && (
-          <li>
-            <a
-              class="footer-link inline-block pointer-coarse:min-h-11 pointer-coarse:py-3"
-              href={`${REPO_URL}/commit/${BUILD_COMMIT}`}
-            >
-              Built from {BUILD_COMMIT.slice(0, 7)}
-            </a>
-          </li>
-        )}
       </ul>
     </nav>
   </div>

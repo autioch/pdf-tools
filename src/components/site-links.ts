@@ -13,17 +13,14 @@ export const REPO_URL = 'https://github.com/autioch/pdf-tools';
  * change that creates it, so the navigation never links to a page that doesn't exist yet.
  */
 export const SITE_LINKS: readonly SiteLink[] = [
-  { href: '/tips/', label: 'Help', header: true },
   { href: '/privacy/', label: 'Privacy', header: true },
   { href: '/about/', label: 'About', header: true },
+  { href: '/tips/', label: 'Help' },
   { href: '/how-it-works/', label: 'How it works' },
   { href: '/faq/', label: 'FAQ' },
   { href: '/pdf-facts/', label: 'PDF facts' },
-  { href: '/not-supported/', label: 'Not supported' },
-  { href: '/changelog/', label: 'Changelog' },
   { href: '/terms/', label: 'Terms' },
   { href: '/licenses.txt', label: 'Licenses' },
-  { href: REPO_URL, label: 'Source code' },
   { href: `${REPO_URL}/issues`, label: 'Report a problem' },
 ];
 

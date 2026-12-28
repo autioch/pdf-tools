@@ -1,6 +1,6 @@
 import { expect, expectAccessible, test } from './fixtures';
 
-test('the privacy page explains where files go and how to check it', async ({ page }) => {
+test('the privacy page explains where files go', async ({ page }) => {
   await page.goto('/privacy/');
   await expect(page).toHaveTitle('Privacy · PDF Tools');
   await expect(page.getByText(/Last updated/)).toBeVisible();
@@ -11,7 +11,6 @@ test('the privacy page explains where files go and how to check it', async ({ pa
     'Your rights',
     'No cookies or analytics',
     'The offline copy',
-    'Check it yourself',
   ]) {
     await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
   }

@@ -1,7 +1,7 @@
 # Backlog
 
 Work still to do, top to bottom. Decisions in force: [docs/decisions.md](docs/decisions.md);
-what the site doesn’t do: `src/pages/not-supported.astro`.
+what the site doesn’t do: [docs/not-supported.md](docs/not-supported.md).
 
 ## Rules
 

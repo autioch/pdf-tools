@@ -9,7 +9,7 @@ browser reads them), split into a ZIP, choose, order and turn pages, open passwo
 files, set a password, make files smaller, make scans searchable (OCR), compare files, save pages
 as images or the text as a .txt file, add page numbers, a watermark or a signature picture, and
 flatten forms and notes. The full list is [`public/llms.txt`](public/llms.txt); what it doesn’t
-do, and why, is on [/not-supported/](https://pdf.jakub.page/not-supported/).
+do, and why, is in [`docs/not-supported.md`](docs/not-supported.md).
 
 ## How you can check that files stay on your device
 

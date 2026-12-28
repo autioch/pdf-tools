@@ -40,9 +40,9 @@ maintainer's choice; the rest are defaults the maintainer accepted. Work still t
   (removing scripts, attachments, launch actions) have no option.
 - **Claims only the code guarantees.** No "100%", no slogans. "No limits" means the number of
   uses: free to use as often as you like (maintainer, D21).
-- **What the site doesn't do, and why**, for visitors and for us: `/not-supported/`
-  (`src/pages/not-supported.astro`). A feature the maintainer rejects is removed from
-  `BACKLOG.md` and added there with its reason (maintainer).
+- **What the site doesn't do, and why**: for us in full in [not-supported.md](not-supported.md),
+  for visitors as a short list on `/about/#not-supported`. A feature the maintainer rejects is
+  removed from `BACKLOG.md` and added to both, with its reason (maintainer).
 - **The site organizes PDFs; it doesn't write on them** (maintainer). Pages, order, size, safety
   and the output format are in scope. Editing text, adding notes or drawings and filling in forms
   belong in the source file or a PDF editor, before or after. Page numbers, watermarks and a

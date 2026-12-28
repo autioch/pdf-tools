@@ -5,7 +5,7 @@ const FULL_SHA = /^[0-9a-f]{40}$/;
 /**
  * The commit the site is built from: Netlify's `COMMIT_REF` or GitHub Actions' `GITHUB_SHA` (its
  * checkout in a container may have no `.git`), else the checkout's HEAD. Undefined
- * when neither is a full commit id, so the footer never links to a commit that doesn't exist.
+ * when neither is a full commit id, so the about page never links to a commit that doesn't exist.
  */
 export const pickCommit = (
   envCommit: string | undefined,

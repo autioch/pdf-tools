@@ -53,7 +53,7 @@ Against the usual categories:
 - **Merge tool**: true of one output mode in five and of the default. The name undersells the
   page by the most.
 - **Converter**: partly. Images to PDF and PDF to images or text are conversions; Office formats
-  are refused on purpose (`/not-supported/`). Calling it a converter invites "Word to PDF".
+  are refused on purpose ([not-supported.md](not-supported.md)). Calling it a converter invites "Word to PDF".
 - **Editor**: no, by decision: it doesn't change what is on a page. But page numbers, a
   watermark and a stamp put things on pages, and a visitor will call that editing. The line the
   decision draws (adds on top, changes nothing underneath) is real and invisible from outside.

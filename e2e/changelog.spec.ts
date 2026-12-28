@@ -1,11 +1,8 @@
 import { expect, expectAccessible, test } from './fixtures';
 
-test('the changelog is linked from the footer and lists changes by date', async ({ page }) => {
-  await page.goto('/');
-  await page
-    .getByRole('navigation', { name: 'Site' })
-    .getByRole('link', { name: 'Changelog' })
-    .click();
+test('the changelog is linked from the about page and lists changes by date', async ({ page }) => {
+  await page.goto('/about/');
+  await page.getByRole('link', { name: 'changelog' }).click();
   await expect(page).toHaveTitle('Changelog · PDF Tools');
   await expect(page.getByRole('heading', { level: 1, name: 'Changelog' })).toBeVisible();
   // Dated sections, newest first.
