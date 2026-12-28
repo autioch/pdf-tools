@@ -61,5 +61,5 @@ site never mixes two looks.
 
 ## Not in the first build
 
-The table view (one line per file already reads as a table) and comparing files come later
+The table view and comparing files: neither is offered; both may come back in some form
 (`BACKLOG.md`).

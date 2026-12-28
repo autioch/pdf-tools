@@ -18,7 +18,6 @@ import type { OcrLanguage } from '@lib/ocr';
 import { BLANK, stripExtension } from '@shared';
 import { stampTarget, type StampSettings, type StampTarget } from './stamp';
 import { NO_MARGINS, resolveMargins, type MarginSettings } from './margins';
-import { comparisonKey, type Comparison } from './compare';
 import {
   includedPages,
   resolvePages,
@@ -61,14 +60,10 @@ export type MergeItem = {
 } & ItemStatus;
 
 /** One PDF from all files, separate PDFs packed in a ZIP, or the pages saved as images. */
-export type OutputMode = 'merge' | 'split' | 'images' | 'compare' | 'text';
+export type OutputMode = 'merge' | 'split' | 'images' | 'text';
 
 export const isOutputMode = (value: string): value is OutputMode =>
-  value === 'merge' ||
-  value === 'split' ||
-  value === 'images' ||
-  value === 'compare' ||
-  value === 'text';
+  value === 'merge' || value === 'split' || value === 'images' || value === 'text';
 
 /** Modes that save PDFs, where the PDF options (margins, stamps, password…) apply. */
 const savesPdf = (state: MergeState): boolean =>
@@ -88,9 +83,6 @@ export const isImageDpi = (value: number): value is ImageDpi =>
 
 /** File extension for an image format. */
 const imageExtension = (format: ImageFormat): string => (format === 'jpeg' ? 'jpg' : 'png');
-
-/** How the file list is shown: a card per file, or a row per file in a table. */
-export type ListView = 'cards' | 'table';
 
 /** How hard "Make it smaller" squeezes images. */
 export type ShrinkLevel = 'screen' | 'smallest';
@@ -155,7 +147,6 @@ export type Phase =
 export interface MergeState {
   readonly items: readonly MergeItem[];
   readonly output: OutputMode;
-  readonly view: ListView;
   /** "Make it smaller": off when null. */
   readonly shrink: ShrinkLevel | null;
   /** "Keep diagrams and screenshots sharp": images with few colors stay lossless. */
@@ -184,8 +175,6 @@ export interface MergeState {
   readonly imageFormat: ImageFormat;
   /** "Pages as images": dots per inch of the drawn pages. */
   readonly imageDpi: ImageDpi;
-  /** "Compare": each file's comparison with the first, by item id. */
-  readonly comparisons: Readonly<Record<string, Comparison>>;
   readonly phase: Phase;
 }
 
@@ -194,7 +183,6 @@ const IDLE: Phase = { kind: 'idle' };
 export const initialState: MergeState = {
   items: [],
   output: 'merge',
-  view: 'cards',
   shrink: null,
   keepSharp: true,
   pageSize: null,
@@ -210,7 +198,6 @@ export const initialState: MergeState = {
   removeRestrictions: false,
   imageFormat: 'jpeg',
   imageDpi: 150,
-  comparisons: {},
   phase: IDLE,
 };
 
@@ -524,8 +511,7 @@ export const outputPassword = (state: MergeState): string | undefined =>
 
 export function setOutput(state: MergeState, output: OutputMode): MergeState {
   if (state.output === output || state.phase.kind === 'merging') return state;
-  // Files compared side by side read best as rows.
-  return { ...state, output, phase: IDLE, ...(output === 'compare' && { view: 'table' }) };
+  return { ...state, output, phase: IDLE };
 }
 
 export function setImageFormat(state: MergeState, imageFormat: ImageFormat): MergeState {
@@ -536,11 +522,6 @@ export function setImageFormat(state: MergeState, imageFormat: ImageFormat): Mer
 export function setImageDpi(state: MergeState, imageDpi: ImageDpi): MergeState {
   if (state.imageDpi === imageDpi || state.phase.kind === 'merging') return state;
   return { ...state, imageDpi, phase: IDLE };
-}
-
-/** Switch between cards and the table. Allowed while merging: it changes only the layout. */
-export function setView(state: MergeState, view: ListView): MergeState {
-  return state.view === view ? state : { ...state, view };
 }
 
 /** Move an item to an absolute position (drag and drop). Out-of-range targets are clamped. */
@@ -695,56 +676,11 @@ export const firstInvalidStamp = (state: MergeState): ReadyItem | undefined =>
     ? undefined
     : readyItems(state).find((item) => itemPages(item).ok && itemStamp(item)?.ok === false);
 
-/** A file to compare with the first, and the pages of each, as compared. */
-export interface ComparePair {
-  readonly item: ReadyItem;
-  readonly key: string;
-  readonly firstPages: readonly number[];
-  readonly pages: readonly number[];
-}
-
-/** The first file and the files to compare with it; none until there are two to compare. */
-export function comparePlan(state: MergeState): { first: ReadyItem; pairs: ComparePair[] } | null {
-  const [first, ...others] = readyItems(state).filter((item) => itemPages(item).ok);
-  if (!first || others.length === 0) return null;
-  const firstPages = filePages(first);
-  const pairs = others.map((item) => {
-    const pages = filePages(item);
-    return { item, key: comparisonKey(first, firstPages, item, pages), firstPages, pages };
-  });
-  return { first, pairs };
-}
-
-export function setComparison(state: MergeState, id: string, comparison: Comparison): MergeState {
-  return { ...state, comparisons: { ...state.comparisons, [id]: comparison } };
-}
-
-/** Each file's comparison with the first, while it still matches the pages chosen; null if not run. */
-export function currentComparisons(state: MergeState): Map<string, Comparison | null> {
-  return new Map(
-    (comparePlan(state)?.pairs ?? []).map(({ item, key }) => {
-      const comparison = state.comparisons[item.id];
-      return [item.id, comparison?.key === key ? comparison : null];
-    }),
-  );
-}
-
-/** Every file is compared and at least one differs from the first: there's a report to save. */
-function canSaveComparison(state: MergeState): boolean {
-  const comparisons = [...currentComparisons(state).values()];
-  return (
-    comparisons.length > 0 &&
-    comparisons.every((comparison) => comparison?.status === 'done') &&
-    comparisons.some((comparison) => comparison?.status === 'done' && comparison.differences.length)
-  );
-}
-
 /** One file is enough: then the tool saves the chosen pages as a new PDF. */
 export const canMerge = (state: MergeState): boolean =>
   state.phase.kind !== 'merging' &&
   !isChecking(state) &&
   readyItems(state).length > 0 &&
-  (state.output !== 'compare' || canSaveComparison(state)) &&
   firstInvalidPages(state) === undefined &&
   firstInvalidParts(state) === undefined &&
   firstInvalidStamp(state) === undefined &&
@@ -756,7 +692,6 @@ export function defaultName(state: MergeState): string {
   const only = ready.length === 1 ? ready[0] : undefined;
   const base = only && (stripExtension(only.file.name) || only.file.name);
   if (state.output === 'split') return base ? `${base}-split` : 'split';
-  if (state.output === 'compare') return 'comparison';
   if (state.output === 'text') return base ?? 'text';
   if (state.output === 'images') {
     const images = pageImages(state);
@@ -770,7 +705,7 @@ export function defaultName(state: MergeState): string {
 /** Extension of the saved file: one image is saved as is, more go into a ZIP. */
 export function outputExtension(state: MergeState): string {
   if (state.output === 'split') return 'zip';
-  if (state.output === 'merge' || state.output === 'compare') return 'pdf';
+  if (state.output === 'merge') return 'pdf';
   if (state.output === 'text') return 'txt';
   return pageImages(state).length === 1 ? imageExtension(state.imageFormat) : 'zip';
 }

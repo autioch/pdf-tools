@@ -64,19 +64,11 @@
     "reason": "Both scale a picture on an OffscreenCanvas, one in the PDF worker and one on the main thread; four lines don't justify a shared module across that boundary."
   },
   {
-    "key": "budget: main-thread JS (total)",
-    "reason": "28 KB: raised to 23 with the maintainer’s OK, then by the page order’s “blank” (F42), the margin fields (F41), the cells and status of “Compare” (F44) and a chunk the tool and footer share (F47). Whole output modes load lazily."
-  },
-  {
     "key": "Code: the same 4+ statements: src/lib/pdf/page-size.ts & src/lib/pdf/tags.ts",
     "reason": "Two import lists from @cantoo/pdf-lib that happen to share four names."
   },
   {
     "key": "Markup: the same 4-element structure <select class=\"field py-1.5\">: src/components/MergeTool.astro",
     "reason": "Page size and margins: two selects with their own options and labels; a component would only hide the markup."
-  },
-  {
-    "key": "long file: src/components/MergeTool.astro",
-    "reason": "Every output option is markup on the one tool page; the UI/UX phase (X1) splits it into option components."
   }
 ]

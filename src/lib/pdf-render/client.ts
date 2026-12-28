@@ -1,6 +1,4 @@
 import type {
-  LabeledPage,
-  PageRef,
   RenderOperationName,
   RenderOperations,
   RenderRequest,
@@ -25,12 +23,6 @@ export interface PageRenderer {
   ): Promise<Uint8Array>;
   /** A page's text as plain text, in lines, with the page turned `rotation` degrees. */
   layoutText(id: string, page: number, rotation: number): Promise<string>;
-  /** A page's text, without whitespace, for comparing. */
-  pageText(id: string, page: number): Promise<string>;
-  /** How many pixels differ between two pages drawn at `dpi`; null for pages of different sizes. */
-  difference(a: PageRef, b: PageRef, dpi: number): Promise<number | null>;
-  /** Two pages side by side at `dpi` under their labels, changes on `b` in red, as a JPEG. */
-  comparison(a: LabeledPage, b: LabeledPage, dpi: number): Promise<Uint8Array>;
   /** The pages (1-based) of an open document that have next to no ink on them. */
   blankPages(id: string): Promise<number[]>;
   /** Forget a document and free its memory. */
@@ -102,10 +94,7 @@ export function createPageRenderer(
     saveImage: (id, page, { dpi, rotation, format }) =>
       call('image', { id, page, scale: dpi / 72, rotation, type: `image/${format}` }),
     blankPages: (id) => call('blankPages', { id }),
-    pageText: (id, page) => call('text', { id, page }),
     layoutText: (id, page, rotation) => call('layout', { id, page, rotation }),
-    difference: (a, b, dpi) => call('difference', { a, b, scale: dpi / 72 }),
-    comparison: (a, b, dpi) => call('comparison', { a, b, scale: dpi / 72 }),
     release(id) {
       if (worker) void call('release', { id }).catch(() => undefined);
     },

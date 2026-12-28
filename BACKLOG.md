@@ -64,13 +64,13 @@ rewrites the ones for its area with one helper per area, then deletes them.
 - **T1 Logo on the site · P2 · after X8** — header, manifest, OG image and favicon in `v2`; the
   site and meta descriptions read again.
 - **X11 Replace the first version · P2 · Maintainer decides · after X1, X7, T1** — merge `v2`
-  into `main`, delete what only the first version used, and say so in the changelog. Whether it
-  waits for X13 (comparing files) is the maintainer's call: without it, the site loses
-  "Compare" until X13 lands.
-- **X12 Table view in v2 · P3 · after X11** — files as a table with a column per fact, as the
-  first version offers.
-- **X13 Comparing files in v2 · P2 · after X1** — the "Compare" result and its table of
-  differences, under the file list while it is chosen.
+  into `main`, delete what only the first version used, and say so in the changelog, including
+  that the table view and "Compare" are gone.
+- **X12 Table view · P3 · Maintainer decides the form** — files as a table with a column per
+  fact. Removed from the tool; to come back in a form not yet decided. The first version's table is in git history.
+- **X13 Comparing files · P3 · Maintainer decides the form** — each file against the first,
+  page by page, text and looks, with a PDF report of the pages that differ. Removed from the
+  tool; to come back in a form not yet decided. The first version's code is in git history.
 - **T5 One worker-messaging helper · P3** — with X1 (maintainer). A
   `@lib/worker-rpc` module: the client (request ids, pending calls, abort, crash) and the
   worker's message loop once; the start-up message, error type and transferred buffers are

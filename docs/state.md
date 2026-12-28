@@ -6,7 +6,7 @@ maintainer can make: [strategy.md](strategy.md). Work: `BACKLOG.md`.
 
 ## The product
 
-A single page at `pdf.jakub.page` that merges, splits, picks, rotates, shrinks, compares,
+A single page at `pdf.jakub.page` that merges, splits, picks, rotates, shrinks,
 protects and OCRs PDFs and images, entirely in the visitor's browser. The full list of what it
 does is `public/llms.txt`; what it refuses to do, with reasons, is [not-supported.md](not-supported.md). The feature
 set is closed: new work is identity, design, reach and upkeep, not tools.
