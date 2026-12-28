@@ -38,10 +38,7 @@ The build, each item one PR into `v2`, in this order. Each PR merges once the ma
 seen its preview. On `v2`, the first version's tool specs wait in a folder that isn't run; each item
 rewrites the ones for its area with one helper per area, then deletes them.
 
-- **X15 Engine apart from the view · P2** — `controller.ts` split into an engine
-  (store, intake, saves, page drawing) with plain actions, and a view that binds to it, so the
-  new view starts on a clean API.
-- **X16 The new tool, merge only · P2 · after X15** — result settings (kind of result, file
+- **X16 The new tool, merge only · P2** — result settings (kind of result, file
   name, smaller, Save), adding files, one line per file with status, password, moving and
   removing with Undo; merge and make smaller end to end. Replaces the first version's tool.
 - **X17 Folded result settings · P2 · after X16** — page size, page numbers, watermark,

@@ -17,6 +17,9 @@ export interface StampSettings {
   readonly size: number;
 }
 
+/** Settings the fields can change; the image itself comes from the file input. */
+export type StampPatch = Partial<Omit<StampSettings, 'image'>>;
+
 /** A signature is about a quarter of a page wide. */
 const INITIAL_SIZE = 25;
 
