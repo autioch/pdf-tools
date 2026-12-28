@@ -1,6 +1,5 @@
 ---
 import MergeFileCard from './MergeFileCard.astro';
-import { TABLE_COLUMNS } from './file-columns';
 /**
  * Markup for the merge tool. Behaviour lives in `@features/merge`;
  * elements are located via `data-ref` / `data-slot` / `data-action` attributes.
@@ -55,17 +54,6 @@ import { TABLE_COLUMNS } from './file-columns';
   <div data-ref="panel" class="space-y-4" hidden>
     <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
       <p data-ref="summary" class="mr-auto text-sm text-neutral-500"></p>
-      <fieldset data-ref="view" class="flex rounded-lg border border-neutral-300 p-0.5 text-sm">
-        <legend class="sr-only">Show files as</legend>
-        <label class="cursor-pointer rounded-md px-2.5 py-0.5 text-neutral-600 has-checked:bg-neutral-900 has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-accent-500">
-          <input type="radio" name="view" value="cards" checked class="sr-only" />
-          Cards
-        </label>
-        <label class="cursor-pointer rounded-md px-2.5 py-0.5 text-neutral-600 has-checked:bg-neutral-900 has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-accent-500">
-          <input type="radio" name="view" value="table" class="sr-only" />
-          Table
-        </label>
-      </fieldset>
       <button
         data-ref="clear"
         type="button"
@@ -75,297 +63,274 @@ import { TABLE_COLUMNS } from './file-columns';
       </button>
     </div>
 
-    {/* In the table view the cards become rows (global.css); the box scrolls sideways on its own. */}
-    <div data-ref="list-box" data-view="cards" class="file-list">
-      <div data-ref="list-head" class="file-list-head" aria-hidden="true">
-        {TABLE_COLUMNS.map((column) => (
-          <span data-head={column.key} class:list={{ 'sr-only': column.hidden }}>
-            {column.label}
-          </span>
-        ))}
-      </div>
-      <ol data-ref="list" aria-label="Files to merge, in order" class="space-y-3"></ol>
-    </div>
+    <ol data-ref="list" aria-label="Files to merge, in order" class="space-y-3"></ol>
     <p data-ref="announce" class="sr-only" aria-live="polite"></p>
+  </div>
 
-    <form data-ref="form" class="space-y-3">
-      <fieldset data-ref="output" class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-        <legend class="float-left mr-1 font-medium">Save as</legend>
-        <label class="flex items-center gap-1.5">
-          <input
-            type="radio"
-            name="output"
-            value="merge"
-            checked
-            class="size-4 accent-accent-600"
-          />
-          One PDF
+  {/* Shown by the mount script, like the drop zone; then always, so the choices are clear before any file is added. */}
+  <form data-ref="form" class="space-y-3" hidden>
+    <fieldset data-ref="output" class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+      <legend class="float-left mr-1 font-medium">Save as</legend>
+      <label class="flex items-center gap-1.5">
+        <input type="radio" name="output" value="merge" checked class="size-4 accent-accent-600" />
+        One PDF
+      </label>
+      <label class="flex items-center gap-1.5">
+        <input type="radio" name="output" value="split" class="size-4 accent-accent-600" />
+        Separate PDFs in a ZIP
+      </label>
+      <label class="flex items-center gap-1.5">
+        <input type="radio" name="output" value="images" class="size-4 accent-accent-600" />
+        Pages as images
+      </label>
+      <label class="flex items-center gap-1.5">
+        <input type="radio" name="output" value="text" class="size-4 accent-accent-600" />
+        Text (.txt)
+      </label>
+    </fieldset>
+    <div
+      data-ref="image-options"
+      class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm"
+      hidden
+    >
+      <label class="flex items-center gap-1.5">
+        <span class="font-medium">Image type</span>
+        <select data-ref="image-format" class="field py-1.5">
+          <option value="jpeg">JPEG</option>
+          <option value="png">PNG</option>
+        </select>
+      </label>
+      <label class="flex items-center gap-1.5">
+        <span class="font-medium">Resolution</span>
+        <select data-ref="image-dpi" class="field py-1.5">
+          <option value="72">72 dpi, for screens</option>
+          <option value="150" selected>
+            150 dpi
+          </option>
+          <option value="300">300 dpi, for printing</option>
+        </select>
+      </label>
+    </div>
+    <div data-ref="pdf-options" class="space-y-3">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+        <label class="flex items-center gap-1.5 font-medium">
+          <input data-ref="shrink" type="checkbox" class="size-4 accent-accent-600" />
+          Make it smaller
         </label>
-        <label class="flex items-center gap-1.5">
-          <input type="radio" name="output" value="split" class="size-4 accent-accent-600" />
-          Separate PDFs in a ZIP
+        <select data-ref="shrink-level" aria-label="How small" class="field py-1.5" hidden>
+          <option value="screen">Good for screens</option>
+          <option value="smallest">Smallest</option>
+        </select>
+        <label data-ref="keep-sharp-row" class="flex items-center gap-1.5" hidden>
+          <input data-ref="keep-sharp" type="checkbox" class="size-4 accent-accent-600" />
+          Keep diagrams and screenshots sharp
         </label>
-        <label class="flex items-center gap-1.5">
-          <input type="radio" name="output" value="images" class="size-4 accent-accent-600" />
-          Pages as images
-        </label>
-        <label class="flex items-center gap-1.5">
-          <input type="radio" name="output" value="compare" class="size-4 accent-accent-600" />
-          Compare with the first file
-        </label>
-        <label class="flex items-center gap-1.5">
-          <input type="radio" name="output" value="text" class="size-4 accent-accent-600" />
-          Text (.txt)
-        </label>
-      </fieldset>
-      <div
-        data-ref="image-options"
-        class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm"
-        hidden
-      >
-        <label class="flex items-center gap-1.5">
-          <span class="font-medium">Image type</span>
-          <select data-ref="image-format" class="field py-1.5">
-            <option value="jpeg">JPEG</option>
-            <option value="png">PNG</option>
-          </select>
-        </label>
-        <label class="flex items-center gap-1.5">
-          <span class="font-medium">Resolution</span>
-          <select data-ref="image-dpi" class="field py-1.5">
-            <option value="72">72 dpi, for screens</option>
-            <option value="150" selected>
-              150 dpi
-            </option>
-            <option value="300">300 dpi, for printing</option>
-          </select>
-        </label>
+        <p data-ref="shrink-hint" class="basis-full text-xs text-neutral-500" hidden>
+          <span data-ref="shrink-advice"></span>
+          Shrinks large photos and scans. Text and drawings stay sharp.
+        </p>
       </div>
-      <div data-ref="pdf-options" class="space-y-3">
-        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-          <label class="flex items-center gap-1.5 font-medium">
-            <input data-ref="shrink" type="checkbox" class="size-4 accent-accent-600" />
-            Make it smaller
+      <div class="flex flex-wrap items-center gap-1.5 text-sm">
+        <label for="page-size" class="font-medium">
+          Page size
+        </label>
+        <select
+          id="page-size"
+          data-ref="page-size"
+          aria-describedby="page-size-hint"
+          class="field py-1.5"
+        >
+          <option value="">Keep as is</option>
+          <option value="a4">A4</option>
+          <option value="letter">Letter</option>
+        </select>
+        <p
+          id="page-size-hint"
+          data-ref="page-size-hint"
+          class="basis-full text-xs text-neutral-500"
+          hidden
+        ></p>
+      </div>
+      <div data-ref="margins" class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+        <label for="margin-mode" class="font-medium">
+          Margins
+        </label>
+        <select
+          id="margin-mode"
+          data-ref="margin-mode"
+          aria-describedby="margin-hint"
+          class="field py-1.5"
+        >
+          <option value="">Keep as is</option>
+          <option value="add">Add a white margin</option>
+          <option value="trim">Trim the edges</option>
+        </select>
+        <span data-ref="margin-row" class="flex flex-wrap items-center gap-3" hidden>
+          <label data-ref="margin-all-field" class="flex items-center gap-1.5">
+            <input
+              data-ref="margin-all"
+              type="text"
+              inputmode="decimal"
+              aria-label="Margin on every side, in mm"
+              autocomplete="off"
+              class="field w-16 py-1.5"
+            />
+            mm
           </label>
-          <select data-ref="shrink-level" aria-label="How small" class="field py-1.5" hidden>
-            <option value="screen">Good for screens</option>
-            <option value="smallest">Smallest</option>
-          </select>
-          <label data-ref="keep-sharp-row" class="flex items-center gap-1.5" hidden>
-            <input data-ref="keep-sharp" type="checkbox" class="size-4 accent-accent-600" />
-            Keep diagrams and screenshots sharp
+          <label class="flex items-center gap-1.5">
+            <input data-ref="margin-each" type="checkbox" class="size-4 accent-accent-600" />
+            Set each side
           </label>
-          <p data-ref="shrink-hint" class="basis-full text-xs text-neutral-500" hidden>
-            <span data-ref="shrink-advice"></span>
-            Shrinks large photos and scans. Text and drawings stay sharp.
-          </p>
-        </div>
-        <div class="flex flex-wrap items-center gap-1.5 text-sm">
-          <label for="page-size" class="font-medium">
-            Page size
-          </label>
-          <select
-            id="page-size"
-            data-ref="page-size"
-            aria-describedby="page-size-hint"
-            class="field py-1.5"
-          >
-            <option value="">Keep as is</option>
-            <option value="a4">A4</option>
-            <option value="letter">Letter</option>
-          </select>
-          <p
-            id="page-size-hint"
-            data-ref="page-size-hint"
-            class="basis-full text-xs text-neutral-500"
-            hidden
-          ></p>
-        </div>
-        <div data-ref="margins" class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-          <label for="margin-mode" class="font-medium">
-            Margins
-          </label>
-          <select
-            id="margin-mode"
-            data-ref="margin-mode"
-            aria-describedby="margin-hint"
-            class="field py-1.5"
-          >
-            <option value="">Keep as is</option>
-            <option value="add">Add a white margin</option>
-            <option value="trim">Trim the edges</option>
-          </select>
-          <span data-ref="margin-row" class="flex flex-wrap items-center gap-3" hidden>
-            <label data-ref="margin-all-field" class="flex items-center gap-1.5">
+        </span>
+        <span data-ref="margin-sides" class="flex basis-full flex-wrap items-center gap-3" hidden>
+          {(['top', 'right', 'bottom', 'left'] as const).map((side) => (
+            <label class="flex items-center gap-1.5 capitalize">
+              {side}
               <input
-                data-ref="margin-all"
+                data-ref={`margin-${side}`}
                 type="text"
                 inputmode="decimal"
-                aria-label="Margin on every side, in mm"
+                aria-label={`${side[0]?.toUpperCase()}${side.slice(1)} margin, in mm`}
                 autocomplete="off"
                 class="field w-16 py-1.5"
               />
               mm
             </label>
-            <label class="flex items-center gap-1.5">
-              <input data-ref="margin-each" type="checkbox" class="size-4 accent-accent-600" />
-              Set each side
-            </label>
-          </span>
-          <span data-ref="margin-sides" class="flex basis-full flex-wrap items-center gap-3" hidden>
-            {(['top', 'right', 'bottom', 'left'] as const).map((side) => (
-              <label class="flex items-center gap-1.5 capitalize">
-                {side}
-                <input
-                  data-ref={`margin-${side}`}
-                  type="text"
-                  inputmode="decimal"
-                  aria-label={`${side[0]?.toUpperCase()}${side.slice(1)} margin, in mm`}
-                  autocomplete="off"
-                  class="field w-16 py-1.5"
-                />
-                mm
-              </label>
-            ))}
-          </span>
-          <p
-            id="margin-hint"
-            data-ref="margin-hint"
-            class="basis-full text-xs text-neutral-500 data-[tone=error]:text-red-600"
-            hidden
-          ></p>
-        </div>
-        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-          <label class="flex items-center gap-1.5 font-medium">
-            <input data-ref="numbers" type="checkbox" class="size-4 accent-accent-600" />
-            Add page numbers
-          </label>
-          <select
-            data-ref="numbers-at"
-            aria-label="Where to put the page numbers"
-            class="field py-1.5"
-            hidden
-          >
-            <option value="bottom-center">Bottom center</option>
-            <option value="bottom-right">Bottom right</option>
-            <option value="top-right">Top right</option>
-          </select>
-        </div>
-        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-          <label class="flex items-center gap-1.5 font-medium">
-            <input data-ref="watermark" type="checkbox" class="size-4 accent-accent-600" />
-            Add a watermark
-          </label>
-          <span data-ref="watermark-row" class="flex flex-wrap items-center gap-3" hidden>
-            <input
-              data-ref="watermark-text"
-              type="text"
-              aria-label="Watermark text"
-              aria-describedby="watermark-hint"
-              maxlength="100"
-              autocomplete="off"
-              class="field py-1.5"
-            />
-            <select
-              data-ref="watermark-position"
-              aria-label="Where to put the watermark"
-              class="field py-1.5"
-            >
-              <option value="diagonal">Across the page</option>
-              <option value="bottom">Along the bottom</option>
-            </select>
-            <select
-              data-ref="watermark-strength"
-              aria-label="How strong the watermark is"
-              class="field py-1.5"
-            >
-              <option value="light">Light</option>
-              <option value="medium" selected>
-                Medium
-              </option>
-              <option value="strong">Strong</option>
-            </select>
-          </span>
-          <p
-            id="watermark-hint"
-            data-ref="watermark-hint"
-            class="basis-full text-xs text-neutral-500"
-            hidden
-          ></p>
-        </div>
-        <label class="flex items-center gap-1.5 text-sm font-medium">
-          <input data-ref="flatten" type="checkbox" class="size-4 accent-accent-600" />
-          Flatten forms and notes
+          ))}
+        </span>
+        <p
+          id="margin-hint"
+          data-ref="margin-hint"
+          class="basis-full text-xs text-neutral-500 data-[tone=error]:text-red-600"
+          hidden
+        ></p>
+      </div>
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+        <label class="flex items-center gap-1.5 font-medium">
+          <input data-ref="numbers" type="checkbox" class="size-4 accent-accent-600" />
+          Add page numbers
         </label>
-        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-          <label class="flex items-center gap-1.5 font-medium">
-            <input data-ref="protect" type="checkbox" class="size-4 accent-accent-600" />
-            Protect with a password
-          </label>
-          <span data-ref="password-row" class="flex items-center gap-3" hidden>
-            <input
-              data-ref="password"
-              type="password"
-              aria-label="Password for the saved file"
-              aria-describedby="password-hint"
-              autocomplete="new-password"
-              spellcheck="false"
-              class="field py-1.5"
-            />
-            <label class="flex items-center gap-1.5">
-              <input data-ref="show-password" type="checkbox" class="size-4 accent-accent-600" />
-              Show
-            </label>
-          </span>
-          <p
-            data-ref="password-hint"
-            id="password-hint"
-            class="basis-full text-xs text-neutral-500"
-            hidden
-          ></p>
-        </div>
-        <label
-          data-ref="unrestrict-row"
-          class="flex items-center gap-1.5 text-sm font-medium"
+        <select
+          data-ref="numbers-at"
+          aria-label="Where to put the page numbers"
+          class="field py-1.5"
           hidden
         >
-          <input data-ref="unrestrict" type="checkbox" class="size-4 accent-accent-600" />
-          Remove the restrictions (only for files you have the right to change)
-        </label>
-        <div class="flex flex-col gap-3 sm:flex-row">
-          <label class="flex flex-1 flex-col gap-1 text-sm">
-            <span class="font-medium">Title</span>
-            <input data-ref="title" type="text" name="title" autocomplete="off" class="field" />
-          </label>
-          <label class="flex flex-1 flex-col gap-1 text-sm">
-            <span class="font-medium">Author</span>
-            <input data-ref="author" type="text" name="author" autocomplete="off" class="field" />
-          </label>
-        </div>
+          <option value="bottom-center">Bottom center</option>
+          <option value="bottom-right">Bottom right</option>
+          <option value="top-right">Top right</option>
+        </select>
       </div>
-      <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
-        <label class="flex flex-1 flex-col gap-1 text-sm">
-          <span class="font-medium">Output file name</span>
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+        <label class="flex items-center gap-1.5 font-medium">
+          <input data-ref="watermark" type="checkbox" class="size-4 accent-accent-600" />
+          Add a watermark
+        </label>
+        <span data-ref="watermark-row" class="flex flex-wrap items-center gap-3" hidden>
           <input
-            data-ref="filename"
+            data-ref="watermark-text"
             type="text"
-            name="filename"
-            placeholder="merged.pdf"
+            aria-label="Watermark text"
+            aria-describedby="watermark-hint"
+            maxlength="100"
             autocomplete="off"
-            spellcheck="false"
-            class="field"
+            class="field py-1.5"
           />
-        </label>
-        <button
-          data-ref="merge"
-          type="submit"
-          class="rounded-lg bg-accent-600 px-5 py-2 font-medium text-white hover:bg-accent-700 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          Merge PDFs
-        </button>
+          <select
+            data-ref="watermark-position"
+            aria-label="Where to put the watermark"
+            class="field py-1.5"
+          >
+            <option value="diagonal">Across the page</option>
+            <option value="bottom">Along the bottom</option>
+          </select>
+          <select
+            data-ref="watermark-strength"
+            aria-label="How strong the watermark is"
+            class="field py-1.5"
+          >
+            <option value="light">Light</option>
+            <option value="medium" selected>
+              Medium
+            </option>
+            <option value="strong">Strong</option>
+          </select>
+        </span>
+        <p
+          id="watermark-hint"
+          data-ref="watermark-hint"
+          class="basis-full text-xs text-neutral-500"
+          hidden
+        ></p>
       </div>
-    </form>
-  </div>
+      <label class="flex items-center gap-1.5 text-sm font-medium">
+        <input data-ref="flatten" type="checkbox" class="size-4 accent-accent-600" />
+        Flatten forms and notes
+      </label>
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+        <label class="flex items-center gap-1.5 font-medium">
+          <input data-ref="protect" type="checkbox" class="size-4 accent-accent-600" />
+          Protect with a password
+        </label>
+        <span data-ref="password-row" class="flex items-center gap-3" hidden>
+          <input
+            data-ref="password"
+            type="password"
+            aria-label="Password for the saved file"
+            aria-describedby="password-hint"
+            autocomplete="new-password"
+            spellcheck="false"
+            class="field py-1.5"
+          />
+          <label class="flex items-center gap-1.5">
+            <input data-ref="show-password" type="checkbox" class="size-4 accent-accent-600" />
+            Show
+          </label>
+        </span>
+        <p
+          data-ref="password-hint"
+          id="password-hint"
+          class="basis-full text-xs text-neutral-500"
+          hidden
+        ></p>
+      </div>
+      <label data-ref="unrestrict-row" class="flex items-center gap-1.5 text-sm font-medium" hidden>
+        <input data-ref="unrestrict" type="checkbox" class="size-4 accent-accent-600" />
+        Remove the restrictions (only for files you have the right to change)
+      </label>
+      <div class="flex flex-col gap-3 sm:flex-row">
+        <label class="flex flex-1 flex-col gap-1 text-sm">
+          <span class="font-medium">Title</span>
+          <input data-ref="title" type="text" name="title" autocomplete="off" class="field" />
+        </label>
+        <label class="flex flex-1 flex-col gap-1 text-sm">
+          <span class="font-medium">Author</span>
+          <input data-ref="author" type="text" name="author" autocomplete="off" class="field" />
+        </label>
+      </div>
+    </div>
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
+      <label class="flex flex-1 flex-col gap-1 text-sm">
+        <span class="font-medium">Output file name</span>
+        <input
+          data-ref="filename"
+          type="text"
+          name="filename"
+          placeholder="merged.pdf"
+          autocomplete="off"
+          spellcheck="false"
+          class="field"
+        />
+      </label>
+      <button
+        data-ref="merge"
+        type="submit"
+        class="rounded-lg bg-accent-600 px-5 py-2 font-medium text-white hover:bg-accent-700 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        Merge PDFs
+      </button>
+    </div>
+  </form>
 
   <p
     data-ref="status"

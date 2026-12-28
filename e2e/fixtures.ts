@@ -136,4 +136,11 @@ export async function expectAccessible(page: Page, state = page.url()) {
   expect(blocking).toEqual([]);
 }
 
+/** Wait until the service worker is active: the page and its files are cached for offline use. */
+export async function offlineReady(page: Page): Promise<void> {
+  await page.waitForFunction(async () => (await navigator.serviceWorker.ready).active !== null, {
+    timeout: 15_000,
+  });
+}
+
 export { expect };

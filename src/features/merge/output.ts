@@ -46,7 +46,6 @@ const FALLBACK: Readonly<Record<MergeState['output'], string>> = {
   merge: 'merged',
   split: 'split',
   images: 'images',
-  compare: 'comparison',
   text: 'text',
 };
 

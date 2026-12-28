@@ -64,7 +64,6 @@ describe('outputFilename', () => {
     const two = withItems(item('a'), item('b'));
     expect(outputFilename(two, '')).toBe('merged.pdf');
     expect(outputFilename(withItems(item('a')), '')).toBe('a-edited.pdf');
-    expect(outputFilename(setOutput(two, 'compare'), '')).toBe('comparison.pdf');
   });
 
   it('names one page saved as an image after its file and page', () => {

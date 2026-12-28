@@ -17,7 +17,7 @@ not an issue ([`SECURITY.md`](SECURITY.md)).
 
 The set of tools is complete. The site organizes PDFs and doesn’t write on them, and it converts
 only to images and text. Before asking for a tool, check
-[what it doesn’t do, and why](https://pdf.jakub.page/not-supported/). An idea that makes an
+[what it doesn’t do, and why](docs/not-supported.md). An idea that makes an
 existing job better is welcome as an issue; please open one before writing code, so neither of
 us spends time on a change that won’t be merged.
 

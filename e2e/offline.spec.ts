@@ -1,10 +1,9 @@
 import { readFile } from 'node:fs/promises';
-import { expect, pdfFile, readPdf, test } from './fixtures';
+import { expect, offlineReady, pdfFile, readPdf, test } from './fixtures';
 
 test('works offline once the page has loaded', async ({ page, context }) => {
   await page.goto('/');
-  const offline = page.getByText('Works offline:');
-  await expect(offline).toBeVisible({ timeout: 15_000 });
+  await offlineReady(page);
 
   await context.setOffline(true);
   await page.reload();
@@ -23,7 +22,7 @@ test('keeps the headers the server sends on cached files', async ({ page }) => {
   // A worker served without COEP to a COEP page is blocked; an old copy from the HTTP cache
   // once made every job fail this way.
   await page.goto('/');
-  await expect(page.getByText('Works offline:')).toBeVisible({ timeout: 15_000 });
+  await offlineReady(page);
   const cached = await page.evaluate(async () => {
     const found: { url: string; coep: string | null }[] = [];
     for (const name of await caches.keys()) {
@@ -57,9 +56,9 @@ test('lists icons that load, for installing and the home screen', async ({ page 
 });
 
 test('keeps a text recognition language for offline use', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/how-it-works/');
   await expect(page.getByText('Works offline:')).toBeVisible({ timeout: 15_000 });
-  await page.getByText('Text recognition offline').click();
+  await page.getByText('Text recognition offline', { exact: true }).click();
   const french = page.getByRole('listitem').filter({ hasText: 'French' });
   await expect(french).toContainText('691 KB');
   await page.getByRole('button', { name: 'Keep French for offline use' }).click();

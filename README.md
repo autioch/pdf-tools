@@ -6,10 +6,10 @@ loaded, and is free to use as often as you like, with no account.
 
 What it does: merge PDFs and images (JPEG, PNG, WebP, GIF, BMP, TIFF; HEIC and AVIF where the
 browser reads them), split into a ZIP, choose, order and turn pages, open password-protected
-files, set a password, make files smaller, make scans searchable (OCR), compare files, save pages
+files, set a password, make files smaller, make scans searchable (OCR), save pages
 as images or the text as a .txt file, add page numbers, a watermark or a signature picture, and
 flatten forms and notes. The full list is [`public/llms.txt`](public/llms.txt); what it doesn’t
-do, and why, is on [/not-supported/](https://pdf.jakub.page/not-supported/).
+do, and why, is in [`docs/not-supported.md`](docs/not-supported.md).
 
 ## How you can check that files stay on your device
 

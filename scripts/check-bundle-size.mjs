@@ -14,8 +14,6 @@ const isOcr = (f) => f.startsWith('tesseract');
 const isReport = (f) => f.startsWith('report-view');
 /** Signature and stamp fields and image handling, loaded once someone adds one. */
 const isStamp = (f) => f.startsWith('stamp-');
-/** "Compare": the comparisons and the report, loaded when the mode is chosen. */
-const isCompare = (f) => f.startsWith('comparer');
 /** "Text (.txt)": reading the pages' text, loaded when a text file is first saved. */
 const isText = (f) => f.startsWith('text-file');
 /** The footer's list of OCR languages kept offline, loaded when someone opens it. */
@@ -33,14 +31,12 @@ const BUDGETS = {
       !isTiff(f) &&
       !isReport(f) &&
       !isStamp(f) &&
-      !isCompare(f) &&
       !isText(f) &&
       !isOcrOffline(f),
     total: true,
-    // 28 KB: the page order reads "blank", the margin fields show from the start, "Compare"
-    // fills its table cells and status line on every render, and the tool and the footer now
-    // share a chunk (both load parts of @lib/ocr). Signature fields, images, comparing, text
-    // files and the footer's OCR list load lazily.
+    // 28 KB: the page order reads "blank", the margin fields show from the start, and the tool
+    // and the offline setup share a chunk (both load parts of @lib/ocr). Signature fields,
+    // images, text files and the OCR list load lazily.
     max: 28 * KB,
   },
   'CSS (total)': { match: (f) => f.endsWith('.css'), total: true, max: 10 * KB },
@@ -54,7 +50,6 @@ const BUDGETS = {
   'OCR client (lazy)': { match: isOcr, total: true, max: 10 * KB },
   'result report (lazy)': { match: isReport, total: true, max: 3 * KB },
   'signature or stamp (lazy)': { match: isStamp, total: true, max: 5 * KB },
-  'compare (lazy)': { match: isCompare, total: true, max: 3 * KB },
   'text file (lazy)': { match: isText, total: true, max: 2 * KB },
   'OCR languages offline (lazy)': { match: isOcrOffline, total: true, max: 2 * KB },
   'TIFF decoder (lazy, in the PDF worker)': { match: isTiff, total: true, max: 40 * KB },

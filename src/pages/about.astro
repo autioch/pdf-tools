@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
 import ContentSection from '@components/ContentSection.astro';
+import { BUILD_COMMIT } from '@components/build-commit';
 import { REPO_URL } from '@components/site-links';
 
 const PROFILE_URL = 'https://github.com/autioch';
@@ -8,7 +9,7 @@ const PROFILE_URL = 'https://github.com/autioch';
 
 <BaseLayout
   title="About · PDF Tools"
-  description="Why PDF Tools exists, how it works without uploading your files, and what it doesn’t do. Made by Jakub, open source under the MIT license."
+  description="Why PDF Tools exists, how it works without uploading your files, what it doesn’t do and why. Made by Jakub, open source under the MIT license."
 >
   <article class="space-y-10 text-neutral-700">
     <header class="space-y-3">
@@ -47,24 +48,43 @@ const PROFILE_URL = 'https://github.com/autioch';
         <a class="footer-link" href="/privacy/">
           privacy page
         </a>{' '}
-        explains this in more detail and shows how to check it yourself.
+        explains this in more detail.
       </p>
     </ContentSection>
 
-    <ContentSection id="not" title="What it doesn’t do">
+    <ContentSection id="not-supported" title="What it doesn’t do">
+      <p>Each of these is left out on purpose.</p>
       <ul class="list-disc space-y-2 pl-5">
-        <li>There’s no cloud: your files aren’t stored anywhere but on your device.</li>
-        <li>There are no accounts, sign-ups or subscriptions.</li>
-        <li>There are no ads, no tracking and no paid version.</li>
+        <li>
+          Word, Excel, PowerPoint, web pages and emails. Converting them well takes a whole office
+          suite; the program you made them in can save as PDF.
+        </li>
+        <li>SVG images. An SVG can load files from other websites.</li>
+        <li>
+          HEIC and AVIF photos in browsers that can’t show them. A decoder would add about 1 MB for
+          every visitor.
+        </li>
+        <li>A single file over 1 GB. Browsers can’t reliably hold that much in memory.</li>
+        <li>A PDF whose password you don’t know. The site doesn’t guess or crack passwords.</li>
+        <li>
+          Editing text on a page, or saving a PDF as a Word or Excel file. A PDF keeps lines in
+          fixed spots, not paragraphs or tables.
+        </li>
+        <li>
+          Notes, drawings, highlighting and filling in forms. The site sorts out pages and files; it
+          doesn’t write on them.
+        </li>
+        <li>Redacting. Done wrong, the hidden text stays in the file.</li>
+        <li>
+          Signing services and certificate signatures. They need a server or your private key. You
+          can add a picture of your signature.
+        </li>
+        <li>AI features. In the cloud they would mean sending your file away.</li>
+        <li>Accounts, cloud storage, ads, tracking and a paid version.</li>
       </ul>
-      <p>
-        <a class="footer-link" href="/not-supported/">
-          Everything it doesn’t do, and why
-        </a>
-      </p>
     </ContentSection>
 
-    <ContentSection id="license" title="Open source">
+    <ContentSection id="technical" title="Technical details">
       <p>
         The code is on{' '}
         <a class="footer-link" href={REPO_URL}>
@@ -74,6 +94,22 @@ const PROFILE_URL = 'https://github.com/autioch';
         projects it uses are listed with{' '}
         <a class="footer-link" href="/licenses.txt">
           their licenses
+        </a>
+        .
+      </p>
+      <p>
+        {BUILD_COMMIT && (
+          <>
+            This copy is{' '}
+            <a class="footer-link" href={`${REPO_URL}/commit/${BUILD_COMMIT}`}>
+              built from {BUILD_COMMIT.slice(0, 7)}
+            </a>
+            .{' '}
+          </>
+        )}
+        What changed and when is in the{' '}
+        <a class="footer-link" href="/changelog/">
+          changelog
         </a>
         . Found a bug or have an idea?{' '}
         <a class="footer-link" href={`${REPO_URL}/issues`}>

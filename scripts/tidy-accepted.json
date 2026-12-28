@@ -56,16 +56,12 @@
     "reason": "The date in an example osv-scanner.toml entry."
   },
   {
-    "key": "Markup: the same 3-element structure <header class=\"space-y-3\">: src/pages/how-it-works.astro & src/pages/not-supported.astro & src/pages/terms.astro",
+    "key": "Markup: the same 3-element structure <header class=\"space-y-3\">: src/pages/how-it-works.astro & src/pages/terms.astro",
     "reason": "A content page’s intro: a heading and a paragraph of prose."
   },
   {
     "key": "Code: the same 4+ statements: src/features/merge/stamp-image.ts & src/lib/pdf-worker/image-encoder.ts",
     "reason": "Both scale a picture on an OffscreenCanvas, one in the PDF worker and one on the main thread; four lines don't justify a shared module across that boundary."
-  },
-  {
-    "key": "budget: main-thread JS (total)",
-    "reason": "28 KB: raised to 23 with the maintainer’s OK, then by the page order’s “blank” (F42), the margin fields (F41), the cells and status of “Compare” (F44) and a chunk the tool and footer share (F47). Whole output modes load lazily."
   },
   {
     "key": "Code: the same 4+ statements: src/lib/pdf/page-size.ts & src/lib/pdf/tags.ts",
@@ -74,9 +70,5 @@
   {
     "key": "Markup: the same 4-element structure <select class=\"field py-1.5\">: src/components/MergeTool.astro",
     "reason": "Page size and margins: two selects with their own options and labels; a component would only hide the markup."
-  },
-  {
-    "key": "long file: src/components/MergeTool.astro",
-    "reason": "Every output option is markup on the one tool page; the UI/UX phase (X1) splits it into option components."
   }
 ]

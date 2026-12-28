@@ -4,12 +4,6 @@ export interface PageRef {
   readonly page: number;
 }
 
-/** A page to draw in a comparison, or only a label where there is none. */
-export interface LabeledPage {
-  readonly page?: PageRef | undefined;
-  readonly label: string;
-}
-
 /** Requests the renderer worker understands, keyed by operation. */
 export interface RenderOperations {
   /** Load a document and keep it in memory under `id` until `release`. */
@@ -44,24 +38,6 @@ export interface RenderOperations {
    * paragraphs, read as the page shows turned `rotation` degrees clockwise.
    */
   layout: { input: { id: string; page: number; rotation: number }; output: string };
-  /** A page's text (1-based), without whitespace, for comparing with another file's. */
-  text: { input: { id: string; page: number }; output: string };
-  /**
-   * Draw two pages at `scale` and count the pixels that differ; null when the pages aren't the
-   * same size.
-   */
-  difference: {
-    input: { a: PageRef; b: PageRef; scale: number };
-    output: number | null;
-  };
-  /**
-   * Draw `a` and `b` side by side at `scale`, each under its label, with what changed on `b`
-   * marked red, as a JPEG. A side left out stays empty, under its label.
-   */
-  comparison: {
-    input: { a: LabeledPage; b: LabeledPage; scale: number };
-    output: Uint8Array;
-  };
   /** Draw every page of an open document small and list (1-based) the ones that look blank. */
   blankPages: { input: { id: string }; output: number[] };
   release: { input: { id: string }; output: undefined };

@@ -8,11 +8,20 @@ test('the about page says who makes the site, why and how', async ({ page }) => 
     'href',
     'https://github.com/autioch',
   );
-  for (const name of ['Why it exists', 'How it works', 'What it doesn’t do', 'Open source']) {
+  for (const name of ['Why it exists', 'How it works', 'What it doesn’t do', 'Technical details']) {
     await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
   }
   await page.getByRole('link', { name: 'privacy page' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Privacy' })).toBeVisible();
+});
+
+test('the how-it-works page points to what the site doesn’t do', async ({ page }) => {
+  await page.goto('/how-it-works/');
+  await page.getByRole('link', { name: 'What it doesn’t do, and why' }).click();
+  await expect(page).toHaveURL(/\/about\/#not-supported$/);
+  await expect(
+    page.getByRole('heading', { level: 2, name: 'What it doesn’t do' }),
+  ).toBeInViewport();
 });
 
 test('the about page is accessible', async ({ page }) => {

@@ -1,13 +1,14 @@
 ---
-import { BUILD_COMMIT } from './build-commit';
-import { isCurrent, REPO_URL, SITE_LINKS } from './site-links';
+import { isCurrent, SITE_LINKS } from './site-links';
+
+const links = SITE_LINKS.filter((link) => !link.header);
 ---
 
 <footer class="border-t border-neutral-200 text-sm text-neutral-500">
-  <div class="mx-auto max-w-3xl space-y-2 px-4 py-6">
+  <div class="mx-auto max-w-page px-4 py-6">
     <nav aria-label="Site">
       <ul class="flex flex-wrap gap-x-4 gap-y-1">
-        {SITE_LINKS.map((link) => (
+        {links.map((link) => (
           <li>
             <a
               class="footer-link inline-block pointer-coarse:min-h-11 pointer-coarse:min-w-11 pointer-coarse:py-3 aria-[current=page]:text-neutral-900"
@@ -20,114 +21,5 @@ import { isCurrent, REPO_URL, SITE_LINKS } from './site-links';
         ))}
       </ul>
     </nav>
-    <p>
-      Your files never leave your device. No uploads, no tracking, no ads. Everything happens right
-      here in your browser.
-    </p>
-    <p>
-      The code is open source, so you can{' '}
-      <a class="footer-link" href={REPO_URL}>
-        check it on GitHub
-      </a>
-      . Found a bug or have an idea?{' '}
-      <a class="footer-link" href={`${REPO_URL}/issues`}>
-        Open an issue
-      </a>
-      . It also uses other open-source projects; here are{' '}
-      <a class="footer-link" href="/licenses.txt">
-        their licenses
-      </a>
-      .
-    </p>
-    {BUILD_COMMIT && (
-      <p>
-        This version was built from{' '}
-        <a class="footer-link" href={`${REPO_URL}/commit/${BUILD_COMMIT}`}>
-          commit {BUILD_COMMIT.slice(0, 7)}
-        </a>
-        .
-      </p>
-    )}
-    <p data-ref="offline" hidden>
-      Works offline: once this page has loaded, you can use it without an internet connection.
-    </p>
-    <details data-ref="ocr-offline" hidden>
-      <summary class="footer-link inline-block cursor-pointer pointer-coarse:min-h-11 pointer-coarse:py-3">
-        Text recognition offline
-      </summary>
-      <div class="mt-2 space-y-2">
-        <p>
-          Reading the text in scans downloads its engine (about 1 MB) and each language the first
-          time. Keep them on this device to read scans without internet.
-        </p>
-        <ul data-ref="ocr-languages" class="space-y-1"></ul>
-        <template data-ref="ocr-language">
-          <li class="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span data-slot="name" class="min-w-16 font-medium text-neutral-700"></span>
-            <span data-slot="state" class="min-w-24 tabular-nums"></span>
-            <button
-              data-ref="keep"
-              type="button"
-              class="rounded-md px-2 py-0.5 font-medium text-accent-700 hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:outline-none disabled:opacity-50"
-            >
-              Keep for offline use
-            </button>
-          </li>
-        </template>
-        <button
-          data-ref="ocr-keep-all"
-          type="button"
-          class="rounded-md border border-neutral-300 px-3 py-1 font-medium text-neutral-700 hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:outline-none disabled:opacity-50"
-        >
-          Keep all for offline use
-        </button>
-        <p data-ref="ocr-status" role="status"></p>
-      </div>
-    </details>
-    <p data-ref="install-row" class="flex flex-wrap items-center gap-x-3 gap-y-1" hidden>
-      <button
-        data-ref="install"
-        type="button"
-        class="rounded-md border border-neutral-300 px-3 py-1 font-medium text-neutral-700 hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:outline-none"
-      >
-        Install app
-      </button>
-      <span>It opens in its own window and works without internet.</span>
-    </p>
-    <p data-ref="install-ios" hidden>
-      To keep it on your home screen, tap Share, then “Add to Home Screen”.
-    </p>
   </div>
 </footer>
-
-<script>
-  import { registerOffline, runsInstalled, watchInstall } from '@lib/offline';
-
-  // No service worker in dev: it would serve stale files while editing.
-  if (import.meta.env.PROD) {
-    registerOffline(() => {
-      document.querySelector<HTMLElement>('[data-ref="offline"]')?.removeAttribute('hidden');
-      const ocr = document.querySelector<HTMLDetailsElement>('details[data-ref="ocr-offline"]');
-      if (!ocr) return;
-      ocr.hidden = false;
-      // Loaded only when someone opens the section, or in the installed app.
-      ocr.addEventListener(
-        'toggle',
-        () => void import('@features/ocr-offline').then((module) => module.mountOcrOffline(ocr)),
-        { once: true },
-      );
-      if (runsInstalled() && navigator.onLine) {
-        void import('@features/ocr-offline').then((module) => module.keepInBackground());
-      }
-    });
-  }
-
-  const installRow = document.querySelector<HTMLElement>('[data-ref="install-row"]');
-  const installHint = document.querySelector<HTMLElement>('[data-ref="install-ios"]');
-  const installButton = document.querySelector<HTMLButtonElement>('[data-ref="install"]');
-  const install = watchInstall((offer) => {
-    if (installRow) installRow.hidden = offer !== 'button';
-    if (installHint) installHint.hidden = offer !== 'ios-hint';
-  });
-  installButton?.addEventListener('click', () => void install.install());
-</script>

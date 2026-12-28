@@ -14,7 +14,7 @@ export interface Saver {
 }
 
 export function createSaver(services: SaveServices): Saver {
-  const { store, renderer, merger, sourceBytes } = services;
+  const { store, renderer, sourceBytes } = services;
   const runner = createSaveRunner(store);
   return {
     async save(name, title, author) {
@@ -31,13 +31,6 @@ export function createSaver(services: SaveServices): Saver {
             saveBytes(new TextEncoder().encode(text), filename, 'text/plain;charset=utf-8');
             store.update((s) => setPhase(s, { kind: 'done', filename, note }));
           }, 'Couldn’t read the text. Try again, or try fewer files at a time.');
-        case 'compare':
-          return runner.run(async (signal) => {
-            const { comparisonReport } = await import('./comparer');
-            const bytes = await comparisonReport(renderer, merger, store, filename, signal);
-            saveBytes(bytes as Uint8Array<ArrayBuffer>, filename, 'application/pdf');
-            store.update((s) => setPhase(s, { kind: 'done', filename }));
-          }, 'Couldn’t save the report. Try again, or compare fewer files at a time.');
         case 'images':
           return runner.run(
             (signal) => saveImages(services, filename, signal),

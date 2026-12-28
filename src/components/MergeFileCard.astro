@@ -6,7 +6,7 @@
  */
 import { OCR_LANGUAGES } from '@lib/ocr';
 import FileCardControls from './FileCardControls.astro';
-import { COMPARE_COLUMNS, FACTS, SIZE_PARTS } from './file-columns';
+import { FACTS, SIZE_PARTS } from './file-facts';
 
 /** Choices for a signature or stamp, as `[value, label]`. */
 const STAMP_CHOICES = {
@@ -30,7 +30,6 @@ const STAMP_CHOICES = {
     <div data-slot="head" class="flex flex-wrap items-start gap-3">
       <span
         data-slot="index"
-        data-col="index"
         class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-xs font-semibold text-neutral-600 tabular-nums"
         aria-hidden="true"
       ></span>
@@ -41,7 +40,7 @@ const STAMP_CHOICES = {
         aria-hidden="true"
         class="h-auto w-12 shrink-0 rounded-sm border border-neutral-200 bg-neutral-100 group-data-[status=error]:hidden group-data-[status=locked]:hidden data-[thumb=failed]:hidden sm:w-16"
       ></canvas>
-      <div data-col="file" class="min-w-32 flex-1">
+      <div class="min-w-32 flex-1">
         <p data-slot="name" class="truncate font-medium"></p>
         <p
           data-slot="meta"
@@ -62,7 +61,7 @@ const STAMP_CHOICES = {
     </form>
 
     <div data-slot="details" class="mt-4 space-y-4 sm:pl-9" hidden>
-      <div data-col="pages" class="flex flex-wrap items-center gap-2 text-sm">
+      <div class="flex flex-wrap items-center gap-2 text-sm">
         <select data-ref="fit" class="field py-1.5" hidden>
           <option value="a4">On an A4 page</option>
           <option value="image">Page the size of the image</option>
@@ -109,16 +108,7 @@ const STAMP_CHOICES = {
         </p>
       </div>
 
-      <dl data-slot="compare" class="grid grid-cols-2 gap-x-4 text-sm" hidden>
-        {COMPARE_COLUMNS.map((column) => (
-          <div data-col={column.key} class="min-w-0">
-            <dt class="text-xs text-neutral-500">{column.label}</dt>
-            <dd data-slot={column.key} />
-          </div>
-        ))}
-      </dl>
-
-      <div data-slot="ocr" data-col="ocr" class="flex flex-wrap items-center gap-2 text-sm" hidden>
+      <div data-slot="ocr" class="flex flex-wrap items-center gap-2 text-sm" hidden>
         <label class="flex items-center gap-1.5">
           <input data-ref="ocr" type="checkbox" class="size-4 accent-accent-600" />
           Make the text searchable
@@ -134,12 +124,7 @@ const STAMP_CHOICES = {
         </p>
       </div>
 
-      <div
-        data-slot="stamp"
-        data-col="stamp"
-        class="flex flex-wrap items-center gap-2 text-sm"
-        hidden
-      >
+      <div data-slot="stamp" class="flex flex-wrap items-center gap-2 text-sm" hidden>
         <label
           data-slot="stamp-add"
           class="cursor-pointer rounded-md px-2 py-1.5 font-medium text-accent-700 hover:bg-neutral-100 has-focus-visible:ring-2 has-focus-visible:ring-accent-500 has-disabled:cursor-not-allowed has-disabled:opacity-50"
@@ -206,12 +191,7 @@ const STAMP_CHOICES = {
         ></p>
       </div>
 
-      <div
-        data-slot="split"
-        data-col="split"
-        class="flex flex-wrap items-center gap-2 text-sm"
-        hidden
-      >
+      <div data-slot="split" class="flex flex-wrap items-center gap-2 text-sm" hidden>
         <span class="font-medium">Split:</span>
         <select data-ref="split-mode" class="field py-1.5">
           <option value="each">Every page</option>
@@ -294,17 +274,14 @@ const STAMP_CHOICES = {
 
       <dl data-slot="facts" class="grid grid-cols-2 gap-x-4 gap-y-3 text-sm sm:grid-cols-4">
         {FACTS.map((fact) => (
-          <div
-            data-col={`fact-${fact.key}`}
-            class:list={['min-w-0', { 'col-span-2': 'wide' in fact }]}
-          >
+          <div class:list={['min-w-0', { 'col-span-2': 'wide' in fact }]}>
             <dt class="text-xs text-neutral-500">{fact.label}</dt>
             <dd data-slot={`fact-${fact.key}`} class="truncate data-unknown:text-neutral-500" />
           </div>
         ))}
       </dl>
 
-      <div data-col="size">
+      <div>
         <p class="mb-1.5 text-xs text-neutral-500">What takes up space</p>
         <div
           data-slot="size-bar"

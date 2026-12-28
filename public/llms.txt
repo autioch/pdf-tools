@@ -22,9 +22,6 @@
   with its white background removed. It isn’t a digital signature.
 - Lays a text watermark over every page (across it or along the bottom), if the visitor
   types one. It marks the pages; a PDF editor can remove it.
-- Compares each file with the first, page by page: whether the text differs and whether the
-  pages look different (drawn and compared pixel by pixel). Saves a PDF report with each page
-  that differs next to the first file's, the changes marked red.
 - Saves the text of the chosen pages as one plain-text (.txt) file: lines as on the page, spaces
   for gaps and columns, a blank line between paragraphs, a form feed between pages. Pages read
   with text recognition give the text it found.
@@ -56,7 +53,7 @@
   the way a person does: in a browser, by adding files and pressing the buttons.
 - It doesn’t convert Word, Excel or PowerPoint files (it recognizes them and says how to save
   them as PDF), edit text on a page, fill in forms, redact or add digital signatures. The full
-  list, with reasons: https://pdf.jakub.page/not-supported/
+  list, with reasons: https://pdf.jakub.page/about/#not-supported
 - A single file over 1 GB isn’t read; above 300 MB in total it warns that the device may run out
   of memory.
 

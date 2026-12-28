@@ -1,7 +1,7 @@
 # Backlog
 
 Work still to do, top to bottom. Decisions in force: [docs/decisions.md](docs/decisions.md);
-what the site doesn’t do: `src/pages/not-supported.astro`.
+what the site doesn’t do: [docs/not-supported.md](docs/not-supported.md).
 
 ## Rules
 
@@ -38,10 +38,7 @@ The build, each item one PR into `v2`, in this order. Each PR merges once the ma
 seen its preview. On `v2`, the first version's tool specs wait in a folder that isn't run; each item
 rewrites the ones for its area with one helper per area, then deletes them.
 
-- **X14 Page shell · P2 · Ready** — colour tokens, the wide page width, header (name, menu),
-  the one-sentence introduction, the short footer; content pages get them through the layout.
-  The first version's tool stays inside until X16.
-- **X15 Engine apart from the view · P2 · after X14** — `controller.ts` split into an engine
+- **X15 Engine apart from the view · P2** — `controller.ts` split into an engine
   (store, intake, saves, page drawing) with plain actions, and a view that binds to it, so the
   new view starts on a clean API.
 - **X16 The new tool, merge only · P2 · after X15** — result settings (kind of result, file
@@ -67,13 +64,13 @@ rewrites the ones for its area with one helper per area, then deletes them.
 - **T1 Logo on the site · P2 · after X8** — header, manifest, OG image and favicon in `v2`; the
   site and meta descriptions read again.
 - **X11 Replace the first version · P2 · Maintainer decides · after X1, X7, T1** — merge `v2`
-  into `main`, delete what only the first version used, and say so in the changelog. Whether it
-  waits for X13 (comparing files) is the maintainer's call: without it, the site loses
-  "Compare" until X13 lands.
-- **X12 Table view in v2 · P3 · after X11** — files as a table with a column per fact, as the
-  first version offers.
-- **X13 Comparing files in v2 · P2 · after X1** — the "Compare" result and its table of
-  differences, under the file list while it is chosen.
+  into `main`, delete what only the first version used, and say so in the changelog, including
+  that the table view and "Compare" are gone.
+- **X12 Table view · P3 · Maintainer decides the form** — files as a table with a column per
+  fact. Removed from the tool; to come back in a form not yet decided. The first version's table is in git history.
+- **X13 Comparing files · P3 · Maintainer decides the form** — each file against the first,
+  page by page, text and looks, with a PDF report of the pages that differ. Removed from the
+  tool; to come back in a form not yet decided. The first version's code is in git history.
 - **T5 One worker-messaging helper · P3** — with X1 (maintainer). A
   `@lib/worker-rpc` module: the client (request ids, pending calls, abort, crash) and the
   worker's message loop once; the start-up message, error type and transferred buffers are

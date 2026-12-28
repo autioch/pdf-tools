@@ -18,12 +18,12 @@ const offerInstall = (page: Page) =>
   });
 
 test.describe('install', () => {
-  // When the service worker is ready, the footer shows its offline line. That can move the
+  // When the service worker is ready, the page shows its offline line. That can move the
   // install button while it's being clicked (seen in Firefox), and these tests don't need it.
   test.use({ serviceWorkers: 'block' });
 
   test('offers an install button when the browser allows it', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/how-it-works/');
     const button = page.getByRole('button', { name: 'Install app' });
     await expect(button).toBeHidden();
     await expect(page.getByText('Add to Home Screen')).toBeHidden();
@@ -37,7 +37,7 @@ test.describe('install', () => {
   });
 
   test('hides the button once the page is installed', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/how-it-works/');
     await offerInstall(page);
     const button = page.getByRole('button', { name: 'Install app' });
     await expect(button).toBeVisible();
@@ -49,7 +49,7 @@ test.describe('install', () => {
     test.use({ userAgent: IPHONE_SAFARI });
 
     test('explains how to add the page to the home screen', async ({ page }) => {
-      await page.goto('/');
+      await page.goto('/how-it-works/');
       await expect(
         page.getByText('To keep it on your home screen, tap Share, then “Add to Home Screen”.'),
       ).toBeVisible();

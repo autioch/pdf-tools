@@ -65,7 +65,6 @@ There is no usage data, and the site collects none (D29).
 | Place a signature image | a PDF and a picture of a signature, initials or a stamp | the PDF with the image on chosen pages | medium |
 | Make scans searchable (OCR) | scanned PDFs or photos of pages | a PDF whose text can be searched and copied | medium |
 | Save as text | 1 or more PDFs | one plain-text file | low |
-| Compare | 2 or more PDFs | a PDF report of the pages that differ | low |
 | Page numbers, watermark | 1 or more PDFs | the PDF with numbers or a text mark on the pages | low |
 | Margins, trim, page size, flattening, title and author | 1 or more PDFs | the PDF, adjusted | low |
 | Look inside a file | 1 PDF | facts about it; nothing saved | low |
@@ -119,7 +118,7 @@ Removing a file and duplicating a file with its settings are actions on a file, 
 
 | Setting | Values | Default | Used when the result is |
 | --- | --- | --- | --- |
-| Kind of result | one PDF; a ZIP archive of PDFs; images; comparison report; text file | one PDF | — |
+| Kind of result | one PDF; a ZIP archive of PDFs; images; text file | one PDF | — |
 | Make smaller | off; for screens (photos at 150 dpi); smallest (100 dpi) | off | a PDF, a ZIP of PDFs |
 | Keep diagrams sharp | on or off: images with few colors stay lossless (D19) | on | when making smaller |
 | Page size | as they are; every page fitted to A4; to Letter | as they are | a PDF, a ZIP of PDFs |
@@ -136,7 +135,7 @@ Removing a file and duplicating a file with its settings are actions on a file, 
 
 Rules between settings:
 
-- Settings that only make sense for a PDF don't apply to images, the comparison report or text,
+- Settings that only make sense for a PDF don't apply to images or text,
   and must not look as if they do.
 - A file's page choice applies before splitting, turning, stamping and reading text.
 - "First" and "last" page for a signature mean the first and last page this file contributes to
@@ -179,9 +178,6 @@ for the design to decide.
   lost; what the safety steps left out. Then, for those who want it, a report read back from the saved file:
   pages, size, fonts (and any not carried in the file), pages with searchable text, form fields,
   links, bookmarks, tags and language, password and limits.
-- **When comparing**: for each file against the first, page by page, whether the text differs
-  and whether the pages look different; the report puts each differing page side by side
-  with its counterpart from the reference file, changes marked.
 - **Errors**: what went wrong, with which file, and what to do next. Never a bare "error".
 
 ## States

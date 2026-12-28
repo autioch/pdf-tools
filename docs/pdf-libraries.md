@@ -32,8 +32,8 @@ them, yet we use a sliver of each. `src/lib/pdf/shims/` replaces them in the wor
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
 | `pdf-lib`                                        | No decryption, no fixes since 2021 (D2).                                                                      |
 | `mupdf`, `scribe.js-ocr`                         | AGPL-3.0 would put the whole site under AGPL.                                                                 |
-| `@embedpdf/pdfium`                               | About 2 MB gzip; redaction isn’t built (`/not-supported/`).                                   |
-| `@libpdf/core`                                   | Signs with WebCrypto (PAdES); certificate signing isn’t built (`/not-supported/`).                              |
+| `@embedpdf/pdfium`                               | About 2 MB gzip; redaction isn’t built ([not-supported.md](not-supported.md)).                                   |
+| `@libpdf/core`                                   | Signs with WebCrypto (PAdES); certificate signing isn’t built ([not-supported.md](not-supported.md)).                              |
 | `@neslinesli93/qpdf-wasm`                        | 443 KB. Dev only: the independent validator in tests.          |
 | `unpdf`, `pdf-parse`                             | Wrappers over pdf.js, which we run ourselves.                                                                 |
 | `jspdf`, `pdfkit`, `pdfmake`, `@pdfme/generator` | Create PDFs from scratch; can't edit existing files.                                                          |

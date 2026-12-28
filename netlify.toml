@@ -5,6 +5,12 @@
 [build.environment]
   NODE_VERSION = "22"
 
+# The list of what the site doesn't do is a section of the about page.
+[[redirects]]
+  from = "/not-supported/"
+  to = "/about/#not-supported"
+  status = 301
+
 # Strict security headers. `connect-src 'self'` guarantees the page cannot
 # send file contents anywhere: all processing stays in the browser.
 [[headers]]

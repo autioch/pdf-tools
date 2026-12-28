@@ -1,0 +1,36 @@
+---
+// On every page: registers the service worker and, where the page has them, fills in the
+// offline controls (OfflineControls.astro).
+---
+
+<script>
+  import { registerOffline, runsInstalled, watchInstall } from '@lib/offline';
+
+  // No service worker in dev: it would serve stale files while editing.
+  if (import.meta.env.PROD) {
+    registerOffline(() => {
+      document.querySelector<HTMLElement>('[data-ref="offline"]')?.removeAttribute('hidden');
+      const ocr = document.querySelector<HTMLDetailsElement>('details[data-ref="ocr-offline"]');
+      if (!ocr) return;
+      ocr.hidden = false;
+      // Loaded only when someone opens the section, or in the installed app.
+      ocr.addEventListener(
+        'toggle',
+        () => void import('@features/ocr-offline').then((module) => module.mountOcrOffline(ocr)),
+        { once: true },
+      );
+      if (runsInstalled() && navigator.onLine) {
+        void import('@features/ocr-offline').then((module) => module.keepInBackground());
+      }
+    });
+  }
+
+  const installRow = document.querySelector<HTMLElement>('[data-ref="install-row"]');
+  const installHint = document.querySelector<HTMLElement>('[data-ref="install-ios"]');
+  const installButton = document.querySelector<HTMLButtonElement>('[data-ref="install"]');
+  const install = watchInstall((offer) => {
+    if (installRow) installRow.hidden = offer !== 'button';
+    if (installHint) installHint.hidden = offer !== 'ios-hint';
+  });
+  installButton?.addEventListener('click', () => void install.install());
+</script>

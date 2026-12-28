@@ -38,11 +38,9 @@ import {
   setShrink,
   setSplit,
   setStamp,
-  setView,
   setWatermark,
   unlockItem,
   type MergeItem,
-  type MergeState,
 } from './state';
 import { createMergeView } from './view';
 
@@ -98,14 +96,6 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
   const stampPreviews = () =>
     (previews ??= import('./stamp-image').then((images) => images.createStampPreviews(renderer)));
 
-  /** "Compare": runs comparisons as files and pages change; loaded when the mode is chosen. */
-  let comparer: Promise<{ sync(): void }> | undefined;
-  const syncComparer = (state: MergeState) => {
-    if (state.output !== 'compare') return;
-    comparer ??= import('./comparer').then((module) => module.createComparer(renderer, store));
-    void comparer.then((running) => running.sync());
-  };
-
   const view = createMergeView(root, {
     onAdd(files) {
       const items: MergeItem[] = files.map((file) => ({
@@ -137,7 +127,6 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
     onOutput: (output) => store.update((s) => setOutput(s, output)),
     onImageFormat: (format) => store.update((s) => setImageFormat(s, format)),
     onImageDpi: (dpi) => store.update((s) => setImageDpi(s, dpi)),
-    onView: (view) => store.update((s) => setView(s, view)),
     onShrink: (level) => store.update((s) => setShrink(s, level)),
     onKeepSharp: (keep) => store.update((s) => setKeepSharp(s, keep)),
     onPageSize: (size) => store.update((s) => setPageSize(s, size)),
@@ -203,7 +192,6 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
 
   const unsubscribe = store.subscribe((state) => {
     view.render(state);
-    syncComparer(state);
     void previews?.then((stamps) => stamps.prune(state.items));
   });
   view.render(store.get());

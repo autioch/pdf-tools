@@ -1,0 +1,55 @@
+---
+// Shown on the how-it-works page; OfflineSetup.astro, on every page, fills it in.
+---
+
+<div class="space-y-2 text-sm text-neutral-600">
+  <p data-ref="offline" hidden>
+    Works offline: this browser now keeps a copy of the site.
+  </p>
+  <details data-ref="ocr-offline" hidden>
+    <summary class="footer-link inline-block cursor-pointer pointer-coarse:min-h-11 pointer-coarse:py-3">
+      Text recognition offline
+    </summary>
+    <div class="mt-2 space-y-2">
+      <p>
+        Reading the text in scans downloads its engine (about 1 MB) and each language the first
+        time. Keep them on this device to read scans without internet.
+      </p>
+      <ul data-ref="ocr-languages" class="space-y-1"></ul>
+      <template data-ref="ocr-language">
+        <li class="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span data-slot="name" class="min-w-16 font-medium text-neutral-700"></span>
+          <span data-slot="state" class="min-w-24 tabular-nums"></span>
+          <button
+            data-ref="keep"
+            type="button"
+            class="rounded-md px-2 py-0.5 font-medium text-accent-700 hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:outline-none disabled:opacity-50"
+          >
+            Keep for offline use
+          </button>
+        </li>
+      </template>
+      <button
+        data-ref="ocr-keep-all"
+        type="button"
+        class="rounded-md border border-neutral-300 px-3 py-1 font-medium text-neutral-700 hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:outline-none disabled:opacity-50"
+      >
+        Keep all for offline use
+      </button>
+      <p data-ref="ocr-status" role="status"></p>
+    </div>
+  </details>
+  <p data-ref="install-row" class="flex flex-wrap items-center gap-x-3 gap-y-1" hidden>
+    <button
+      data-ref="install"
+      type="button"
+      class="rounded-md border border-neutral-300 px-3 py-1 font-medium text-neutral-700 hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:outline-none"
+    >
+      Install app
+    </button>
+    <span>It opens in its own window and works without internet.</span>
+  </p>
+  <p data-ref="install-ios" hidden>
+    To keep it on your home screen, tap Share, then “Add to Home Screen”.
+  </p>
+</div>
