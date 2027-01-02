@@ -3,7 +3,7 @@ import type { SanitizeReport } from '@lib/pdf';
 import { BLANK, formatPageRanges, parsePageRanges, pluralize, stripExtension } from '@shared';
 import { rangeErrorText } from './pages';
 
-export type SplitMode = 'each' | 'every' | 'ranges';
+type SplitMode = 'each' | 'every' | 'ranges';
 
 export interface SplitSelection {
   readonly mode: SplitMode;
@@ -14,9 +14,6 @@ export interface SplitSelection {
 }
 
 export const EVERY_PAGE: SplitSelection = { mode: 'each', every: '2', ranges: '' };
-
-export const isSplitMode = (value: string): value is SplitMode =>
-  value === 'each' || value === 'every' || value === 'ranges';
 
 export type ResolvedParts =
   | { readonly ok: true; readonly parts: readonly (readonly number[])[]; readonly hint: string }

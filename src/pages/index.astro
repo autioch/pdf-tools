@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
-import MergeTool from '@components/MergeTool.astro';
+import Tool from '@components/tool/Tool.astro';
 import { jsonLd, WEB_APPLICATION } from '@components/structured-data';
 ---
 
@@ -11,5 +11,5 @@ import { jsonLd, WEB_APPLICATION } from '@components/structured-data';
 >
   <script slot="head" type="application/ld+json" is:inline set:html={jsonLd(WEB_APPLICATION)} />
   <h1 class="mb-6 text-lg font-semibold">Merge, split and shrink PDFs without uploading them.</h1>
-  <MergeTool />
+  <Tool />
 </BaseLayout>

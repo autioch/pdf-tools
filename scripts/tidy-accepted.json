@@ -1,17 +1,5 @@
 [
   {
-    "key": "Markup: the same 4-element structure <select class=\"field py-1.5\">: src/components/MergeFileCard.astro",
-    "reason": "Two selects with their own options and labels; a component would only hide the markup."
-  },
-  {
-    "key": "Markup: the same 3-element structure <button class=\"icon-btn\">: src/components/FileCardControls.astro",
-    "reason": "Move up, move down and duplicate: buttons with different actions and icons."
-  },
-  {
-    "key": "Markup: the same 3-element structure <label class=\"flex flex-1 flex-col gap-1 text-sm\">: src/components/MergeTool.astro",
-    "reason": "Title and author fields side by side; two labels, not a pattern."
-  },
-  {
     "key": "Code: the same 4+ statements: src/features/merge/split.ts & src/lib/pdf/sanitize.ts",
     "reason": "The main thread may import only types from @lib/pdf, so the empty report is written out twice."
   },
@@ -30,10 +18,6 @@
   {
     "key": "long file: src/features/merge/state.ts",
     "reason": "Pure transitions, one per option; split by option group in the UI/UX phase."
-  },
-  {
-    "key": "long file: src/features/merge/view.ts",
-    "reason": "The UI/UX phase rewrites the view; split it then."
   },
   {
     "key": "lint exception: src/lib/files/filename.ts eslint-disable-next-line no-control-regex",
@@ -66,9 +50,5 @@
   {
     "key": "Code: the same 4+ statements: src/lib/pdf/page-size.ts & src/lib/pdf/tags.ts",
     "reason": "Two import lists from @cantoo/pdf-lib that happen to share four names."
-  },
-  {
-    "key": "Markup: the same 4-element structure <select class=\"field py-1.5\">: src/components/MergeTool.astro",
-    "reason": "Page size and margins: two selects with their own options and labels; a component would only hide the markup."
   }
 ]

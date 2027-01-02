@@ -19,11 +19,7 @@ test('the tips name the controls the tool really has', async ({ page }) => {
   await page.goto('/tips/');
   const text = (await page.getByRole('main').textContent()) ?? '';
   await page.goto('/');
-  for (const label of [
-    'Make it smaller',
-    'Keep diagrams and screenshots sharp',
-    'Remove the restrictions',
-  ]) {
+  for (const label of ['Make it smaller', 'Keep diagrams and screenshots sharp']) {
     expect(text).toContain(label);
     await expect(page.getByText(label, { exact: false }).first()).toBeAttached();
   }

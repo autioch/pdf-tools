@@ -34,7 +34,7 @@ const smallTargets = (page: Page) =>
     return found;
   }, TOUCH_TARGET);
 
-/** One page that is only an image, so the card offers to make the text searchable. */
+/** One page that is only an image, like a scan. */
 async function scannedPdf(): Promise<Buffer> {
   const doc = await PDFDocument.create();
   const image = await doc.embedPng(makePng(1200, 1200, 0x20));
@@ -71,11 +71,9 @@ test.describe('small touch screen (320 × 640)', () => {
         { name: 'scan.pdf', mimeType: 'application/pdf', buffer: await scannedPdf() },
       ]);
     await expect(page.locator('canvas[data-slot="thumb"][data-thumb]')).toHaveCount(4);
-    await page.getByLabel('Make the text searchable: scan.pdf').check();
-    await page.getByRole('button', { name: 'Show pages: b.pdf' }).click();
-    await expect(page.getByRole('checkbox', { name: /Page 1/ })).toBeVisible();
-    await page.getByLabel('Separate PDFs in a ZIP').check();
     await page.getByLabel('Make it smaller').check();
+    await page.getByRole('button', { name: 'Remove: b.pdf' }).click();
+    await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible();
 
     expect(await sideways(page)).toBe(0);
     expect(await smallTargets(page)).toEqual([]);

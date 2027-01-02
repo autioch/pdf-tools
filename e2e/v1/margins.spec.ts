@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { PDFDocument } from '@cantoo/pdf-lib';
 import type { Page } from '@playwright/test';
-import { expect, expectAccessible, pdfFile, test } from './fixtures';
+import { expect, expectAccessible, pdfFile, test } from '../fixtures';
 
 const MM = 72 / 25.4;
 

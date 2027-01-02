@@ -8,7 +8,7 @@ maintainer; [product-spec.md](product-spec.md) still says what the product does.
 Top to bottom on a narrow screen:
 
 1. **Header**: logo, name, menu.
-2. **Introduction**: one short sentence, with a link to About for the details.
+2. **Introduction**: one short sentence.
 3. **Result settings**: the kind of result (Merge by default), the file name, making the file
    smaller and the save button. The rest opens in a part of the panel: page size, page numbers,
    watermark, margins, flattening, password and restrictions, title and author. While it is
@@ -28,8 +28,9 @@ On a wide screen the result settings sit to the right of the files and stay in v
 list scrolls. On a phone the save button stays fixed to the bottom of the screen once a file is
 added.
 
-**Menu**: Help (tips and questions), How it works, Privacy, About. **Footer**: Terms, What's new,
-PDF facts, licences, the source code and the build.
+**Menu**: Privacy, About, so it fits on one line beside the name on a phone. **Footer**: Help, How
+it works, FAQ, PDF facts, Terms, licences, reporting a problem. About holds what the site doesn't
+do and the technical details: the source code, the build and the changelog.
 
 The content pages move to the new header, footer, width and colours in the same branch, so the
 site never mixes two looks.

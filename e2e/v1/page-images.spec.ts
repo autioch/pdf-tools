@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
-import { expect, expectAccessible, pdfFile, test, unzip } from './fixtures';
+import { expect, expectAccessible, pdfFile, test, unzip } from '../fixtures';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');

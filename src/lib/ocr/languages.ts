@@ -13,8 +13,6 @@ export const OCR_LANGUAGES: Readonly<Record<OcrLanguage, { name: string; bytes: 
   spa: { name: 'Spanish', bytes: 2_100_190 },
 };
 
-export const isOcrLanguage = (value: string): value is OcrLanguage => value in OCR_LANGUAGES;
-
 const BY_LOCALE: Readonly<Record<string, OcrLanguage>> = {
   de: 'deu',
   en: 'eng',

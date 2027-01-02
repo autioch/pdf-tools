@@ -1,5 +1,5 @@
 import { PDFDocument, StandardFonts } from '@cantoo/pdf-lib';
-import { expect, test } from './fixtures';
+import { expect, test } from '../fixtures';
 
 /** Four pages with a line of text each, except page 3, which has only a page number. */
 async function withBlankPage(): Promise<Buffer> {

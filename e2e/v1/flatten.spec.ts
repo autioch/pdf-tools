@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { PDFDocument, PDFName } from '@cantoo/pdf-lib';
-import { expect, test } from './fixtures';
+import { expect, test } from '../fixtures';
 
 /** A filled-in form: one text field and a ticked box. */
 async function filledForm(): Promise<Buffer> {

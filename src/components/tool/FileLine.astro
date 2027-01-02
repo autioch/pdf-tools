@@ -1,0 +1,56 @@
+---
+/**
+ * <template> for one file in the list: one line with its first page, name, status and buttons.
+ * Filled in by `@features/merge` (file-lines.ts) through `data-slot` / `data-action` hooks.
+ */
+import Icon from './Icon.astro';
+---
+
+<template data-ref="line-template">
+  <li class="flex items-center gap-2 rounded-lg border border-neutral-200 bg-white p-2 data-dragging:relative data-dragging:z-10 data-dragging:shadow-xl data-[drop=after]:shadow-[0_3px_0_0_var(--color-second-700)] data-[drop=before]:shadow-[0_-3px_0_0_var(--color-second-700)] data-[status=error]:border-red-200 sm:gap-3">
+    <button data-action="drag" type="button" class="icon-btn cursor-grab touch-none">
+      <Icon name="drag" />
+    </button>
+    <canvas
+      data-slot="thumb"
+      width="128"
+      height="181"
+      aria-hidden="true"
+      class="h-12 w-10 shrink-0 rounded border border-neutral-200 bg-neutral-50 object-contain data-[thumb=failed]:invisible"
+    ></canvas>
+    <div class="min-w-0 flex-1">
+      <p class="flex items-center gap-1.5 font-medium">
+        <span data-slot="lock" class="text-neutral-500" hidden>
+          <Icon name="lock" class="size-4" />
+        </span>
+        <span data-slot="name" class="truncate"></span>
+      </p>
+      <p data-slot="meta" class="text-sm text-neutral-500 data-[tone=error]:text-red-700"></p>
+      <form data-slot="unlock" class="mt-1.5 flex flex-wrap gap-2" hidden>
+        <input
+          data-ref="password"
+          type="password"
+          autocomplete="off"
+          class="field min-w-0 flex-1 py-1 sm:max-w-64"
+        />
+        <button
+          type="submit"
+          class="rounded-lg border border-neutral-300 px-3 py-1 text-sm font-medium hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:outline-none disabled:opacity-50"
+        >
+          Open
+        </button>
+      </form>
+    </div>
+    <div class="flex shrink-0 gap-0.5">
+      <button data-action="up" type="button" class="icon-btn">
+        <Icon name="up" />
+      </button>
+      <button data-action="down" type="button" class="icon-btn">
+        <Icon name="down" />
+      </button>
+      <button data-action="remove" type="button" class="icon-btn hover:text-red-700">
+        <Icon name="remove" />
+      </button>
+    </div>
+  </li>
+</template>
