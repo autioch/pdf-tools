@@ -62,15 +62,24 @@ export type MergeItem = {
 /** One PDF from all files, separate PDFs packed in a ZIP, or the pages saved as images. */
 export type OutputMode = 'merge' | 'split' | 'images' | 'text';
 
+export const isOutputMode = (value: string): value is OutputMode =>
+  value === 'merge' || value === 'split' || value === 'images' || value === 'text';
+
 /** Modes that save PDFs, where the PDF options (margins, stamps, password…) apply. */
-const savesPdf = (state: MergeState): boolean =>
+export const savesPdf = (state: Pick<MergeState, 'output'>): boolean =>
   state.output === 'merge' || state.output === 'split';
 
 /** File type of pages saved as images. */
 export type ImageFormat = 'jpeg' | 'png';
 
+export const isImageFormat = (value: string): value is ImageFormat =>
+  value === 'jpeg' || value === 'png';
+
 /** Resolutions offered for pages saved as images. */
 export type ImageDpi = 72 | 150 | 300;
+
+export const isImageDpi = (value: number): value is ImageDpi =>
+  value === 72 || value === 150 || value === 300;
 
 /** File extension for an image format. */
 const imageExtension = (format: ImageFormat): string => (format === 'jpeg' ? 'jpg' : 'png');

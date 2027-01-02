@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
-import { expect, expectAccessible, pdfFile, test, unzip } from '../fixtures';
+import { expect, expectAccessible, openDetails, pdfFile, test, unzip } from './fixtures';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
@@ -26,7 +26,11 @@ test('saves the chosen pages as JPEG images in a ZIP', async ({ page }) => {
   await expect(page.getByLabel('Make it smaller')).toBeHidden();
   await expect(page.getByLabel('Image type')).toHaveValue('jpeg');
   await expect(page.getByLabel('Resolution')).toHaveValue('150');
-  await expect(page.getByLabel('Output file name')).toHaveAttribute('placeholder', 'images.zip');
+  await expect(page.getByLabel('File name')).toHaveAttribute('placeholder', 'images.zip');
+  // PDF-only choices go away: smaller, more settings, signature.
+  await expect(page.getByText('More settings')).toBeHidden();
+  await openDetails(page, 'a.pdf');
+  await expect(page.getByLabel('Add a signature or stamp: a.pdf')).toBeHidden();
   await page.getByLabel('Pages to use: a.pdf').selectOption('except');
   await page.getByLabel('Page numbers: a.pdf').fill('2');
   await expectAccessible(page, 'pages as images');
@@ -41,13 +45,11 @@ test('saves the chosen pages as JPEG images in a ZIP', async ({ page }) => {
 
 test('saves a single page as one PNG, turned as shown', async ({ page }) => {
   await input(page).setInputFiles([await pdfFile('report.pdf', 1)]);
-  // The options below the list move while the card is checked and its thumbnail drawn, so a
-  // click aimed earlier can land beside the radio (seen in Firefox).
-  await expect(page.locator('canvas[data-slot="thumb"][data-thumb]')).toHaveCount(1);
   await page.getByLabel('Pages as images').check();
   await page.getByLabel('Image type').selectOption('png');
   await page.getByLabel('Resolution').selectOption('72');
-  await expect(page.getByLabel('Output file name')).toHaveAttribute('placeholder', 'report-p1.png');
+  await expect(page.getByLabel('File name')).toHaveAttribute('placeholder', 'report-p1.png');
+  await openDetails(page, 'report.pdf');
   await page.getByRole('button', { name: 'Show pages: report.pdf' }).click();
   await page.getByRole('button', { name: 'Rotate page 1 of report.pdf' }).click();
 

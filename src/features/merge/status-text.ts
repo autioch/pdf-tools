@@ -1,7 +1,9 @@
 /** The tool's status line and save label, worked out from the state alone. */
 import { formatBytes, pluralize } from '@shared';
 import { describeRemoved, describeSigned } from './describe';
+import { estimateText } from './estimate';
 import {
+  estimateSize,
   firstInvalidPages,
   firstInvalidParts,
   firstInvalidStamp,
@@ -10,11 +12,16 @@ import {
   isChecking,
   isHeavy,
   itemPages,
+  itemParts,
+  savesPdf,
   marginsProblem,
   outputExtension,
   readyItems,
+  totalPages,
+  totalParts,
   type MergeItem,
   type MergeState,
+  type OutputMode,
   type ReadyItem,
   type Removed,
 } from './state';
@@ -124,21 +131,28 @@ export const statusText = (state: MergeState): string => {
   }
 };
 
-/** What the line says under the file's name. */
 /** What was chosen in a file's details, so it shows while they're closed. */
-function choices(item: ReadyItem): (string | null)[] {
+function choices(item: ReadyItem, output: OutputMode): (string | null)[] {
   const pages = itemPages(item);
   const kept = pages.ok ? pluralize(pages.pages.length, 'page') : null;
   return [
     item.pages.mode === 'all' ? null : kept ? `keeping ${kept}` : 'pages to check',
     Object.values(item.rotations ?? {}).some(Boolean) ? 'turned' : null,
     item.converted && item.fit === 'image' ? 'page fits the image' : null,
-    item.ocr ? 'text recognition' : null,
-    item.stamp ? 'signature or stamp' : null,
+    item.ocr && output !== 'images' ? 'text recognition' : null,
+    item.stamp && savesPdf({ output }) ? 'signature or stamp' : null,
+    output === 'split' ? splitText(item) : null,
   ];
 }
 
-export function lineText(item: MergeItem): string {
+/** How a file is cut when saving separate PDFs, or that the way to cut it needs checking. */
+function splitText(item: ReadyItem): string {
+  const parts = itemParts(item);
+  return parts.ok ? `split into ${parts.parts.length}` : 'split to check';
+}
+
+/** A file's line under its name: pages, size and what was chosen, or what stops the file. */
+export function lineText(item: MergeItem, output: OutputMode = 'merge'): string {
   // Kept on one line in a narrow line: “1.4 KB”, never “1.4” and “KB” apart.
   const size = formatBytes(item.file.size).replace(' ', '\u00a0');
   switch (item.status) {
@@ -147,7 +161,7 @@ export function lineText(item: MergeItem): string {
         pluralize(item.info.pageCount, 'page'),
         size,
         item.password === undefined ? null : 'opened with your password',
-        ...choices(item),
+        ...choices(item, output),
       ]
         .filter(Boolean)
         .join(' · ');
@@ -160,9 +174,19 @@ export function lineText(item: MergeItem): string {
   }
 }
 
-/** The line above the list: how many files and pages, and about how big the result is. */
-export function filesSummary(files: number, pages: number, size: string | null): string {
-  return [pluralize(files, 'file'), pluralize(pages, 'page'), size].filter(Boolean).join(' · ');
+/**
+ * The line above the list: how many files and pages, about how big a PDF result is (drawn images
+ * and text are too unlike a PDF to guess), and how many PDFs splitting makes.
+ */
+export function filesSummary(state: MergeState): string {
+  return [
+    pluralize(readyItems(state).length, 'file'),
+    pluralize(totalPages(state), 'page'),
+    savesPdf(state) ? estimateText(estimateSize(state)) : null,
+    state.output === 'split' ? pluralize(totalParts(state), 'new PDF') : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 }
 
 /** What the offer to undo says: the file removed, or how many. */

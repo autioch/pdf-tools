@@ -1,10 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import { PDFDocument, degrees } from '@cantoo/pdf-lib';
 import type { Page } from '@playwright/test';
-import { expect, test } from '../fixtures';
+import { expect, openDetails, test } from './fixtures';
 
-const rows = (page: Page) =>
-  page.getByRole('list', { name: 'Files to merge, in order' }).getByRole('listitem');
+const rows = (page: Page) => page.getByRole('list', { name: 'Files' }).getByRole('listitem');
 
 /** A PNG of a "scanned" page (A4 at 150 dpi) with a few words on it, drawn by the browser. */
 async function scanImage(page: Page): Promise<Buffer> {
@@ -47,6 +46,7 @@ test('saves the text it reads from a scan as a text file', async ({ page }) => {
     .setInputFiles([{ name: 'scan.pdf', mimeType: 'application/pdf', buffer: pdf }]);
   await expect(page.getByText('1 file · 1 page')).toBeVisible();
   await page.getByLabel('Text (.txt)').check();
+  await openDetails(page, 'scan.pdf');
   await rows(page)
     .first()
     .getByRole('checkbox', { name: 'Make the text searchable: scan.pdf' })
