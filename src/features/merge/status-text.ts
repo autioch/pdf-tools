@@ -139,7 +139,8 @@ function choices(item: ReadyItem): (string | null)[] {
 }
 
 export function lineText(item: MergeItem): string {
-  const size = formatBytes(item.file.size);
+  // Kept on one line in a narrow line: “1.4 KB”, never “1.4” and “KB” apart.
+  const size = formatBytes(item.file.size).replace(' ', '\u00a0');
   switch (item.status) {
     case 'ready':
       return [

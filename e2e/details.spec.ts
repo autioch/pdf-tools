@@ -231,7 +231,7 @@ test('rotates pages picked in the page grid', async ({ page }) => {
   await page.getByRole('button', { name: 'Rotate page 3 of a.pdf' }).click();
   const image = page.locator('[data-page="2"] canvas');
   await expect(image).toHaveCSS('transform', /matrix\(-1, .*0, -1/);
-  await expect(rows(page).first()).toContainText(/^a\.pdf3 pages · \d+ B · turned/);
+  await expect(rows(page).first()).toContainText(/^a\.pdf3 pages · \d+\sB · turned/);
 
   const [download] = await Promise.all([
     page.waitForEvent('download'),
