@@ -1,10 +1,10 @@
 /** The "Margins" output option: what's typed, and the margins it gives. Pure: no DOM. */
 import type { Margins } from '@lib/pdf';
 
-export type MarginMode = 'add' | 'trim';
+type MarginMode = 'add' | 'trim';
 
 /** Sides in the order the fields show them. */
-export const SIDES = ['top', 'right', 'bottom', 'left'] as const;
+const SIDES = ['top', 'right', 'bottom', 'left'] as const;
 type Side = (typeof SIDES)[number];
 
 export interface MarginSettings {
@@ -23,9 +23,6 @@ export const NO_MARGINS: MarginSettings = {
   each: false,
   sides: { top: '10', right: '10', bottom: '10', left: '10' },
 };
-
-export const isMarginMode = (value: string): value is MarginMode =>
-  value === 'add' || value === 'trim';
 
 /** Widest margin accepted, in mm: more would leave little of an A4 page. */
 const MAX_MM = 100;
@@ -65,11 +62,4 @@ export function resolveMargins(settings: MarginSettings): ResolvedMargins {
       left: points(left),
     },
   };
-}
-
-/** What the chosen mode does to the pages, to show under the fields. */
-export function marginHint(mode: MarginMode): string {
-  return mode === 'add'
-    ? 'Pages keep their size; what’s on them shrinks to make room.'
-    : 'The edges are hidden, not removed: a PDF editor can show them again.';
 }

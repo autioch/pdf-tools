@@ -62,9 +62,6 @@ export type MergeItem = {
 /** One PDF from all files, separate PDFs packed in a ZIP, or the pages saved as images. */
 export type OutputMode = 'merge' | 'split' | 'images' | 'text';
 
-export const isOutputMode = (value: string): value is OutputMode =>
-  value === 'merge' || value === 'split' || value === 'images' || value === 'text';
-
 /** Modes that save PDFs, where the PDF options (margins, stamps, password…) apply. */
 const savesPdf = (state: MergeState): boolean =>
   state.output === 'merge' || state.output === 'split';
@@ -74,12 +71,6 @@ export type ImageFormat = 'jpeg' | 'png';
 
 /** Resolutions offered for pages saved as images. */
 export type ImageDpi = 72 | 150 | 300;
-
-export const isImageFormat = (value: string): value is ImageFormat =>
-  value === 'jpeg' || value === 'png';
-
-export const isImageDpi = (value: number): value is ImageDpi =>
-  value === 72 || value === 150 || value === 300;
 
 /** File extension for an image format. */
 const imageExtension = (format: ImageFormat): string => (format === 'jpeg' ? 'jpg' : 'png');
@@ -94,18 +85,6 @@ export const SHRINK: Readonly<Record<ShrinkLevel, ImageCompression>> = {
 
 export const isShrinkLevel = (value: string): value is ShrinkLevel =>
   value === 'screen' || value === 'smallest';
-
-export const isPageSize = (value: string): value is PageSize =>
-  value === 'a4' || value === 'letter';
-
-export const isWatermarkPosition = (value: string): value is WatermarkPosition =>
-  value === 'diagonal' || value === 'bottom';
-
-export const isWatermarkStrength = (value: string): value is WatermarkStrength =>
-  value === 'light' || value === 'medium' || value === 'strong';
-
-export const isPageNumberPosition = (value: string): value is PageNumberPosition =>
-  value === 'bottom-center' || value === 'bottom-right' || value === 'top-right';
 
 /** Reading the text of page `done + 1` of the `total` pages to read in file `name`. */
 /** Loading the text reader for file `name`: the first time, a download of a few megabytes. */
@@ -176,6 +155,14 @@ export interface MergeState {
   /** "Pages as images": dots per inch of the drawn pages. */
   readonly imageDpi: ImageDpi;
   readonly phase: Phase;
+  /** What the last "Remove" or "Clear all" took away, offered back with "Undo"; null when none. */
+  readonly removed: Removed | null;
+}
+
+/** Files taken off the list and the position the first one had, to put them back in place. */
+export interface Removed {
+  readonly items: readonly MergeItem[];
+  readonly index: number;
 }
 
 const IDLE: Phase = { kind: 'idle' };
@@ -199,6 +186,7 @@ export const initialState: MergeState = {
   imageFormat: 'jpeg',
   imageDpi: 150,
   phase: IDLE,
+  removed: null,
 };
 
 /** Any edit to the list invalidates a previous result or error message. */
@@ -208,8 +196,11 @@ const edited = (state: MergeState, items: readonly MergeItem[]): MergeState => (
   phase: state.phase.kind === 'merging' ? state.phase : IDLE,
 });
 
+/** New files go at the end; the offer to undo an earlier removal goes, as it's no longer the last step. */
 export function addItems(state: MergeState, items: readonly MergeItem[]): MergeState {
-  return items.length === 0 ? state : edited(state, [...state.items, ...items]);
+  return items.length === 0
+    ? state
+    : { ...edited(state, [...state.items, ...items]), removed: null };
 }
 
 /** A copy of a file's card, with all its settings, right after it, under `copyId`. */
@@ -274,8 +265,22 @@ export function unlockItem(state: MergeState, id: string, password: string): Mer
 }
 
 export function removeItem(state: MergeState, id: string): MergeState {
-  const items = state.items.filter((item) => item.id !== id);
-  return items.length === state.items.length ? state : edited(state, items);
+  const index = state.items.findIndex((item) => item.id === id);
+  const item = state.items[index];
+  if (!item || state.phase.kind === 'merging') return state;
+  const items = state.items.filter((candidate) => candidate !== item);
+  return { ...edited(state, items), removed: { items: [item], index } };
+}
+
+/** Put back what the last removal took, where it was; files still on the list stay as they are. */
+export function undoRemove(state: MergeState): MergeState {
+  const { removed } = state;
+  if (!removed || state.phase.kind === 'merging') return state;
+  const present = new Set(state.items.map((item) => item.id));
+  const back = removed.items.filter((item) => !present.has(item.id));
+  const items = state.items.slice();
+  items.splice(Math.min(removed.index, items.length), 0, ...back);
+  return { ...edited(state, items), removed: null };
 }
 
 /** Move an item by `delta` positions (negative = up). Out-of-range moves are no-ops. */
@@ -495,7 +500,7 @@ export function setRemoveRestrictions(state: MergeState, remove: boolean): Merge
 }
 
 /** Some file to save carries limits from its owner (printing, copying…). */
-export const hasRestrictions = (state: MergeState): boolean =>
+const hasRestrictions = (state: MergeState): boolean =>
   readyItems(state).some((item) => item.info.restrictions !== null);
 
 /** The result will carry those limits: there are some, and they weren't removed. */
@@ -533,7 +538,8 @@ export function moveItemTo(state: MergeState, id: string, index: number): MergeS
 }
 
 export function clearItems(state: MergeState): MergeState {
-  return state.items.length === 0 ? state : edited(state, []);
+  if (state.items.length === 0 || state.phase.kind === 'merging') return state;
+  return { ...edited(state, []), removed: { items: state.items, index: 0 } };
 }
 
 export function setPhase(state: MergeState, phase: Phase): MergeState {

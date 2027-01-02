@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { PDFDocument, degrees } from '@cantoo/pdf-lib';
 import type { Page } from '@playwright/test';
-import { expect, offlineReady, test } from './fixtures';
+import { expect, offlineReady, test } from '../fixtures';
 
 const rows = (page: Page) =>
   page.getByRole('list', { name: 'Files to merge, in order' }).getByRole('listitem');

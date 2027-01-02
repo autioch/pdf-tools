@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
-import { expect, pdfFile, test } from './fixtures';
+import { expect, pdfFile, test } from '../fixtures';
 
 const input = (page: Page) => page.locator('[data-ref="input"]');
 const rows = (page: Page) => page.locator('[data-ref="list"] > li');

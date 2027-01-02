@@ -13,9 +13,6 @@ export interface PageSelection {
 
 export const ALL_PAGES: PageSelection = { mode: 'all', text: '' };
 
-export const isPageMode = (value: string): value is PageMode =>
-  value === 'all' || value === 'only' || value === 'except';
-
 export type ResolvedPages =
   | { readonly ok: true; readonly pages: readonly number[]; readonly hint: string }
   | { readonly ok: false; readonly tone: 'hint' | 'error'; readonly message: string };

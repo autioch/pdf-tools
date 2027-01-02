@@ -9,7 +9,7 @@ import type {
 } from '@lib/pdf';
 import { formatBytes, formatPageRanges, pluralize } from '@shared';
 
-export type FactKey =
+type FactKey =
   | 'pages'
   | 'pageSize'
   | 'fileSize'
@@ -121,7 +121,7 @@ function sizeParts(size: PdfSizeBreakdown): SizePart[] {
 }
 
 /** Image-heavy with no readable text: the pages are pictures of text, if any. */
-export const looksScanned = ({ excerpt, imageCount, size }: PdfInfo): boolean =>
+const looksScanned = ({ excerpt, imageCount, size }: PdfInfo): boolean =>
   excerpt === null &&
   imageCount > 0 &&
   size.total > 0 &&

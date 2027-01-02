@@ -1,0 +1,89 @@
+---
+/**
+ * The result panel: what to save and the save button, shown before any file is added so the
+ * choices are clear from the start. Filled in by `@features/merge` (settings-view.ts).
+ */
+---
+
+{/* Shown by the mount script, like the adding area: without JavaScript it would do nothing. */}
+<section
+  data-ref="result"
+  aria-labelledby="result-heading"
+  class="space-y-4 rounded-xl border border-neutral-200 p-4"
+  hidden
+>
+  <h2 id="result-heading" class="font-semibold">
+    Result
+  </h2>
+  <form data-ref="form" class="space-y-4">
+    <label class="flex flex-col gap-1 text-sm">
+      <span class="font-medium">File name</span>
+      <input
+        data-ref="filename"
+        type="text"
+        name="filename"
+        placeholder="merged.pdf"
+        autocomplete="off"
+        spellcheck="false"
+        class="field"
+      />
+    </label>
+    <div class="space-y-2 text-sm">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <label class="flex items-center gap-1.5">
+          <input data-ref="shrink" type="checkbox" class="size-4 accent-accent-600" />
+          Make it smaller
+        </label>
+        <select data-ref="shrink-level" aria-label="How small" class="field py-1.5" hidden>
+          <option value="screen">Good for screens</option>
+          <option value="smallest">Smallest</option>
+        </select>
+      </div>
+      <label data-ref="keep-sharp-row" class="flex items-center gap-1.5" hidden>
+        <input data-ref="keep-sharp" type="checkbox" class="size-4 accent-accent-600" />
+        Keep diagrams and screenshots sharp
+      </label>
+      <p data-ref="shrink-hint" class="text-xs text-neutral-500" hidden>
+        <span data-ref="shrink-advice"></span>
+        Shrinks large photos and scans. Text and drawings stay sharp.
+      </p>
+    </div>
+    <button
+      data-ref="save"
+      type="submit"
+      class="w-full rounded-lg bg-accent-600 px-5 py-2.5 font-medium text-white hover:bg-accent-700 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+    >
+      Merge PDFs
+    </button>
+    <p
+      data-ref="status"
+      role="status"
+      aria-live="polite"
+      class="min-h-5 text-sm text-neutral-600 data-[tone=error]:text-red-700"
+    ></p>
+    <div data-ref="progress-row" class="flex items-center gap-3" hidden>
+      <progress
+        data-ref="progress"
+        max="1"
+        aria-label="Progress"
+        class="h-2 flex-1 appearance-none overflow-hidden rounded-full bg-neutral-200 [&::-moz-progress-bar]:bg-accent-600 [&::-webkit-progress-bar]:bg-transparent [&::-webkit-progress-value]:bg-accent-600 [&::-webkit-progress-value]:transition-[width]"
+      ></progress>
+      <button
+        data-ref="cancel"
+        type="button"
+        class="rounded-md border border-neutral-300 px-3 py-1 text-sm font-medium hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:outline-none"
+      >
+        Cancel
+      </button>
+    </div>
+  </form>
+  {/* No region role: Firefox 159 crashes the tab when axe names a landmark by aria-labelledby
+       pointing at this heading. The heading alone marks the part well enough. */}
+  <div data-ref="report" class="text-sm" hidden>
+    <h3 class="font-medium">What’s in the new file</h3>
+    <dl
+      data-ref="report-list"
+      class="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 [&>dd]:break-words"
+    ></dl>
+  </div>
+</section>

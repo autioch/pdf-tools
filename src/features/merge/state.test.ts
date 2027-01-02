@@ -47,6 +47,7 @@ import {
   blankStillIn,
   leaveOutBlank,
   removeItem,
+  undoRemove,
   setItemStatus,
   setPages,
   setPhase,
@@ -100,6 +101,29 @@ describe('list editing', () => {
     expect(ids(removeItem(state, 'a'))).toEqual(['b']);
     expect(removeItem(state, 'missing')).toBe(state);
     expect(clearItems(state).items).toEqual([]);
+  });
+
+  it('puts a removed file back where it was, once', () => {
+    const state = withItems(item('a'), item('b'), item('c'));
+    const removed = removeItem(state, 'b');
+    expect(removed.removed?.index).toBe(1);
+    const back = undoRemove(removed);
+    expect(ids(back)).toEqual(['a', 'b', 'c']);
+    expect(back.removed).toBeNull();
+    expect(undoRemove(back)).toBe(back);
+  });
+
+  it('puts every file back after "Clear all", before any added since', () => {
+    const cleared = clearItems(withItems(item('a'), item('b')));
+    expect(ids(undoRemove(cleared))).toEqual(['a', 'b']);
+    // Adding is a new step: the offer to undo goes.
+    expect(addItems(cleared, [item('c')]).removed).toBeNull();
+  });
+
+  it('keeps the list while a save is running', () => {
+    const merging = setPhase(withItems(item('a')), { kind: 'merging' });
+    expect(removeItem(merging, 'a')).toBe(merging);
+    expect(clearItems(merging)).toBe(merging);
   });
 
   it('resets a finished phase on edit but keeps "merging"', () => {

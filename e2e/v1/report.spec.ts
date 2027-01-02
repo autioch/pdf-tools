@@ -1,5 +1,5 @@
 import { PDFDocument, PDFName, PDFString, StandardFonts } from '@cantoo/pdf-lib';
-import { expect, pdfFile, test } from './fixtures';
+import { expect, pdfFile, test } from '../fixtures';
 
 /** A page of text with a signature field holding a signature, as signing tools leave it. */
 async function signedPdf(): Promise<Buffer> {

@@ -1,8 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import { PDFDict, PDFDocument, PDFName } from '@cantoo/pdf-lib';
 import type { Page } from '@playwright/test';
-import { makePng } from '../src/lib/pdf/test-utils';
-import { expect, expectAccessible, pdfFile, test } from './fixtures';
+import { makePng } from '../../src/lib/pdf/test-utils';
+import { expect, expectAccessible, pdfFile, test } from '../fixtures';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');

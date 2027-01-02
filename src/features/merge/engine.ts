@@ -40,6 +40,7 @@ import {
   setSplit,
   setStamp,
   setWatermark,
+  undoRemove,
   unlockItem,
   type ImageDpi,
   type ImageFormat,
@@ -55,6 +56,8 @@ import {
 export interface MergeActions {
   add(files: File[]): void;
   remove(id: string): void;
+  /** Put back what the last "Remove" or "Clear all" took away. */
+  undoRemove(): void;
   /** Copy a file's card, with its settings, right after it. */
   duplicate(id: string): void;
   move(id: string, delta: number): void;
@@ -194,6 +197,16 @@ export function createMergeEngine(services: Partial<MergeServices> = {}): MergeE
       if (item?.status === 'checking') intake.check(item);
     },
     remove: (id) => store.update((s) => removeItem(s, id)),
+    undoRemove() {
+      const before = new Set(store.get().items.map((item) => item.id));
+      store.update(undoRemove);
+      // Their rows were thrown away with their thumbnails; a file still being read starts again.
+      for (const item of store.get().items) {
+        if (before.has(item.id)) continue;
+        if (item.status === 'checking') intake.check(item);
+        else if (item.status === 'ready') intake.thumbnail(item);
+      }
+    },
     duplicate(id) {
       const copyId = createId();
       store.update((s) => duplicateItem(s, id, copyId));
