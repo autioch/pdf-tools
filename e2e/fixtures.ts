@@ -136,6 +136,12 @@ export async function expectAccessible(page: Page, state = page.url()) {
   expect(blocking).toEqual([]);
 }
 
+/** Open "More settings" in the result panel, where the less common options live. */
+export async function openMoreSettings(page: Page): Promise<void> {
+  await page.getByText('More settings', { exact: true }).click();
+  await expect(page.getByLabel('Page size')).toBeVisible();
+}
+
 /** Wait until the service worker is active: the page and its files are cached for offline use. */
 export async function offlineReady(page: Page): Promise<void> {
   await page.waitForFunction(async () => (await navigator.serviceWorker.ready).active !== null, {

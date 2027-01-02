@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { PDFDocument, PDFName } from '@cantoo/pdf-lib';
-import { expect, test } from '../fixtures';
+import { expect, test, openMoreSettings } from './fixtures';
 
 /** A filled-in form: one text field and a ticked box. */
 async function filledForm(): Promise<Buffer> {
@@ -22,6 +22,7 @@ test('flattens a filled-in form so its fields become part of the page', async ({
     .locator('[data-ref="input"]')
     .setInputFiles({ name: 'form.pdf', mimeType: 'application/pdf', buffer: await filledForm() });
   await expect(page.getByText('1 file · 1 page')).toBeVisible();
+  await openMoreSettings(page);
   await page.getByRole('checkbox', { name: 'Flatten forms and notes' }).check();
   const [download] = await Promise.all([
     page.waitForEvent('download'),

@@ -30,7 +30,7 @@ From [docs/audit.md](docs/audit.md) and [docs/strategy.md](docs/strategy.md).
 The new interface is built on its own branch while `main` takes only fixes (D37), to the layout
 and look in [docs/v2-design.md](docs/v2-design.md) (D38).
 
-- **X1 Build the second version · P2** — done when X17–X21 below are done; its budget note:
+- **X1 Build the second version · P2** — done when X18–X21 below are done; its budget note:
   the main thread is one chunk loaded on every visit, about three quarters of it
   `features/merge`, which the empty page doesn’t use (X21).
 
@@ -39,8 +39,6 @@ seen its preview. On `v2`, the first version's tool specs wait in `e2e/v1/`, whi
 each item rewrites the ones for its area, then deletes them. The first version's view code is in
 git history.
 
-- **X17 Folded result settings · P2** — page size, page numbers, watermark,
-  margins, flattening, password and restrictions, title and author, with the closed summary.
 - **X18 A file's details · P2** — opened from the file's line: pages and the page grid,
   turning, leaving out blank pages, how an image fits the page, text recognition, signature or
   stamp, and the facts and notices about the file (scripts, owner limits, signatures).
@@ -49,7 +47,7 @@ git history.
 - **X20 Phone and wide layouts · P2 · after X19** — settings beside the files on a wide screen,
   the fixed save button on a phone, whole-window drop, keyboard flow and focus.
 - **X21 Loading the tool with the first file · P2 · after X20** — the bundle split and the two
-  main-thread budgets; visitor text out of the pure modules where X17–X19 haven't already moved
+  main-thread budgets; visitor text out of the pure modules where X18–X19 haven't already moved
   it.
 - **X8 Logo · P2** — the logo in [docs/v2-design.md](docs/v2-design.md) as SVG; then the icons
   and `og-image.png` rendered from it.

@@ -1,8 +1,9 @@
-/** The result panel: file name, making it smaller, the save button, status and progress. */
+/** The result panel: file name, making it smaller, more settings, the save button, status and progress. */
 import { ref } from '@lib/dom';
 import type { PdfReport } from '@lib/pdf';
 import type { MergeActions } from './engine';
 import { shrinkAdvice } from './estimate';
+import { createMoreSettings } from './more-settings-view';
 import {
   canMerge,
   defaultName,
@@ -21,7 +22,21 @@ export interface SettingsView {
 
 export function createSettingsView(
   root: HTMLElement,
-  actions: Pick<MergeActions, 'save' | 'cancel' | 'setShrink' | 'setKeepSharp'>,
+  actions: Pick<
+    MergeActions,
+    | 'save'
+    | 'cancel'
+    | 'setShrink'
+    | 'setKeepSharp'
+    | 'setPageSize'
+    | 'setPageNumbers'
+    | 'setWatermark'
+    | 'setMargins'
+    | 'setFlatten'
+    | 'setProtect'
+    | 'setPassword'
+    | 'setRemoveRestrictions'
+  >,
 ): SettingsView {
   const el = {
     result: ref(root, 'result', HTMLElement),
@@ -42,10 +57,12 @@ export function createSettingsView(
   };
   // Hidden in the markup so that, without JavaScript, only the <noscript> message shows.
   el.result.hidden = false;
+  const more = createMoreSettings(root, actions);
 
   const onSubmit = (event: SubmitEvent) => {
     event.preventDefault();
-    actions.save(el.filename.value, '', '');
+    const { title, author } = more.typed();
+    actions.save(el.filename.value, title, author);
   };
   const onShrinkChange = () => {
     const level = el.shrinkLevel.value;
@@ -103,6 +120,7 @@ export function createSettingsView(
       el.save.setAttribute('aria-busy', String(merging));
       el.status.textContent = statusText(state);
       el.status.dataset['tone'] = state.phase.kind === 'failed' ? 'error' : 'info';
+      more.render(state);
       renderProgress(state.phase);
       renderReport(state);
     },
@@ -112,6 +130,7 @@ export function createSettingsView(
       el.shrinkLevel.removeEventListener('change', onShrinkChange);
       el.keepSharp.removeEventListener('change', onKeepSharpChange);
       el.cancel.removeEventListener('click', onCancel);
+      more.destroy();
     },
   };
 }

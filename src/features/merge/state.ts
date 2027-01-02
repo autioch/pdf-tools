@@ -86,6 +86,18 @@ export const SHRINK: Readonly<Record<ShrinkLevel, ImageCompression>> = {
 export const isShrinkLevel = (value: string): value is ShrinkLevel =>
   value === 'screen' || value === 'smallest';
 
+export const isPageSize = (value: string): value is PageSize =>
+  value === 'a4' || value === 'letter';
+
+export const isWatermarkPosition = (value: string): value is WatermarkPosition =>
+  value === 'diagonal' || value === 'bottom';
+
+export const isWatermarkStrength = (value: string): value is WatermarkStrength =>
+  value === 'light' || value === 'medium' || value === 'strong';
+
+export const isPageNumberPosition = (value: string): value is PageNumberPosition =>
+  value === 'bottom-center' || value === 'bottom-right' || value === 'top-right';
+
 /** Reading the text of page `done + 1` of the `total` pages to read in file `name`. */
 /** Loading the text reader for file `name`: the first time, a download of a few megabytes. */
 export interface OcrSetup {
@@ -500,7 +512,7 @@ export function setRemoveRestrictions(state: MergeState, remove: boolean): Merge
 }
 
 /** Some file to save carries limits from its owner (printing, copying…). */
-const hasRestrictions = (state: MergeState): boolean =>
+export const hasRestrictions = (state: MergeState): boolean =>
   readyItems(state).some((item) => item.info.restrictions !== null);
 
 /** The result will carry those limits: there are some, and they weren't removed. */

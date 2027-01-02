@@ -3,6 +3,7 @@
  * The result panel: what to save and the save button, shown before any file is added so the
  * choices are clear from the start. Filled in by `@features/merge` (settings-view.ts).
  */
+import MoreSettings from './MoreSettings.astro';
 ---
 
 {/* Shown by the mount script, like the adding area: without JavaScript it would do nothing.
@@ -46,6 +47,7 @@
         Shrinks large photos and scans. Text and drawings stay sharp.
       </p>
     </div>
+    <MoreSettings />
     <button
       data-ref="save"
       type="submit"

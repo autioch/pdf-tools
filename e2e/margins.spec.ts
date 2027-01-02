@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { PDFDocument } from '@cantoo/pdf-lib';
 import type { Page } from '@playwright/test';
-import { expect, expectAccessible, pdfFile, test } from '../fixtures';
+import { expect, expectAccessible, pdfFile, test, openMoreSettings } from './fixtures';
 
 const MM = 72 / 25.4;
 
@@ -9,6 +9,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/');
   await page.locator('[data-ref="input"]').setInputFiles([await pdfFile('a.pdf', 2)]);
   await expect(page.getByText('1 file · 2 pages')).toBeVisible();
+  await openMoreSettings(page);
 });
 
 async function boxes(page: Page) {

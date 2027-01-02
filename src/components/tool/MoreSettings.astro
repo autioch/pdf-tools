@@ -1,0 +1,191 @@
+---
+/**
+ * The folded part of the result panel: page size, margins, page numbers, watermark, flattening,
+ * password and restrictions, title and author. Closed, its summary line lists what's set.
+ * Filled in by `@features/merge` (more-settings-view.ts).
+ */
+import Icon from './Icon.astro';
+
+const SIDES = ['top', 'right', 'bottom', 'left'] as const;
+const row = 'flex flex-wrap items-center gap-x-3 gap-y-1.5';
+const hint = 'basis-full text-xs text-neutral-500 data-[tone=error]:text-red-700';
+---
+
+<details data-ref="more" class="group rounded-lg border border-neutral-200 text-sm">
+  <summary class="flex cursor-pointer list-none items-start gap-2 rounded-lg px-3 py-2 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:outline-none [&::-webkit-details-marker]:hidden">
+    <Icon name="down" class="mt-0.5 size-4 shrink-0 text-neutral-500 group-open:rotate-180" />
+    <span class="min-w-0">
+      <span class="block font-medium">More settings</span>
+      <span data-ref="more-summary" class="block text-xs text-neutral-500 group-open:hidden">
+        None: pages stay as they are.
+      </span>
+    </span>
+  </summary>
+  <div class="space-y-4 border-t border-neutral-200 px-3 py-3">
+    <div class={row}>
+      <label for="page-size" class="font-medium">
+        Page size
+      </label>
+      <select
+        id="page-size"
+        data-ref="page-size"
+        aria-describedby="page-size-hint"
+        class="field py-1.5"
+      >
+        <option value="">Keep as is</option>
+        <option value="a4">A4</option>
+        <option value="letter">Letter</option>
+      </select>
+      <p id="page-size-hint" data-ref="page-size-hint" class={hint} hidden></p>
+    </div>
+
+    <div data-ref="margins" class={row}>
+      <label for="margin-mode" class="font-medium">
+        Margins
+      </label>
+      <select
+        id="margin-mode"
+        data-ref="margin-mode"
+        aria-describedby="margin-hint"
+        class="field py-1.5"
+      >
+        <option value="">Keep as is</option>
+        <option value="add">Add a white margin</option>
+        <option value="trim">Trim the edges</option>
+      </select>
+      <span data-ref="margin-row" class="flex flex-wrap items-center gap-3" hidden>
+        <label data-ref="margin-all-field" class="flex items-center gap-1.5">
+          <input
+            data-ref="margin-all"
+            type="text"
+            inputmode="decimal"
+            aria-label="Margin on every side, in mm"
+            autocomplete="off"
+            class="field w-16 py-1.5"
+          />
+          mm
+        </label>
+        <label class="flex items-center gap-1.5">
+          <input data-ref="margin-each" type="checkbox" class="size-4 accent-accent-600" />
+          Set each side
+        </label>
+      </span>
+      <span data-ref="margin-sides" class="flex basis-full flex-wrap items-center gap-3" hidden>
+        {SIDES.map((side) => (
+          <label class="flex items-center gap-1.5 capitalize">
+            {side}
+            <input
+              data-ref={`margin-${side}`}
+              type="text"
+              inputmode="decimal"
+              aria-label={`${side[0]?.toUpperCase()}${side.slice(1)} margin, in mm`}
+              autocomplete="off"
+              class="field w-16 py-1.5"
+            />
+            mm
+          </label>
+        ))}
+      </span>
+      <p id="margin-hint" data-ref="margin-hint" class={hint} hidden></p>
+    </div>
+
+    <div class={row}>
+      <label class="flex items-center gap-1.5 font-medium">
+        <input data-ref="numbers" type="checkbox" class="size-4 accent-accent-600" />
+        Add page numbers
+      </label>
+      <select
+        data-ref="numbers-at"
+        aria-label="Where to put the page numbers"
+        class="field py-1.5"
+        hidden
+      >
+        <option value="bottom-center">Bottom center</option>
+        <option value="bottom-right">Bottom right</option>
+        <option value="top-right">Top right</option>
+      </select>
+    </div>
+
+    <div class={row}>
+      <label class="flex items-center gap-1.5 font-medium">
+        <input data-ref="watermark" type="checkbox" class="size-4 accent-accent-600" />
+        Add a watermark
+      </label>
+      <span data-ref="watermark-row" class="flex flex-wrap items-center gap-3" hidden>
+        <input
+          data-ref="watermark-text"
+          type="text"
+          aria-label="Watermark text"
+          aria-describedby="watermark-hint"
+          maxlength="100"
+          autocomplete="off"
+          class="field py-1.5"
+        />
+        <select
+          data-ref="watermark-position"
+          aria-label="Where to put the watermark"
+          class="field py-1.5"
+        >
+          <option value="diagonal">Across the page</option>
+          <option value="bottom">Along the bottom</option>
+        </select>
+        <select
+          data-ref="watermark-strength"
+          aria-label="How strong the watermark is"
+          class="field py-1.5"
+        >
+          <option value="light">Light</option>
+          <option value="medium" selected>
+            Medium
+          </option>
+          <option value="strong">Strong</option>
+        </select>
+      </span>
+      <p id="watermark-hint" data-ref="watermark-hint" class={hint} hidden></p>
+    </div>
+
+    <label class="flex items-center gap-1.5 font-medium">
+      <input data-ref="flatten" type="checkbox" class="size-4 accent-accent-600" />
+      Flatten forms and notes
+    </label>
+
+    <div class={row}>
+      <label class="flex items-center gap-1.5 font-medium">
+        <input data-ref="protect" type="checkbox" class="size-4 accent-accent-600" />
+        Protect with a password
+      </label>
+      <span data-ref="password-row" class="flex min-w-0 flex-wrap items-center gap-3" hidden>
+        <input
+          data-ref="password"
+          type="password"
+          aria-label="Password for the saved file"
+          aria-describedby="password-hint"
+          autocomplete="new-password"
+          spellcheck="false"
+          class="field min-w-0 py-1.5"
+        />
+        <label class="flex items-center gap-1.5">
+          <input data-ref="show-password" type="checkbox" class="size-4 accent-accent-600" />
+          Show
+        </label>
+      </span>
+      <p id="password-hint" data-ref="password-hint" class={hint} hidden></p>
+    </div>
+
+    <label data-ref="unrestrict-row" class="flex items-center gap-1.5 font-medium" hidden>
+      <input data-ref="unrestrict" type="checkbox" class="size-4 accent-accent-600" />
+      Remove the restrictions (only for files you have the right to change)
+    </label>
+
+    <div class="flex flex-col gap-3 sm:flex-row">
+      <label class="flex flex-1 flex-col gap-1">
+        <span class="font-medium">Title</span>
+        <input data-ref="title" type="text" name="title" autocomplete="off" class="field" />
+      </label>
+      <label class="flex flex-1 flex-col gap-1">
+        <span class="font-medium">Author</span>
+        <input data-ref="author" type="text" name="author" autocomplete="off" class="field" />
+      </label>
+    </div>
+  </div>
+</details>
