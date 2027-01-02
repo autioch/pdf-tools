@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import type { PdfInfo } from '@lib/pdf';
 import { ALL_PAGES } from './pages';
-import { addItems, clearItems, initialState, removeItem, setPhase, type MergeItem } from './state';
+import {
+  addItems,
+  clearItems,
+  initialState,
+  removeItem,
+  setOutput,
+  setPhase,
+  type MergeItem,
+} from './state';
 import { filesSummary, lineText, saveLabel, statusText, undoText } from './status-text';
 
 const file = (name: string, bytes = 8) => new File(['x'.repeat(bytes)], name);
@@ -10,7 +18,7 @@ const ready = (id: string, pageCount = 1): MergeItem => ({
   file: file(`${id}.pdf`),
   pages: ALL_PAGES,
   status: 'ready',
-  info: { pageCount } as PdfInfo,
+  info: { pageCount, size: { total: 0, images: 0 } } as PdfInfo,
 });
 
 describe('saveLabel', () => {
@@ -50,6 +58,11 @@ describe('lineText', () => {
         ocr: 'eng',
       } as MergeItem),
     ).toBe('4 pages · 8\u00a0B · keeping 2 pages · turned · text recognition');
+    expect(lineText({ ...item, ocr: 'eng' } as MergeItem, 'images')).toBe('4 pages · 8\u00a0B');
+    expect(lineText(item, 'split')).toBe('4 pages · 8\u00a0B · split into 4');
+    expect(lineText({ ...item, split: { mode: 'ranges', every: '2', ranges: '9' } }, 'split')).toBe(
+      '4 pages · 8\u00a0B · split to check',
+    );
     expect(lineText({ ...item, pages: { mode: 'only', text: '9' } })).toBe(
       '4 pages · 8\u00a0B · pages to check',
     );
@@ -68,9 +81,11 @@ describe('lineText', () => {
 });
 
 describe('filesSummary', () => {
-  it('counts files and pages, with the size when known', () => {
-    expect(filesSummary(1, 1, null)).toBe('1 file · 1 page');
-    expect(filesSummary(2, 5, 'about 2 MB')).toBe('2 files · 5 pages · about 2 MB');
+  it('counts files and pages, and the PDFs a split makes', () => {
+    const two = addItems(initialState, [ready('a', 2), ready('b', 3)]);
+    expect(filesSummary(two)).toBe('2 files · 5 pages');
+    expect(filesSummary(setOutput(two, 'split'))).toBe('2 files · 5 pages · 5 new PDFs');
+    expect(filesSummary(setOutput(two, 'text'))).toBe('2 files · 5 pages');
   });
 });
 

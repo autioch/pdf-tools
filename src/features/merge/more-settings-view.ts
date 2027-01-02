@@ -87,10 +87,11 @@ export function createMoreSettings(root: HTMLElement, actions: Actions): MoreSet
   const showSummary = () => {
     if (last) el.summary.textContent = settingsSummary(last, typed());
   };
-  /** The title defaults to the file name without its extension. */
+  let splitting = false;
+  /** The title defaults to the file name without its extension; split parts get none. */
   const updateTitlePlaceholder = () => {
     const name = el.filename.value.trim() || el.filename.placeholder;
-    el.title.placeholder = name.replace(/\.pdf$/i, '');
+    el.title.placeholder = splitting ? '' : name.replace(/\.pdf$/i, '');
   };
 
   const onPageSize = () => {
@@ -184,6 +185,7 @@ export function createMoreSettings(root: HTMLElement, actions: Actions): MoreSet
 
   return {
     render(state) {
+      splitting = state.output === 'split';
       last = state;
       const merging = state.phase.kind === 'merging';
       el.pageSize.value = state.pageSize ?? '';

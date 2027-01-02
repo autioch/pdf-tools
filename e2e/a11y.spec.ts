@@ -34,6 +34,11 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await page.getByText('About this file').click();
       await expectAccessible(page, 'a file’s details, with pages to check');
       await page.getByLabel('Pages to use: a.pdf').selectOption('all');
+      await page.getByLabel('Separate PDFs in a ZIP').check();
+      await page.getByLabel('How to split: a.pdf').selectOption('ranges');
+      await page.getByLabel('Pages for each PDF: a.pdf').fill('1; 9');
+      await expectAccessible(page, 'separate PDFs, with a split to check');
+      await page.getByLabel('One PDF').check();
 
       await openMoreSettings(page);
       await page.getByLabel('Margins').selectOption('add');

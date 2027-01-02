@@ -1,9 +1,8 @@
 import { bindDropzone, ref } from '@lib/dom';
-import { estimateText } from './estimate';
 import type { MergeActions } from './engine';
 import { createFileLines } from './file-lines';
 import { createSettingsView } from './settings-view';
-import { estimateSize, readyItems, totalPages, type MergeState } from './state';
+import type { MergeState } from './state';
 import { filesSummary, undoText } from './status-text';
 
 export interface MergeView {
@@ -76,8 +75,7 @@ export function createMergeView(root: HTMLElement, actions: MergeActions): Merge
       el.list.hidden = empty;
       el.dropzone.toggleAttribute('data-compact', !empty);
       lines.render(state.items, merging, state.output);
-      const size = estimateText(estimateSize(state));
-      el.summary.textContent = filesSummary(readyItems(state).length, totalPages(state), size);
+      el.summary.textContent = filesSummary(state);
       el.clear.disabled = merging;
       el.input.disabled = merging;
       const undo = undoText(state.removed);

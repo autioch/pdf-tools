@@ -5,6 +5,9 @@ import { rangeErrorText } from './pages';
 
 type SplitMode = 'each' | 'every' | 'ranges';
 
+export const isSplitMode = (value: string): value is SplitMode =>
+  value === 'each' || value === 'every' || value === 'ranges';
+
 export interface SplitSelection {
   readonly mode: SplitMode;
   /** Pages per PDF for "every", as typed. */

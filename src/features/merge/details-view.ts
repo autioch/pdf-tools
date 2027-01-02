@@ -11,6 +11,7 @@ import type { MergeActions } from './engine';
 import { createDateFormatter, describeFile, type FileDetails } from './file-details';
 import { createPageGrid, type PageGrid } from './page-grid';
 import { isPageMode, togglePage } from './pages';
+import { initSplitFields, readSplitFields, syncSplitFields } from './split-fields';
 import type { StampUi } from './stamp-fields';
 import { blankStillIn, itemPages, type MergeItem, type OutputMode } from './state';
 
@@ -18,6 +19,7 @@ export type DetailsActions = Pick<
   MergeActions,
   | 'duplicate'
   | 'setPages'
+  | 'setSplit'
   | 'leaveOutBlank'
   | 'setImageFit'
   | 'setOcr'
@@ -138,6 +140,13 @@ export function createDetailsView(
     actions.setPages(id, { mode: mode.value, text: ranges.value, keepOrder: keepOrder.checked });
   };
 
+  const onSplitEdit = (_event: Event, field: HTMLElement) => {
+    const id = idOf(field);
+    const box = boxOf(field);
+    const split = box ? readSplitFields(box) : null;
+    if (id && split) actions.setSplit(id, split);
+  };
+
   const cleanups = [
     delegate(list, 'change', 'select[data-ref="mode"]', onPagesEdit),
     delegate(list, 'input', 'input[data-ref="ranges"]', onPagesEdit),
@@ -194,6 +203,13 @@ export function createDetailsView(
         else ref(box, 'stamp-remove', HTMLButtonElement).focus();
       });
     }),
+    delegate(list, 'change', 'select[data-ref="split-mode"]', onSplitEdit),
+    delegate(
+      list,
+      'input',
+      'input[data-ref="split-every"], input[data-ref="split-ranges"]',
+      onSplitEdit,
+    ),
     delegate(list, 'click', 'button[data-ref="duplicate"]', (_event, button) => {
       const id = idOf(button);
       if (id) actions.duplicate(id);
@@ -221,6 +237,7 @@ export function createDetailsView(
     const { mode, ranges } = pageFields(box);
     mode.setAttribute('aria-describedby', hint.id);
     ranges.setAttribute('aria-describedby', hint.id);
+    initSplitFields(box, id);
     const grid = slot(box, 'page-grid');
     grid.id = `page-grid-${id}`;
     ref(box, 'show-pages', HTMLButtonElement).setAttribute('aria-controls', grid.id);
@@ -287,6 +304,8 @@ export function createDetailsView(
     if (item.ocr) language.value = item.ocr;
     language.disabled = disabled;
     language.setAttribute('aria-label', `Language of the text: ${name}`);
+
+    syncSplitFields(box, item, output === 'split', disabled);
 
     const stamps = output === 'merge' || output === 'split';
     if (item.stamp && !stampUi) void loadStampUi().then(() => renderStamp(box, item, disabled));

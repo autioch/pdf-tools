@@ -198,7 +198,7 @@ export function createFileLines(
     const error = item.status === 'error' || (item.status === 'locked' && item.error !== null);
     line.dataset['status'] = error ? 'error' : item.status;
     const meta = slot(line, 'meta');
-    meta.textContent = lineText(item);
+    meta.textContent = lineText(item, shown.output);
     meta.dataset['tone'] = error ? 'error' : 'info';
     const thumb = line.querySelector('canvas[data-slot="thumb"]');
     const first = item.status === 'ready' ? item.info.firstPage : undefined;

@@ -8,7 +8,11 @@ import {
   canMerge,
   defaultName,
   estimateSize,
+  isImageDpi,
+  isImageFormat,
+  isOutputMode,
   isShrinkLevel,
+  savesPdf,
   outputExtension,
   type MergeState,
   type Phase,
@@ -36,11 +40,19 @@ export function createSettingsView(
     | 'setProtect'
     | 'setPassword'
     | 'setRemoveRestrictions'
+    | 'setOutput'
+    | 'setImageFormat'
+    | 'setImageDpi'
   >,
 ): SettingsView {
   const el = {
     result: ref(root, 'result', HTMLElement),
     form: ref(root, 'form', HTMLFormElement),
+    output: ref(root, 'output', HTMLFieldSetElement),
+    imageOptions: ref(root, 'image-options', HTMLElement),
+    imageFormat: ref(root, 'image-format', HTMLSelectElement),
+    imageDpi: ref(root, 'image-dpi', HTMLSelectElement),
+    pdfOptions: ref(root, 'pdf-options', HTMLElement),
     filename: ref(root, 'filename', HTMLInputElement),
     shrink: ref(root, 'shrink', HTMLInputElement),
     shrinkLevel: ref(root, 'shrink-level', HTMLSelectElement),
@@ -69,8 +81,23 @@ export function createSettingsView(
     actions.setShrink(el.shrink.checked && isShrinkLevel(level) ? level : null);
   };
   const onKeepSharpChange = () => actions.setKeepSharp(el.keepSharp.checked);
+  const onOutputChange = (event: Event) => {
+    const { value } = event.target as HTMLInputElement;
+    if (isOutputMode(value)) actions.setOutput(value);
+  };
+  const onImageFormatChange = () => {
+    const format = el.imageFormat.value;
+    if (isImageFormat(format)) actions.setImageFormat(format);
+  };
+  const onImageDpiChange = () => {
+    const dpi = Number(el.imageDpi.value);
+    if (isImageDpi(dpi)) actions.setImageDpi(dpi);
+  };
   const onCancel = () => actions.cancel();
   el.form.addEventListener('submit', onSubmit);
+  el.output.addEventListener('change', onOutputChange);
+  el.imageFormat.addEventListener('change', onImageFormatChange);
+  el.imageDpi.addEventListener('change', onImageDpiChange);
   el.shrink.addEventListener('change', onShrinkChange);
   el.shrinkLevel.addEventListener('change', onShrinkChange);
   el.keepSharp.addEventListener('change', onKeepSharpChange);
@@ -104,6 +131,16 @@ export function createSettingsView(
       const merging = state.phase.kind === 'merging';
       el.filename.placeholder = `${defaultName(state)}.${outputExtension(state)}`;
       el.filename.disabled = merging;
+      for (const radio of el.output.querySelectorAll('input')) {
+        radio.checked = radio.value === state.output;
+      }
+      el.output.disabled = merging;
+      el.imageOptions.hidden = state.output !== 'images';
+      el.imageFormat.value = state.imageFormat;
+      el.imageFormat.disabled = merging;
+      el.imageDpi.value = String(state.imageDpi);
+      el.imageDpi.disabled = merging;
+      el.pdfOptions.hidden = !savesPdf(state);
       el.shrink.checked = state.shrink !== null;
       el.shrink.disabled = merging;
       el.shrinkLevel.hidden = state.shrink === null;
@@ -126,6 +163,9 @@ export function createSettingsView(
     },
     destroy() {
       el.form.removeEventListener('submit', onSubmit);
+      el.output.removeEventListener('change', onOutputChange);
+      el.imageFormat.removeEventListener('change', onImageFormatChange);
+      el.imageDpi.removeEventListener('change', onImageDpiChange);
       el.shrink.removeEventListener('change', onShrinkChange);
       el.shrinkLevel.removeEventListener('change', onShrinkChange);
       el.keepSharp.removeEventListener('change', onKeepSharpChange);

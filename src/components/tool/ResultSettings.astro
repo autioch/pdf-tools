@@ -4,6 +4,14 @@
  * choices are clear from the start. Filled in by `@features/merge` (settings-view.ts).
  */
 import MoreSettings from './MoreSettings.astro';
+
+/** The kinds of result, as `[value, label]`; one PDF first, as most visitors come to merge. */
+const OUTPUTS = [
+  ['merge', 'One PDF'],
+  ['split', 'Separate PDFs in a ZIP'],
+  ['images', 'Pages as images'],
+  ['text', 'Text (.txt)'],
+] as const;
 ---
 
 {/* Shown by the mount script, like the adding area: without JavaScript it would do nothing.
@@ -14,6 +22,46 @@ import MoreSettings from './MoreSettings.astro';
     Result
   </h2>
   <form data-ref="form" class="space-y-4">
+    <fieldset data-ref="output" class="text-sm">
+      <legend class="mb-1.5 font-medium">Save as</legend>
+      <div class="flex flex-wrap gap-x-4 gap-y-2">
+        {OUTPUTS.map(([value, label]) => (
+          <label class="flex items-center gap-1.5">
+            <input
+              type="radio"
+              name="output"
+              value={value}
+              checked={value === 'merge'}
+              class="size-4 accent-accent-600"
+            />
+            {label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+    <div
+      data-ref="image-options"
+      class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm"
+      hidden
+    >
+      <label class="flex items-center gap-1.5">
+        <span class="font-medium">Image type</span>
+        <select data-ref="image-format" class="field py-1.5">
+          <option value="jpeg">JPEG</option>
+          <option value="png">PNG</option>
+        </select>
+      </label>
+      <label class="flex items-center gap-1.5">
+        <span class="font-medium">Resolution</span>
+        <select data-ref="image-dpi" class="field py-1.5">
+          <option value="72">72 dpi, for screens</option>
+          <option value="150" selected>
+            150 dpi
+          </option>
+          <option value="300">300 dpi, for printing</option>
+        </select>
+      </label>
+    </div>
     <label class="flex flex-col gap-1 text-sm">
       <span class="font-medium">File name</span>
       <input
@@ -26,28 +74,31 @@ import MoreSettings from './MoreSettings.astro';
         class="field"
       />
     </label>
-    <div class="space-y-2 text-sm">
-      <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <label class="flex items-center gap-1.5">
-          <input data-ref="shrink" type="checkbox" class="size-4 accent-accent-600" />
-          Make it smaller
+    {/* Options for PDFs only: hidden while saving images or text. */}
+    <div data-ref="pdf-options" class="space-y-4">
+      <div class="space-y-2 text-sm">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <label class="flex items-center gap-1.5">
+            <input data-ref="shrink" type="checkbox" class="size-4 accent-accent-600" />
+            Make it smaller
+          </label>
+          <select data-ref="shrink-level" aria-label="How small" class="field py-1.5" hidden>
+            <option value="screen">Good for screens</option>
+            <option value="smallest">Smallest</option>
+          </select>
+        </div>
+        <label data-ref="keep-sharp-row" class="flex items-center gap-1.5" hidden>
+          <input data-ref="keep-sharp" type="checkbox" class="size-4 accent-accent-600" />
+          Keep diagrams and screenshots sharp
         </label>
-        <select data-ref="shrink-level" aria-label="How small" class="field py-1.5" hidden>
-          <option value="screen">Good for screens</option>
-          <option value="smallest">Smallest</option>
-        </select>
+        {/* Always shown: the advice joins it once files are read, so the files below don't jump. */}
+        <p data-ref="shrink-hint" class="text-xs text-neutral-500">
+          <span data-ref="shrink-advice"></span>
+          Shrinks large photos and scans. Text and drawings stay sharp.
+        </p>
       </div>
-      <label data-ref="keep-sharp-row" class="flex items-center gap-1.5" hidden>
-        <input data-ref="keep-sharp" type="checkbox" class="size-4 accent-accent-600" />
-        Keep diagrams and screenshots sharp
-      </label>
-      {/* Always shown: the advice joins it once files are read, so the files below don't jump. */}
-      <p data-ref="shrink-hint" class="text-xs text-neutral-500">
-        <span data-ref="shrink-advice"></span>
-        Shrinks large photos and scans. Text and drawings stay sharp.
-      </p>
+      <MoreSettings />
     </div>
-    <MoreSettings />
     <button
       data-ref="save"
       type="submit"

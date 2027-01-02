@@ -9,8 +9,13 @@ Top to bottom on a narrow screen:
 
 1. **Header**: logo, name, menu.
 2. **Introduction**: one short sentence.
-3. **Result settings**: the kind of result (Merge by default), the file name, making the file
-   smaller and the save button. The rest opens in "More settings", a part of the panel that
+3. **Result settings**: the kind of result ("Save as": One PDF, the default and not remembered
+   between visits; separate PDFs in a ZIP; pages as images; text), the file name, making the file
+   smaller and the save button. All four kinds show at once, so the choice is seen before any
+   file is added. Options that don't apply to the kind chosen are hidden, not greyed out: images
+   and text drop making it smaller, "More settings" and the signature; images add the image type
+   and resolution. Separate PDFs put a "Split" part in each file's details, and the line says
+   how many PDFs it becomes. The rest opens in "More settings", a part of the panel that
    starts closed: page size, margins, page numbers, watermark, flattening, password and
    restrictions, title and author. While it is closed, one line lists what differs from the
    defaults; a value that stops the save opens it. Whether it was open isn't remembered between

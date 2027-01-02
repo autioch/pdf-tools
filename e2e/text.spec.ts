@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { PDFDocument, StandardFonts } from '@cantoo/pdf-lib';
 import type { Page } from '@playwright/test';
-import { expect, test } from '../fixtures';
+import { expect, openDetails, test } from './fixtures';
 
 /** A PDF of three pages: two lines with a gap, a two-column table, and nothing. */
 async function textPdf() {
@@ -43,6 +43,7 @@ test('saves the text of the chosen pages, keeping lines, gaps and pages', async 
     'Done! letter.txt is in your downloads. Page 3 of “letter.pdf” has no text. Turn on “Make the text searchable” to read the text in its picture.',
   );
 
+  await openDetails(page, 'letter.pdf');
   await page.getByLabel('Pages to use: letter.pdf').selectOption('only');
   await page.getByLabel('Page numbers: letter.pdf').fill('2');
   expect((await saveText(page)).split('\f')).toHaveLength(1);

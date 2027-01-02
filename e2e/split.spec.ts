@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
-import { expect, pdfFile, readPdf, test, unzip } from '../fixtures';
+import { expect, openDetails, openMoreSettings, pdfFile, readPdf, test, unzip } from './fixtures';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
@@ -23,12 +23,16 @@ test('splits files into separate PDFs in a ZIP', async ({ page }) => {
   await input(page).setInputFiles([await pdfFile('a.pdf', 5), await pdfFile('b.pdf', 2)]);
   await expect(page.getByText('2 files · 7 pages')).toBeVisible();
   await page.getByLabel('Separate PDFs in a ZIP').check();
-  await expect(page.getByText('2 files · 7 pages · 7 new PDFs')).toBeVisible();
+  await expect(page.getByText(/^2 files · 7 pages · .*7 new PDFs$/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Save ZIP' })).toBeVisible();
+  await openDetails(page, 'a.pdf');
 
-  await page.getByLabel('How to split a.pdf').selectOption('every');
+  await page.getByLabel('How to split: a.pdf').selectOption('every');
   await page.getByLabel('Pages in each PDF: a.pdf').fill('2');
   await expect(page.getByText('3 PDFs: 1–2 · 3–4 · 5')).toBeVisible();
-  await page.getByLabel('Output file name').fill('parts');
+  await expect(page.locator('[data-ref="list"] > li').first()).toContainText('split into 3');
+  await page.getByLabel('File name').fill('parts');
+  await openMoreSettings(page);
   await expect(page.getByLabel('Title', { exact: true })).toHaveAttribute('placeholder', '');
   await page.getByLabel('Title', { exact: true }).fill('Minutes');
 
@@ -54,12 +58,11 @@ test('splits files into separate PDFs in a ZIP', async ({ page }) => {
 
 test('splits by typed ranges, within the chosen pages', async ({ page }) => {
   await input(page).setInputFiles([await pdfFile('report.pdf', 6)]);
-  // The card grows as its details and thumbnail arrive, moving the controls below it.
-  await expect(page.locator('canvas[data-slot="thumb"][data-thumb]')).toHaveCount(1);
   await page.getByLabel('Separate PDFs in a ZIP').check();
+  await openDetails(page, 'report.pdf');
   await page.getByLabel('Pages to use: report.pdf').selectOption('except');
   await page.getByLabel('Page numbers: report.pdf').fill('2');
-  await page.getByLabel('How to split report.pdf').selectOption('ranges');
+  await page.getByLabel('How to split: report.pdf').selectOption('ranges');
   const ranges = page.getByLabel('Pages for each PDF: report.pdf');
 
   await ranges.fill('1-3; 2');
@@ -82,14 +85,11 @@ test('splits by typed ranges, within the chosen pages', async ({ page }) => {
 
 test('goes back to one merged PDF', async ({ page }) => {
   await input(page).setInputFiles([await pdfFile('a.pdf', 2), await pdfFile('b.pdf', 1)]);
-  // The options below the list move while the cards are checked and their thumbnails drawn,
-  // so a click aimed earlier can land beside the radio (seen in Firefox).
-  await expect(page.locator('canvas[data-slot="thumb"][data-thumb]')).toHaveCount(2);
   await page.getByLabel('Separate PDFs in a ZIP').check();
-  await expect(page.getByLabel('How to split a.pdf')).toBeVisible();
-  await expect(page.locator('canvas[data-slot="thumb"][data-thumb]')).toHaveCount(2);
+  await openDetails(page, 'a.pdf');
+  await expect(page.getByLabel('How to split: a.pdf')).toBeVisible();
   await page.getByLabel('One PDF').check();
-  await expect(page.getByLabel('How to split a.pdf')).toBeHidden();
-  await expect(page.getByLabel('Output file name')).toHaveAttribute('placeholder', 'merged.pdf');
+  await expect(page.getByLabel('How to split: a.pdf')).toBeHidden();
+  await expect(page.getByLabel('File name')).toHaveAttribute('placeholder', 'merged.pdf');
   await expect(page.getByRole('button', { name: 'Merge PDFs' })).toBeEnabled();
 });

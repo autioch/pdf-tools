@@ -58,5 +58,13 @@
   {
     "key": "Markup: the same 3-element structure <label class=\"flex flex-1 flex-col gap-1\">: src/components/tool/MoreSettings.astro",
     "reason": "Title and author: two labelled fields side by side."
+  },
+  {
+    "key": "Markup: the same 4-element structure <select class=\"field py-1.5\">: src/components/tool/FileDetails.astro",
+    "reason": "Selects with the same number of choices (page modes, split modes); only the classes match."
+  },
+  {
+    "key": "Markup: the same 3-element structure <select class=\"field py-1.5\">: src/components/tool/FileDetails.astro & src/components/tool/ResultSettings.astro",
+    "reason": "Selects with the same number of choices (image fit, resolution); only the classes match."
   }
 ]
