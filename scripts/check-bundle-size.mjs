@@ -16,6 +16,8 @@ const isReport = (f) => f.startsWith('report-view');
 const isStamp = (f) => f.startsWith('stamp-');
 /** "Text (.txt)": reading the pages' text, loaded when a text file is first saved. */
 const isText = (f) => f.startsWith('text-file');
+/** A file's details (pages, page grid, options, facts), loaded when someone first opens them. */
+const isDetails = (f) => f.startsWith('details-view');
 /** The footer's list of OCR languages kept offline, loaded when someone opens it. */
 const isOcrOffline = (f) => f.startsWith('ocr-offline');
 /** The TIFF decoder, which the PDF worker imports only when someone adds a TIFF file. */
@@ -32,11 +34,12 @@ const BUDGETS = {
       !isReport(f) &&
       !isStamp(f) &&
       !isText(f) &&
+      !isDetails(f) &&
       !isOcrOffline(f),
     total: true,
     // 28 KB: the page order reads "blank", the margin fields show from the start, and the tool
-    // and the offline setup share a chunk (both load parts of @lib/ocr). Signature fields,
-    // images, text files and the OCR list load lazily.
+    // and the offline setup share a chunk (both load parts of @lib/ocr). File details,
+    // signature fields, images, text files and the OCR list load lazily.
     max: 28 * KB,
   },
   'CSS (total)': { match: (f) => f.endsWith('.css'), total: true, max: 10 * KB },
@@ -49,6 +52,7 @@ const BUDGETS = {
   // Its worker and engine are served from /ocr/ and fetched on first use, outside the bundle.
   'OCR client (lazy)': { match: isOcr, total: true, max: 10 * KB },
   'result report (lazy)': { match: isReport, total: true, max: 3 * KB },
+  'file details (lazy)': { match: isDetails, total: true, max: 6 * KB },
   'signature or stamp (lazy)': { match: isStamp, total: true, max: 5 * KB },
   'text file (lazy)': { match: isText, total: true, max: 2 * KB },
   'OCR languages offline (lazy)': { match: isOcrOffline, total: true, max: 2 * KB },

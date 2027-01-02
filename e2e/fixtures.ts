@@ -142,6 +142,14 @@ export async function openMoreSettings(page: Page): Promise<void> {
   await expect(page.getByLabel('Page size')).toBeVisible();
 }
 
+/** Open a file's details from its line; their code loads the first time. */
+export async function openDetails(page: Page, name: string): Promise<void> {
+  await page
+    .getByRole('button', { name: new RegExp(`^Details: ${name.replace('.', '\\.')}`) })
+    .click();
+  await expect(page.getByLabel(`Pages to use: ${name}`)).toBeVisible();
+}
+
 /** Wait until the service worker is active: the page and its files are cached for offline use. */
 export async function offlineReady(page: Page): Promise<void> {
   await page.waitForFunction(async () => (await navigator.serviceWorker.ready).active !== null, {

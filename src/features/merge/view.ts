@@ -27,6 +27,7 @@ export function createMergeView(root: HTMLElement, actions: MergeActions): Merge
     dropzone: ref(root, 'dropzone', HTMLElement),
     input: ref(root, 'input', HTMLInputElement),
     template: ref(root, 'line-template', HTMLTemplateElement),
+    detailsTemplate: ref(root, 'details-template', HTMLTemplateElement),
   };
   // Hidden in the markup so that, without JavaScript, only the <noscript> message shows.
   el.dropzone.hidden = false;
@@ -35,6 +36,7 @@ export function createMergeView(root: HTMLElement, actions: MergeActions): Merge
     el.list,
     el.template,
     actions,
+    el.detailsTemplate,
     () => el.input,
     (message) => {
       el.announce.textContent = message;
@@ -73,7 +75,7 @@ export function createMergeView(root: HTMLElement, actions: MergeActions): Merge
       el.filesHead.hidden = empty;
       el.list.hidden = empty;
       el.dropzone.toggleAttribute('data-compact', !empty);
-      lines.render(state.items, merging);
+      lines.render(state.items, merging, state.output);
       const size = estimateText(estimateSize(state));
       el.summary.textContent = filesSummary(readyItems(state).length, totalPages(state), size);
       el.clear.disabled = merging;

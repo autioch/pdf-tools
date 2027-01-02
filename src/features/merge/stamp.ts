@@ -4,6 +4,15 @@ import type { StampSpot } from '@shared';
 /** Which of the file's chosen pages get the image. */
 type StampPages = 'last' | 'first' | 'all' | 'number';
 
+export const isStampPages = (value: string): value is StampPages =>
+  value === 'last' || value === 'first' || value === 'all' || value === 'number';
+
+export const isStampSpot = (value: string): value is StampSpot =>
+  value === 'bottom-right' ||
+  value === 'bottom-left' ||
+  value === 'bottom-center' ||
+  value === 'top-right';
+
 export interface StampSettings {
   /** The image as the visitor chose it; turned into a PNG when previewed and saved. */
   readonly image: File;

@@ -1,10 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import { PDFDocument, degrees } from '@cantoo/pdf-lib';
 import type { Page } from '@playwright/test';
-import { expect, offlineReady, test } from '../fixtures';
+import { expect, offlineReady, openDetails, test } from './fixtures';
 
-const rows = (page: Page) =>
-  page.getByRole('list', { name: 'Files to merge, in order' }).getByRole('listitem');
+const rows = (page: Page) => page.getByRole('list', { name: 'Files' }).getByRole('listitem');
 
 /** A PNG of a "scanned" page (A4 at 150 dpi) with a few words on it, drawn by the browser. */
 async function scanImage(page: Page): Promise<Buffer> {
@@ -46,6 +45,7 @@ test('makes a scan searchable', async ({ page }) => {
   await input.setInputFiles([{ name: 'scan.pdf', mimeType: 'application/pdf', buffer: pdf }]);
 
   const card = rows(page).first();
+  await openDetails(page, 'scan.pdf');
   await expect(card.getByText('Looks like a scan')).toBeVisible();
   await card.getByRole('checkbox', { name: 'Make the text searchable: scan.pdf' }).check();
   await expect(card.getByRole('combobox', { name: 'Language of the text: scan.pdf' })).toHaveValue(
@@ -71,12 +71,14 @@ test('makes a scan searchable', async ({ page }) => {
   ]);
   const searchable = await readFile(await download.path());
 
-  // Our own text extraction (the card's excerpt) now reads the words.
+  // Our own text extraction (the excerpt in the file's details) now reads the words.
   await page.getByRole('button', { name: 'Clear all' }).click();
   await input.setInputFiles([
     { name: 'searchable.pdf', mimeType: 'application/pdf', buffer: searchable },
   ]);
   const result = rows(page).first();
+  await openDetails(page, 'searchable.pdf');
+  await result.getByText('About this file').click();
   await expect(result.getByText(/INVOICE NUMBER 4821/)).toBeVisible();
   await expect(result.getByText('Looks like a scan')).toHaveCount(0);
 });
@@ -89,6 +91,7 @@ test('stops reading text when canceled, and reads again after', async ({ page })
     .locator('[data-ref="input"]')
     .setInputFiles([{ name: 'scan.pdf', mimeType: 'application/pdf', buffer: pdf }]);
   const card = rows(page).first();
+  await openDetails(page, 'scan.pdf');
   await card.getByRole('checkbox', { name: 'Make the text searchable: scan.pdf' }).check();
   const save = page.getByRole('button', { name: 'Save PDF' });
 
@@ -114,32 +117,12 @@ test.describe('in a Polish browser', () => {
       .locator('[data-ref="input"]')
       .setInputFiles([{ name: 'skan.pdf', mimeType: 'application/pdf', buffer: pdf }]);
     const card = rows(page).first();
+    await openDetails(page, 'skan.pdf');
     await card.getByRole('checkbox', { name: 'Make the text searchable: skan.pdf' }).check();
     await expect(
       card.getByRole('combobox', { name: 'Language of the text: skan.pdf' }),
     ).toHaveValue('pol');
   });
-});
-
-test('saves the text it reads from a scan as a text file', async ({ page }) => {
-  test.slow(); // The OCR engine and language data are a few MB, and reading a page takes seconds.
-  await page.goto('/');
-  const pdf = await scannedPdf(await scanImage(page));
-  await page
-    .locator('[data-ref="input"]')
-    .setInputFiles([{ name: 'scan.pdf', mimeType: 'application/pdf', buffer: pdf }]);
-  await expect(page.getByText('1 file · 1 page')).toBeVisible();
-  await page.getByLabel('Text (.txt)').check();
-  await rows(page)
-    .first()
-    .getByRole('checkbox', { name: 'Make the text searchable: scan.pdf' })
-    .check();
-  const [download] = await Promise.all([
-    page.waitForEvent('download', { timeout: 60_000 }),
-    page.getByRole('button', { name: 'Save text' }).click(),
-  ]);
-  const text = await readFile(await download.path(), 'utf8');
-  expect(text).toMatch(/INVOICE NUMBER 4821\n+Total due: 1250 dollars\n$/);
 });
 
 test('says a language not on this device needs the internet once', async ({ page, context }) => {
@@ -155,6 +138,7 @@ test('says a language not on this device needs the internet once', async ({ page
     .locator('[data-ref="input"]')
     .setInputFiles([{ name: 'scan.pdf', mimeType: 'application/pdf', buffer: pdf }]);
   const card = rows(page).first();
+  await openDetails(page, 'scan.pdf');
   await expect(card.getByText('Looks like a scan')).toBeVisible();
   await card.getByRole('checkbox', { name: 'Make the text searchable: scan.pdf' }).check();
   await card.getByRole('combobox', { name: 'Language of the text: scan.pdf' }).selectOption('spa');

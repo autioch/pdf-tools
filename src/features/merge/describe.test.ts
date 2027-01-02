@@ -1,11 +1,7 @@
 import type { PdfInfo } from '@lib/pdf';
 import { describe, expect, it } from 'vitest';
 import {
-  createDateFormatter,
   describeAccessibility,
-  describeFile,
-  describeFonts,
-  describePageSizes,
   pageSizeHint,
   describeRemoved,
   passwordHint,
@@ -13,6 +9,12 @@ import {
   describeSigned,
   describeBlank,
 } from './describe';
+import {
+  createDateFormatter,
+  describeFile,
+  describeFonts,
+  describePageSizes,
+} from './file-details';
 
 const info = (overrides: Partial<PdfInfo> = {}): PdfInfo => ({
   pageCount: 3,
@@ -153,7 +155,8 @@ describe('describeFile', () => {
     expect(describeFile(info({ limitsOnly: true, restrictions }), file, iso).notices).toEqual([
       {
         tone: 'info',
-        text: 'Opens without a password, but its owner doesn’t allow high-quality printing, copying text or editing. The merged file keeps these limits unless you remove them below.',
+        text: 'Opens without a password, but its owner doesn’t allow high-quality printing, copying text or editing. The merged file keeps these limits unless you remove them in More settings.',
+        important: true,
       },
     ]);
   });
@@ -197,7 +200,7 @@ describe('describeFile', () => {
       },
     });
     expect(describeFile(scan, file, iso).notices).toEqual([
-      { tone: 'info', text: expect.stringContaining('Looks like a scan') },
+      { tone: 'info', text: expect.stringContaining('Looks like a scan'), important: false },
     ]);
     expect(describeFile(info({ excerpt: null }), file, iso).notices).toEqual([]);
     expect(describeFile({ ...scan, excerpt: 'Hello' }, file, iso).notices).toEqual([]);

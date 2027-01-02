@@ -9,11 +9,13 @@ import {
   hasErrors,
   isChecking,
   isHeavy,
+  itemPages,
   marginsProblem,
   outputExtension,
   readyItems,
   type MergeItem,
   type MergeState,
+  type ReadyItem,
   type Removed,
 } from './state';
 
@@ -123,13 +125,32 @@ export const statusText = (state: MergeState): string => {
 };
 
 /** What the line says under the file's name. */
+/** What was chosen in a file's details, so it shows while they're closed. */
+function choices(item: ReadyItem): (string | null)[] {
+  const pages = itemPages(item);
+  const kept = pages.ok ? pluralize(pages.pages.length, 'page') : null;
+  return [
+    item.pages.mode === 'all' ? null : kept ? `keeping ${kept}` : 'pages to check',
+    Object.values(item.rotations ?? {}).some(Boolean) ? 'turned' : null,
+    item.converted && item.fit === 'image' ? 'page fits the image' : null,
+    item.ocr ? 'text recognition' : null,
+    item.stamp ? 'signature or stamp' : null,
+  ];
+}
+
 export function lineText(item: MergeItem): string {
-  const size = formatBytes(item.file.size);
+  // Kept on one line in a narrow line: “1.4 KB”, never “1.4” and “KB” apart.
+  const size = formatBytes(item.file.size).replace(' ', '\u00a0');
   switch (item.status) {
-    case 'ready': {
-      const facts = `${pluralize(item.info.pageCount, 'page')} · ${size}`;
-      return item.password === undefined ? facts : `${facts} · opened with your password`;
-    }
+    case 'ready':
+      return [
+        pluralize(item.info.pageCount, 'page'),
+        size,
+        item.password === undefined ? null : 'opened with your password',
+        ...choices(item),
+      ]
+        .filter(Boolean)
+        .join(' · ');
     case 'error':
       return item.error;
     case 'locked':

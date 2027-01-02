@@ -3,6 +3,7 @@
  * Markup for the tool: the result panel, then the files and the area to add them. Behaviour
  * lives in `@features/merge`; elements are found by `data-ref` / `data-slot` / `data-action`.
  */
+import FileDetails from './FileDetails.astro';
 import FileLine from './FileLine.astro';
 import Icon from './Icon.astro';
 import ResultSettings from './ResultSettings.astro';
@@ -88,6 +89,7 @@ const ACCEPT =
   </div>
 
   <FileLine />
+  <FileDetails />
 </div>
 
 <script>

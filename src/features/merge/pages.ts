@@ -3,6 +3,9 @@ import { BLANK, formatPageRanges, parsePageRanges, pluralize, type PageRangeErro
 
 export type PageMode = 'all' | 'only' | 'except';
 
+export const isPageMode = (value: string): value is PageMode =>
+  value === 'all' || value === 'only' || value === 'except';
+
 export interface PageSelection {
   readonly mode: PageMode;
   /** What the user typed, kept as-is so the input never jumps while they type. */

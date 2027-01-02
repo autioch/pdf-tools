@@ -1,11 +1,21 @@
 /** The list of files: one line each, with its first page, name, status and buttons. */
 import { bindSortable, cloneTemplate, delegate, drawBitmap, ref, slot } from '@lib/dom';
+import { fileNotices } from './describe';
+import type { DetailsActions, DetailsView } from './details-view';
 import type { MergeActions } from './engine';
-import type { MergeItem } from './state';
+import { blankStillIn, type MergeItem, type OutputMode } from './state';
 import { lineText } from './status-text';
+import { turnImage } from './turn';
+
+/** How many notes in a file's details are worth reading before saving; blank pages count as one. */
+function notesCount(item: MergeItem): number {
+  if (item.status !== 'ready') return 0;
+  const important = fileNotices(item.info, item.password !== undefined).filter((n) => n.important);
+  return important.length + (blankStillIn(item).length > 0 ? 1 : 0);
+}
 
 export interface FileLines {
-  render(items: readonly MergeItem[], disabled: boolean): void;
+  render(items: readonly MergeItem[], disabled: boolean, output: OutputMode): void;
   /** Draw a file's first page, or leave an empty box when there is none. */
   showThumbnail(id: string, bitmap: ImageBitmap | null): void;
   destroy(): void;
@@ -16,6 +26,7 @@ const MOVES: Readonly<Record<Move, number>> = { up: -1, down: 1 };
 const isMove = (value: string | undefined): value is Move => value === 'up' || value === 'down';
 
 const LABELS: Readonly<Record<string, string>> = {
+  details: 'Details',
   drag: 'Drag to reorder',
   up: 'Move up',
   down: 'Move down',
@@ -25,12 +36,58 @@ const LABELS: Readonly<Record<string, string>> = {
 export function createFileLines(
   list: HTMLOListElement,
   template: HTMLTemplateElement,
-  actions: Pick<MergeActions, 'move' | 'moveTo' | 'remove' | 'unlock'>,
+  actions: Pick<MergeActions, 'move' | 'moveTo' | 'remove' | 'unlock'> & DetailsActions,
+  detailsTemplate: HTMLTemplateElement,
   /** Where focus goes when the line it was on goes away and no line takes its place. */
   fallbackFocus: () => HTMLElement,
   announce: (message: string) => void,
 ): FileLines {
   const lines = new Map<string, HTMLLIElement>();
+  /** Files whose details are open; the details code loads the first time one opens. */
+  const open = new Set<string>();
+  let details: DetailsView | undefined;
+  let loadDetails: Promise<DetailsView> | undefined;
+  /** What the last render showed, for opening details between renders. */
+  let shown: { items: ReadonlyMap<string, MergeItem>; disabled: boolean; output: OutputMode } = {
+    items: new Map(),
+    disabled: false,
+    output: 'merge',
+  };
+  const detailsBox = (id: string) =>
+    lines.get(id)?.querySelector<HTMLElement>('[data-slot="details"]') ?? undefined;
+  const renderDetails = (id: string) => {
+    const box = detailsBox(id);
+    const item = shown.items.get(id);
+    if (box && item && details) details.render(box, item, shown.disabled, shown.output);
+  };
+  const toggleDetails = (id: string) => {
+    const box = detailsBox(id);
+    if (!box) return;
+    if (open.delete(id)) {
+      box.hidden = true;
+      details?.close(id);
+      syncDetailsButton(id);
+      return;
+    }
+    open.add(id);
+    syncDetailsButton(id);
+    loadDetails ??= import('./details-view').then(({ createDetailsView }) =>
+      createDetailsView(list, detailsTemplate, actions),
+    );
+    void loadDetails.then((view) => {
+      details = view;
+      // Closed again, or the file went away, while the code loaded.
+      if (!open.has(id)) return;
+      renderDetails(id);
+      box.hidden = false;
+    });
+  };
+  const syncDetailsButton = (id: string) => {
+    lines
+      .get(id)
+      ?.querySelector('button[data-action="details"]')
+      ?.setAttribute('aria-expanded', String(open.has(id)));
+  };
 
   const nameOf = (id: string) => lines.get(id)?.querySelector('[data-slot="name"]')?.textContent;
   const moveTo = (id: string, index: number) => {
@@ -46,6 +103,7 @@ export function createFileLines(
       const action = button.dataset['action'];
       if (!id) return;
       if (action === 'remove') actions.remove(id);
+      else if (action === 'details') toggleDetails(id);
       else if (isMove(action)) actions.move(id, MOVES[action]);
     }),
     bindSortable(list, {
@@ -90,6 +148,12 @@ export function createFileLines(
       lines
         .get(focus.id)
         ?.querySelector<HTMLButtonElement>(`button[data-action="${focus.action}"]:enabled`) ??
+      // A move that can't go further: the other way, then any other action.
+      lines
+        .get(focus.id)
+        ?.querySelector<HTMLButtonElement>(
+          'button[data-action="up"]:enabled, button[data-action="down"]:enabled',
+        ) ??
       lines
         .get(focus.id)
         ?.querySelector<HTMLButtonElement>(
@@ -142,24 +206,34 @@ export function createFileLines(
     if (thumb instanceof HTMLCanvasElement && !thumb.dataset['thumb'] && first?.width) {
       thumb.height = Math.max(1, Math.round((thumb.width * first.height) / first.width));
     }
+    const turn = item.status === 'ready' ? (item.rotations?.[1] ?? 0) : 0;
+    if (thumb instanceof HTMLCanvasElement && thumb.dataset['turn'] !== String(turn)) {
+      turnImage(thumb, turn, true);
+    }
     // A file that can't be read has no page to show; the box stays, empty, to keep lines aligned.
     if (thumb instanceof HTMLElement && (item.status === 'error' || item.status === 'locked')) {
       thumb.dataset['thumb'] = 'failed';
     }
     updateUnlock(line, item, disabled);
+    const notes = notesCount(item);
+    slot(line, 'notes-dot').hidden = notes === 0;
     for (const button of line.querySelectorAll<HTMLButtonElement>('button[data-action]')) {
       const action = button.dataset['action'] ?? '';
       if (action === 'up') button.disabled = disabled || index === 0;
       if (action === 'down') button.disabled = disabled || index === count - 1;
       if (action === 'drag') button.hidden = count < 2;
       if (action === 'remove') button.disabled = disabled;
-      button.setAttribute('aria-label', `${LABELS[action] ?? action}: ${name}`);
+      if (action === 'details') button.disabled = item.status !== 'ready';
+      const note =
+        action === 'details' && notes > 0 ? `, ${notes === 1 ? '1 note' : `${notes} notes`}` : '';
+      button.setAttribute('aria-label', `${LABELS[action] ?? action}: ${name}${note}`);
     }
   };
 
   return {
-    render(items, disabled) {
+    render(items, disabled, output) {
       const focus = captureFocus();
+      shown = { items: new Map(items.map((item) => [item.id, item])), disabled, output };
       const seen = new Set<string>();
       items.forEach((item, index) => {
         seen.add(item.id);
@@ -167,6 +241,11 @@ export function createFileLines(
         if (!line) {
           line = cloneTemplate(template, HTMLLIElement);
           line.dataset['id'] = item.id;
+          const box = slot(line, 'details');
+          box.id = `details-${item.id}`;
+          line
+            .querySelector('button[data-action="details"]')
+            ?.setAttribute('aria-controls', box.id);
           lines.set(item.id, line);
         }
         updateLine(line, item, index, items.length, disabled);
@@ -176,6 +255,13 @@ export function createFileLines(
         if (seen.has(id)) continue;
         line.remove();
         lines.delete(id);
+        open.delete(id);
+        details?.forget(id);
+      }
+      for (const id of open) {
+        // A file that can no longer be used, like one being read again, has nothing to show.
+        if (shown.items.get(id)?.status === 'ready') renderDetails(id);
+        else toggleDetails(id);
       }
       restoreFocus(focus);
     },
@@ -187,6 +273,7 @@ export function createFileLines(
     },
     destroy() {
       cleanups.forEach((cleanup) => cleanup());
+      details?.destroy();
     },
   };
 }
