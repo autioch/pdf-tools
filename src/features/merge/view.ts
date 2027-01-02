@@ -28,8 +28,6 @@ export function createMergeView(root: HTMLElement, actions: MergeActions): Merge
     template: ref(root, 'line-template', HTMLTemplateElement),
     detailsTemplate: ref(root, 'details-template', HTMLTemplateElement),
   };
-  // Hidden in the markup so that, without JavaScript, only the <noscript> message shows.
-  el.dropzone.hidden = false;
   const settings = createSettingsView(root, actions);
   const lines = createFileLines(
     el.list,

@@ -84,3 +84,37 @@ test('tabs through the files before the result, skipping the drag handles', asyn
   // After the files and "Add more files", the result panel starts with the kind of result.
   expect(order[7]).toBe('One PDF');
 });
+
+test('shows the tool from the first paint, so nothing moves when its script runs', async ({
+  page,
+  browserName,
+}) => {
+  // Only Chromium reports layout shifts to the page.
+  test.skip(browserName !== 'chromium');
+  // A phone, where the footer is in view and would move.
+  await page.setViewportSize({ width: 412, height: 800 });
+  // A slow connection: the script arrives well after the page is drawn.
+  await page.route('**/_astro/Tool.astro_*.js', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    await route.continue();
+  });
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Merge PDFs' })).toBeDisabled();
+  const shift = await page.evaluate(
+    () =>
+      new Promise<number>((resolve) => {
+        new PerformanceObserver((list) => {
+          resolve(
+            list
+              .getEntries()
+              .reduce(
+                (sum, entry) => sum + ((entry as unknown as { value: number }).value ?? 0),
+                0,
+              ),
+          );
+        }).observe({ type: 'layout-shift', buffered: true });
+        setTimeout(() => resolve(0), 500);
+      }),
+  );
+  expect(shift).toBeLessThan(0.01);
+});

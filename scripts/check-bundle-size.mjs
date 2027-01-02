@@ -37,10 +37,10 @@ const BUDGETS = {
       !isDetails(f) &&
       !isOcrOffline(f),
     total: true,
-    // 28 KB: the page order reads "blank", the margin fields show from the start, and the tool
-    // and the offline setup share a chunk (both load parts of @lib/ocr). File details,
-    // signature fields, images, text files and the OCR list load lazily.
-    max: 28 * KB,
+    // 26 KB, all of it loaded on every visit: the result panel works before any file is added,
+    // so it isn't split (D40). The tool and the offline setup share a chunk (both load parts of
+    // @lib/ocr). File details, signature fields, images, text files and the OCR list load lazily.
+    max: 26 * KB,
   },
   'CSS (total)': { match: (f) => f.endsWith('.css'), total: true, max: 10 * KB },
   'each worker': {

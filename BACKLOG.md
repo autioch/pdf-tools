@@ -22,6 +22,10 @@ From [docs/audit.md](docs/audit.md) and [docs/strategy.md](docs/strategy.md).
   your browser. Files never leave your device.” Website: `https://pdf.jakub.page`. Topics: pdf,
   privacy, offline, pwa, webassembly, ocr, client-side, astro, typescript. T1 revisits the
   description if the name goes into it.
+- **Q20 Offline notes move the how-it-works page · P3** — the offline lines
+  (`OfflineControls.astro`) appear once the service worker is in and push the text below them
+  down, a layout shift a reader can click into. Reserve their space or show them from the start
+  where a service worker is supported; then drop the wait in `e2e/about.spec.ts`.
 - **Q18 Search Console · P3 · Maintainer** — verify `pdf.jakub.page` in Google Search Console
   with a DNS TXT record (D29); no code on the site.
 
@@ -30,15 +34,6 @@ From [docs/audit.md](docs/audit.md) and [docs/strategy.md](docs/strategy.md).
 The new interface is built on its own branch while `main` takes only fixes (D37), to the layout
 and look in [docs/v2-design.md](docs/v2-design.md) (D38).
 
-- **X1 Build the second version · P2** — done when X21 below is done; its budget note:
-  the main thread is one chunk loaded on every visit, about three quarters of it
-  `features/merge`, which the empty page doesn’t use (X21).
-
-The build, one PR into `v2`, merged once the maintainer has seen its preview. The first
-version's view code is in git history.
-
-- **X21 Loading the tool with the first file · P2** — the bundle split and the two
-  main-thread budgets; visitor text out of the pure modules that still hold it.
 - **X8 Logo · P2** — the logo in [docs/v2-design.md](docs/v2-design.md) as SVG; then the icons
   and `og-image.png` rendered from it.
 - **X7 Test with people · P2 · Maintainer, agent prepares · on the `v2` preview** — 3–5 people,
@@ -47,7 +42,7 @@ version's view code is in git history.
   findings become items.
 - **T1 Logo on the site · P2 · after X8** — header, manifest, OG image and favicon in `v2`; the
   site and meta descriptions read again.
-- **X11 Replace the first version · P2 · Maintainer decides · after X1, X7, T1** — merge `v2`
+- **X11 Replace the first version · P2 · Maintainer decides · after X7, T1** — merge `v2`
   into `main`, delete what only the first version used, and say so in the changelog, including
   that the table view and "Compare" are gone.
 - **X12 Table view · P3 · Maintainer decides the form** — files as a table with a column per
@@ -55,18 +50,18 @@ version's view code is in git history.
 - **X13 Comparing files · P3 · Maintainer decides the form** — each file against the first,
   page by page, text and looks, with a PDF report of the pages that differ. Removed from the
   tool; to come back in a form not yet decided. The first version's code is in git history.
-- **T5 One worker-messaging helper · P3** — with X1 (maintainer). A
+- **T5 One worker-messaging helper · P3** — on `v2`, before X11 (maintainer). A
   `@lib/worker-rpc` module: the client (request ids, pending calls, abort, crash) and the
   worker's message loop once; the start-up message, error type and transferred buffers are
   options. Then drop its entries from `scripts/tidy-accepted.json`.
-- **C1 Copy pass · P2 · after X1** — every page's copy read again with the `english-copy`
+- **C1 Copy pass · P2** — every page's copy read again with the `english-copy`
   skill against the new structure; each job findable by its own name if the maintainer wants it;
   `public/llms.txt` and the specification in step.
 - **L1 Launch kit · P2 · after C1** — screenshots, a short screen recording of a merge, the
   AlternativeTo text and a screenshot in the README, for D30.
-- **Q13 Screen-reader pass · P2 · after X1** — NVDA with Firefox and VoiceOver with Safari on
+- **Q13 Screen-reader pass · P2** — NVDA with Firefox and VoiceOver with Safari on
   iOS through the main flows; findings become items.
-- **D30 Launch · P2 · Maintainer · last** — one announcement once X1, C1, L1 and the P1 items
+- **D30 Launch · P2 · Maintainer · last** — one announcement once X11, C1, L1 and the P1 items
   are live ([docs/strategy.md](docs/strategy.md)).
 - **F48 Donation link · P3 · Maintainer, then agent · after D30** — D27: the maintainer checks
   the tax on donations to a private person and picks the platform; then one plain link on About
@@ -75,5 +70,5 @@ version's view code is in git history.
   saving, unticked, that sends only the options chosen (no file data), shows the exact payload
   first and says what is done with it. Needs a plan first: where it goes without a server
   (Netlify Forms keeps IP and user agent), consent and retention for the Privacy page, the copy.
-- **Q5 Visual regression · P3 · after X1** — `toHaveScreenshot` for the empty, list, error and
+- **Q5 Visual regression · P3** — `toHaveScreenshot` for the empty, list, error and
   done states, Chromium only; baselines generated in CI.

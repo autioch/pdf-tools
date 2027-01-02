@@ -11,6 +11,8 @@ export function mountMerge(root: HTMLElement, services: Partial<MergeServices> =
   // Without these the tool would fail on the first file; say so up front instead.
   if (missingFeatures().length > 0) {
     ref(root, 'unsupported', HTMLElement).hidden = false;
+    ref(root, 'result', HTMLElement).hidden = true;
+    ref(root, 'dropzone', HTMLElement).hidden = true;
     return { destroy() {} };
   }
   const engine = createMergeEngine(services);
