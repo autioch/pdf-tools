@@ -8,8 +8,6 @@ const installed = (browser: typeof firefox): boolean => existsSync(browser.execu
 
 export default defineConfig({
   testDir: 'e2e',
-  // The first version's specs for areas the new tool hasn't rebuilt yet (BACKLOG.md).
-  testIgnore: 'v1/**',
   fullyParallel: true,
   forbidOnly: !!process.env['CI'],
   retries: process.env['CI'] ? 1 : 0,

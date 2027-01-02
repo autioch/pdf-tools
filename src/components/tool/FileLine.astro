@@ -9,9 +9,10 @@ import Icon from './Icon.astro';
 <template data-ref="line-template">
   <li class="rounded-lg border border-neutral-200 bg-white p-2 data-dragging:relative data-dragging:z-10 data-dragging:shadow-xl data-[drop=after]:shadow-[0_3px_0_0_var(--color-second-700)] data-[drop=before]:shadow-[0_-3px_0_0_var(--color-second-700)] data-[status=error]:border-red-200">
     <div class="flex items-center gap-2 sm:gap-3">
-      <button data-action="drag" type="button" class="icon-btn cursor-grab touch-none">
+      {/* For mouse and touch only: from the keyboard, the up and down buttons move the file. */}
+      <span data-slot="drag" aria-hidden="true" class="icon-btn cursor-grab touch-none">
         <Icon name="drag" />
-      </button>
+      </span>
       <canvas
         data-slot="thumb"
         width="128"

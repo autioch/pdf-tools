@@ -2,7 +2,7 @@ import { PDFDocument } from '@cantoo/pdf-lib';
 import { devices } from '@playwright/test';
 import type { Page, TestInfo } from '@playwright/test';
 import { makePng } from '../src/lib/pdf/test-utils';
-import { expect, pdfFile, test } from './fixtures';
+import { expect, openDetails, pdfFile, test } from './fixtures';
 
 const TOUCH_TARGET = 44;
 
@@ -71,6 +71,13 @@ test.describe('small touch screen (320 × 640)', () => {
         { name: 'scan.pdf', mimeType: 'application/pdf', buffer: await scannedPdf() },
       ]);
     await expect(page.locator('canvas[data-slot="thumb"][data-thumb]')).toHaveCount(4);
+    await openDetails(page, 'scan.pdf');
+    await page.getByLabel('Make the text searchable: scan.pdf').check();
+    await openDetails(page, 'b.pdf');
+    await page.getByRole('button', { name: 'Show pages: b.pdf' }).click();
+    await expect(page.getByRole('checkbox', { name: /Page 1/ })).toBeVisible();
+    await page.getByLabel('Separate PDFs in a ZIP').check();
+    await expect(page.getByLabel('How to split: b.pdf')).toBeVisible();
     await page.getByLabel('Make it smaller').check();
     await page.getByRole('button', { name: 'Remove: b.pdf' }).click();
     await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible();

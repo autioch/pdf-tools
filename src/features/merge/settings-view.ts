@@ -65,6 +65,9 @@ export function createSettingsView(
     progress: ref(root, 'progress', HTMLProgressElement),
     cancel: ref(root, 'cancel', HTMLButtonElement),
     report: ref(root, 'report', HTMLElement),
+    saveBar: ref(root, 'save-bar', HTMLElement),
+    saveBarButton: ref(root, 'save-bar-button', HTMLButtonElement),
+    saveBarProgress: ref(root, 'save-bar-progress', HTMLProgressElement),
     reportList: ref(root, 'report-list', HTMLElement),
   };
   // Hidden in the markup so that, without JavaScript, only the <noscript> message shows.
@@ -94,6 +97,21 @@ export function createSettingsView(
     if (isImageDpi(dpi)) actions.setImageDpi(dpi);
   };
   const onCancel = () => actions.cancel();
+
+  /** Whether the panel's own save button is on screen; the bar stands in while it isn't. */
+  let saveInView = true;
+  let hasFiles = false;
+  const renderSaveBar = () => {
+    const shown = hasFiles && !saveInView;
+    el.saveBar.hidden = !shown;
+    // Room at the foot of the page, so the bar never covers the last file or the footer.
+    root.toggleAttribute('data-save-bar', shown);
+  };
+  const observer = new IntersectionObserver(([entry]) => {
+    saveInView = entry?.isIntersecting ?? true;
+    renderSaveBar();
+  });
+  observer.observe(el.save);
   el.form.addEventListener('submit', onSubmit);
   el.output.addEventListener('change', onOutputChange);
   el.imageFormat.addEventListener('change', onImageFormatChange);
@@ -159,6 +177,14 @@ export function createSettingsView(
       el.status.dataset['tone'] = state.phase.kind === 'failed' ? 'error' : 'info';
       more.render(state);
       renderProgress(state.phase);
+      hasFiles = state.items.length > 0;
+      el.saveBarButton.textContent = el.save.textContent;
+      el.saveBarButton.disabled = el.save.disabled;
+      el.saveBarButton.setAttribute('aria-busy', String(merging));
+      el.saveBarProgress.hidden = el.progressRow.hidden;
+      if (el.progress.hasAttribute('value')) el.saveBarProgress.value = el.progress.value;
+      else el.saveBarProgress.removeAttribute('value');
+      renderSaveBar();
       renderReport(state);
     },
     destroy() {
@@ -170,6 +196,7 @@ export function createSettingsView(
       el.shrinkLevel.removeEventListener('change', onShrinkChange);
       el.keepSharp.removeEventListener('change', onKeepSharpChange);
       el.cancel.removeEventListener('click', onCancel);
+      observer.disconnect();
       more.destroy();
     },
   };
