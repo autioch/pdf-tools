@@ -30,18 +30,14 @@ From [docs/audit.md](docs/audit.md) and [docs/strategy.md](docs/strategy.md).
 The new interface is built on its own branch while `main` takes only fixes (D37), to the layout
 and look in [docs/v2-design.md](docs/v2-design.md) (D38).
 
-- **X1 Build the second version · P2** — done when X20–X21 below are done; its budget note:
+- **X1 Build the second version · P2** — done when X21 below is done; its budget note:
   the main thread is one chunk loaded on every visit, about three quarters of it
   `features/merge`, which the empty page doesn’t use (X21).
 
-The build, each item one PR into `v2`, in this order. Each PR merges once the maintainer has
-seen its preview. On `v2`, the first version's tool specs wait in `e2e/v1/`, which isn't run;
-each item rewrites the ones for its area, then deletes them. The first version's view code is in
-git history.
+The build, one PR into `v2`, merged once the maintainer has seen its preview. The first
+version's view code is in git history.
 
-- **X20 Phone and wide layouts · P2** — settings beside the files on a wide screen,
-  the fixed save button on a phone, whole-window drop, keyboard flow and focus.
-- **X21 Loading the tool with the first file · P2 · after X20** — the bundle split and the two
+- **X21 Loading the tool with the first file · P2** — the bundle split and the two
   main-thread budgets; visitor text out of the pure modules that still hold it.
 - **X8 Logo · P2** — the logo in [docs/v2-design.md](docs/v2-design.md) as SVG; then the icons
   and `og-image.png` rendered from it.

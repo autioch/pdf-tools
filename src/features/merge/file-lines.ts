@@ -27,7 +27,6 @@ const isMove = (value: string | undefined): value is Move => value === 'up' || v
 
 const LABELS: Readonly<Record<string, string>> = {
   details: 'Details',
-  drag: 'Drag to reorder',
   up: 'Move up',
   down: 'Move down',
   remove: 'Remove',
@@ -107,17 +106,8 @@ export function createFileLines(
       else if (isMove(action)) actions.move(id, MOVES[action]);
     }),
     bindSortable(list, {
-      handle: 'button[data-action="drag"]',
+      handle: '[data-slot="drag"]',
       onMove: (id, index) => moveTo(id, index),
-    }),
-    // The drag handle also works from the keyboard: arrow keys move the file one step.
-    delegate(list, 'keydown', 'button[data-action="drag"]', (event, button) => {
-      const delta = event.key === 'ArrowUp' ? -1 : event.key === 'ArrowDown' ? 1 : 0;
-      const line = button.closest<HTMLElement>('[data-id]');
-      const id = line?.dataset['id'];
-      if (!delta || !line || !id) return;
-      event.preventDefault();
-      moveTo(id, Array.from(list.children).indexOf(line) + delta);
     }),
     delegate(list, 'submit', 'form[data-slot="unlock"]', (event, form) => {
       event.preventDefault();
@@ -154,11 +144,7 @@ export function createFileLines(
         ?.querySelector<HTMLButtonElement>(
           'button[data-action="up"]:enabled, button[data-action="down"]:enabled',
         ) ??
-      lines
-        .get(focus.id)
-        ?.querySelector<HTMLButtonElement>(
-          'button[data-action]:not([data-action="drag"]):enabled',
-        ) ??
+      lines.get(focus.id)?.querySelector<HTMLButtonElement>('button[data-action]:enabled') ??
       // The line went away: the same button on the line that took its place.
       list.children[Math.min(focus.index, list.children.length - 1)]?.querySelector<HTMLElement>(
         'button[data-action="remove"]',
@@ -217,11 +203,11 @@ export function createFileLines(
     updateUnlock(line, item, disabled);
     const notes = notesCount(item);
     slot(line, 'notes-dot').hidden = notes === 0;
+    slot(line, 'drag').hidden = count < 2;
     for (const button of line.querySelectorAll<HTMLButtonElement>('button[data-action]')) {
       const action = button.dataset['action'] ?? '';
       if (action === 'up') button.disabled = disabled || index === 0;
       if (action === 'down') button.disabled = disabled || index === count - 1;
-      if (action === 'drag') button.hidden = count < 2;
       if (action === 'remove') button.disabled = disabled;
       if (action === 'details') button.disabled = item.status !== 'ready';
       const note =

@@ -38,9 +38,14 @@ Top to bottom on a narrow screen:
    The details load the first time they open, so the empty page doesn't carry them.
 6. **Footer**: short; links, and text only where it is really needed.
 
-On a wide screen the result settings sit to the right of the files and stay in view while the
-list scrolls. On a phone the save button stays fixed to the bottom of the screen once a file is
-added.
+The files come before the result settings on every screen, so the order on screen is the order
+they are read and tabbed through (WCAG 1.3.2). From 1024 px wide the result settings sit to the
+right of the files, 24rem wide, and stay in view while the list scrolls; when taller than the
+window they scroll on their own. Below that, one column: once a file is added and the panel's
+save button is out of view, a bar with the same button, and the progress while saving, stays
+fixed to the bottom of the screen. It submits the same form, and status messages stay in the
+panel, so screen readers hear them once. The drag handle is for mouse and touch only; from the
+keyboard the up and down buttons move a file.
 
 **Menu**: Privacy, About, so it fits on one line beside the name on a phone. **Footer**: Help, How
 it works, FAQ, PDF facts, Terms, licences, reporting a problem. About holds what the site doesn't

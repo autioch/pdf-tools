@@ -258,7 +258,7 @@ test.describe('drag and drop', () => {
   });
 
   test('reorders files with the mouse', async ({ page }) => {
-    const handle = page.getByRole('button', { name: 'Drag to reorder: c.pdf' });
+    const handle = rows(page).nth(2).locator('[data-slot="drag"]');
     // Both ends of the drag must be on screen and clear of the edges, where dragging scrolls
     // the page and moves the target. Browsers scroll an element into view differently
     // (Chromium centers it), so place the page explicitly.
@@ -281,7 +281,7 @@ test.describe('drag and drop', () => {
   });
 
   test('reorders files with touch', async ({ page }) => {
-    const handle = page.getByRole('button', { name: 'Drag to reorder: a.pdf' });
+    const handle = rows(page).first().locator('[data-slot="drag"]');
     const box = await handle.boundingBox();
     const last = await rows(page).last().boundingBox();
     if (!box || !last) throw new Error('no layout');
@@ -301,15 +301,8 @@ test.describe('drag and drop', () => {
     await expect.poll(() => names(page)).toBe('b.pdf,c.pdf,a.pdf');
   });
 
-  test('moves a file with arrow keys on the handle, and Escape cancels a drag', async ({
-    page,
-  }) => {
-    const handle = page.getByRole('button', { name: 'Drag to reorder: a.pdf' });
-    await handle.focus();
-    await page.keyboard.press('ArrowDown');
-    await expect.poll(() => names(page)).toBe('b.pdf,a.pdf,c.pdf');
-    await expect(page.getByRole('button', { name: 'Drag to reorder: a.pdf' })).toBeFocused();
-
+  test('Escape cancels a drag', async ({ page }) => {
+    const handle = rows(page).first().locator('[data-slot="drag"]');
     const box = await handle.boundingBox();
     if (!box) throw new Error('no layout');
     await page.mouse.move(box.x + 5, box.y + 5);
@@ -317,7 +310,7 @@ test.describe('drag and drop', () => {
     await page.mouse.move(box.x + 5, box.y + 200, { steps: 5 });
     await page.keyboard.press('Escape');
     await page.mouse.up();
-    await expect.poll(() => names(page)).toBe('b.pdf,a.pdf,c.pdf');
+    await expect.poll(() => names(page)).toBe('a.pdf,b.pdf,c.pdf');
   });
 });
 
