@@ -1,12 +1,13 @@
 import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
-import { expect, pdfFile, test } from '../fixtures';
+import { expect, pdfFile, test, openMoreSettings } from './fixtures';
 
 const input = (page: Page) => page.locator('[data-ref="input"]');
 const rows = (page: Page) => page.locator('[data-ref="list"] > li');
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
+  await openMoreSettings(page);
 });
 
 test('protects the merged file with a password that opens it again', async ({ page }) => {
@@ -44,18 +45,15 @@ test('protects the merged file with a password that opens it again', async ({ pa
     mimeType: 'application/pdf',
     buffer: bytes,
   });
-  await expect(rows(page).first()).toContainText(
-    'Password-protected. Type the password to open it.',
-  );
+  await expect(rows(page).first()).toContainText('Needs its password to open.');
   await page.getByLabel('Password for merged.pdf').fill('zażółć 1');
-  await page.getByRole('button', { name: 'Unlock' }).click();
-  await expect(rows(page).first()).toContainText('Opened with your password.');
+  await rows(page).first().getByRole('button', { name: 'Open' }).click();
+  await expect(rows(page).first()).toContainText('opened with your password');
   await expect(page.getByText('1 file · 3 pages')).toBeVisible();
 });
 
 test('saves without a password when the field is left empty', async ({ page }) => {
   await input(page).setInputFiles([await pdfFile('a.pdf', 1)]);
-  // Checking the box while the card still fills in can miss it as the form moves down.
   await expect(page.getByText('1 file · 1 page')).toBeVisible();
   await page.getByLabel('Protect with a password').check();
   const [download] = await Promise.all([

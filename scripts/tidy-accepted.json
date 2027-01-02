@@ -50,5 +50,13 @@
   {
     "key": "Code: the same 4+ statements: src/lib/pdf/page-size.ts & src/lib/pdf/tags.ts",
     "reason": "Two import lists from @cantoo/pdf-lib that happen to share four names."
+  },
+  {
+    "key": "Markup: the same 4-element structure <select class=\"field py-1.5\">: src/components/tool/MoreSettings.astro",
+    "reason": "Page size and margins are two selects that each start with \"Keep as is\"; a component for two would hide the labels they need."
+  },
+  {
+    "key": "Markup: the same 3-element structure <label class=\"flex flex-1 flex-col gap-1\">: src/components/tool/MoreSettings.astro",
+    "reason": "Title and author: two labelled fields side by side."
   }
 ]

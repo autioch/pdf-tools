@@ -10,9 +10,11 @@ Top to bottom on a narrow screen:
 1. **Header**: logo, name, menu.
 2. **Introduction**: one short sentence.
 3. **Result settings**: the kind of result (Merge by default), the file name, making the file
-   smaller and the save button. The rest opens in a part of the panel: page size, page numbers,
-   watermark, margins, flattening, password and restrictions, title and author. While it is
-   closed, a short summary of their values shows. The options follow the kind of result.
+   smaller and the save button. The rest opens in "More settings", a part of the panel that
+   starts closed: page size, margins, page numbers, watermark, flattening, password and
+   restrictions, title and author. While it is closed, one line lists what differs from the
+   defaults; a value that stops the save opens it. Whether it was open isn't remembered between
+   visits. The options follow the kind of result.
 4. **Adding files**: with no files, a large area to click or drop files on. Once files are
    added, the list comes first and the area shrinks to a line below it ("Add more files"), so
    new files land just above where the visitor is looking and nothing scrolls. The whole window

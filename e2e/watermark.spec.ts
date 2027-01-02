@@ -1,10 +1,11 @@
 import { readFile } from 'node:fs/promises';
 import { PDFDict, PDFDocument, PDFName, PDFRawStream } from '@cantoo/pdf-lib';
 import type { Page } from '@playwright/test';
-import { expect, expectAccessible, pdfFile, test } from '../fixtures';
+import { expect, expectAccessible, pdfFile, test, openMoreSettings } from './fixtures';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
+  await openMoreSettings(page);
 });
 
 /** Width and height of each image drawn on each page of a saved PDF. */
