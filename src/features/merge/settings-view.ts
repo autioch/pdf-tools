@@ -31,7 +31,6 @@ export function createSettingsView(
     shrinkLevel: ref(root, 'shrink-level', HTMLSelectElement),
     keepSharpRow: ref(root, 'keep-sharp-row', HTMLElement),
     keepSharp: ref(root, 'keep-sharp', HTMLInputElement),
-    shrinkHint: ref(root, 'shrink-hint', HTMLElement),
     shrinkAdvice: ref(root, 'shrink-advice', HTMLElement),
     save: ref(root, 'save', HTMLButtonElement),
     status: ref(root, 'status', HTMLElement),
@@ -99,7 +98,6 @@ export function createSettingsView(
       const advice = shrinkAdvice(estimateSize(state));
       // The built page squeezes out the space between this and the sentence after it.
       el.shrinkAdvice.textContent = advice ? `${advice} ` : '';
-      el.shrinkHint.hidden = advice === null && state.shrink === null;
       el.save.textContent = saveLabel(state);
       el.save.disabled = !canMerge(state);
       el.save.setAttribute('aria-busy', String(merging));
