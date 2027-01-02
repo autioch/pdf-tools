@@ -1,8 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
-import { makePng } from '../../src/lib/pdf/test-utils';
-import { makeTiff } from '../../src/lib/tiff/test-utils';
-import { expect, readPdf, test } from '../fixtures';
+import { makePng } from '../src/lib/pdf/test-utils';
+import { makeTiff } from '../src/lib/tiff/test-utils';
+import { expect, openDetails, readPdf, test } from './fixtures';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
@@ -41,12 +41,10 @@ function makeBmp(width: number, height: number): Buffer {
 
 test('makes the page the size of the image when asked', async ({ page }) => {
   await input(page).setInputFiles([png('photo.png', 40, 60)]);
-  await page.getByLabel('Page size: photo.png').selectOption('image');
+  await openDetails(page, 'photo.png');
+  await page.getByLabel('Image page: photo.png').selectOption('image');
   await expect(page.getByText('1 file · 1 page')).toBeVisible();
-  await expect(page.getByLabel('Output file name')).toHaveAttribute(
-    'placeholder',
-    'photo-edited.pdf',
-  );
+  await expect(page.getByLabel('File name')).toHaveAttribute('placeholder', 'photo-edited.pdf');
   const saved = await save(page, 'Save PDF');
   expect(saved.widths).toEqual([30]); // 40 px at 96 dpi
 });
@@ -62,8 +60,9 @@ test('reads WebP images through the browser', async ({ page }) => {
   await input(page).setInputFiles([
     { name: 'pic.webp', mimeType: 'image/webp', buffer: Buffer.from(webp) },
   ]);
-  await page.getByLabel('Page size: pic.webp').selectOption('image');
-  await expect(page.getByLabel('Page size: pic.webp')).toHaveValue('image');
+  await openDetails(page, 'pic.webp');
+  await page.getByLabel('Image page: pic.webp').selectOption('image');
+  await expect(page.getByLabel('Image page: pic.webp')).toHaveValue('image');
   const saved = await save(page, 'Save PDF');
   expect(saved.widths).toEqual([15]);
 });
@@ -88,8 +87,9 @@ test('reads GIF, BMP and multi-page TIFF images', async ({ page }) => {
     },
   ]);
   await expect(page.getByText('3 files · 4 pages')).toBeVisible();
-  await page.getByLabel('Page size: fax.tif').selectOption('image');
-  await expect(page.getByLabel('Page size: fax.tif')).toHaveValue('image');
+  await openDetails(page, 'fax.tif');
+  await page.getByLabel('Image page: fax.tif').selectOption('image');
+  await expect(page.getByLabel('Image page: fax.tif')).toHaveValue('image');
   const merged = await save(page, 'Merge PDFs');
   // GIF: tall A4; BMP: wide, so landscape A4; TIFF: 300 px at 150 dpi, then 96 px at 96 dpi.
   expect(merged.widths.map(Math.round)).toEqual([595, 842, 144, 72]);

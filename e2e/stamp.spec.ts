@@ -1,8 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import { PDFDict, PDFDocument, PDFName } from '@cantoo/pdf-lib';
 import type { Page } from '@playwright/test';
-import { makePng } from '../../src/lib/pdf/test-utils';
-import { expect, expectAccessible, pdfFile, test } from '../fixtures';
+import { makePng } from '../src/lib/pdf/test-utils';
+import { expect, expectAccessible, openDetails, pdfFile, test } from './fixtures';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
@@ -36,6 +36,7 @@ async function save(page: Page, button: string) {
 
 test('puts a signature on the last kept page, with a preview', async ({ page }) => {
   await input(page).setInputFiles([await pdfFile('a.pdf', 3)]);
+  await openDetails(page, 'a.pdf');
   await expect(page.locator('canvas[data-slot="thumb"][data-thumb]')).toHaveCount(1);
   await page.getByLabel('Pages to use: a.pdf').selectOption('except');
   await page.getByLabel('Page numbers: a.pdf').fill('3');
@@ -56,6 +57,7 @@ test('puts a signature on the last kept page, with a preview', async ({ page }) 
 
 test('asks for a kept page number and goes on every page when asked', async ({ page }) => {
   await input(page).setInputFiles([await pdfFile('a.pdf', 2), await pdfFile('b.pdf', 1)]);
+  await openDetails(page, 'a.pdf');
   await expect(page.locator('canvas[data-slot="thumb"][data-thumb]')).toHaveCount(2);
   await page.getByLabel('Add a signature or stamp: a.pdf').setInputFiles(signature);
   const pages = page.getByLabel('Pages to put it on: a.pdf');
@@ -80,6 +82,7 @@ test('asks for a kept page number and goes on every page when asked', async ({ p
 
 test('turns down a file that isn’t a PNG or JPEG', async ({ page }) => {
   await input(page).setInputFiles([await pdfFile('a.pdf', 1)]);
+  await openDetails(page, 'a.pdf');
   await expect(page.locator('canvas[data-slot="thumb"][data-thumb]')).toHaveCount(1);
   await page.getByLabel('Add a signature or stamp: a.pdf').setInputFiles({
     name: 'notes.png',

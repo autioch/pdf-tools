@@ -1,8 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
 import { PDFDocument, StandardFonts } from '@cantoo/pdf-lib';
-import { makeHostilePdf, makeLimitedPdf, makePng, pdfText } from '../../src/lib/pdf/test-utils';
-import { expect, pdfFile, readPdf, test } from '../fixtures';
+import { makeHostilePdf, makeLimitedPdf, makePng, pdfText } from '../src/lib/pdf/test-utils';
+import { expect, openDetails, pdfFile, readPdf, test } from './fixtures';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
@@ -14,6 +14,8 @@ const rows = (page: Page) => page.locator('[data-ref="list"] > li');
 test('merges only the chosen pages of each file', async ({ page }) => {
   await input(page).setInputFiles([await pdfFile('a.pdf', 4), await pdfFile('b.pdf', 3)]);
   await expect(page.getByText('2 files · 7 pages')).toBeVisible();
+  await openDetails(page, 'a.pdf');
+  await openDetails(page, 'b.pdf');
 
   await page.getByLabel('Pages to use: a.pdf').selectOption({ label: 'Only these pages' });
   await page.getByLabel('Page numbers: a.pdf').fill('3, 2');
@@ -31,15 +33,32 @@ test('merges only the chosen pages of each file', async ({ page }) => {
   expect(result.widths).toEqual([101, 102, 101, 102]);
 });
 
+test('opens and closes each file’s details on its own', async ({ page }) => {
+  await input(page).setInputFiles([await pdfFile('a.pdf', 2), await pdfFile('b.pdf', 2)]);
+  await openDetails(page, 'a.pdf');
+  await openDetails(page, 'b.pdf');
+  const a = page.getByRole('button', { name: 'Details: a.pdf' });
+  await expect(a).toHaveAttribute('aria-expanded', 'true');
+  await a.click();
+  await expect(a).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByLabel('Pages to use: a.pdf')).toBeHidden();
+  await expect(page.getByLabel('Pages to use: b.pdf')).toBeVisible();
+  // Choices stay when the details are closed, and show in the line.
+  await page.getByLabel('Pages to use: b.pdf').selectOption('except');
+  await page.getByLabel('Page numbers: b.pdf').fill('2');
+  await page.getByRole('button', { name: 'Details: b.pdf' }).click();
+  await expect(rows(page).nth(1)).toContainText('keeping 1 page');
+  await openDetails(page, 'b.pdf');
+  await expect(page.getByLabel('Page numbers: b.pdf')).toHaveValue('2');
+});
+
 test('saves chosen pages from a single file and explains mistakes', async ({ page }) => {
   await input(page).setInputFiles([await pdfFile('report.pdf', 5)]);
   const save = page.getByRole('button', { name: 'Save PDF' });
   await expect(save).toBeEnabled();
-  await expect(page.getByLabel('Output file name')).toHaveAttribute(
-    'placeholder',
-    'report-edited.pdf',
-  );
+  await expect(page.getByLabel('File name')).toHaveAttribute('placeholder', 'report-edited.pdf');
 
+  await openDetails(page, 'report.pdf');
   await page.getByLabel('Pages to use: report.pdf').selectOption('only');
   const numbers = page.getByLabel('Page numbers: report.pdf');
   await numbers.fill('2, 9');
@@ -68,11 +87,13 @@ test('shows details for each file: text excerpt, facts and size', async ({ page 
   ]);
 
   const card = rows(page).first();
+  await openDetails(page, 'form.pdf');
+  await card.getByText('About this file').click();
   await expect(card.getByText('“Application form 2026”')).toBeVisible();
-  await expect(card.getByText('1 page · A4 ·')).toBeVisible();
   // Form fields carry over, so they get no warning.
   await expect(card.getByText('Has form fields')).toHaveCount(0);
   const fact = (label: string) => card.locator('dt', { hasText: label }).locator('+ dd');
+  await expect(fact('Page size')).toHaveText('A4');
   await expect(fact('Title')).toHaveText('Application');
   await expect(fact('Author')).toHaveText('—');
   await expect(fact('Format')).toHaveText('PDF 1.7');
@@ -93,6 +114,7 @@ test('draws thumbnails and tiles of pages that hold images, like scans', async (
   ]);
   const thumb = page.locator('canvas[data-slot="thumb"]');
   await expect(thumb).toHaveAttribute('data-thumb', 'done');
+  await openDetails(page, 'scan.pdf');
   await page.getByRole('button', { name: 'Show pages: scan.pdf' }).click();
   const tile = page.locator('[data-page="1"] canvas');
   for (const canvas of [thumb, tile]) {
@@ -113,6 +135,7 @@ test('draws thumbnails and tiles of pages that hold images, like scans', async (
 
 test('picks pages from the page grid, in sync with the typed ranges', async ({ page }) => {
   await input(page).setInputFiles([await pdfFile('a.pdf', 4)]);
+  await openDetails(page, 'a.pdf');
   const show = page.getByRole('button', { name: 'Show pages: a.pdf' });
   await show.click();
   await expect(page.getByRole('button', { name: 'Hide pages: a.pdf' })).toHaveAttribute(
@@ -144,6 +167,7 @@ test('picks pages from the page grid, in sync with the typed ranges', async ({ p
 
 test('keeps pages in the order typed when asked', async ({ page }) => {
   await input(page).setInputFiles([await pdfFile('a.pdf', 3)]);
+  await openDetails(page, 'a.pdf');
   await page.getByLabel('Pages to use: a.pdf').selectOption('only');
   await page.getByLabel('Page numbers: a.pdf').fill('3, 1, 3');
   await page.getByLabel('Keep the order I type: a.pdf').check();
@@ -157,6 +181,7 @@ test('keeps pages in the order typed when asked', async ({ page }) => {
 
 test('adds a blank page where “blank” is typed', async ({ page }) => {
   await input(page).setInputFiles([await pdfFile('a.pdf', 3)]);
+  await openDetails(page, 'a.pdf');
   await page.getByLabel('Pages to use: a.pdf').selectOption('only');
   await page.getByLabel('Keep the order I type: a.pdf').check();
   await expect(page.getByText('“blank” adds an empty page')).toBeVisible();
@@ -170,14 +195,17 @@ test('adds a blank page where “blank” is typed', async ({ page }) => {
   expect((await readPdf(await readFile(await download.path()))).widths).toEqual([101, 101, 100]);
 });
 
-test('duplicates a card with its settings, for pages of one file around another', async ({
+test('duplicates a file with its settings, for pages of one file around another', async ({
   page,
 }) => {
   await input(page).setInputFiles([await pdfFile('a.pdf', 3), await pdfFile('b.pdf', 1)]);
+  await openDetails(page, 'a.pdf');
   await page.getByLabel('Pages to use: a.pdf').selectOption('only');
   await page.getByLabel('Page numbers: a.pdf').fill('1–2');
   await page.getByRole('button', { name: 'Duplicate: a.pdf' }).click();
   await expect(page.getByText('3 files · 5 pages')).toBeVisible();
+  await expect(rows(page).nth(1)).toContainText('keeping 2 pages');
+  await page.getByRole('button', { name: 'Details: a.pdf' }).nth(1).click();
   const pages = page.getByLabel('Page numbers: a.pdf');
   await expect(pages.nth(1)).toHaveValue('1–2');
   await pages.nth(1).fill('3');
@@ -195,6 +223,7 @@ test('duplicates a card with its settings, for pages of one file around another'
 
 test('rotates pages picked in the page grid', async ({ page }) => {
   await input(page).setInputFiles([await pdfFile('a.pdf', 3)]);
+  await openDetails(page, 'a.pdf');
   await page.getByRole('button', { name: 'Show pages: a.pdf' }).click();
   const rotate = page.getByRole('button', { name: 'Rotate page 2 of a.pdf' });
   await rotate.click();
@@ -202,6 +231,7 @@ test('rotates pages picked in the page grid', async ({ page }) => {
   await page.getByRole('button', { name: 'Rotate page 3 of a.pdf' }).click();
   const image = page.locator('[data-page="2"] canvas');
   await expect(image).toHaveCSS('transform', /matrix\(-1, .*0, -1/);
+  await expect(rows(page).first()).toContainText(/^a\.pdf3 pages · \d+ B · turned/);
 
   const [download] = await Promise.all([
     page.waitForEvent('download'),
@@ -220,6 +250,9 @@ test('leaves scripts, launch actions and attachments out of the merged file', as
     },
     await pdfFile('b.pdf', 1),
   ]);
+  // Notes worth reading before saving show on the line as a dot, and in its label.
+  await expect(page.getByRole('button', { name: 'Details: hostile.pdf, 3 notes' })).toBeVisible();
+  await page.getByRole('button', { name: /^Details: hostile\.pdf/ }).click();
   await expect(rows(page).first()).toContainText('Has scripts. They’ll be removed');
   const [download] = await Promise.all([
     page.waitForEvent('download'),
@@ -248,6 +281,7 @@ for (const algorithm of ['AES-256', 'RC4-128'] as const) {
       await pdfFile('b.pdf', 1),
     ]);
     const card = rows(page).first();
+    await openDetails(page, 'statement.pdf');
     await expect(card).toContainText('Opens without a password, but its owner doesn’t allow');
     await expect(card).toContainText('Page 1 Page 2');
     await expect(page.getByLabel('Password for statement.pdf')).toBeHidden();

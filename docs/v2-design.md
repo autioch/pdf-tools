@@ -22,8 +22,15 @@ Top to bottom on a narrow screen:
 5. **Added files**: one line per file: a preview of its first page, its name, its page count,
    moving it and removing it. Its status shows in the line too (being read, can't be used, needs
    a password, with the password field), because hiding it would stop the visitor without
-   saying why. The rest opens in the line: pages, turning, text recognition, signature, how an
-   image fits the page, how the file is split.
+   saying why. The rest opens under the line from its "Details" button, and any number of files
+   may have theirs open. Top to bottom: pages (all, only these, all except, in the typed order),
+   the page grid once asked for ("Show pages", where pages are ticked and turned), leaving out
+   blank pages, how an image fits the page, text recognition for files that look scanned, a
+   signature or stamp, duplicating the file, the notes about it (scripts, owner limits,
+   signatures), and a closed "About this file" with its excerpt, facts and what takes up space.
+   What was chosen there shows after the size in the closed line ("keeping 2 pages · turned"),
+   and notes worth reading before saving put a dot on the button and their count in its label.
+   The details load the first time they open, so the empty page doesn't carry them.
 6. **Footer**: short; links, and text only where it is really needed.
 
 On a wide screen the result settings sit to the right of the files and stay in view while the

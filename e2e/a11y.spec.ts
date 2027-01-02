@@ -1,5 +1,5 @@
 import { makeEncryptedPdf } from '../src/lib/pdf/test-utils';
-import { expect, expectAccessible, openMoreSettings, pdfFile, test } from './fixtures';
+import { expect, expectAccessible, openDetails, openMoreSettings, pdfFile, test } from './fixtures';
 
 for (const colorScheme of ['light', 'dark'] as const) {
   test.describe(`${colorScheme} mode`, () => {
@@ -26,6 +26,14 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await page.getByRole('button', { name: 'Remove: bad.pdf' }).click();
       await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible();
       await expectAccessible(page, 'smaller, with an offer to undo');
+
+      await openDetails(page, 'a.pdf');
+      await page.getByLabel('Pages to use: a.pdf').selectOption('only');
+      await page.getByLabel('Page numbers: a.pdf').fill('9');
+      await page.getByRole('button', { name: 'Show pages: a.pdf' }).click();
+      await page.getByText('About this file').click();
+      await expectAccessible(page, 'a file’s details, with pages to check');
+      await page.getByLabel('Pages to use: a.pdf').selectOption('all');
 
       await openMoreSettings(page);
       await page.getByLabel('Margins').selectOption('add');

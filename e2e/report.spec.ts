@@ -1,5 +1,5 @@
 import { PDFDocument, PDFName, PDFString, StandardFonts } from '@cantoo/pdf-lib';
-import { expect, pdfFile, test } from '../fixtures';
+import { expect, openMoreSettings, pdfFile, test } from './fixtures';
 
 /** A page of text with a signature field holding a signature, as signing tools leave it. */
 async function signedPdf(): Promise<Buffer> {
@@ -27,6 +27,7 @@ test('reports what’s in the merged file, and that signatures don’t carry ove
       { name: 'deal.pdf', mimeType: 'application/pdf', buffer: await signedPdf() },
     ]);
   await expect(page.getByText('2 files · 3 pages')).toBeVisible();
+  await openMoreSettings(page);
   await page.getByLabel('Author', { exact: true }).fill('Ann');
   await Promise.all([
     page.waitForEvent('download'),

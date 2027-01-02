@@ -40,6 +40,21 @@ describe('statusText', () => {
 });
 
 describe('lineText', () => {
+  it('adds what was chosen in the details', () => {
+    const item = ready('a', 4);
+    expect(
+      lineText({
+        ...item,
+        pages: { mode: 'only', text: '1-2' },
+        rotations: { 2: 90 },
+        ocr: 'eng',
+      } as MergeItem),
+    ).toBe('4 pages · 8 B · keeping 2 pages · turned · text recognition');
+    expect(lineText({ ...item, pages: { mode: 'only', text: '9' } })).toBe(
+      '4 pages · 8 B · pages to check',
+    );
+  });
+
   it('gives pages and size, or what stops the file', () => {
     expect(lineText(ready('a', 3))).toBe('3 pages · 8 B');
     const base = { id: 'x', file: file('x.pdf'), pages: ALL_PAGES };

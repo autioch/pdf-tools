@@ -1,80 +1,20 @@
 /** Turns raw PDF info into display-ready text for one file. Pure; no DOM. */
-import type {
-  PdfFont,
-  PdfInfo,
-  PdfPageSize,
-  PdfPermissions,
-  PdfSizeBreakdown,
-  SanitizeReport,
-} from '@lib/pdf';
-import { formatBytes, formatPageRanges, pluralize } from '@shared';
+import type { PdfInfo, PdfPageSize, PdfPermissions, SanitizeReport } from '@lib/pdf';
+import { formatPageRanges, pluralize } from '@shared';
 
-type FactKey =
-  | 'pages'
-  | 'pageSize'
-  | 'fileSize'
-  | 'fileSaved'
-  | 'title'
-  | 'author'
-  | 'madeWith'
-  | 'version'
-  | 'created'
-  | 'modified'
-  | 'interactive'
-  | 'accessibility';
-
-type SizePartKey = 'images' | 'fonts' | 'content' | 'attachments' | 'metadata' | 'other';
-
-interface SizePart {
-  readonly key: SizePartKey;
-  readonly label: string;
-  readonly bytes: number;
-  /** Share of the total, 0–1. */
-  readonly share: number;
-}
-
-interface Notice {
+export interface Notice {
   readonly tone: 'warning' | 'info';
   readonly text: string;
+  /** It changes what the result gets: counted on the file's line, so it isn't missed. */
+  readonly important: boolean;
 }
-
-export interface FileDetails {
-  readonly summary: string;
-  readonly excerpt: string | null;
-  /** Every key is always present so files line up when compared; null means unknown. */
-  readonly facts: Readonly<Record<FactKey, string | null>>;
-  readonly sizeParts: readonly SizePart[];
-  /** Embedded fonts and their sizes, or null when the file carries none. */
-  readonly fonts: string | null;
-  readonly notices: readonly Notice[];
-}
-
-export interface FileInput {
-  readonly size: number;
-  readonly lastModified: number;
-}
-
-const SIZE_LABELS: Record<SizePartKey, string> = {
-  images: 'Images',
-  fonts: 'Fonts',
-  content: 'Text & drawings',
-  attachments: 'Attachments',
-  metadata: 'Metadata',
-  other: 'Structure & other',
-};
 
 /** A file this image-heavy with no readable text is almost certainly a scan (or a photo set). */
 const SCAN_IMAGE_SHARE = 0.7;
 
-function pageSizeLabel(size: PdfPageSize): string {
+export function pageSizeLabel(size: PdfPageSize): string {
   const base = size.name ?? `${size.widthMm} × ${size.heightMm} mm`;
   return size.name && size.orientation === 'landscape' ? `${base} landscape` : base;
-}
-
-export function describePageSizes(sizes: readonly PdfPageSize[]): string | null {
-  if (sizes.length === 0) return null;
-  if (sizes.length === 1 && sizes[0]) return pageSizeLabel(sizes[0]);
-  return `Mixed: ${sizes.map((s) => `${s.count}× ${pageSizeLabel(s)}`).join(', ')}`;
 }
 
 /** Sizes named in the page-size hint before the rest are counted. */
@@ -96,51 +36,34 @@ export function pageSizeHint(files: readonly (readonly PdfPageSize[])[]): string
     : `Pages keep their own sizes: ${named}. Choose A4 or Letter to make them match.`;
 }
 
-/** Fonts listed by name before the rest are counted. */
-const MAX_FONTS = 5;
-
-/** "Inter (subset) 120 KB, Arial 40 KB", or null when no font is embedded. */
-export function describeFonts(fonts: readonly PdfFont[]): string | null {
-  if (fonts.length === 0) return null;
-  const shown = fonts
-    .slice(0, MAX_FONTS)
-    .map((font) => `${font.name}${font.subset ? ' (subset)' : ''} ${formatBytes(font.bytes)}`)
-    .join(', ');
-  const rest = fonts.length - MAX_FONTS;
-  return rest > 0 ? `${shown} and ${rest} more` : shown;
-}
-
-function sizeParts(size: PdfSizeBreakdown): SizePart[] {
-  const keys: SizePartKey[] = ['images', 'fonts', 'content', 'attachments', 'metadata', 'other'];
-  return keys.map((key) => ({
-    key,
-    label: SIZE_LABELS[key],
-    bytes: size[key],
-    share: size.total > 0 ? size[key] / size.total : 0,
-  }));
-}
-
 /** Image-heavy with no readable text: the pages are pictures of text, if any. */
-const looksScanned = ({ excerpt, imageCount, size }: PdfInfo): boolean =>
+export const looksScanned = ({ excerpt, imageCount, size }: PdfInfo): boolean =>
   excerpt === null &&
   imageCount > 0 &&
   size.total > 0 &&
   size.images / size.total >= SCAN_IMAGE_SHARE;
 
-function notices(info: PdfInfo, unlocked: boolean): Notice[] {
+/** What to know about a file before using it, most important first within each kind. */
+export function fileNotices(info: PdfInfo, unlocked: boolean): Notice[] {
   const list: Notice[] = [];
   if (unlocked) {
-    list.push({ tone: 'info', text: 'Opened with your password. The merged file won’t have one.' });
+    list.push({
+      tone: 'info',
+      text: 'Opened with your password. The merged file won’t have one.',
+      important: false,
+    });
   }
   if (info.restrictions) {
     list.push({
       tone: 'info',
-      text: `Opens without a password, but its owner doesn’t allow ${describeLimits(info.restrictions)}. The merged file keeps these limits unless you remove them below.`,
+      text: `Opens without a password, but its owner doesn’t allow ${describeLimits(info.restrictions)}. The merged file keeps these limits unless you remove them in More settings.`,
+      important: true,
     });
   } else if (info.limitsOnly) {
     list.push({
       tone: 'info',
       text: 'Has an owner password that doesn’t limit anything, so it opened without one. The merged file won’t have it.',
+      important: false,
     });
   }
   const { features } = info;
@@ -148,43 +71,38 @@ function notices(info: PdfInfo, unlocked: boolean): Notice[] {
     list.push({
       tone: 'warning',
       text: 'Has scripts. They’ll be removed from the merged file.',
+      important: true,
     });
   }
   if (features.riskyActions) {
     list.push({
       tone: 'warning',
       text: 'Has links or buttons that open programs or send data. They’ll be removed from the merged file.',
+      important: true,
     });
   }
   if (features.attachments) {
     list.push({
       tone: 'info',
       text: 'Has attached files. They won’t be in the merged file.',
+      important: true,
     });
   }
   if (features.tagged) {
     list.push({
       tone: 'info',
       text: 'Has tags that tell screen readers the reading order and headings. The result keeps them, unless it also has pages from a file or image without tags.',
+      important: false,
     });
   }
   if (looksScanned(info)) {
     list.push({
       tone: 'info',
       text: 'Looks like a scan: the pages are images, with no text to select.',
+      important: false,
     });
   }
   return list;
-}
-
-/** What a person can click or fill in that the merge keeps, e.g. "12 form fields, 3 links". */
-function describeInteractive({ formFields, links, bookmarks }: PdfInfo['features']): string {
-  const parts = [
-    formFields > 0 ? pluralize(formFields, 'form field') : null,
-    links > 0 ? pluralize(links, 'link') : null,
-    bookmarks ? 'bookmarks' : null,
-  ].filter(Boolean);
-  return parts.length > 0 ? parts.join(', ') : 'None';
 }
 
 /** "en-US" → "American English"; a tag the browser doesn't know is shown as written. */
@@ -205,47 +123,6 @@ export function describeAccessibility({
   return language ? `${tags}, ${languageName(language)}` : tags;
 }
 
-export function describeFile(
-  info: PdfInfo,
-  file: FileInput,
-  formatDate: (date: Date) => string,
-  unlocked = false,
-): FileDetails {
-  const date = (iso: string | null) => (iso ? formatDate(new Date(iso)) : null);
-  const pageSize = describePageSizes(info.pageSizes);
-  const fileSize = formatBytes(file.size);
-  const { metadata } = info;
-
-  return {
-    summary: [pluralize(info.pageCount, 'page'), pageSize, fileSize].filter(Boolean).join(' · '),
-    excerpt: info.excerpt,
-    facts: {
-      pages: String(info.pageCount),
-      pageSize,
-      fileSize,
-      fileSaved: file.lastModified > 0 ? formatDate(new Date(file.lastModified)) : null,
-      title: metadata.title,
-      author: metadata.author,
-      madeWith: metadata.creator ?? metadata.producer,
-      version: info.version ? `PDF ${info.version}` : null,
-      created: date(metadata.created),
-      modified: date(metadata.modified),
-      interactive: describeInteractive(info.features),
-      accessibility: describeAccessibility(info.features),
-    },
-    sizeParts: sizeParts(info.size),
-    fonts: describeFonts(info.fonts),
-    notices: notices(info, unlocked),
-  };
-}
-
-/** Default date format: the visitor's locale, e.g. "3 Mar 2024, 10:00". */
-export function createDateFormatter(locale?: string): (date: Date) => string {
-  const format = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
-  return (date) => format.format(date);
-}
-
-/** "a, b or c". */
 const joinOr = (items: readonly string[]): string =>
   items.length < 2 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} or ${items.at(-1) ?? ''}`;
 

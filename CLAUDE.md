@@ -126,8 +126,8 @@ src/
     dom/                      `data-ref` lookup, templates, delegation, drop zone, sortable.
   features/merge/             The tool: state.ts (pure, tested), engine.ts (store, intake, saves,
                               page drawing and workers behind plain actions; no DOM), view.ts
-                              with file-lines.ts, settings-view.ts and more-settings-view.ts
-                              (DOM only, call the actions), status-text.ts and
+                              with file-lines.ts, settings-view.ts, more-settings-view.ts and
+                              the lazy details-view.ts (DOM only, call the actions), status-text.ts and
                               settings-summary.ts (pure: the tool's messages),
                               controller.ts (mountMerge: engine ↔ view), index.ts.
   components/  @components    Astro markup with data-ref/data-action hooks; mount scripts.
