@@ -45,8 +45,8 @@ domain. Their security is not visible from the repository ([audit.md](audit.md),
 - Supply chain: lockfile sources and signatures, runtime `npm audit`, OSV-Scanner, CodeQL,
   SHA-pinned actions, Dependabot ([supply-chain.md](supply-chain.md)).
 - `npm run tidy` reports 0 findings with 22 accepted exceptions, each with a reason.
-- Bundles are within budget (`npm run size`). The main thread is the tight one: 27.1 of 28 KB
-  gzip, all of it loaded before the first file; X1 splits it.
+- Bundles are within budget (`npm run size`). The main thread loads whole with the page, 24.5 of
+  26 KB gzip (D40).
 - Security reports go through GitHub's private advisories (`SECURITY.md`, `security.txt`).
 
 ## Process

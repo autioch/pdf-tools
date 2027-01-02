@@ -65,6 +65,12 @@ maintainer's choice; the rest are defaults the maintainer accepted. Work still t
   page from top to bottom: header, one sentence, result settings with the rest folded, adding
   files, one line per file with the rest folded, a short footer. Light only, wide, plain; a
   red–orange main colour that destructive actions never share.
+- **D40 The tool's main-thread code loads whole, with the page** (maintainer). The result panel
+  works before any file is added, so the state, the store and the settings views are needed at
+  once; what could wait for the first file is about 9 KB gzip of 24.5 KB. Measured: Lighthouse
+  mobile 0.99 to 1, LCP 1.1 s, TBT 0 ms, and the service worker caches the chunk, so the saving
+  is paid once per device. A second loading path, with files dropped before it arrives, isn't
+  worth that. The budget is 26 KB; code a visitor may never use still loads lazily.
 - **D7 Name and logo** (maintainer). The site stays on `pdf.jakub.page` (D26) and is called
   PDF Tools. "PDF" is the format's generic name; never "Adobe",
   "Acrobat" or the Acrobat logo, which Adobe's guidelines forbid in product names. The logo brings a PDF file to mind with shapes of its own ([v2-design.md](v2-design.md)).

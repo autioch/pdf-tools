@@ -1,4 +1,4 @@
-import { expect, expectAccessible, test } from './fixtures';
+import { expect, expectAccessible, offlineReady, test } from './fixtures';
 
 test('the about page says who makes the site, why and how', async ({ page }) => {
   await page.goto('/');
@@ -17,6 +17,10 @@ test('the about page says who makes the site, why and how', async ({ page }) => 
 
 test('the how-it-works page points to what the site doesn’t do', async ({ page }) => {
   await page.goto('/how-it-works/');
+  // The offline notes above the link show once the service worker is in, moving the link
+  // (Q20); wait for them, or the click can land where the link was.
+  await offlineReady(page);
+  await expect(page.getByText('Works offline: this browser now keeps a copy')).toBeVisible();
   await page.getByRole('link', { name: 'What it doesn’t do, and why' }).click();
   await expect(page).toHaveURL(/\/about\/#not-supported$/);
   await expect(

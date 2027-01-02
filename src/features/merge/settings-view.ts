@@ -46,7 +46,6 @@ export function createSettingsView(
   >,
 ): SettingsView {
   const el = {
-    result: ref(root, 'result', HTMLElement),
     form: ref(root, 'form', HTMLFormElement),
     output: ref(root, 'output', HTMLFieldSetElement),
     imageOptions: ref(root, 'image-options', HTMLElement),
@@ -70,8 +69,6 @@ export function createSettingsView(
     saveBarProgress: ref(root, 'save-bar-progress', HTMLProgressElement),
     reportList: ref(root, 'report-list', HTMLElement),
   };
-  // Hidden in the markup so that, without JavaScript, only the <noscript> message shows.
-  el.result.hidden = false;
   const more = createMoreSettings(root, actions);
 
   const onSubmit = (event: SubmitEvent) => {

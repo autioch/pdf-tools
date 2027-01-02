@@ -12,15 +12,15 @@ find anything that contradicts it? If yes, the option is out, whatever it earns.
 
 Positioning (D25), the domain (D26), money (D27), numbers (D29) and languages (D31) are decided
 ([decisions.md](decisions.md)). The second version of the interface is built on its own branch
-while `main` takes only fixes (D37), to the layout and look the maintainer set (D38): the build
-(X1), a test with people (X7), the logo (X8, T1), then it replaces the first version (X11). The copy (C1) and launch material
+while `main` takes only fixes (D37), to the layout and look the maintainer set (D38): a test with
+people (X7), the logo (X8, T1), then it replaces the first version (X11). The copy (C1) and launch material
 (L1) follow; the launch (D30) comes last: one announcement, once all that and the trust fixes in
 [audit.md](audit.md) are live. Refactoring and speed aren't a phase: `npm run tidy` is at 0 and
-budgets hold; T5 goes with X1.
+budgets hold; T5 goes in before X11.
 
 ## D30 Launch
 
-After X1 and the trust fixes (S8, S10, S11, S12, Q14, Q16). One post, written by the
+After X11 and the trust fixes (S8, S10, S11, S12, Q14, Q16). One post, written by the
 maintainer, on the places where sceptical readers are: Hacker News (Show HN), Reddit
 (r/privacy, r/opensource, r/pdf), AlternativeTo as an alternative to the upload-based sites, and
 Polish communities. The post leads with how to verify the claim, not with the claim. Product

@@ -14,10 +14,14 @@ const OUTPUTS = [
 ] as const;
 ---
 
-{/* Shown by the mount script, like the adding area: without JavaScript it would do nothing.
+{/* Hidden without JavaScript, like the adding area: it would do nothing. A media query, not the
+     mount script, hides it, so nothing moves when the script runs (layout shift).
      Not named as a region: Firefox 159 crashes the tab when axe reads a landmark named by
      aria-labelledby. The heading marks the part well enough. */}
-<section data-ref="result" class="space-y-4 rounded-xl border border-neutral-200 p-4" hidden>
+<section
+  data-ref="result"
+  class="space-y-4 rounded-xl border border-neutral-200 p-4 noscript:hidden"
+>
   <h2 id="result-heading" class="font-semibold">
     Result
   </h2>
